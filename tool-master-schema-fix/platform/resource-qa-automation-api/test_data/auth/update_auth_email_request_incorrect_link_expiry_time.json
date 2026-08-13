@@ -1,0 +1,9 @@
+{
+  "active": true,
+  "type": "magiclink",
+  "protocol": "Ailevate",
+  "default_role_id": "abc",
+  "description": "Use email for Magic Link",
+  "email_subject": "Login to Ailevate Revenue Recovery",
+  "link_expiry_time": 10
+}

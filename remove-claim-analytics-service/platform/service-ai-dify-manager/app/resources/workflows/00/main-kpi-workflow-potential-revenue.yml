@@ -1,0 +1,846 @@
+app:
+  description: 'main-kpi-workflow-potential-revenue'
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: main-kpi-workflow-potential-revenue
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.4.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1757008558330-source-1757008585887-target
+      source: '1757008558330'
+      sourceHandle: source
+      target: '1757008585887'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1757008585887-source-1757008746738-target
+      source: '1757008585887'
+      sourceHandle: source
+      target: '1757008746738'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: code
+      id: 1757009682720-source-1757012363229-target
+      source: '1757009682720'
+      sourceHandle: source
+      target: '1757012363229'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: code
+      id: 1757009682720-source-1757012366033-target
+      source: '1757009682720'
+      sourceHandle: source
+      target: '1757012366033'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: code
+      id: 1757009682720-source-1757012369230-target
+      source: '1757009682720'
+      sourceHandle: source
+      target: '1757012369230'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: code
+      id: 1757009682720-source-1757012372358-target
+      source: '1757009682720'
+      sourceHandle: source
+      target: '1757012372358'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: code
+      id: 1757009682720-source-1757012375314-target
+      source: '1757009682720'
+      sourceHandle: source
+      target: '1757012375314'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: http-request
+      id: 1757012363229-source-1757010784534-target
+      source: '1757012363229'
+      sourceHandle: source
+      target: '1757010784534'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: http-request
+      id: 1757012366033-source-1757010784534-target
+      source: '1757012366033'
+      sourceHandle: source
+      target: '1757010784534'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: http-request
+      id: 1757012369230-source-1757010784534-target
+      source: '1757012369230'
+      sourceHandle: source
+      target: '1757010784534'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: http-request
+      id: 1757012372358-source-1757010784534-target
+      source: '1757012372358'
+      sourceHandle: source
+      target: '1757010784534'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: http-request
+      id: 1757012375314-source-1757010784534-target
+      source: '1757012375314'
+      sourceHandle: source
+      target: '1757010784534'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInLoop: false
+        sourceType: iteration
+        targetType: end
+      id: 1757009611268-source-1757008673648-target
+      source: '1757009611268'
+      sourceHandle: source
+      target: '1757008673648'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1757008746738-source-1757009611268-target
+      source: '1757008746738'
+      sourceHandle: source
+      target: '1757009611268'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: iteration-start
+        targetType: code
+      id: 1757009611268start-source-1757009678295-target
+      source: 1757009611268start
+      sourceHandle: source
+      target: '1757009678295'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: code
+      id: 1757009678295-source-1757009682720-target
+      source: '1757009678295'
+      sourceHandle: source
+      target: '1757009682720'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: code
+      id: 1757009682720-source-1758645373233-target
+      source: '1757009682720'
+      sourceHandle: source
+      target: '1758645373233'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        sourceType: code
+        targetType: http-request
+      id: 1758645373233-source-1757010784534-target
+      source: '1758645373233'
+      sourceHandle: source
+      target: '1757010784534'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables: []
+      height: 54
+      id: '1757008558330'
+      position:
+        x: 80
+        y: 282
+      positionAbsolute:
+        x: 80
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-126
+            key: ''
+            type: text
+            value: "{\n  \"size\": 30,\n  \"query\": {\n    \"bool\": {\n      \"\
+              must_not\": [\n        {\n          \"exists\": {\n            \"field\"\
+              : \"service_totals\"\n          }\n        }\n      ]\n    }\n  },\n\
+              \  \"_source\": {\n    \"includes\": [\n      \"services.payment.billed_amount\"\
+              ,\n      \"services.payment.allowed_amount\",\n      \"services.payment.paid_amount\"\
+              ,\n      \"services.payment.denied_amount\",\n      \"services.payment.potential_amount\"\
+              \n    ]\n  }\n}"
+          type: json
+        desc: ''
+        headers: Content-Type:application/json
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Elastic Connector
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claims/search
+        variables: []
+      height: 172
+      id: '1757008585887'
+      position:
+        x: 386.4495866578932
+        y: 282
+      positionAbsolute:
+        x: 386.4495866578932
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        outputs: []
+        selected: false
+        title: End
+        type: end
+      height: 54
+      id: '1757008673648'
+      position:
+        x: 2549.518992144526
+        y: 254
+      positionAbsolute:
+        x: 2549.518992144526
+        y: 254
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "import json\n\ndef main(inputs):\n    \"\"\"\n    Calculate aggregated\
+          \ totals from service payments and store in root.totals\n    All values\
+          \ rounded to 2 decimal places\n    \"\"\"\n    # Parse input\n    if isinstance(inputs,\
+          \ str):\n        parsed_input = json.loads(inputs)\n        if \"body\"\
+          \ in parsed_input:\n            response_data = json.loads(parsed_input[\"\
+          body\"]) if isinstance(parsed_input[\"body\"], str) else parsed_input[\"\
+          body\"]\n        else:\n            response_data = parsed_input\n    else:\n\
+          \        response_data = inputs\n    \n    results = {}\n    \n    for hit\
+          \ in response_data[\"hits\"][\"hits\"]:\n        doc_id = hit[\"_id\"]\n\
+          \        source = hit[\"_source\"]\n        \n        # Initialize totals\n\
+          \        totals = {\n            \"billed_amount\": 0.0,\n            \"\
+          allowed_amount\": 0.0,\n            \"paid_amount\": 0.0,\n            \"\
+          denied_amount\": 0.0,\n            \"potential_amount\": 0.0\n        }\n\
+          \        \n        # Sum up values from all services\n        for service\
+          \ in source.get(\"services\", []):\n            payment = service.get(\"\
+          payment\", {})\n            for key in totals.keys():\n                value\
+          \ = payment.get(key, 0.0)\n                if value is not None:\n     \
+          \               totals[key] += float(value)\n        \n        # Round all\
+          \ values to 2 decimal places\n        for key in totals:\n            totals[key]\
+          \ = round(totals[key], 2)\n        \n        results[doc_id] = totals\n\
+          \    \n    # Format results for update\n    result_list = [json.dumps({\"\
+          doc_id\": k, \"totals\": v}) for k, v in results.items()]\n    return {\"\
+          results\": result_list}"
+        code_language: python3
+        desc: ''
+        outputs:
+          results:
+            children: null
+            type: array[string]
+        selected: false
+        title: Metrics Calculation
+        type: code
+        variables:
+        - value_selector:
+          - '1757008585887'
+          - body
+          variable: inputs
+      height: 54
+      id: '1757008746738'
+      position:
+        x: 785
+        y: 270
+      positionAbsolute:
+        x: 785
+        y: 270
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        error_handle_mode: terminated
+        height: 702
+        is_parallel: true
+        iterator_selector:
+        - '1757008746738'
+        - results
+        output_selector:
+        - '1757010784534'
+        - body
+        output_type: array[string]
+        parallel_nums: 10
+        selected: false
+        start_node_id: 1757009611268start
+        title: Iteration
+        type: iteration
+        width: 1321
+      height: 702
+      id: '1757009611268'
+      position:
+        x: 1113
+        y: 254
+      positionAbsolute:
+        x: 1113
+        y: 254
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 1321
+      zIndex: 1
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: 1757009611268start
+      parentId: '1757009611268'
+      position:
+        x: 24
+        y: 68
+      positionAbsolute:
+        x: 1137
+        y: 322
+      selectable: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1002
+    - data:
+        code: "import json\n\ndef main(inputs) -> dict:\n    # Parse the input string\
+          \ to get the document data\n    document_data = json.loads(inputs)\n   \
+          \ \n    # Extract just the doc_id\n    doc_id = document_data[\"doc_id\"\
+          ]\n    \n    return {\"results\": doc_id}"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        outputs:
+          results:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Metrics Keys
+        type: code
+        variables:
+        - value_selector:
+          - '1757009611268'
+          - item
+          variable: inputs
+      height: 84
+      id: '1757009678295'
+      parentId: '1757009611268'
+      position:
+        x: 109.9992470169691
+        y: 167.00414140666953
+      positionAbsolute:
+        x: 1222.999247016969
+        y: 421.00414140666953
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "import json\n\ndef main(inputs) -> dict:\n    # Parse the input string\
+          \ to get the document data\n    document_data = json.loads(inputs)\n   \
+          \ \n    # Extract just the totals object\n    totals = document_data[\"\
+          totals\"]\n    \n    return {\"results\": totals}"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        outputs:
+          results:
+            children: null
+            type: object
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: metrics values
+        type: code
+        variables:
+        - value_selector:
+          - '1757009611268'
+          - item
+          variable: inputs
+      height: 84
+      id: '1757009682720'
+      parentId: '1757009611268'
+      position:
+        x: 378.68618468894897
+        y: 166.11072100560403
+      positionAbsolute:
+        x: 1491.686184688949
+        y: 420.11072100560403
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-750
+            key: ''
+            type: text
+            value: " {\"service_totals\": {\n      \"billed_amount\": {{#1757012363229.result#}},\n\
+              \      \"allowed_amount\": {{#1757012366033.result#}},\n      \"paid_amount\"\
+              : {{#1757012369230.result#}},\n      \"denied_amount\": {{#1757012372358.result#}},\n\
+              \      \"potential_amount\": {{#1757012375314.result#}}\n     },\n \
+              \ \"updated_at\": {{#1758645373233.result#}}\n}\n"
+          type: json
+        desc: ''
+        headers: Content-Type:application/json
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        method: put
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: true
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Update Elastic Document
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claims/{{#1757009678295.results#}}
+        variables: []
+      height: 175
+      id: '1757010784534'
+      parentId: '1757009611268'
+      position:
+        x: 1057.0512256313932
+        y: 101.29421321050427
+      positionAbsolute:
+        x: 2170.051225631393
+        y: 355.29421321050427
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    billed_amount = inputs.get(\"billed_amount\"\
+          , 0.0)\n    return {\n        \"result\": billed_amount\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        outputs:
+          result:
+            children: null
+            type: number
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Billed Amount
+        type: code
+        variables:
+        - value_selector:
+          - '1757009682720'
+          - results
+          variable: inputs
+      height: 84
+      id: '1757012363229'
+      parentId: '1757009611268'
+      position:
+        x: 686.5322190919421
+        y: 74.81488031584615
+      positionAbsolute:
+        x: 1799.5322190919421
+        y: 328.81488031584615
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    allowed_amount = inputs.get(\"allowed_amount\"\
+          , 0.0)\n    return {\n        \"result\": allowed_amount\n    }"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        outputs:
+          result:
+            children: null
+            type: number
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Allowed Amount
+        type: code
+        variables:
+        - value_selector:
+          - '1757009682720'
+          - results
+          variable: inputs
+      height: 84
+      id: '1757012366033'
+      parentId: '1757009611268'
+      position:
+        x: 685.3074257629955
+        y: 177.61322694741875
+      positionAbsolute:
+        x: 1798.3074257629955
+        y: 431.61322694741875
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    paid_amount = inputs.get(\"paid_amount\"\
+          , 0.0)\n    return {\n        \"result\": paid_amount\n    }"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        outputs:
+          result:
+            children: null
+            type: number
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Paid Amount
+        type: code
+        variables:
+        - value_selector:
+          - '1757009682720'
+          - results
+          variable: inputs
+      height: 84
+      id: '1757012369230'
+      parentId: '1757009611268'
+      position:
+        x: 682.8578391051026
+        y: 272.83802027636534
+      positionAbsolute:
+        x: 1795.8578391051026
+        y: 526.8380202763653
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    denied_amount = inputs.get(\"denied_amount\"\
+          , 0.0)\n    return {\n        \"result\": denied_amount\n    }"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        outputs:
+          result:
+            children: null
+            type: number
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Denied Amount
+        type: code
+        variables:
+        - value_selector:
+          - '1757009682720'
+          - results
+          variable: inputs
+      height: 84
+      id: '1757012372358'
+      parentId: '1757009611268'
+      position:
+        x: 680.4082524472092
+        y: 373.41157357899147
+      positionAbsolute:
+        x: 1793.4082524472092
+        y: 627.4115735789915
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    potential_amount = inputs.get(\"potential_amount\"\
+          , 0.0)\n    return {\n        \"result\": potential_amount\n    }"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        outputs:
+          result:
+            children: null
+            type: number
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Potential Amount
+        type: code
+        variables:
+        - value_selector:
+          - '1757009682720'
+          - results
+          variable: inputs
+      height: 84
+      id: '1757012375314'
+      parentId: '1757009611268'
+      position:
+        x: 682.8578391051026
+        y: 481.1090935263504
+      positionAbsolute:
+        x: 1795.8578391051026
+        y: 735.1090935263504
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "from datetime import datetime\ndef main() -> dict:\n    current_time\
+          \ = datetime.now().isoformat()\n    return {\n        \"result\": str(current_time)\n\
+          \    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1757009611268'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Updated At
+        type: code
+        variables: []
+      height: 84
+      id: '1758645373233'
+      parentId: '1757009611268'
+      position:
+        x: 682.8578391051026
+        y: 604.1090935263504
+      positionAbsolute:
+        x: 1795.8578391051026
+        y: 858.1090935263504
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    viewport:
+      x: -813.1998228650075
+      y: 223.0735381154614
+      zoom: 0.8164642771691766

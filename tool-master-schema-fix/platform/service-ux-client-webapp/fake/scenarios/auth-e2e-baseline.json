@@ -1,0 +1,34 @@
+{
+  "_sourceScenario": "full-production",
+  "name": "Auth E2E Baseline",
+  "description": "Stable baseline for auth e2e covering auto-login, logout, and frontend error handling.",
+  "manualTest": {
+    "objective": "Validate logout-driven auto-login disable and re-enable on successful sign-in.",
+    "preconditions": [
+      "Run fake mode frontend and fake API (for example via Playwright webServer config ports 5174 and 3130).",
+      "Switch to this scenario using POST /scenarios/switch/auth-e2e-baseline.",
+      "Open a fresh browser session or clear localStorage keys user and disableAutoLogin."
+    ],
+    "steps": [
+      "Open / and confirm you can reach an authenticated page.",
+      "Open the user menu and click Logout.",
+      "Confirm login UI remains visible and does not immediately auto-redirect.",
+      "Check localStorage.disableAutoLogin is set to true.",
+      "Click Login with Microsoft and complete callback.",
+      "Wait at least 1 second after successful navigation and confirm localStorage.disableAutoLogin is removed.",
+      "Navigate to /login and verify no stuck-loop behavior occurs."
+    ],
+    "expectedResults": [
+      "Manual logout always disables auto-login for the current browser until next successful login.",
+      "After successful login, disableAutoLogin is cleared and auto-login behavior can resume.",
+      "No infinite login/return redirect loop occurs."
+    ]
+  },
+  "feature-flags": {
+    "permanent-ux-ai-12497-enable-internal-endpoints": true
+  },
+  "internalAuth": {
+    "deniedDomains": ["blocked.example.com"],
+    "defaultRoles": ["role_admin"]
+  }
+}

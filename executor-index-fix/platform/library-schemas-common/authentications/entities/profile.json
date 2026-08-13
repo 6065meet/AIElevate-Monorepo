@@ -1,0 +1,21 @@
+{
+  "$id": "file:///schemas/authentications/entities/profile.json",
+  "title": "Profile",
+  "description": "Authentication profile entity with role and group assignments.",
+  "type": "object",
+  "properties": {
+    "role_id": {
+      "type": "string",
+      "description": "Unique identifier for the role assigned to this profile."
+    },
+    "group_name": {
+      "type": "string",
+      "description": "Name of the group associated with this profile."
+    }
+  },
+  "required": [
+    "role_id",
+    "group_name"
+  ],
+  "additionalProperties": false
+}

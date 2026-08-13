@@ -1,0 +1,14 @@
+{
+  "name": "Test Automation Tool <unique_string>",
+  "description": "This tool is created for the testing purpose.",
+  "type": "database",
+  "connection_id": "<connection_id>",
+  "params": {},
+  "metadata": {
+    "version": "1.0.0",
+    "tags": [
+      "string"
+    ],
+    "enabled": false
+  }
+}

@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: virgo-postgres
+    environment:
+      POSTGRES_USER: virgo_user
+      POSTGRES_PASSWORD: virgo_password
+      POSTGRES_DB: virgo_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U virgo_user -d virgo_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  virgo-data:
+    build:
+      context: ..
+      dockerfile: service-sre-virgo-data/Dockerfile
+    container_name: virgo-data-service
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: virgo_user
+      POSTGRES_PASSWORD: virgo_password
+      POSTGRES_DATABASE: virgo_db
+      VIRGO_API_KEYS: dev-key-1,dev-key-2,dev-key-3
+      LOG_LEVEL: INFO
+      ENVIRONMENT: development
+      DISABLE_AUTH: "false"
+    volumes:
+      - ./app:/app/service-sre-virgo-data/app
+      - ./migrations:/app/service-sre-virgo-data/migrations
+    command: poetry run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  postgres_data:
+    driver: local

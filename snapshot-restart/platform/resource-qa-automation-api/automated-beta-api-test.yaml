@@ -1,0 +1,42 @@
+parameters:
+- name: environment
+  displayName: environment
+- name: isolatedDir
+  displayName: isolatedDir
+
+steps:
+- script: |
+    mkdir -p $(isolatedDir)_api_tests_beta
+    cp -R resource-qa-automation-api/* $(isolatedDir)_api_tests_beta
+  displayName: 'Copy API automation test project to isolated dir _api_tests_beta'
+
+- task: UsePythonVersion@0
+  displayName: 'Use Python version 3.10'
+  inputs:
+    versionSpec: '3.10'
+    addToPath: true
+
+- script: |
+    python3 -m pip install --upgrade pip
+    pip3 install -r requirements.txt
+  workingDirectory: $(isolatedDir)_api_tests_beta
+  displayName: 'Install Pacakge Dependencies'
+
+- script: |
+    playwright install
+  workingDirectory: $(isolatedDir)_api_tests_beta
+  displayName: 'Install Playwright'
+
+- script: |
+    python3 cleanup_test_data.py
+  workingDirectory: $(isolatedDir)_api_tests_beta
+  displayName: 'Clean up test data in the environment before running tests'
+
+- script: |
+    behave -D environment="$(environment)" -D user_email="$(api_automation_user)" -D user_password="$(api_automation_password)" -D ehr_connection_password="$(create_org_password)" -D restricted_domain_user_email="$(restricted_domain_user_email)" -D restricted_domain_user_password="$(restricted_domain_user_password)" --format json.pretty --outfile="results.json" --format pretty --no-capture-stdout --tags="@beta"
+  workingDirectory: $(isolatedDir)_api_tests_beta
+  displayName: 'Run @beta API Tests' 
+
+- script: rm -rf $(isolatedDir)_api_tests_beta
+  condition: always()
+  displayName: 'Clean up isolated API automation test directory'

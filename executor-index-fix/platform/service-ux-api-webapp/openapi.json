@@ -1,0 +1,604 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "UX API Service",
+    "version": "1.0.0",
+    "description": "API Documentation for UX API Service"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "TEST Environment"
+    }
+  ],
+  "paths": {
+    "/auth": {
+      "get": {
+        "summary": "Auth service homepage",
+        "description": "Returns a login link or user info depending on authentication state.",
+        "tags": ["Auth"],
+        "responses": {
+          "200": {
+            "description": "HTML page with auth status."
+          }
+        }
+      }
+    },
+    "/auth/openid": {
+      "get": {
+        "summary": "Initiate Microsoft OAuth login",
+        "tags": ["Auth"],
+        "responses": {
+          "302": {
+            "description": "Redirects to Microsoft login page."
+          }
+        }
+      }
+    },
+    "/auth/openid/return": {
+      "get": {
+        "summary": "OAuth callback endpoint",
+        "tags": ["Auth"],
+        "responses": {
+          "302": {
+            "description": "Redirects to protected page on success or home on failure."
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "get": {
+        "summary": "Logs the user out",
+        "tags": ["Auth"],
+        "responses": {
+          "204": {
+            "description": "Successfully logged out"
+          }
+        }
+      }
+    },
+    "/auth/request-magic-link": {
+      "post": {
+        "summary": "Request a magic link login",
+        "tags": ["Auth"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Magic link sent successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Magic link sent! Please check your email."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid email format"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/auth/verify-magic-link": {
+      "get": {
+        "summary": "Verify magic link token",
+        "tags": ["Auth"],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirects to protected page on success or error page on failure"
+          }
+        }
+      }
+    },
+    "/auth/{type}": {
+      "get": {
+        "summary": "Get authentication configuration",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": ["Auth"],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["microsoft", "email"]
+            },
+            "description": "Configuration type to retrieve (microsoft for Entra ID config, email for Magic Link config)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authentication configuration details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update authentication configuration",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": ["Auth"],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["microsoft", "email"]
+            },
+            "description": "Configuration type to update (microsoft for Entra ID config, email for Magic Link config)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Configuration details to update based on type"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update success message"
+          },
+          "400": {
+            "description": "Empty or invalid request body"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/configuration-sub-menu": {
+      "get": {
+        "summary": "Get configuration submenu",
+        "description": "Retrieves submenu configuration options, optionally filtered.",
+        "tags": ["ConfigurationSubMenu"],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filter",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Optional filter string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Submenu configuration results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard-data": {
+      "get": {
+        "summary": "Get daily dashboard statistics",
+        "description": "Retrieves statistical claim data for the dashboard view.",
+        "tags": ["DashboardData"],
+        "responses": {
+          "200": {
+            "description": "Dashboard statistics retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardData"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/preferences/{email}": {
+      "put": {
+        "summary": "Update user preferences",
+        "description": "Updates the preferences for a given user, identified by email.",
+        "tags": ["UserPreferences"],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "email",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "User's email address"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "example": {
+                  "theme": "dark",
+                  "notificationsEnabled": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User preferences updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "example": {
+                    "status": "success",
+                    "updatedFields": {
+                      "theme": "dark"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or malformed request body"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      },
+      "get": {
+        "summary": "Retrieve user preferences",
+        "description": "Fetches the saved preferences for a given user by email.",
+        "tags": ["UserPreferences"],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "email",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "User's email address"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User preferences retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "format": "email"
+                    },
+                    "theme": {
+                      "type": "string"
+                    },
+                    "notifications_enabled": {
+                      "type": "boolean"
+                    },
+                    "default_organization": {
+                      "type": "string"
+                    },
+                    "preferred_language": {
+                      "type": "string"
+                    },
+                    "sidebar_collapsed": {
+                      "type": "boolean"
+                    },
+                    "last_updated": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "example": {
+                    "email": "jane.doe@ailevate.com",
+                    "theme": "dark",
+                    "notifications_enabled": true,
+                    "default_organization": "johns-hopkins-hospital",
+                    "preferred_language": "en",
+                    "sidebar_collapsed": false,
+                    "last_updated": "2025-04-07T14:23:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid email format"
+          },
+          "404": {
+            "description": "Preferences not found for the user"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/technical-integration": {
+      "get": {
+        "summary": "Get technical integration information",
+        "description": "Returns system integration configuration. (Note: URL params not yet implemented.)",
+        "tags": ["TechnicalIntegration"],
+        "responses": {
+          "200": {
+            "description": "Integration configuration retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/user-management": {
+      "get": {
+        "summary": "Get user management data",
+        "description": "Retrieves user access or configuration metadata. URL/query parameters not yet implemented.",
+        "tags": ["UserManagement"],
+        "responses": {
+          "200": {
+            "description": "User management data retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/users/profile": {
+      "get": {
+        "summary": "Get authenticated user's profile",
+        "description": "Returns Entra ID profile information for the logged-in user.",
+        "tags": ["Users"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved user profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email"
+                        },
+                        "sub": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized – user is not authenticated"
+          }
+        }
+      }
+    },
+    "/user/{email}": {
+      "get": {
+        "summary": "Retrieve user data by email",
+        "description": "Fetches user data from the database using the provided email address. Returns user details if found, otherwise returns a 404 or 400 error.",
+        "tags": ["Users"],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "email",
+            "required": true,
+            "description": "The email address of the user to retrieve.",
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved user data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The user's email address."
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "The user's name."
+                    },
+                    "email": {
+                      "type": "string",
+                      "format": "email",
+                      "description": "The user's email address."
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "role_id": {
+                            "type": "string",
+                            "description": "The role ID."
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "The role name."
+                          }
+                        }
+                      }
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "description": "The groups the user belongs to."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid email address provided.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error message indicating invalid email."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error message indicating server failure."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {},
+  "tags": []
+}

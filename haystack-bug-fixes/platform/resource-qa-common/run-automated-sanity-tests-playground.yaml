@@ -1,0 +1,86 @@
+trigger: none
+pr: none
+
+name: e2e-${{ parameters.commit }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: services
+  displayName: Services (comma-separated)
+  type: string
+
+- name: commit
+  displayName: Commit
+  type: string
+
+- name: pr_number
+  displayName: PR Number
+  type: string
+
+variables:
+- group: ailevate-test-config
+- name: customer
+  value: ailevate
+- name: environment
+  value: test
+- name: platform
+  value: ailevate-test
+- name: location
+  value: eastus2
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-web-$(Build.BuildId)'
+
+stages:
+  - stage: RunSanityTests
+    displayName: Run Sanity Tests
+    pool:
+      name: qa-test-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-test
+    lockBehavior: sequential
+    jobs:
+    - template: ../resource-qa-automation-api/automated-sanity-api-test.yaml
+      parameters:
+        environment: ${environment}
+        isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+    - template: ../resource-qa-automation-web/automated-sanity-web-test.yaml
+      parameters:
+        environment: ${environment}
+        isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+  - stage: PromoteBuildOnStaging
+    pool:
+      vmImage: ubuntu-latest
+    dependsOn:
+      - RunSanityTests
+    condition: always()
+    jobs: 
+      - job: PromoteBuildOnStaging
+        variables:
+          - name: cySanityTests
+            value: $[ stageDependencies.RunSanityTests.RunSanityUITests.result ]
+          - name: pySanityTests
+            value: $[ stageDependencies.RunSanityTests.RunSanityAPITests.result ]
+        steps:
+        - pwsh: |
+            $web = "$(cySanityTests)"
+            $api = "$(pySanityTests)"
+            if ($web -eq 'Canceled' -or $api -eq 'Canceled') {
+              $final = 'Canceled'
+            } elseif ($web -eq 'Succeeded' -and $api -eq 'Succeeded') {
+              $final = 'Succeeded'
+            } else {
+              $final = 'Failed'
+            }
+            Write-Host "##vso[task.setvariable variable=status;]$final"
+          displayName: Get Build Status
+          name: GetBuildStatus
+          condition: always()
+
+        - script: |
+            echo "Overall Build status: $(status)"
+            echo "Services to promote: ${{ parameters.services }}"
+            echo "Commit: ${{ parameters.commit }}"
+            echo "PR: ${{ parameters.pr_number }}"
+          displayName: Display Build Info
+          condition: always()

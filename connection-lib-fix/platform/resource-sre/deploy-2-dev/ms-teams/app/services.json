@@ -1,0 +1,16 @@
+[
+    "ai-services",
+    "front-services",
+    "service-ai-data",
+    "service-ai-gateway",
+    "service-ai-llm",
+    "service-ai-workflow",
+    "service-ai-executor",
+    "service-ai-claims-analytics",
+    "service-ai-mcp-server",
+    "service-ai-mcp-tools-manager",
+    "service-ai-connection-manager",
+    "service-ux-client-webapp",
+    "service-ux-api-webapp",
+    "service-ux-report-generator"
+]

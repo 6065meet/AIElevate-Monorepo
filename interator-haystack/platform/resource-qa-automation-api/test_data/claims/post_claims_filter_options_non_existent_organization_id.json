@@ -1,0 +1,7 @@
+{
+  "field": "patientName",
+  "search": "abc",
+  "organizationIds": [
+    "organization_id"
+  ]
+}

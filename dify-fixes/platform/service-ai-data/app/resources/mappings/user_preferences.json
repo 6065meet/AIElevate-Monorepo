@@ -1,0 +1,27 @@
+{
+  "mappings": {
+    "properties": {
+      "user_id": {
+        "type": "keyword"
+      },
+      "name": {
+        "type": "keyword"
+      },
+      "value": {
+        "type": "keyword"
+      },
+      "created_at": {
+        "type": "date",
+        "format": "strict_date_optional_time"
+      },
+      "updated_at": {
+        "type": "date",
+        "format": "strict_date_optional_time"
+      }
+    },
+    "_source": {
+      "enabled": true
+    },
+    "dynamic": "strict"
+  }
+}

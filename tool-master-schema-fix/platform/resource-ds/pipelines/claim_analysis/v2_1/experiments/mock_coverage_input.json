@@ -1,0 +1,43 @@
+{
+  "plan_id": "24dc4b1c-8b42-41fc-90c8-8bdce2135d06",
+  "working_memory": {
+    "service_lines": [
+      {
+        "submission": {
+          "lineNumber": "01",
+          "procedureCode": "99487",
+          "diagnosisCodes": [
+            {
+              "code": "E78.2",
+              "description": "Mixed hyperlipidemia"
+            },
+            {
+              "code": "I10",
+              "description": "Essential (primary) hypertension"
+            }
+          ],
+          "serviceDate": "2025-01-22",
+          "referenceId": "78202A35-9B26-4246-9173-986190EC5421"
+        }
+      }
+    ],
+    "claim_id_nbr": "2387888",
+    "service_date": "2025-01-22"
+  },
+  "denial_analysis": {
+    "claims_info": "This claim was denied with a total denial amount of $235.00. The denial appears to be related to benefit maximum limits and frequency restrictions for the service provided.",
+    "denied_service_lines": [
+      {
+        "referenceId": "78202A35-9B26-4246-9173-986190EC5421",
+        "denial_category": "Benefit Maximum/Frequency Limit",
+        "carc_codes": [
+          "CO119 - Benefit maximum for this time period or"
+        ],
+        "rarc_codes": [
+          "N640 - Exceeds Frequency Within Time Period"
+        ],
+        "analysis": "The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appears to have exceeded the benefit maximum for this time period (CO119) and also exceeded the frequency limit within the time period (N640)."
+      }
+    ]
+  }
+}

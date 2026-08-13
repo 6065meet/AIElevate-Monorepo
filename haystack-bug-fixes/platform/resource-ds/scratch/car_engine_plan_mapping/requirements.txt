@@ -1,0 +1,7 @@
+haystack-ai
+elasticsearch
+pandas
+requests
+openai
+python-dotenv
+jsonschema

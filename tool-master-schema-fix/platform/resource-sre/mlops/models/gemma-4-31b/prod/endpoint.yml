@@ -1,0 +1,5 @@
+$schema: https://azuremlschemas.azureedge.net/latest/managedOnlineEndpoint.schema.json
+name: ep-gemma4-31b-prod-eastus2
+location: eastus2
+auth_mode: key
+public_network_access: enabled

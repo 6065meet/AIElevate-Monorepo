@@ -1,0 +1,28 @@
+{
+	"name": "Test Automation Tool <unique_string>",
+	"description": "This is a tool is created for the testing purpose.",
+	"type": "api",
+	"connection_id": "abcdef",
+	"params": {
+		"type": "api",
+		"method": "abcdef",
+		"uri": "abcdef",
+		"body": {
+			"additionalProp1": {
+				"name": "Test Body Param",
+				"type": "string",
+				"description": "This is a body parameter is created for the testing purpose.",
+				"value": "test_value",
+				"dynamic": true,
+				"required": false
+			}
+		}
+	},
+	"metadata": {
+		"version": "1.0.0",
+		"tags": [
+			"string"
+		],
+		"enabled": false
+	}
+}

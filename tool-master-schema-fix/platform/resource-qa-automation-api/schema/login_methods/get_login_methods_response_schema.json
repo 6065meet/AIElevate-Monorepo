@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "login_methods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "auto_login": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

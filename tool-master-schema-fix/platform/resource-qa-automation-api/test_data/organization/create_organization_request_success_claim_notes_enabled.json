@@ -1,0 +1,37 @@
+{
+  "name": "API Automation Organization <unique_string>",
+  "description": "This is a test organization created by API Automation",
+  "ehr_vendor_id": "nextgen",
+  "administrators": [
+    "<admin_user>"
+  ],
+  "notes": true,
+  "connections": [
+    {
+      "name": "API Automation EHR Connection <unique_string>",
+      "type": "sql",
+      "frequency": "daily",
+      "config": {
+        "type": "sql",
+        "host": "<ehr_connection_host>",
+        "port": "<ehr_connection_port>",
+        "user": "<ehr_connection_username>",
+        "password": "<ehr_connection_password>",
+        "database": "<ehr_connection_database>"
+      }
+    },
+    {
+      "name": "API Automation SMB Connection <unique_string>",
+      "type": "smb",
+      "frequency": "daily",
+      "config": {
+        "type": "smb",
+        "host": "<smb_connection_host>",
+        "port": "<smb_connection_port>",
+        "user": "<smb_connection_user>",
+        "share": "<smb_connection_share>",
+        "password": "<smb_connection_password>"
+      }
+    }
+  ]
+}

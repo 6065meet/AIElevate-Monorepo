@@ -1,0 +1,25 @@
+# CODEOWNERS - Defines ownership for different parts of the repository
+
+# Default owners (fallback for unassigned files)
+
+* @Ailevate-LLC/platform-team
+
+# Frontend / UI ownership
+
+/resource-cx/ @Ailevate-LLC/revenue-recovery-team
+/service-ux-client-msteams/ @Ailevate-LLC/revenue-recovery-team
+/service-ux-api-webapp/ @Ailevate-LLC/revenue-recovery-team
+/service-ux-client-webapp/ @Ailevate-LLC/revenue-recovery-team
+/service-ux-client-slack/ @Ailevate-LLC/revenue-recovery-team
+/service-ux-report-generator/ @Ailevate-LLC/revenue-recovery-team
+/library-nodejs-common/ @Ailevate-LLC/revenue-recovery-team
+
+# SRE ownership
+
+/resource-sre/ @Ailevate-LLC/sre-team
+
+# QA ownership
+
+/resource-qa-automation-api/ @Ailevate-LLC/q-a-team
+/resource-qa-automation-web/ @Ailevate-LLC/q-a-team
+/resource-qa-common/ @Ailevate-LLC/q-a-team

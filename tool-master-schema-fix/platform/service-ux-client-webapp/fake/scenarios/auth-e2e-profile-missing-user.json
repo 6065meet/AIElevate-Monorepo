@@ -1,0 +1,30 @@
+{
+  "_sourceScenario": "full-production",
+  "name": "Auth E2E Missing Profile User",
+  "description": "Returns an invalid profile payload after callback to exercise unknown error handling without an explicit error code.",
+  "manualTest": {
+    "objective": "Validate error-code-less callback failure behavior (unknown login failure path).",
+    "preconditions": [
+      "Switch to this scenario using POST /scenarios/switch/auth-e2e-profile-missing-user.",
+      "Open a fresh browser session or clear localStorage keys user and disableAutoLogin."
+    ],
+    "steps": [
+      "Open /login/return.",
+      "Wait for redirect back to login view.",
+      "Confirm a destructive toast appears with unknown login failure messaging.",
+      "Check localStorage.disableAutoLogin is true.",
+      "Confirm URL does not require an explicit error query param for this failure path."
+    ],
+    "expectedResults": [
+      "Unknown callback failures surface visible toast feedback.",
+      "disableAutoLogin is set to prevent repeated auto-login attempts.",
+      "User remains on login instead of looping redirects."
+    ]
+  },
+  "feature-flags": {
+    "permanent-ux-ai-12497-enable-internal-endpoints": true
+  },
+  "profile": {
+    "user": null
+  }
+}

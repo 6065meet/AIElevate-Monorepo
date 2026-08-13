@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/truepay/contract_standard_charge.json",
+  "title": "Contract Standard Charge Line",
+  "description": "Flattened CMS standard charge line item for a specific contract, payer, and plan. Conditional validations are applied in the domain validator layer.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": ["string", "null"],
+      "description": "Internal identifier for this record."
+    },
+    "contract_id": {
+      "type": "string",
+      "description": "Reference to the contract this standard charge is associated with."
+    },
+
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "CMS: Plain-language description of the item or service."
+    },
+
+    "code_type": {
+      "type": "string",
+      "enum": [
+        "CPT",
+        "CPT-4",
+        "HCPCS",
+        "ICD",
+        "DRG",
+        "MS-DRG",
+        "R-DRG",
+        "S-DRG",
+        "APS-DRG",
+        "AP-DRG",
+        "APR-DRG",
+        "TRIS-DRG",
+        "APC",
+        "NDC",
+        "HIPPS",
+        "LOCAL",
+        "EAPG",
+        "CDT",
+        "RC",
+        "CDM"
+      ],
+      "description": "CMS: Code type (e.g., CPT, HCPCS, ICD, MS-DRG, NDC, LOCAL, etc.)."
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "description": "CMS: Billing code associated with the item or service."
+    },
+
+    "setting": {
+      "type": "string",
+      "enum": [
+        "inpatient",
+        "outpatient",
+        "both"
+      ],
+      "description": "CMS: Care setting for which these standard charges apply."
+    },
+
+    "drug_unit_of_measurement": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "CMS: Drug information unit field (e.g., 1, 5, 10)."
+    },
+    "drug_type_of_measurement": {
+      "type": ["string", "null"],
+      "enum": [
+        "GR",
+        "ML",
+        "ME",
+        "UN",
+        "F2",
+        "GM",
+        "EA",
+        null
+      ],
+      "description": "CMS: Drug information type field (e.g., GR, ML, ME, UN)."
+    },
+
+    "minimum_charge": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "CMS: Minimum payer-specific negotiated charge across all plans (derived from standard_charge_dollar)."
+    },
+    "maximum_charge": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "CMS: Maximum payer-specific negotiated charge across all plans (derived from standard_charge_dollar)."
+    },
+    "gross_charge": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "CMS: Gross charge for the item or service."
+    },
+    "discounted_cash": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "CMS: Discounted cash price for self-pay individuals."
+    },
+
+    "additional_generic_notes": {
+      "type": ["string", "null"],
+      "description": "CMS: Additional generic notes applicable to all payers for this item/service."
+    },
+
+    "payer_id": {
+      "type": "string",
+      "description": "CMS: Payer identifier for this negotiated rate line."
+    },
+    "payer_name": {
+      "type": ["string", "null"],
+      "description": "CMS: Payer name for this negotiated rate line."
+    },
+    "plan_type": {
+      "type": "string",
+      "enum": ["PPO", "HMO", "EPO", "POS"],
+      "description": "CMS: Plan type for this negotiated rate line."
+    },
+
+    "methodology": {
+      "type": "string",
+      "enum": [
+        "case rate",
+        "fee schedule",
+        "percent of total billed charges",
+        "per diem",
+        "other"
+      ],
+      "description": "CMS: Contracting methodology used for this payer and plan."
+    },
+
+    "standard_charge_dollar": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "CMS: Payer-specific standard charge amount in dollars."
+    },
+    "standard_charge_algorithm": {
+      "type": ["string", "null"],
+      "description": "CMS: Algorithm used to derive the payer-specific standard charge (if not a simple dollar amount)."
+    },
+    "standard_charge_percentage": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "CMS: Percentage used to calculate the payer-specific standard charge (if applicable)."
+    },
+    "estimated_amount": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "CMS: Estimated allowed amount when algorithmic or percentage-based methodologies are used."
+    },
+    "additional_payer_notes": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "CMS: Additional notes specific to the payer or plan."
+    },
+    "modifiers": {
+      "type": ["string", "null"],
+      "description": "modifier codes applied to this line (e.g., '50', '62')."
+    }
+  },
+  "required": [
+    "contract_id",
+    "description",
+    "code_type",
+    "code",
+    "setting",
+    "payer_id",
+    "plan_type",
+    "methodology"
+  ],
+  "additionalProperties": false
+}

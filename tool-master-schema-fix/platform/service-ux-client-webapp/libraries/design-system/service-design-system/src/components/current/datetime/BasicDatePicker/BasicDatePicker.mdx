@@ -1,0 +1,43 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import { BasicDatePicker } from "./BasicDatePicker";
+import * as Stories from "./BasicDatePicker.stories";
+
+<Meta of={Stories} />
+
+# BasicDatePicker
+
+The `BasicDatePicker` component is a date input element that allows users to select a date from a calendar interface. It provides a user-friendly way to input dates, ensuring proper formatting and validation.
+## Prerequisites
+
+To fully use the `BasicDatePicker` component, ensure you have `@internationalized/date`  installed so you can set things like the `minValue` and `maxValue` props. This library is used for date formatting and parsing. You can install it using npm:
+
+```bash
+npm install @internationalized/date
+```
+
+## Usage
+
+<ArgTypes of={Stories} />
+### Stories
+#### Default
+<Canvas of={Stories.Default}/>
+#### Horizontal
+<Canvas of={Stories.Horizontal}/>
+#### Horizontal Reverse
+<Canvas of={Stories.HorizontalReverse}/>
+#### Vertical Reverse
+<Canvas of={Stories.VerticalReverse}/>
+#### Optional
+<Canvas of={Stories.Optional}/>
+#### Min
+<Canvas of={Stories.Min}/>
+#### Max
+<Canvas of={Stories.Max}/>
+#### MinAndMax
+<Canvas of={Stories.MinAndMax}/>
+#### Disabled
+<Canvas of={Stories.Disabled}/>
+#### ReadOnly
+<Canvas of={Stories.ReadOnly}/>
+#### Invalid
+<Canvas of={Stories.Invalid}/>

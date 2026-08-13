@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-ux-report-generator
+  namespace: front
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: service-ux-report-generator
+  template:
+    metadata:
+      labels:
+        app: service-ux-report-generator
+        platform: <-platform->
+    spec:
+      nodeSelector:
+        pool: platform
+      containers:
+        - name: service-ux-report-generator
+          image: ailevate.azurecr.io/service-ux-report-generator:<-tag->
+          imagePullPolicy: Always
+          env:
+            - name: ALLOWED_DOMAINS
+              value: '<-platform_url->'
+            - name: NODE_ENV
+              value: <-environment->
+            - name: PORT
+              value: "4000"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector.monitoring.svc.cluster.local:4317
+            - name: AILEVATE_CUSTOMER_NAME
+              value: <-customer->
+            - name: AILEVATE_CUSTOMER_ENVIRONMENT
+              value: <-environment->
+            - name: AILEVATE_CUSTOMER_BUILD_ID
+              value: "<-build_id->"
+            - name: API_GATEWAY_URL
+              value: 'http://service-ai-gateway.ai.svc.cluster.local:8000'
+            - name: CLIENT_WEBAPP_BASE_URL
+              value: 'https://<-platform_url->'
+            - name: PUBLIC_API_BASE_URL
+              value: 'http://service-ux-api-webapp.front.svc.cluster.local:3000'
+            - name: REPORT_IMAGE_OUTPUT_DIR
+              value: './report-images'
+            - name: SEND_GRID_FROM
+              value: 'noreply@ailevate.com'
+            - name: SEND_GRID_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sgak-secret
+                  key: secret
+            - name: CRON_ENABLED
+              value: "true"
+            - name: CRON_LEADER_ELECTION_ENABLED
+              value: "true"
+            - name: API_WEBAPP_KEY
+              value: 'dda5ccd7d8ef7456ff609faee61f752d33d3201cb820aaa5e03572edea4d3d78'         
+          ports:
+            - containerPort: 4000
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+          volumeMounts:
+            - name: reports
+              mountPath: /usr/src/service-ux-report-generator/report-images
+      volumes:
+        - name: reports
+          persistentVolumeClaim:
+            claimName: report-generator-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ux-report-generator
+  namespace: front
+  labels:
+    app: service-ux-report-generator
+    platform: <-platform->
+spec:
+  selector:
+    app: service-ux-report-generator
+  ports:
+    - name: service-ux-report-generator
+      protocol: TCP
+      port: 4000
+      targetPort: 4000
+  type: ClusterIP

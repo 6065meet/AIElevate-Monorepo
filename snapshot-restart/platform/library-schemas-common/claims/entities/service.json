@@ -1,0 +1,54 @@
+{
+  "$id": "file:///schemas/claims/entities/service.json",
+  "title": "Service",
+  "description": "Claim service line details including procedure, diagnosis, and adjudication info.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Service line identifier corresponding to the 837 service line."
+    },
+    "dates": {
+      "$ref": "./service_dates.json",
+      "description": "Service period (start/end) for this line."
+    },
+    "payment": {
+      "$ref": "./payment_breakdown.json",
+      "description": "Service-level payment breakdown from adjudication/remittance."
+    },
+    "diagnosis": {
+      "type": "array",
+      "description": "Diagnoses attached to this service line.",
+      "items": {
+        "$ref": "./diagnosis.json"
+      }
+    },
+    "procedure": {
+      "$ref": "./procedure.json",
+      "description": "Primary procedure (e.g., CPT/HCPCS) for this service line."
+    },
+    "adjustments": {
+      "type": "array",
+      "description": "Adjudication adjustments applied to this service line (CARC/RARC).",
+      "items": {
+        "$ref": "./adjustment.json"
+      }
+    },
+    "coverage": {
+      "$ref": "./coverage.json",
+      "description": "Medical policy coverage analysis for this service line."
+    },
+    "recommendation": {
+      "$ref": "./service_recommendation.json",
+      "description": "System-generated recommendation scoped to the service line."
+    }
+  },
+  "required": [
+    "id",
+    "dates",
+    "payment",
+    "diagnosis",
+    "procedure"
+  ],
+  "additionalProperties": false
+}

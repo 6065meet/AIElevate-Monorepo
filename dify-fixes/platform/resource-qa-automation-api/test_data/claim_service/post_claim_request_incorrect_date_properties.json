@@ -1,0 +1,20 @@
+{
+  "connectionId": "",
+  "createdBy": "",
+  "noteContent": {
+    "createTimestamp": "abcdefxyz123",
+    "createTimestampTz": 0,
+    "createdBy": "",
+    "deleteInd": "",
+    "description": "",
+    "lockoutInd": "",
+    "modifiedBy": "",
+    "modifyTimestamp": "abcdefxyz123",
+    "modifyTimestampTz": 0,
+    "personId": "",
+    "practiceId": "",
+    "subject": "",
+    "text": ""
+  },
+  "timestamp": "abcdefxyz123"
+}

@@ -1,0 +1,26 @@
+{
+    "docs": [
+        {
+            "id": "onboarding-steps",
+            "completed": false,
+            "steps": [
+            {
+                "step": "magiclink",
+                "completed": false
+            },
+            {
+                "step": "security_settings",
+                "completed": false
+            },
+            {
+                "step": "create_organization",
+                "completed": false
+            },
+            {
+                "step": "invite_users",
+                "completed": false
+            }
+        ]
+        }
+    ]
+}

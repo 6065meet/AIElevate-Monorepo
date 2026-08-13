@@ -1,0 +1,58 @@
+{
+  "compilerOptions": {
+    /* Output Settings */
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    /* Source Settings */
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+
+    /* Bundler Settings */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Decorators */
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": false,
+
+    /* Paths */
+    "baseUrl": ".",
+    "paths": {
+      "@/src/*": ["./src/*"],
+      "@/theme/*": ["./src/theme/default/*"],
+      "@/library-common-resources/*": ["../library-nodejs-common/library-common-resources/src/*"],
+      "@/service-design-system": ["./libraries/design-system/service-design-system/src"],
+      "@/service-design-system/*": ["./libraries/design-system/service-design-system/src/*"]
+    },
+
+    /* Type Definitions */
+    "types": ["vitest/globals", "@testing-library/jest-dom"],
+  },
+
+  "include": [
+    "src",
+    "tailwind.config.mts",
+    "../library-nodejs-common/library-common-resources/src",
+    "./libraries/design-system/service-design-system/src",
+    "vite.config.ts",
+    "__tests__"
+  ],
+  "exclude": [
+    "./libraries/design-system/service-design-system/src/vite.config.ts",
+    "./libraries/design-system/service-design-system/src/lib/testing.tsx",
+    "./libraries/design-system/service-design-system/**/*.stories.tsx"
+  ]
+}

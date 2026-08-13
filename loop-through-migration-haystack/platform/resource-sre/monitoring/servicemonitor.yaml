@@ -1,0 +1,124 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    k8s-app: service-ai-gateway
+  name: service-ai-gateway-metrics
+  namespace: ai
+spec:
+  selector:
+    matchLabels:
+      app: service-ai-gateway
+  namespaceSelector:
+    matchNames:
+    - ai
+  endpoints:
+  - port: service-ai-gateway
+    interval: 1m
+  targetLabels:
+    - app
+    - platform
+  # relabelings:
+  #   - sourceLabels: [__meta_kubernetes_namespace]
+  #     targetLabel: namespace
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    k8s-app: service-ai-data
+  name: service-ai-data-metrics
+  namespace: ai
+spec:
+  selector:
+    matchLabels:
+      app: service-ai-data
+  namespaceSelector:
+    matchNames:
+    - ai
+  endpoints:
+  - port: service-ai-data
+    interval: 1m
+    metricRelabelings:
+      # Drop the high-cardinality exported_endpoint label
+      - action: labeldrop
+        regex: "exported_endpoint"
+      # Optional, to cut even deeper if possible: Drop entire histogram buckets, keep only sum + count
+      - sourceLabels: [__name__]
+        regex: "http_request_duration_seconds_bucket"
+        action: drop
+  targetLabels:
+    - app
+    - platform
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    k8s-app: service-ai-llm
+  name: service-ai-llm-metrics
+  namespace: ai
+spec:
+  selector:
+    matchLabels:
+      app: service-ai-llm
+  namespaceSelector:
+    matchNames:
+    - ai
+  endpoints:
+  - port: service-ai-llm
+    interval: 1m
+  targetLabels:
+    - app
+    - platform
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    k8s-app: service-ux-api-webapp
+  name: service-ux-api-webapp-metrics
+  namespace: front
+spec:
+  selector:
+    matchLabels:
+      app: service-ux-api-webapp
+  namespaceSelector:
+    matchNames:
+    - front
+  endpoints:
+  - port: service-ux-api-webapp
+    interval: 1m
+    metricRelabelings:
+      # Drop the high-cardinality exported_endpoint label
+      - action: labeldrop
+        regex: "exported_endpoint"
+      # Optional, to cut even deeper if possible: Drop entire histogram buckets, keep only sum + count
+      - sourceLabels: [__name__]
+        regex: "http_request_duration_seconds_bucket"
+        action: drop
+  targetLabels:
+    - app
+    - platform
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    k8s-app: service-ux-client-webapp
+  name: service-ux-client-webapp-metrics
+  namespace: front
+spec:
+  selector:
+    matchLabels:
+      app: service-ux-client-webapp
+  namespaceSelector:
+    matchNames:
+    - front
+  endpoints:
+  - port: service-ux-client-webapp
+    interval: 1m
+  targetLabels:
+    - app
+    - platform

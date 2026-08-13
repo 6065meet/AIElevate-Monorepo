@@ -1,0 +1,384 @@
+# app/services/elastic_connection_manager.py
+"""Manages Elasticsearch client lifecycle, readiness, and AKV persistence for ES."""
+
+import asyncio
+import contextlib
+import hashlib
+import os
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+from elasticsearch import AsyncElasticsearch
+from library_ai_logging.logging_config import setup_logging
+
+from app.core.bootstrap_state import (
+    mark_elastic_ready,
+    set_elastic_status_complete,
+    set_elastic_status_error,
+    set_elastic_status_in_progress,
+    set_elastic_status_not_started_if_unset,
+)
+from app.core.config import settings
+from app.models.elastic_connection import ElasticConfig, ElasticConfigRecord
+from app.services.akv_service import AKVService, LoadedSecret
+
+logger = setup_logging("service-ai-data")
+
+
+@dataclass(frozen=True)
+class ElasticSecretNames:
+    """Names of the individual AKV secrets used for ES connection."""
+
+    url: str = "es-url"
+    user: str = "es-user"
+    password: str = "es-password"
+    http_ca: str = "es-http-ca"
+    admin_email: str = "es-admin-email"
+
+
+class ElasticConnectionManager:
+    """Owns ES client lifecycle + AKV persistence (per-secret)."""
+
+    def __init__(
+        self,
+        *,
+        akv: AKVService | None = None,
+        akv_vault_name: str | None = None,
+        secret_names: ElasticSecretNames | None = None,
+    ) -> None:
+        """Initialize the manager with optional AKV service and secret names."""
+        self._client: AsyncElasticsearch | None = None
+        self._ready = asyncio.Event()
+        self._lock = asyncio.Lock()
+        self._config: ElasticConfig | None = None
+
+        self._akv = akv or AKVService(
+            vault_name=akv_vault_name or settings.AKV_VAULT_NAME
+        )
+        self._secrets = secret_names or ElasticSecretNames()
+
+        # Private directory for materialized PEM files and the ONLY approved root
+        self._cert_dir = Path(tempfile.gettempdir()) / "service-ai-data" / "certs"
+        self._cert_dir.mkdir(parents=True, exist_ok=True)
+        self._pem_cache: dict[str, str] = {}  # sha256 -> file path
+
+        # Ensure there is at least a default ES status on disk (cluster wide)
+        set_elastic_status_not_started_if_unset()
+
+    # --------- readiness
+
+    def is_ready(self) -> bool:
+        """Return true if an ES client is configured and passed its initial ping."""
+        return self._ready.is_set()
+
+    async def wait_ready(self) -> None:
+        """Wait until an ES client is configured and passed its initial ping test."""
+        await self._ready.wait()
+
+    @property
+    def client(self) -> AsyncElasticsearch:
+        """Return the current ES client, or raise if not ready."""
+        if self._client is None:
+            raise RuntimeError("Elasticsearch client not configured")
+        return self._client
+
+    @property
+    def config(self) -> ElasticConfig | None:
+        """Return the current ES config, or None if not configured."""
+        return self._config
+
+    # --------- cert helpers
+
+    @staticmethod
+    def _looks_like_pem(text: str) -> bool:
+        """Return True if text looks like a PEM block."""
+        return (
+            "-----BEGIN CERTIFICATE-----" in text
+            and "-----END CERTIFICATE-----" in text
+        )
+
+    @staticmethod
+    def _unescape_newlines(text: str) -> str:
+        r"""Convert escaped '\\n' sequences to actual newlines, if present."""
+        if "\\n" in text and "\n" not in text:
+            return text.replace("\\n", "\n")
+        return text
+
+    def _materialize_ca_certs(self, ca_certs: str | None) -> str | None:
+        r"""Materialize CA certs to a file if needed, return path or None.
+
+        Accepts:
+        - A filesystem path (absolute/relative/with '~'):
+            • Absolute paths must reside under self._cert_dir (approved root) after
+              normalization/expansion/resolution; otherwise rejected.
+            • Relative paths are interpreted relative to self._cert_dir.
+        - PEM content (possibly with escaped '\n') -> written to a stable hashed file
+          under self._cert_dir.
+        - Falsy/empty -> None
+
+        Security hardening:
+        - 'file://' URIs are **not supported** and will be ignored
+        - Very large non-PEM inputs are rejected
+        - Materialized files are written atomically with 0600 perms in a private dir
+        """
+        if not ca_certs:
+            return None
+
+        # Explicitly reject file:// to avoid URI-based path tricks.
+        if ca_certs.startswith("file://"):
+            logger.warning("Ignoring 'file://' URI for ca_certs for security.")
+            return None
+
+        # Cap absurd inputs unless they are actual PEMs.
+        MAX_CHARS = 1_000_000  # ~1MB text should be more than enough for PEM chains
+        if len(ca_certs) > MAX_CHARS and "-----BEGIN CERTIFICATE-----" not in ca_certs:
+            logger.warning("ca_certs value too large and not PEM; ignoring.")
+            return None
+
+        # If it looks like a path, normalize/expand/resolve and enforce approved root.
+        try:
+            base = self._cert_dir.resolve()
+            p_in = Path(ca_certs).expanduser()
+
+            # If relative, interpret relative to approved root.
+            if not p_in.is_absolute():
+                p_norm = (base / p_in).resolve()
+            else:
+                # Absolute: resolve symlinks/.. and then require under base.
+                p_norm = p_in.resolve()
+
+            # Enforce: must be contained within approved base.
+            try:
+                p_norm.relative_to(base)
+            except ValueError:
+                logger.warning(
+                    "Rejected ca_certs file outside of approved directory: %s", p_norm
+                )
+                return None
+
+            # Only allow existing regular files.
+            if p_norm.is_file():
+                # Optional sanity: reject absurdly large files
+                with contextlib.suppress(Exception):
+                    if p_norm.stat().st_size > MAX_CHARS:
+                        logger.warning("ca_certs file too large; ignoring.")
+                        return None
+                return str(p_norm)
+        except Exception:
+            # Fall through to treat as content
+            pass
+
+        # Treat anything that *looks* like PEM as content and materialize it.
+        content = self._unescape_newlines(ca_certs.strip())
+        if self._looks_like_pem(content):
+            digest = hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
+            cached = self._pem_cache.get(digest)
+            if cached and Path(cached).exists():
+                return cached
+
+            target = self._cert_dir / f"elastic_ca_{digest}.pem"
+
+            # Ensure cert dir has restrictive permissions.
+            with contextlib.suppress(Exception):
+                os.chmod(self._cert_dir, 0o700)
+
+            # Atomic write: write to a temp file then replace.
+            tmp_path = self._cert_dir / f".elastic_ca_{digest}.tmp"
+            try:
+                with tmp_path.open("w", encoding="utf-8") as f:
+                    f.write(content)
+                with contextlib.suppress(Exception):
+                    os.chmod(tmp_path, 0o600)
+                os.replace(tmp_path, target)
+                with contextlib.suppress(FileNotFoundError):
+                    # Clean up temp file if replace failed silently on some FS
+                    tmp_path.unlink(missing_ok=True)
+            except Exception as e:
+                # Best effort cleanup
+                with contextlib.suppress(Exception):
+                    tmp_path.unlink(missing_ok=True)  # type: ignore[arg-type]
+                logger.error(f"Failed to materialize CA certs: {e}")
+                raise
+
+            self._pem_cache[digest] = str(target)
+            return str(target)
+
+        # Not PEM and not an existing approved file.
+        logger.warning(
+            "ca_certs value did not look like an approved file path or PEM; "
+            "ignoring and proceeding without custom CA bundle"
+        )
+        return None
+
+    def _client_kwargs_with_materialized_certs(self, cfg: ElasticConfig) -> dict:
+        """Build client kwargs with a materialized CA cert path if supplied."""
+        # import pdb; pdb.set_trace()
+        kw = cfg.client_kwargs()
+        path = self._materialize_ca_certs(kw.get("ca_certs"))
+        if path:
+            kw["ca_certs"] = path
+        else:
+            kw.pop("ca_certs", None)
+        return kw
+
+    # --------- ES lifecycle
+
+    async def test_connection(self, cfg: ElasticConfig) -> dict:
+        """Test the provided ES config by attempting a ping."""
+        tmp = AsyncElasticsearch(**self._client_kwargs_with_materialized_certs(cfg))
+        try:
+            ok = await tmp.ping()
+            info = await tmp.info() if ok else None
+            return {"ok": bool(ok), "info": info}
+        finally:
+            with contextlib.suppress(Exception):
+                await tmp.close()
+
+    async def apply_connection(self, cfg: ElasticConfig) -> None:
+        """Atomically apply the provided ES config after validating it.
+
+        On success:
+        - local manager's client + config are updated
+        - the per-process ready event is set
+        - cluster-wide elastic.ready marker is touched
+        - cluster-wide elastic status is set to 'complete'
+
+        On failure:
+        - local client is not replaced
+        - cluster-wide elastic status is set to 'error' with the failure message
+        """
+        async with self._lock:
+            # Cluster-wide: mark we are actively trying to connect
+            set_elastic_status_in_progress()
+
+            new_client = AsyncElasticsearch(
+                **self._client_kwargs_with_materialized_certs(cfg)
+            )
+            try:
+                ok = await new_client.ping()
+                if not ok:
+                    raise RuntimeError("Elasticsearch ping failed for provided config")
+            except Exception as e:
+                # Record the error cluster-wide, but keep any existing working client
+                msg = f"{type(e).__name__}: {e}"
+                set_elastic_status_error(msg)
+
+                with contextlib.suppress(Exception):
+                    await new_client.close()
+                logger.error(f"Failed to apply Elasticsearch connection: {msg}")
+                raise
+
+            old = self._client
+            self._client = new_client
+            self._config = cfg
+            self._ready.set()
+
+            if old is not None:
+                with contextlib.suppress(Exception):
+                    await old.close()
+
+            # Cluster-wide: we now have a known-good config
+            mark_elastic_ready()
+            set_elastic_status_complete()
+            logger.info("Elasticsearch connection applied successfully")
+
+    # --------- AKV (per-secret) persistence
+
+    def _get_loaded(self, name: str, *, use_cache: bool = True) -> LoadedSecret | None:
+        """Return LoadedSecret or None."""
+        try:
+            return self._akv.get_secret(name, use_cache=use_cache)
+        except Exception as e:
+            logger.warning(f"AKV get_secret failed for '{name}': {e}")
+            return None
+
+    def get_secret_text(self, name: str, *, use_cache: bool = True) -> str | None:
+        """Return the text value of the named secret, or None if not found."""
+        ls = self._get_loaded(name, use_cache=use_cache)
+        return None if ls is None else ls.value
+
+    def _build_config_from_values(
+        self,
+        url: str | None,
+        user: str | None,
+        password: str | None,
+        http_ca: str | None,
+    ) -> ElasticConfig | None:
+        """Create ElasticConfig (or None if url missing)."""
+        if not url:
+            return None
+        return ElasticConfig(
+            host=url,
+            basic_user=user or None,
+            basic_pass=password or None,
+            ca_certs=http_ca or None,
+            verify_certs=True,
+        )
+
+    def load_record_from_akv(
+        self, *, use_cache: bool = True
+    ) -> tuple[ElasticConfigRecord, str] | None:
+        """Load ElasticConfigRecord from individual AKV secrets."""
+        s = self._secrets
+
+        url = self.get_secret_text(s.url, use_cache=use_cache)
+        user = self.get_secret_text(s.user, use_cache=use_cache)
+        pwd = self.get_secret_text(s.password, use_cache=use_cache)
+        ca = self.get_secret_text(s.http_ca, use_cache=use_cache)
+        admin = self.get_secret_text(s.admin_email, use_cache=use_cache)
+
+        cfg = self._build_config_from_values(url, user, pwd, ca)
+        if cfg is None:
+            return None  # cannot construct a useful config without es-url
+
+        # pull versions for traceability
+        ver_parts: list[str] = []
+        for name in (s.url, s.user, s.password, s.http_ca, s.admin_email):
+            ls = self._get_loaded(name, use_cache=use_cache)
+            v = "" if ls is None else (ls.version or "")
+            ver_parts.append(f"{name}:{v}")
+        combined_version = "|".join(ver_parts)
+
+        rec = ElasticConfigRecord(
+            config=cfg,
+            admin_email=(admin or "sa@ailevate.com"),
+        )
+        return rec, combined_version
+
+    def save_record_to_akv(self, rec: ElasticConfigRecord) -> str:
+        """Persist the config/admin_email into five separate AKV secrets."""
+        s = self._secrets
+        cfg = rec.config
+
+        url = cfg.host or (cfg.hosts[0] if cfg.hosts else "")
+        user = cfg.basic_user or ""
+        pwd = cfg.basic_pass or ""
+        ca = cfg.ca_certs or ""
+        admin = str(rec.admin_email)
+
+        versions: dict[str, str] = {}
+        try:
+            versions[s.url] = self._akv.set_secret(s.url, url)
+            versions[s.user] = self._akv.set_secret(s.user, user)
+            versions[s.password] = self._akv.set_secret(s.password, pwd)
+            versions[s.http_ca] = self._akv.set_secret(s.http_ca, ca)
+            versions[s.admin_email] = self._akv.set_secret(s.admin_email, admin)
+        except Exception as e:
+            logger.error(f"Failed to persist ES secrets to AKV: {e}")
+            raise
+
+        return "|".join(f"{k}:{v}" for k, v in versions.items())
+
+    def record_exists_in_akv(self) -> bool:
+        """Return True only if the mandatory es-url secret exists."""
+        s = self._secrets
+        try:
+            return bool(self._akv.exists(s.url))
+        except Exception as e:
+            logger.warning(f"Failed to check AKV existence: {e}")
+            return False
+
+
+# Singleton manager (used via DI to create services)
+ecm = ElasticConnectionManager()

@@ -1,0 +1,28 @@
+{
+    "main-kpi-workflow-accounts-receivable": {
+        "interval": "1h",
+        "terminate_after": "1h",
+        "max_retries": 3
+    },
+    "main-kpi-workflow-revenue-recollection-rate": {
+        "interval": "1h",
+        "terminate_after": "1h",
+        "max_retries": 3
+    },
+    "main-kpi-workflow-write-off-ratio": {
+        "interval": "1h",
+        "terminate_after": "1h",
+        "max_retries": 3
+    },
+    "main-nextgen-kickstart": {
+        "interval": "1h",
+        "terminate_after": "24h",
+        "max_retries": 3
+    },
+    
+    "main-kpi-workflow-potential-revenue": {
+        "interval": "1h",
+        "terminate_after": "1h",
+        "max_retries": 3
+    }
+}

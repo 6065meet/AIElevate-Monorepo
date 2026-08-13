@@ -1,0 +1,148 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-ux-api-webapp
+  namespace: front
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-ux-api-webapp
+  template:
+    metadata:
+      labels:
+        app: service-ux-api-webapp
+        platform: <-platform->
+    spec:
+      nodeSelector:
+        pool: platform
+      containers:
+        - name: service-ux-api-webapp
+          image: ailevate.azurecr.io/service-ux-api-webapp:<-tag->
+          imagePullPolicy: Always
+          env:
+            - name: APP_BASE_URL
+              value: 'https://<-platform_url->/api'
+            - name: CLIENT_WEBAPP_BASE_URL
+              value: 'https://<-platform_url->'
+            - name: MOCK_DATA
+              value: 'FALSE'
+            - name: NODE_ENV
+              value: <-environment->
+            - name: API_GATEWAY_URL
+              value: 'http://service-ai-gateway.ai.svc.cluster.local:8000'
+            - name: CLIENT_WEBAPP_REDIRECT_URL
+              value: 'https://<-platform_url->/login/return'
+            - name: MICROSOFT_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: mcs-secret
+                  key: tenantid
+            - name: MICROSOFT_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: mcs-secret
+                  key: clientid
+            - name: MICROSOFT_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: mcs-secret
+                  key: secret
+            - name: MICROSOFT_REDIRECT_URL
+              value: 'https://<-platform_url->/api/auth/openid/return'
+            - name: SEND_GRID_FROM
+              value: 'noreply@ailevate.com'
+            - name: SEND_GRID_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sgak-secret
+                  key: secret
+            - name: GRANT_ACCESS_REDIRECT_URL
+              value: 'https://<-platform_url->/close'
+            - name: LAUNCHDARKLY_SDK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ld-secret
+                  key: ld_sdk_key
+            - name: LIMITER_WINDOW_MS
+              value: '60000'
+            - name: LIMITER_MAX_REQUESTS
+              value: '1000'
+            - name: PDF_GENERATOR_URL
+              value: 'http://service-ux-report-generator.front.svc.cluster.local:4000'
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector.monitoring.svc.cluster.local:4317
+            - name: AILEVATE_CUSTOMER_NAME
+              value: <-customer->
+            - name: AILEVATE_CUSTOMER_ENVIRONMENT
+              value: <-environment->
+            - name: AILEVATE_CUSTOMER_BUILD_ID
+              value: "<-build_id->"
+            - name: AILEVATE_GIT_COMMIT_SHA
+              value: "<-commit->"
+            - name: CRON_ENABLED
+              value: "true"
+            - name: CRON_LEADER_ELECTION_ENABLED
+              value: "true"
+            - name: API_WEBAPP_KEY
+              value: 'dda5ccd7d8ef7456ff609faee61f752d33d3201cb820aaa5e03572edea4d3d78'
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1024Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            successThreshold: 1
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            - name: sessions-storage
+              mountPath: /usr/src/service-ux-api-webapp/sessions
+            - name: csv-files
+              mountPath: /usr/src/service-ux-api-webapp/files
+      volumes:
+        - name: sessions-storage
+          persistentVolumeClaim:
+            claimName: sessions-pvc
+        - name: csv-files
+          persistentVolumeClaim:
+            claimName: true-pay-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ux-api-webapp
+  namespace: front
+  labels:
+    app: service-ux-api-webapp
+    platform: <-platform->
+spec:
+  selector:
+    app: service-ux-api-webapp
+  ports:
+    - name: service-ux-api-webapp
+      protocol: TCP
+      port: 3000
+      targetPort: 3000
+  type: ClusterIP

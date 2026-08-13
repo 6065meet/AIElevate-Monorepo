@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: dify-postgres
+  namespace: dify
+spec:
+  selector:
+    matchLabels:
+      app: dify-postgres
+  serviceName: dify-postgres
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: dify-postgres
+        platform: <-platform->
+    spec:
+      serviceAccountName: dify-postgres
+      terminationGracePeriodSeconds: 60  # Increased for clean shutdown
+      containers:
+      - name: dify-postgres
+        image: postgres:15-alpine
+        args:
+          - "-c"
+          - "max_connections=600"
+          - "-c"
+          - "shared_buffers=1GB"
+        env:
+        - name: PGUSER
+          valueFrom:
+            configMapKeyRef:
+              name: dify-config
+              key: pg-username
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dify-credentials
+              key: pg-password
+        - name: POSTGRES_DB
+          value: dify
+        livenessProbe:
+          exec:
+            command:
+            - "pg_isready"
+            - "-U"
+            - "$(PGUSER)"
+            - "-d"
+            - "$(POSTGRES_DB)"
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 2
+          successThreshold: 1
+          failureThreshold: 10
+        readinessProbe:
+          exec:
+            command:
+            - "pg_isready"
+            - "-U"
+            - "$(PGUSER)"
+            - "-d"
+            - "$(POSTGRES_DB)"
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 2
+          successThreshold: 1
+          failureThreshold: 3
+        resources:
+          limits:
+            cpu: 1000m
+            memory: 4Gi
+          requests:
+            cpu: 200m
+            memory: 512Mi
+        ports:
+        - containerPort: 5432
+          name: postgres-port
+        volumeMounts:
+        - name: postgres-data
+          mountPath: /var/lib/postgresql/data
+      nodeSelector:
+        pool: platform
+      volumes:
+      - name: postgres-data
+        persistentVolumeClaim:
+          claimName: dify-postgres-data
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-postgres
+  namespace: dify
+  labels:
+    app: service-ai-llm
+    platform: <-platform->
+spec:
+  selector:
+    app: dify-postgres
+  type: ClusterIP
+  clusterIP: None  # Required for StatefulSet stable networking
+  ports:
+  - name: postgres
+    protocol: TCP
+    port: 5432
+    targetPort: 5432

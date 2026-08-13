@@ -1,0 +1,44 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: es-http-allow-platform-and-local
+  namespace: elastic
+spec:
+  # Target only the Elasticsearch HTTP pods of this cluster
+  podSelector:
+    matchLabels:
+      common.k8s.elastic.co/type: elasticsearch
+      elasticsearch.k8s.elastic.co/cluster-name: platform
+
+  policyTypes:
+    - Ingress
+
+  ingress:
+    - from:
+        # (A) App AKS -> ES ILB traffic (cross-cluster):
+        #     allow requests coming from the platform-subnet (where app pods/nodes live)
+        - ipBlock:
+            cidr: 192.168.0.0/17
+
+        # (B) Local cluster control plane paths:
+        #     allow node -> pod traffic from the elastic-subnet so kubelet
+        #     readiness/liveness probes and Azure LB health checks work.
+        - ipBlock:
+            cidr: 192.168.128.0/22
+
+        # (C) Kibana (same cluster, elastic ns)
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: elastic
+          podSelector:
+            matchLabels:
+              kibana.k8s.elastic.co/name: platform
+
+        # (D) ECK operator (same cluster, elastic-system ns)
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: elastic-system
+
+      ports:
+        - protocol: TCP
+          port: 9200

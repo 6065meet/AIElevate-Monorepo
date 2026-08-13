@@ -1,0 +1,10 @@
+{
+	"pageSize": 50,
+	"search": "abc",
+	"sort": {
+		"order": "desc"
+	},
+	"organizationIds": ["abcdefxyz"],
+	"dateRange": {
+	}
+}

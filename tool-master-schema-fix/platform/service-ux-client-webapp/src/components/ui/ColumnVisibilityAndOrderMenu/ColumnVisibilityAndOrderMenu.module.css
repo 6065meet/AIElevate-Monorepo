@@ -1,0 +1,41 @@
+.columnItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0.25rem;
+  transition: background-color 0.2s;
+}
+
+.columnItem:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.dragging {
+  opacity: 0.5;
+}
+
+.dragOver {
+  border-top: 2px dashed var(--tokens-base-border);
+}
+
+.dragHandle {
+  cursor: grab;
+  margin-right: 0.5rem;
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+.dropZone {
+  height: 8px;
+  width: 100%;
+  transition: height 0.2s ease;
+}
+
+.dropZoneActive {
+  height: 20px;
+  background-color: rgba(0, 0, 0, 0.05);
+  border: 2px dashed var(--tokens-base-border);
+  border-radius: 4px;
+}

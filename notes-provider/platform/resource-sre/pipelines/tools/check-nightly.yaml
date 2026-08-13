@@ -1,0 +1,34 @@
+trigger: none
+pr: none
+
+name: check-nightly-${{ parameters.customer }}-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: dev
+
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+stages:
+  - template: ../templates/configure-nightly.yaml
+    parameters:
+      arm_connection: ${{ parameters.arm_connection }}
+      customer: ${{ parameters.customer }}
+      environment: ${{ parameters.environment }}

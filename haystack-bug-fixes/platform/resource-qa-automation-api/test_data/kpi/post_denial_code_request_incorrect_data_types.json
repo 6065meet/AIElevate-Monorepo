@@ -1,0 +1,11 @@
+{
+	"dateRange": {
+		"start": 123,
+		"end": 123
+	},
+	"organizationIds": "abc",
+	"series": {
+		"groupBy": 123
+	},
+	"topN": "abc"
+}

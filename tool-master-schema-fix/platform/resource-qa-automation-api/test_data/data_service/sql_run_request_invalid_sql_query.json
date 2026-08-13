@@ -1,0 +1,10 @@
+{
+  "connection_id": "<connection_id>",
+  "sql": "SELECT top 1 * from table_name",
+  "params": {
+    "additionalProp1": {}
+  },
+  "limit": 10,
+  "timeout_ms": 1000,
+  "explain": false
+}

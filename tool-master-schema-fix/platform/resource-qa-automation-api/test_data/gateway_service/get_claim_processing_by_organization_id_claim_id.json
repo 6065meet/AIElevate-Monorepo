@@ -1,0 +1,19 @@
+{
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "term": {
+            "org_id.keyword": "<organization_id>"
+          }
+        },
+        {
+          "term": {
+            "claim_id.keyword": "<claim_id>"
+          }
+        }
+      ]
+    }
+  },
+  "size": 20
+}

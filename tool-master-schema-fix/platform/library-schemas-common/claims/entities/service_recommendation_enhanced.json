@@ -1,0 +1,129 @@
+{
+  "$id": "file:///schemas/claims/entities/service_recommendation_enhanced.json",
+  "title": "ServiceRecommendationEnhanced",
+  "description": "Enhanced service-line recommendation payload emitted by the enhanced process_single_claim pipeline.",
+  "type": "object",
+  "properties": {
+    "reference_id": {
+      "type": "string",
+      "description": "Stable service-line identifier."
+    },
+    "action_path": {
+      "type": "string",
+      "enum": [
+        "corrected_claim",
+        "appeal_admin",
+        "unclear"
+      ],
+      "description": "Primary action route for remediating the denied line."
+    },
+    "denial_root_cause": {
+      "type": "string",
+      "enum": [
+        "frequency_limit",
+        "benefit_maximum",
+        "prior_auth_missing",
+        "medical_necessity",
+        "claim_payer_issue",
+        "coding_error_icd10",
+        "policy_exclusion",
+        "timely_filing",
+        "payment_included_in_another_service",
+        "bundling",
+        "see_description",
+        "unclear"
+      ],
+      "description": "Normalized root-cause classification for the denial."
+    },
+    "reasoning": {
+      "type": "string",
+      "description": "Detailed reasoning for the selected action path."
+    },
+    "policy_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Policy excerpts or references supporting the recommendation."
+    },
+    "clinical_support_points": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Clinical facts that support the remediation strategy."
+    },
+    "recommended_icd10_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Suggested ICD-10 diagnosis codes for corrected submission or appeal."
+    },
+    "icd10_rationale": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Rationale for the ICD-10 recommendations, when provided."
+    },
+    "recommended_procedure_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Suggested replacement procedure code, when applicable."
+    },
+    "appeal_arguments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Claim-line-specific appeal points."
+    },
+    "appeal_strength": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "strong",
+        "moderate",
+        "weak",
+        null
+      ],
+      "description": "Estimated strength of appeal path for this line."
+    },
+    "documentation_needed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Additional documentation requested for remediation."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Concise line-level recommendation summary."
+    },
+    "confidence_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Model confidence score for the enhanced recommendation."
+    }
+  },
+  "required": [
+    "reference_id",
+    "action_path",
+    "denial_root_cause",
+    "reasoning",
+    "policy_evidence",
+    "clinical_support_points",
+    "recommended_icd10_codes",
+    "appeal_arguments",
+    "documentation_needed",
+    "summary",
+    "confidence_score"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/truepay/contract_provision.json",
+  "title": "Contract Provision",
+  "description": "Business rule or special provision attached to a contract for a specific payer and plan.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Internal identifier for this record."
+    },
+    "contract_id": {
+      "type": "string",
+      "description": "Reference to the contract this provision is associated with."
+    },
+    "payer_id": {
+      "type": "string",
+      "description": "Payer to which this contract provision applies."
+    },
+    "plan_type": {
+      "type": "string",
+      "enum": ["PPO", "HMO", "EPO", "POS"],
+      "description": "Plan type within the payer to which this contract provision applies."
+    },
+    "description": {
+      "type": "string",
+      "description": "Free-text description of the provision (e.g., stop-loss rules, thresholds, reimbursement rules)."
+    }
+  },
+  "required": [
+    "contract_id",
+    "payer_id",
+    "plan_type",
+    "description"
+  ],
+  "additionalProperties": false
+}

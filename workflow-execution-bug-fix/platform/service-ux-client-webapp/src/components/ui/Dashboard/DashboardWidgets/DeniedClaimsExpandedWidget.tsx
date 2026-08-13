@@ -1,0 +1,96 @@
+import { observer } from 'mobx-react-lite'
+import type { ReactNode } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import { DeniedClaimsExpandedChart } from '@/src/components/ui/Charts/DeniedClaimsExpandedChart'
+import { DashboardWidgetCard } from '@/src/components/ui/Dashboard/DashboardWidgetCard'
+import { useStores } from '@/src/hooks/useStores'
+import type { DeniedClaimsExpandedWidgetStore } from '@/src/stores/DashboardStore/DeniedClaimsExpandedWidgetStore'
+
+/**
+ * Denied claims expanded widget component for dashboard
+ */
+export const DeniedClaimsExpandedWidget = observer(
+  ({
+    widgetStore,
+    testId,
+    children,
+    isPrinting = false
+  }: {
+    widgetStore: DeniedClaimsExpandedWidgetStore
+    testId: string
+    children?: ReactNode
+    isPrinting?: boolean
+  }) => {
+    const { dashboardStore, organizationFilterStore } = useStores()
+    const hasInitialLoadRef = useRef(false)
+
+    const organizationIds = useMemo(
+      () => organizationFilterStore.ids?.join(',') ?? '',
+      [organizationFilterStore.ids]
+    )
+
+    useEffect(() => {
+      hasInitialLoadRef.current
+        ? widgetStore.debouncedLoad()
+        : widgetStore.load()
+
+      if (!hasInitialLoadRef.current) hasInitialLoadRef.current = true
+    }, [
+      dashboardStore.dateRangeForStorage?.start,
+      dashboardStore.dateRangeForStorage?.end,
+      organizationIds,
+      widgetStore
+    ])
+
+    const title = widgetStore.getTitle()
+    const description = widgetStore.getDescription()
+
+    const chartContent = (
+      <DeniedClaimsExpandedChart
+        data={widgetStore.chartData}
+        countData={widgetStore.countData}
+        testId={`${testId}-chart`}
+        className=""
+      />
+    )
+
+    const childrenWrapper = children ? (
+      <div className="flex flex-wrap gap-2">{children}</div>
+    ) : undefined
+
+    const widgetContent = isPrinting ? (
+      <div
+        className="flex flex-col gap-4"
+        data-testid={`${testId}-print-layout`}
+      >
+        {chartContent}
+        {childrenWrapper}
+      </div>
+    ) : (
+      <div
+        className="flex flex-col gap-4"
+        data-testid={`${testId}-dashboard-layout`}
+      >
+        {chartContent}
+        {childrenWrapper}
+      </div>
+    )
+
+    return (
+      <DashboardWidgetCard
+        title={title}
+        tip={isPrinting ? undefined : description}
+        subtitle={
+          isPrinting ? description : widgetStore.getDateRangeForDisplay()
+        }
+        isLoading={widgetStore.isLoading}
+        error={widgetStore.error as Error | null}
+        testId={testId}
+        className="relative"
+        mode={isPrinting ? 'print' : 'dashboard'}
+      >
+        {widgetContent}
+      </DashboardWidgetCard>
+    )
+  }
+)

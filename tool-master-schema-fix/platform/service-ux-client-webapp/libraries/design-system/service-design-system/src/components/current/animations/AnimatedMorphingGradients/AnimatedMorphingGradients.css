@@ -1,0 +1,176 @@
+:root {
+  --test: rgb(100, 220, 255);
+  --amg-color-bg1: rgb(0, 0, 0); /* rgb(108, 0, 162); */
+  --amg-color-bg2: rgb(35, 44, 190); /* rgb(0, 17, 82); */
+  --amg-color0: 18, 113, 255;
+  --amg-color1: 146, 73, 255;
+  --amg-color2: 151, 71, 255;
+  --amg-color3: 34, 125, 230;
+  --amg-color4: 0, 0, 0;
+  --amg-color-interactive: 165, 207, 255;
+  --amg-circle-size: 80%;
+  --amg-blending: hard-light;
+  --amg-text-color: #ffffff;
+  --amg-text-shadow: 1px 1px rgba(0, 0, 0, 0.1);
+  --amg-text-opacity: 0.8;
+  --amg-text-size: 96px;
+  --amg-text-font-family: inherit;
+  /* g-variables, set the defaults */
+  --amg-color: var(--amg-color1); /* default color */
+  --amg-animation: amgMoveVertical 30s ease infinite;
+  --amg-transform-origin: center center;
+  --amg-width: var(--amg-circle-size);
+  --amg-height: var(--amg-circle-size);
+  --amg-gtop: calc(50% - var(--amg-width) / 2);
+  --amg-gleft: calc(50% - var(--amg-height) / 2);
+  --amg-opacity: 1;
+}
+
+.amg-children {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.amg-text {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+  font-family: var(--amg-text-font-family);
+  font-size: var(--amg-text-size);
+  color: var(--amg-text-color);
+  opacity: var(--amg-text-opacity);
+  text-shadow: var(--amg-text-shadow);
+}
+.amg-text .amg-children-content {
+  margin: auto;
+}
+@keyframes amgMoveInCircle {
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(180deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes amgMoveVertical {
+  0% {
+    transform: translateY(-50%);
+  }
+  50% {
+    transform: translateY(50%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes amgMoveHorizontal {
+  0% {
+    transform: translateX(-50%) translateY(-10%);
+  }
+  50% {
+    transform: translateX(50%) translateY(10%);
+  }
+  100% {
+    transform: translateX(-50%) translateY(-10%);
+  }
+}
+.amg {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+.amg-bg {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    40deg,
+    var(--amg-color-bg1),
+    var(--amg-color-bg2)
+  );
+  top: 0;
+  left: 0;
+}
+
+.amg-svg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.amg-container {
+  /* filter: url(#goo) blur(40px); */
+  width: 100%;
+  height: 100%;
+}
+.amg-g {
+  position: absolute;
+  background: radial-gradient(
+      circle at center,
+      rgba(var(--amg-color), 0.8) 0,
+      rgba(var(--amg-color), 0) 50%
+    )
+    no-repeat;
+  mix-blend-mode: var(--amg-blending);
+  width: var(--amg-width);
+  height: var(--amg-height);
+  top: var(--amg-gtop);
+  left: var(--amg-gleft);
+  transform-origin: var(--amg-transform-origin);
+  animation: var(--amg-animation);
+  opacity: var(--amg-opacity);
+}
+
+.amg-g1 {
+  --amg-animation: amgMoveInCircle 20s reverse infinite;
+  --amg-transform-origin: 20% 20%;
+}
+
+.amg-g2 {
+  --amg-gtop: calc(50% - var(--amg-width) / 2 + 10%);
+  --amg-gleft: calc(50% - var(--amg-height) / 2 - 25%);
+  --amg-animation: amgMoveInCircle 40s linear infinite;
+  --amg-transform-origin: 75% 75%;
+}
+
+.amg-g3 {
+  --amg-transform-origin: 40% 40%;
+  --amg-animation: amgMoveHorizontal 40s ease infinite;
+  --amg-opacity: 0.7;
+}
+
+.amg-g4 {
+  --amg-width: calc(var(--amg-circle-size) * 2);
+  --amg-height: calc(var(--amg-circle-size) * 2);
+  --amg-transform-origin: 10% 60%;
+  --amg-animation: amgMoveInCircle 20s ease infinite;
+}
+
+.amg-interactive {
+  --amg-width: 100%;
+  --amg-height: 100%;
+  --amg-gtop: -50%;
+  --amg-gleft: -50%;
+  --amg-opacity: 0.7;
+  --amg-animation: none;
+}
+
+/* Pause animations when the component has the paused class */
+.amg.amg-paused .amg-g {
+  animation-play-state: paused;
+}

@@ -1,0 +1,6 @@
+raw_plan,matched_plan,score,semantic,regex
+Smart Health PPO,Sunshine Health Medicare,0.17365024257602868,0.24807177510861242,0.0
+Blue Cross Federal,Blue Cross and Blue Shield Federal Employee Program,0.5812670102555282,0.8303814432221831,0.0
+Medicaid NHIC,Anthem New Hampshire,0.5342963883851957,0.7632805548359939,0.0
+AARP MCR Advantage HMO,Point32Health,0.19627394136143117,0.28039134480204453,0.0
+UnitedHealthcare Dual Complete,CareSource Georgia Dual Advantage (HMO Medicare-Medicaid Dual SNP),0.33240886468408304,0.4748698066915472,0.0

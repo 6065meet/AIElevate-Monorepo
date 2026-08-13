@@ -1,0 +1,30 @@
+[tool.poetry]
+name = "library-ai-claim-client"
+version = "0.1.0"
+description = "Ailevate Claim Service Client"
+authors = ["Ailevate <engineering@ailevate.com>"]
+readme = "README.md"
+
+packages = [
+  { include = "library_ai_claim_client" }
+]
+
+[tool.poetry.dependencies]
+python = ">=3.14,<4.0"
+httpx = "^0.28.1"
+pydantic = "^2.12.0"
+pydantic-settings = "^2.11.0"
+library-ai-api-client = { path = "../library_ai_api_client", develop = true }
+library-ai-logging = { path = "../library_ai_logging", develop = true }
+library-ai-pydantic-model-generator = { path = "../library_ai_pydantic_model_generator", develop = true }
+black = "^26.1.0"
+ruff = "^0.15.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.5"
+pytest-asyncio = "^0.26.0"
+pytest-cov = "^5.0.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

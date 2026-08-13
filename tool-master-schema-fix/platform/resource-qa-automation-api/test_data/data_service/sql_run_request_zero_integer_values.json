@@ -1,0 +1,8 @@
+{
+  "connection_id": 123,
+  "sql": 123,
+  "params": 123,
+  "limit": 0,
+  "timeout_ms": 0,
+  "explain": 123
+}

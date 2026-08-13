@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/virgo/tenant_product_license.json",
+  "title": "TenantProductLicense",
+  "description": "Product license assigned to a tenant.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for the license"
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Reference to the tenant",
+      "x-foreign-key": {
+        "table": "tenant",
+        "column": "id",
+        "onDelete": "CASCADE"
+      }
+    },
+    "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Reference to the product",
+      "x-foreign-key": {
+        "table": "tenant_product",
+        "column": "id",
+        "onDelete": "CASCADE"
+      }
+    },
+    "license_volume": {
+      "type": "integer",
+      "description": "Number of licenses or seats",
+      "minimum": 0,
+      "default": 0
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "License start date"
+    },
+    "end_date": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "License end date (null for perpetual)",
+      "default": null
+    },
+    "status": {
+      "type": "string",
+      "enum": ["Pending", "Active", "Expired", "Cancelled"],
+      "description": "Current license status",
+      "default": "Pending",
+      "x-postgresql-enum-type": "license_status"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this license was created"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this license was last updated"
+    }
+  },
+  "required": ["id", "tenant_id", "product_id", "license_volume", "start_date", "status", "created_at", "updated_at"],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "id": "d50e8400-e29b-41d4-a716-446655440000",
+      "tenant_id": "c50e8400-e29b-41d4-a716-446655440000",
+      "product_id": "b50e8400-e29b-41d4-a716-446655440000",
+      "license_volume": 100,
+      "start_date": "2025-01-15",
+      "end_date": "2026-01-14",
+      "status": "Active",
+      "created_at": "2025-01-15T10:00:00Z",
+      "updated_at": "2025-01-15T10:00:00Z"
+    }
+  ]
+}

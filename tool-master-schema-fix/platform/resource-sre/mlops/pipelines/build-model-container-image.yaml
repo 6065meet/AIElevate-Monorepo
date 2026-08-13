@@ -1,0 +1,126 @@
+trigger: none
+pr: none
+
+name: build-container-image-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_production
+    - global_azdo_dev
+  default: global_azdo_production
+
+- name: environment
+  displayName: Environment
+  values:
+    - prod
+    - dev
+  default: prod
+
+- name: location
+  displayName: Azure Region
+  values:
+    - eastus2
+  default: eastus2
+
+- name: resource_group
+  displayName: Resource Group
+  type: string
+  default: ml-prod-eastus2
+
+- name: acr_name
+  displayName: ACR Name
+  type: string
+  default: mlprodeastus2acr
+
+- name: image_name
+  displayName: Image Name (e.g. gemma4-vllm)
+  type: string
+  default: gemma4-vllm
+
+- name: image_tag
+  displayName: Image Tag (e.g. v1)
+  type: string
+
+- name: dockerfile_path
+  displayName: Path to folder containing Dockerfile
+  type: string
+  default: resource-sre/mlops/models/gemma-4-31b
+
+stages:
+  - stage: BuildContainerImage
+    displayName: Build ${{ parameters.image_name }}:${{ parameters.image_tag }} - ${{ parameters.environment }}-${{ parameters.location }}
+    pool:
+      vmImage: Ubuntu-22.04
+    jobs:
+    - job: BuildContainerImage
+      timeoutInMinutes: 60
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+
+      - task: AzureCLI@2
+        displayName: Validate image tag does not already exist
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            EXISTS=$(az acr repository show-tags \
+              --name ${{ parameters.acr_name }} \
+              --repository ${{ parameters.image_name }} \
+              --query "contains(@, '${{ parameters.image_tag }}')" \
+              -o tsv 2>/dev/null || echo "false")
+
+            if [ "$EXISTS" = "true" ]; then
+              echo "ERROR: Image tag ${{ parameters.image_tag }} already exists in ACR."
+              echo "Choose a different tag to avoid overwriting an existing image."
+              exit 1
+            fi
+
+            echo "Tag ${{ parameters.image_tag }} is available. Proceeding with build."
+
+      - task: AzureCLI@2
+        displayName: Build and push container image to ACR
+        timeoutInMinutes: 45
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            az acr build \
+              --registry ${{ parameters.acr_name }} \
+              --resource-group ${{ parameters.resource_group }} \
+              --image ${{ parameters.image_name }}:${{ parameters.image_tag }} \
+              --file ${{ parameters.dockerfile_path }}/Dockerfile \
+              ${{ parameters.dockerfile_path }}
+
+      - task: AzureCLI@2
+        displayName: Verify image pushed successfully
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            EXISTS=$(az acr repository show-tags \
+              --name ${{ parameters.acr_name }} \
+              --repository ${{ parameters.image_name }} \
+              --query "contains(@, '${{ parameters.image_tag }}')" \
+              -o tsv)
+
+            if [ "$EXISTS" = "true" ]; then
+              echo "================================================="
+              echo "Build successful."
+              echo "Image: ${{ parameters.acr_name }}.azurecr.io/${{ parameters.image_name }}:${{ parameters.image_tag }}"
+              echo "-------------------------------------------------"
+              echo "Next steps:"
+              echo "1. Update deployment.yml - change image tag to ${{ parameters.image_tag }}"
+              echo "2. Commit the change"
+              echo "3. Run start pipeline"
+              echo "================================================="
+            else
+              echo "ERROR: Image tag ${{ parameters.image_tag }} not found in ACR after build."
+              exit 1
+            fi

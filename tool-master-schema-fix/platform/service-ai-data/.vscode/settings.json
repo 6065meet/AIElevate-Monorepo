@@ -1,0 +1,6 @@
+{
+  "chat.tools.terminal.autoApprove": {
+    "\"/home/alexis/workspace/ailevate/platform-2/service-ai-data/.venv/bin/python\"": true,
+    "poetry": true
+  }
+}

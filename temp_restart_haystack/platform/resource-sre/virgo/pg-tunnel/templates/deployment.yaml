@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: socat
+          image: alpine/socat
+          args:
+            - tcp-listen:{{ .Values.local.port }},fork,reuseaddr
+            - tcp:{{ .Values.postgres.host }}:{{ .Values.postgres.port }}
+          ports:
+            - containerPort: {{ .Values.local.port }}

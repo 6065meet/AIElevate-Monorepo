@@ -1,0 +1,440 @@
+:root {
+  /* Share the design system's body font stack so plain-text grid cells and
+     Text-component-rendered cells (e.g. payer name/icon renderers) can't drift apart. */
+  --ag-cell-font-family: var(--font-family-body);
+  --ag-header-font-family: var(--font-family-body);
+  --ag-font-family: var(--font-family-body);
+}
+/* Selected + hovered data rows: the same color-mix nudge as selected
+   GridList items and checked columns-panel rows. Data rows use a stronger
+   12% shift toward base/text — the 8% used on the small picker rows is
+   imperceptible across a full-width grid row. AG paints both the selected
+   tint and the hover tint on the row's ::before overlay (hover excludes
+   selected rows), so the nudge must land on that same overlay — painting
+   the row's own background sits invisibly beneath it. !important beats the
+   runtime-injected theme rules, which load after this sheet. */
+.ag-row-selected.ag-row-hover::before {
+  /* AG's selected+hover rule paints the selected color as an opaque
+     background-image gradient over the hover background-color, so the
+     nudge must be expressed as that gradient. */
+  background-image: linear-gradient(
+    color-mix(
+      in srgb,
+      var(--tokens-nav-active-bg, #fbeeea) 88%,
+      var(--tokens-base-text, #18191b) 12%
+    ),
+    color-mix(
+      in srgb,
+      var(--tokens-nav-active-bg, #fbeeea) 88%,
+      var(--tokens-base-text, #18191b) 12%
+    )
+  ) !important;
+}
+
+.ag-cell .auth-tag-group {
+  overflow: hidden;
+}
+.ag-cell .auth-tag-group [role="grid"] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  text-overflow: ellipsis;
+}
+.ag-cell-focus:not(.ag-cell-range-selected):focus-within:not(:focus-visible) {
+  border: none;
+  outline: none;
+}
+
+/* Keyboard cell/header focus uses the design system's ring color and
+   weight instead of AG's default material-blue 1px border. The outline is
+   drawn inside the cell (negative offset) so gridlines and the row clip
+   can't eat it; AG's own focus border is neutralized so the two don't
+   stack. */
+.ag-cell-focus:not(.ag-cell-range-selected):focus-visible,
+.ag-header-cell:focus-visible,
+.ag-header-cell.ag-header-cell-focus:focus-within {
+  border-color: transparent;
+  outline: 2px solid hsl(var(--ring, 0 0% 9%));
+  outline-offset: -2px;
+}
+.fancy-data-table .ag-cell {
+  font-weight: 500;
+}
+.fancy-data-table .ag-header-cell-text {
+  font-weight: 700;
+}
+.ag-cell:has(.ag-grid-cell-contents--middle),
+.ag-grid-cell-contents--middle {
+  display: flex;
+  align-items: center;
+}
+
+.ag-cell:has(.ag-grid-cell-contents--bottom),
+.ag-grid-cell-contents--bottom {
+  display: flex;
+  align-items: flex-end;
+}
+
+.ag-cell:has(.ag-grid-cell-contents--center),
+.ag-grid-cell-contents--center {
+  display: flex;
+  justify-content: center;
+}
+
+/* When the cell itself becomes a flex container (alignment overrides above),
+   the text-selection wrapper ag-grid inserts (.ag-cell-wrapper) turns into a
+   shrink-to-fit flex item. Keep it filling the cell so width-measuring content
+   (e.g. DenialCodes maxVisible="auto") can observe the column growing back. */
+.ag-cell:has(.ag-grid-cell-contents--middle) > .ag-cell-wrapper,
+.ag-cell:has(.ag-grid-cell-contents--bottom) > .ag-cell-wrapper,
+.ag-cell:has(.ag-grid-cell-contents--center) > .ag-cell-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ag-cell:has(.ag-grid-cell-contents--right),
+.ag-grid-cell-contents--right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Vertical gap between column rows in the tool panel/menu, mirroring the
+   gap-2 (0.5rem) BasicPicker uses between its list items. The row wrapper has
+   a fixed height, so this vertical padding insets the (height:100%) row and
+   the checked highlight below, producing the gap. */
+.ag-column-select-virtual-list-item {
+  padding-block: 0.25rem;
+}
+
+/* Row inset + hit target. ag-grid binds the show/hide toggle only to the column
+   label and the checkbox (see ag-grid-enterprise onLabelClicked) — not the whole
+   row. So any padding we put on the column itself becomes dead space: clicks in
+   it do nothing. Instead, the column carries only the left inset for the checkbox
+   and the *label* carries the px-2 py-1.5 spacing. Because the label is the click
+   target, that padding doubles as hit area — it fills the pill vertically and out
+   to the right edge, so the whole peach area toggles. The label keeps
+   overflow:hidden, which clips only its text (ellipsis intact), not its padded
+   box. (The remaining dead strip is the narrow gutter left of the checkbox, which
+   no one aims for.) */
+.ag-column-select-virtual-list-item .ag-column-select-column {
+  /* Figma item spec: left inset + 0.5rem gap between bar/checkbox/handle/label
+     (ag-grid's default gap is 12px). Vertical padding lives on the label instead
+     (hit area), so only the left inset is set here. */
+  padding: 0 0 0 var(--spacing-standard-8, 0.5rem) !important;
+  gap: var(--spacing-standard-8, 0.5rem);
+}
+.ag-column-select-column-label {
+  /* Right inset matches the Figma item padding; block padding stretches the hit
+     area over the full pill height. No left pad — the gap already separates it
+     from the drag handle. */
+  padding: 0.5rem var(--spacing-standard-8, 0.5rem) 0.5rem 0;
+}
+
+/* Checked column highlight in the columns tool panel/menu.
+   Matches a selected BasicPicker item (data-[selected]:bg-[#FDE7D3]
+   data-[selected]:text-[#252525]) using the same design tokens. */
+.ag-column-select-column:has(.ag-checkbox-input-wrapper.ag-checked) {
+  background-color: var(--tokens-nav-active-bg, #fbeeea);
+  border-radius: var(--border-radius-base-6, 0.375rem);
+}
+.ag-column-select-column:has(.ag-checkbox-input-wrapper.ag-checked)
+  .ag-column-select-column-label {
+  color: var(--tokens-base-text, #252525);
+}
+
+/* Checked + hovered: the same color-mix nudge as selected GridList items —
+   the active color shifted ~8% toward base/text, so a checked row
+   acknowledges the cursor without switching to the neutral hover tier. */
+.ag-column-select-column:has(.ag-checkbox-input-wrapper.ag-checked):hover {
+  background-color: color-mix(
+    in srgb,
+    var(--tokens-nav-active-bg, #fbeeea) 92%,
+    var(--tokens-base-text, #18191b) 8%
+  );
+}
+
+/* Hover state for UNCHECKED rows only, matching a BasicPicker option's
+   hover treatment. Uses the mode-aware nav-hover/base-text tokens so it
+   tracks light/dark mode. */
+.ag-column-select-column:not(
+    :has(.ag-checkbox-input-wrapper.ag-checked)
+  ):hover {
+  background-color: var(--tokens-nav-hover-bg, #f3f2f2);
+  border-radius: var(--border-radius-base-6, 0.375rem);
+}
+.ag-column-select-column:not(:has(.ag-checkbox-input-wrapper.ag-checked)):hover
+  .ag-column-select-column-label {
+  color: var(--tokens-base-text, #18191b);
+}
+
+/* Pinned column: a short solid bar sitting *inside* the row's content area, per
+   Figma — 0.25rem wide, inset from the pill's left edge (the column's left
+   padding) and from top/bottom (margin-block), with the pill keeping its rounded
+   corners. It's a ::before, which on the flex column becomes the first flex item,
+   so the column's 0.5rem gap separates it from the checkbox and it naturally
+   nudges the checkbox/handle/label right of where unpinned rows sit — no manual
+   gutter needed. */
+.pinned-column-toolpanel::before {
+  content: "";
+  flex: none;
+  align-self: stretch;
+  width: 0.25rem;
+  margin-block: 0.25rem;
+  background-color: var(--tokens-button-primary-primary-bg, #eb5d29);
+}
+
+/* Columns tool panel search box — match the design-system TextField, using the
+   same tokens it does: base bg/text/border, form placeholder, and the rounded-md
+   radius. Focus mirrors TextField's ring in the base-text color.
+   Note: the offset is 0 (not TextField's 2px) on purpose — the tool panel clips
+   with overflow:hidden, and an offset ring extends past the input far enough to
+   be cut off at the panel's top edge. A flush 2px ring reads the same and stays
+   within the panel. */
+.ag-column-select-header-filter-wrapper .ag-text-field-input {
+  background-color: var(--tokens-base-bg, #fff);
+  color: var(--tokens-base-text, #252525);
+  border: 1px solid var(--tokens-base-border, #cacaca);
+  border-radius: var(--border-radius-base-6, 0.375rem);
+}
+.ag-column-select-header-filter-wrapper .ag-text-field-input::placeholder {
+  color: var(--tokens-form-text-placeholder, #9ca3af);
+}
+.ag-column-select-header-filter-wrapper .ag-text-field-input:focus {
+  border-color: var(--tokens-base-border, #cacaca);
+  outline: 2px solid var(--tokens-base-text, #18191b);
+  outline-offset: 0;
+  box-shadow: none;
+}
+
+/* AG sizes an icon's ::before box off --ag-icon-size and scales mask-based
+   icons to fit (mask-size: contain), but leaves background-size at `auto` for
+   the image-based ones — the sort chevrons we register through iconOverrides
+   with mask:false. Those SVGs then paint at their intrinsic size and get
+   cropped by any box that isn't exactly that big (e.g. the 16px header icons
+   below). `contain` makes the artwork track the box like the masks do. */
+.ag-icon::before {
+  background-size: contain;
+  background-position: center;
+}
+
+/* Header icons (kebab menu, sort chevrons, filter indicator) run one step
+   below the grid's 20px icon default — AG sizes every .ag-icon and its
+   ::before mask/background off --ag-icon-size, so re-declaring the variable on
+   the icon wrappers rescales the artwork (both are `contain`) along with the
+   box. Scoped to those wrappers rather than .ag-header-row on purpose: the
+   select-all checkbox is also sized off --ag-icon-size and has to keep
+   matching the 20px checkboxes in the rows below it. */
+.ag-header-cell .ag-header-icon,
+.ag-header-cell .ag-sort-indicator-icon,
+.ag-header-group-cell .ag-header-icon {
+  --ag-icon-size: 1rem;
+}
+
+/* Gutter between the column label and the kebab. AG's default is a full
+   --ag-spacing (8px), which reads as a gap in the header now that the kebab is
+   hidden until hover; half that still separates the two without leaving the
+   label looking short-changed. Specificity (two classes) beats AG's
+   `:where(.ag-ltr) :where(.ag-header-cell:not(.ag-right-aligned-header))`
+   wrapper, which contributes nothing, so no !important is needed even though
+   the theme's rules are injected after this sheet. The logical property covers
+   the RTL rule (margin-right) as well. */
+.ag-header-cell .ag-header-menu-icon {
+  margin-inline-start: 0.25rem;
+}
+
+/* Resize handle visibility on hover */
+.ag-header-cell-resize {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.ag-header-row:hover .ag-header-cell-resize {
+  opacity: 1;
+}
+
+/* Sort icon on a sortable-but-unsorted column (defaultColDef.unSortIcon
+   renders it instead of omitting it) is invisible (via opacity: 0) at rest and reads at
+   full opacity on hover/focus, matching the kebab menu button's reveal
+   behavior. The asc/desc icon on the actively sorted column is unaffected
+   here and stays fully opaque (AG Grid only renders it while sorted). */
+.ag-sort-none-icon {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.ag-header-cell.ag-header-active .ag-sort-none-icon {
+  opacity: 1;
+}
+
+/* Cell text rendering modes - see cellTextMode utility function */
+
+/* WRAP mode: Text wraps to multiple lines with auto-height
+ * Applied when cellTextMode('wrap') is used
+ * AG Grid automatically adds .ag-cell-auto-height class when autoHeight: true
+ */
+.ag-cell.cell-text-wrap {
+  display: flex;
+  align-items: center;
+  line-height: 150%;
+  padding: 1rem;
+}
+
+/* ELLIPSIS mode: Single line with ellipsis overflow
+ * Applied when cellTextMode('ellipsis') is used
+ */
+.ag-cell.cell-text-ellipsis {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+
+  .ag-cell-wrapper {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Fixed-width (monospace) cells: used for system identifiers (encounter ID, claim ID, etc.) as
+ * well as other fixed-width-styled values like procedure/charge codes, + ellipsis overflow.
+ * Applied via ID_COLUMN_PROPS / FIXED_WIDTH_COLUMN_PROPS in agGridCellTextMode.ts.
+ */
+.ag-cell.cell-fixed-width-value {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-family: var(--font-family-code);
+
+  .ag-cell-wrapper {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* INTERACTIVE mode: Optimized for buttons, menus, and other interactive elements
+ * Applied when cellTextMode('interactive') is used
+ * Ensures no ag-cell-wrapper is added and content is properly visible
+ * Sets overflow: visible to prevent focus rings from being clipped
+ * Uses flexbox for perfect centering of interactive elements
+ */
+.ag-cell.cell-interactive {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: visible !important;
+}
+
+/* The cell-value span AG inserts keeps its own overflow:hidden (text
+   ellipsis default) and hugs the control exactly, clipping an offset
+   focus ring down to faint corner arcs — un-clip it in interactive
+   cells along with the cell itself. */
+.ag-cell.cell-interactive .ag-cell-value {
+  overflow: visible !important;
+}
+
+/* Ensure the row doesn't clip the focus ring from interactive cells */
+.ag-row:has(.ag-cell.cell-interactive) {
+  overflow: visible !important;
+}
+
+/* Selected row highlight for drawer context - matches hover state */
+.ag-row.selected-row-highlight {
+  background-color: var(--tokens-nav-hover-bg, #f0f0f0) !important;
+}
+
+.dark .ag-row.selected-row-highlight {
+  background-color: color-mix(
+    in srgb,
+    var(--tokens-nav-hover-bg, #f0f0f0) 40%,
+    transparent
+  ) !important;
+}
+
+/* Sticky "last clicked" row highlight (BaseDataGridStore.lastClickedRowClass):
+ * marks the row the user clicked to navigate to a detail page, so returning
+ * to the list visually restores where they left off. */
+.ag-row.data-grid-row--last-clicked {
+  background-color: var(--tokens-nav-hover-bg, #f0f0f0) !important;
+}
+
+.dark .ag-row.data-grid-row--last-clicked {
+  background-color: color-mix(
+    in srgb,
+    var(--tokens-nav-hover-bg, #f0f0f0) 40%,
+    transparent
+  ) !important;
+}
+
+/* Tooltip max width constraint */
+.ag-tooltip {
+  max-width: 25rem;
+  white-space: normal;
+}
+
+/* ag-Grid: extend rows till right edge if columns don't occupy full width, see https://stackoverflow.com/questions/65606737/ag-grid-extend-rows-till-right-edge-if-columns-dont-occupy-full-width */
+.ag-center-cols-container {
+  min-width: 100%;
+}
+
+.ag-header-cell.actions-column-header .ag-cell-label-container {
+  justify-content: center;
+}
+/* Actions column header: Visually hide the header text while keeping it accessible */
+.ag-header-cell.actions-column-header .ag-header-cell-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+.ag-header-cell.actions-column-header .ag-header-icon {
+  margin: 0;
+}
+
+/* Actions column header: Replace kebab menu icon with hamburger menu icon */
+.ag-header-cell.actions-column-header .ag-icon-menu-alt::before {
+  mask-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
+/* Actions column header: unlike other columns, this header has no visible
+   label text (hidden above) so the menu button is its only content. Exempt
+   it from the hide-until-hover/focus treatment other headers use, since
+   hiding it here would leave the header looking empty at rest. */
+.ag-header-cell.actions-column-header .ag-header-cell-menu-button {
+  opacity: 1;
+}
+
+/* Column menu padding - equivalent to Tailwind's p-1 */
+.ag-menu {
+  padding: 0.25rem;
+}
+
+/* Remove default top/bottom padding from menu list */
+.ag-menu-list {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Menu option styling to match design system */
+/* Apply background to the parts (table cells) with border-radius on first/last */
+.ag-menu-option-active .ag-menu-option-part,
+.ag-menu-option:hover .ag-menu-option-part {
+  background-color: var(--tokens-nav-hover-bg, #f5f5f5) !important;
+}
+
+.ag-menu-option-active .ag-menu-option-part:first-child,
+.ag-menu-option:hover .ag-menu-option-part:first-child {
+  border-top-left-radius: 0.375rem;
+  border-bottom-left-radius: 0.375rem;
+}
+
+.ag-menu-option-active .ag-menu-option-part:last-child,
+.ag-menu-option:hover .ag-menu-option-part:last-child {
+  border-top-right-radius: 0.375rem;
+  border-bottom-right-radius: 0.375rem;
+}
+
+/* Menu option text line-height and font-weight */
+.ag-menu-option-text {
+  font-weight: 400;
+  line-height: 150%;
+}

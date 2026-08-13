@@ -1,0 +1,25 @@
+# Dify ConfigMap object. Originates from deploying Dify
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-config
+  namespace: <-namespace-> # Deploy in dify and ai namespeces
+data:
+  HTTP_REQUEST_NODE_MAX_TEXT_SIZE: "104857600"
+  CODE_MAX_STRING_LENGTH: "3000000"
+  CODE_MAX_NUMBER_ARRAY_LENGTH: "10000"
+  CODE_MAX_STRING_ARRAY_LENGTH: "10000"
+  APP_MAX_EXECUTION_TIME: "14400"
+  WORKFLOW_MAX_EXECUTION_TIME: "14400"
+  LOOP_NODE_MAX_COUNT: "1000"
+  CODE_MAX_OBJECT_ARRAY_LENGTH: "10000"
+  CODE_MAX_DEPTH: "15"
+  pg-username: postgres
+  pg-host: dify-postgres
+  pg-port: "5432"
+  pg-database: dify
+  redis-username: ""
+  redis-host: dify-redis
+  redis-port: "6379"
+  weaviate-host: dify-weaviate
+  weaviate-port: "8080"

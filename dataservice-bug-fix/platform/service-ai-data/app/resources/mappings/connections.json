@@ -1,0 +1,123 @@
+{
+  "mappings": {
+    "properties": {
+      "id": {
+        "type": "keyword",
+        "meta": {
+          "default": "connection_id"
+        }
+      },
+      "name": {
+        "type": "keyword",
+        "meta": {
+          "default": "connection_name"
+        }
+      },
+      "type": {
+        "type": "keyword",
+        "meta": {
+          "default": "sql"
+        }
+      },
+      "frequency": {
+        "type": "keyword",
+        "meta": {
+          "default": "daily"
+        }
+      },
+      "time": {
+        "type": "keyword",
+        "meta": {
+          "default": "00:00:00"
+        }
+      },
+      "config": {
+        "properties": {
+          "host": {
+            "type": "keyword",
+            "meta": {
+              "default": ""
+            }
+          },
+          "port": {
+            "type": "long"
+          },
+          "user": {
+            "type": "keyword",
+            "meta": {
+              "default": ""
+            }
+          },
+          "password": {
+            "type": "keyword",
+            "meta": {
+              "default": ""
+            }
+          },
+          "database": {
+            "type": "keyword",
+            "meta": {
+              "default": ""
+            }
+          },
+          "type": {
+            "type": "keyword",
+            "meta": {
+              "default": "sql"
+            }
+          }
+        }
+      },
+      "created_at": {
+        "type": "date",
+        "format": "strict_date_optional_time",
+        "meta": {
+          "default": "1970-01-01T00:00:00+00:00"
+        }
+      },
+      "updated_at": {
+        "type": "date",
+        "format": "strict_date_optional_time",
+        "meta": {
+          "default": "1970-01-01T00:00:00+00:00"
+        }
+      },
+      "last_processed_at": {
+        "type": "date",
+        "format": "strict_date_optional_time",
+        "meta": {
+          "default": "1970-01-01T00:00:00+00:00"
+        }
+      },
+      "error": {
+        "type": "keyword",
+        "meta": {
+          "default": ""
+        }
+      }
+    },
+    "_source": {
+      "enabled": true
+    },
+    "dynamic": "strict",
+    "_meta": {
+      "defaults": {
+        "id": "connection_id",
+        "name": "connection_name",
+        "type": "sql",
+        "frequency": "daily",
+        "time": "00:00:00",
+        "config.host": "",
+        "config.port": 0,
+        "config.user": "",
+        "config.password": "",
+        "config.database": "",
+        "config.type": "sql",
+        "created_at": "1970-01-01T00:00:00+00:00",
+        "updated_at": "1970-01-01T00:00:00+00:00",
+        "last_processed_at": "1970-01-01T00:00:00+00:00",
+        "error": ""
+      }
+    }
+  }
+}

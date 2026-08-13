@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/truepay/truepay_payer.json",
+  "title": "Payer",
+  "description": "Payer entity for contract management.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Internal identifier for this record."
+    },
+    "payer_id": {
+      "type": "string",
+      "description": "Unique identifier for the payer."
+    },
+    "payer_name": {
+      "type": "string",
+      "description": "Display name of the payer."
+    }
+  },
+  "required": [
+    "payer_id",
+    "payer_name"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,70 @@
+{
+    "settings": {
+        "index": {
+            "number_of_shards": 1,
+            "number_of_replicas": 1,
+            "routing": {
+                "allocation": {
+                    "include": {
+                        "_tier_preference": "data_content"
+                    }
+                }
+            }
+        }
+    },
+    "mappings": {
+        "properties": {
+            "report_id": {
+                "type": "keyword"
+            },
+            "report_name": {
+                "type": "text",
+                "fields": {
+                    "keyword": {
+                        "type": "keyword",
+                        "ignore_above": 256
+                    }
+                }
+            },
+            "url": {
+                "type": "text",
+                "fields": {
+                    "keyword": {
+                        "type": "keyword",
+                        "ignore_above": 256
+                    }
+                }
+            },
+            "recipients": {
+                "type": "keyword"
+            },
+            "frequency": {
+                "type": "keyword"
+            },
+            "day_of_week": {
+                "type": "keyword"
+            },
+            "time": {
+                "type": "keyword"
+            },
+            "time_zone": {
+                "type": "keyword"
+            },
+            "secret_token": {
+                "type": "keyword"
+            },
+            "retention_days": {
+                "type": "integer"
+            },
+            "created_at": {
+                "type": "date"
+            },
+            "updated_at": {
+                "type": "date"
+            },
+            "report_url": {
+                "type": "keyword"
+            }
+        }
+    }
+}

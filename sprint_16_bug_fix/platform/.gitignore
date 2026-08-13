@@ -1,0 +1,36 @@
+# Ignore node_modules, build artifacts, and environment files
+node_modules/
+build/
+dist/
+.env
+*.env
+*.log
+tmp/ca.pem
+env/
+.coverage
+.idea/
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info
+
+#Ignore vscode files
+.vscode/launch.json
+.vscode/settings.json
+
+# Ignore Terraform
+**/.terraform/*
+*.tfstate*
+*.plan
+.terraform.lock.hcl
+
+# Ignore generic junk
+.DS_Store
+**/bootstrap.lock
+
+# Ignore auto-generated files but keep __init__.py
+/library-python-common/library_ai_pydantic_model_generator/generated_models/*.py
+

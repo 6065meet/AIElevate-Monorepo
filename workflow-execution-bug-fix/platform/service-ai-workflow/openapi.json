@@ -1,0 +1,2464 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Workflow Service",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/workflow-config": {
+      "post": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Import Workflow",
+        "description": "Create a new workflow.",
+        "operationId": "import_workflow_api_v1_workflow_config_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Get All Workflows",
+        "description": "Get all workflows.",
+        "operationId": "get_all_workflows_api_v1_workflow_config_get",
+        "parameters": [
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "exclusiveMinimum": 0,
+              "default": 10,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workflow-config/{document_id}/status/{is_active}": {
+      "put": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Toggle Workflow Status",
+        "description": "Toggle the active status of a workflow.",
+        "operationId": "toggle_workflow_status_api_v1_workflow_config__document_id__status__is_active__put",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "boolean",
+              "description": "Set to true to activate, false to deactivate",
+              "title": "Is Active"
+            },
+            "description": "Set to true to activate, false to deactivate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workflow-config/{doc_id}": {
+      "get": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Get Workflow",
+        "description": "Get a workflow by ID.",
+        "operationId": "get_workflow_api_v1_workflow_config__doc_id__get",
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workflow-config/{doc_id}/run/{workflow_run_id}": {
+      "get": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Is Workflow Running",
+        "description": "Check if a workflow is currently running.",
+        "operationId": "is_workflow_running_api_v1_workflow_config__doc_id__run__workflow_run_id__get",
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          },
+          {
+            "name": "workflow_run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workflow Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowRunningResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/{setting_id}": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Get Setting",
+        "description": "Fetch setting.",
+        "operationId": "get_setting_api_v1_settings__setting_id__get",
+        "parameters": [
+          {
+            "name": "setting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Setting Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Get All Settings",
+        "description": "Fetch all settings.",
+        "operationId": "get_all_settings_api_v1_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Update Settings",
+        "description": "Update settings.",
+        "operationId": "update_settings_api_v1_settings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/SettingCreateUpdate"
+                },
+                "type": "array",
+                "title": "Settings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkUpdateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit-log": {
+      "get": {
+        "tags": [
+          "Audit logs"
+        ],
+        "summary": "Get Audit Logs",
+        "description": "Fetch all audit logs.",
+        "operationId": "get_audit_logs_api_v1_audit_log_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activities/claims/{claim_id}": {
+      "get": {
+        "tags": [
+          "Activities"
+        ],
+        "summary": "Get Activity Details By Claim Id",
+        "description": "Return all trace details for a specific claim ID.",
+        "operationId": "get_activity_details_by_claim_id_api_v1_activities_claims__claim_id__get",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClaimLogEvent"
+                  },
+                  "title": "Response Get Activity Details By Claim Id Api V1 Activities Claims  Claim Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activities/claims": {
+      "post": {
+        "tags": [
+          "Activities"
+        ],
+        "summary": "Create Activity By Claim Id",
+        "description": "Insert an activity claim log for a specific claim ID.",
+        "operationId": "create_activity_by_claim_id_api_v1_activities_claims_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateActivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Create Activity By Claim Id Api V1 Activities Claims Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/claims": {
+      "put": {
+        "tags": [
+          "Claims"
+        ],
+        "summary": "Upsert Claim",
+        "description": "Upsert a healthcare claim.",
+        "operationId": "upsert_claim_api_v1_claims_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Claim"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Upsert Claim Api V1 Claims Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/claims/{claim_id}/notes": {
+      "post": {
+        "tags": [
+          "Claims"
+        ],
+        "summary": "Create Claim Note",
+        "description": "Create a note associated with a claim for AI-generated recommendations.\n\nArgs:\n    claim_id: The identifier of the claim.\n\n    note_request: The request body containing note details.",
+        "operationId": "create_claim_note_api_v1_claims__claim_id__notes_post",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The identifier of the claim",
+              "title": "Claim Id"
+            },
+            "description": "The identifier of the claim"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateNoteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "Health check endpoint to verify the API is running.",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Adjustment": {
+        "properties": {
+          "nature": {
+            "type": "string",
+            "title": "Nature"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "carc_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carc Code"
+          },
+          "rarc_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rarc Code"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nature",
+          "type",
+          "created_at",
+          "amount"
+        ],
+        "title": "Adjustment",
+        "description": "Adjudication adjustment entry (e.g., CARC/RARC) applied to claim/service."
+      },
+      "Analysis": {
+        "properties": {
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Analysis",
+        "description": "Narrative analysis containing instructions and rationale for recommendations."
+      },
+      "AuditLogEntry": {
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "title": "Claim Id"
+          },
+          "action_taken": {
+            "type": "string",
+            "title": "Action Taken"
+          },
+          "confidence_score": {
+            "type": "number",
+            "title": "Confidence Score"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim_id",
+          "action_taken",
+          "confidence_score",
+          "timestamp"
+        ],
+        "title": "AuditLogEntry",
+        "description": "Data model for an audit log entry."
+      },
+      "AuditLogResponse": {
+        "properties": {
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/AuditLogEntry"
+            },
+            "type": "array",
+            "title": "Logs"
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Updated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "logs",
+          "last_updated"
+        ],
+        "title": "AuditLogResponse",
+        "description": "Data model for the Audit Logs API response."
+      },
+      "BulkUpdateResponse": {
+        "properties": {
+          "updated": {
+            "items": {
+              "$ref": "#/components/schemas/SettingResponse"
+            },
+            "type": "array",
+            "title": "Updated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "updated"
+        ],
+        "title": "BulkUpdateResponse",
+        "description": "Response model for bulk updates."
+      },
+      "Citation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Citation",
+        "description": "Reference to supporting guidance or source material."
+      },
+      "CitationModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "CitationModel",
+        "description": "Reference metadata for guidelines, policies, or source documents."
+      },
+      "Claim": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "encounter": {
+            "$ref": "#/components/schemas/Encounter"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/Patient"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimRecommendation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "services": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Service"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Services"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "created_at_dt": {
+            "anyOf": [
+              {
+
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At Dt"
+          },
+          "updated_at_dt": {
+            "anyOf": [
+              {
+
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At Dt"
+          },
+          "write_off_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Write Off Ratio"
+          },
+          "accounts_receivable": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accounts Receivable"
+          },
+          "revenue_recollection_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Recollection Rate"
+          },
+          "potential_revenue_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potential Revenue Rate"
+          },
+          "service_totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "encounter",
+          "organization_id",
+          "summary",
+          "patient",
+          "provider",
+          "payer",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Claim",
+        "description": "Normalized claim payload with patient, provider, services, payment, and recommendations."
+      },
+      "ClaimAnalysis": {
+        "properties": {
+          "instructions": {
+            "type": "string",
+            "title": "Instructions"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "instructions",
+          "rationale"
+        ],
+        "title": "ClaimAnalysis",
+        "description": "Claim-level analysis providing instructions and rationale to resolve reimbursement issues."
+      },
+      "ClaimLogEvent": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "workflow_id": {
+            "type": "string",
+            "title": "Workflow Id"
+          },
+          "claim_id": {
+            "type": "string",
+            "title": "Claim Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "input_output": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "triggered_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Triggered From"
+          },
+          "index": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index"
+          },
+          "node_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "process_data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProcessData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "elapsed_time": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Time"
+          },
+          "execution_metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_by_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Role"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "workflow_id",
+          "claim_id",
+          "status",
+          "started_at",
+          "title"
+        ],
+        "title": "ClaimLogEvent"
+      },
+      "ClaimRecommendation": {
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "confidence_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence Score"
+          },
+          "x12_837": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X12 837"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimAnalysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "created_at"
+        ],
+        "title": "ClaimRecommendation",
+        "description": "Claim-level recommendation summarizing proposed fixes and expected outcomes."
+      },
+      "CreateActivityRequest": {
+        "properties": {
+          "claimId": {
+            "type": "string",
+            "title": "Claimid",
+            "description": "The claim ID"
+          },
+          "workflowId": {
+            "type": "string",
+            "title": "Workflowid",
+            "description": "The workflow ID"
+          },
+          "runId": {
+            "type": "string",
+            "title": "Runid",
+            "description": "The run ID"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claimId",
+          "workflowId",
+          "runId"
+        ],
+        "title": "CreateActivityRequest",
+        "description": "Request model for creating an activity log entry.",
+        "example": {
+          "claimId": "12345",
+          "runId": "run-001",
+          "workflowId": "wf-001"
+        }
+      },
+      "CreateNoteRequest": {
+        "properties": {
+          "noteContent": {
+            "$ref": "#/components/schemas/NoteContent",
+            "description": "Content of the note with all SQL fields"
+          },
+          "createdBy": {
+            "type": "string",
+            "title": "Createdby",
+            "description": "User ID or system that created the note"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp",
+            "description": "When the note was created"
+          }
+        },
+        "type": "object",
+        "required": [
+          "noteContent",
+          "createdBy",
+          "timestamp"
+        ],
+        "title": "CreateNoteRequest",
+        "description": "Request model for creating a claim note.",
+        "example": {
+          "createdBy": "ai-system-001",
+          "noteContent": {
+            "createTimestamp": "2025-08-11T16:08:40.333",
+            "createTimestampTz": 0,
+            "createdBy": "540",
+            "deleteInd": "N",
+            "description": "This is a note provided by Ailevate's AI",
+            "lockoutInd": "N",
+            "modifiedBy": "540",
+            "modifyTimestamp": "2025-08-11T16:08:40.333",
+            "modifyTimestampTz": 0,
+            "personId": "7986F921-2A26-42BA-A381-C8701930EC18",
+            "practiceId": "0001",
+            "subject": "AI Recommendation",
+            "text": "AI recommends approving this claim based on analysis"
+          },
+          "timestamp": "2023-10-15T14:30:00Z"
+        }
+      },
+      "CreateNoteResponse": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Whether the note was created successfully"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Status message"
+          },
+          "noteId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noteid",
+            "description": "ID of the created note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "message"
+        ],
+        "title": "CreateNoteResponse",
+        "description": "Response model for creating a claim note.",
+        "example": {
+          "message": "Note created successfully",
+          "noteId": "59FD776D-D7FA-4EEE-8557-1A075ADA7F53",
+          "success": true
+        }
+      },
+      "Diagnosis": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Citation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "Diagnosis",
+        "description": "Diagnosis coding details (e.g., ICD-10-CM) associated with a claim or service."
+      },
+      "Encounter": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "checkin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkin"
+          },
+          "checkout": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkout"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Encounter",
+        "description": "Encounter or visit details linked to a claim or service line."
+      },
+      "ExecutionMetadata": {
+        "properties": {
+          "retries": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retries"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "ExecutionMetadata",
+        "description": "Metadata related to the execution of the claim log event"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InputOutput": {
+        "properties": {
+          "inputs": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inputs"
+          },
+          "outputs": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "InputOutput",
+        "description": "Input and output data for a claim log event step."
+      },
+      "NoteContent": {
+        "properties": {
+          "practiceId": {
+            "type": "string",
+            "title": "Practiceid",
+            "description": "Practice/organization ID (4 characters)"
+          },
+          "createTimestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createtimestamp",
+            "description": "Creation timestamp"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject",
+            "description": "Subject of the note (max 40 characters)"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Content of the note"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description of the note (max 2000 characters)"
+          },
+          "personId": {
+            "type": "string",
+            "title": "Personid",
+            "description": "Person ID associated with the note"
+          },
+          "deleteInd": {
+            "type": "string",
+            "title": "Deleteind",
+            "description": "Delete indicator (1 character)"
+          },
+          "createdBy": {
+            "type": "string",
+            "title": "Createdby",
+            "description": "User who created the note (will be converted to int)"
+          },
+          "modifiedBy": {
+            "type": "string",
+            "title": "Modifiedby",
+            "description": "User who last modified the note (will be converted to int)"
+          },
+          "modifyTimestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Modifytimestamp",
+            "description": "Modification timestamp"
+          },
+          "lockoutUserId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lockoutuserid",
+            "description": "Lockout user ID (will be converted to int)"
+          },
+          "lockoutInd": {
+            "type": "string",
+            "title": "Lockoutind",
+            "description": "Lockout indicator (1 character)"
+          },
+          "createTimestampTz": {
+            "type": "integer",
+            "title": "Createtimestamptz",
+            "description": "Creation timestamp with timezone offset"
+          },
+          "modifyTimestampTz": {
+            "type": "integer",
+            "title": "Modifytimestamptz",
+            "description": "Modification timestamp with timezone offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "practiceId",
+          "createTimestamp",
+          "subject",
+          "text",
+          "description",
+          "personId",
+          "deleteInd",
+          "createdBy",
+          "modifiedBy",
+          "modifyTimestamp",
+          "lockoutInd",
+          "createTimestampTz",
+          "modifyTimestampTz"
+        ],
+        "title": "NoteContent",
+        "description": "Content model for the note containing all SQL insert fields.",
+        "example": {
+          "createTimestamp": "2025-08-11T16:08:40.333",
+          "createTimestampTz": 0,
+          "createdBy": "540",
+          "deleteInd": "N",
+          "description": "This is a note provided by Ailevate's AI",
+          "lockoutInd": "N",
+          "modifiedBy": "540",
+          "modifyTimestamp": "2025-08-11T16:08:40.333",
+          "modifyTimestampTz": 0,
+          "personId": "7986F921-2A26-42BA-A381-C8701930EC18",
+          "practiceId": "0001",
+          "subject": "AI Recommendation",
+          "text": "AI recommends approving this claim based on pattern analysis"
+        }
+      },
+      "Patient": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "firstname": {
+            "type": "string",
+            "title": "Firstname"
+          },
+          "middlename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Middlename"
+          },
+          "lastname": {
+            "type": "string",
+            "title": "Lastname"
+          },
+          "birthdate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birthdate"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sex"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "firstname",
+          "lastname"
+        ],
+        "title": "Patient",
+        "description": "Patient demographic information used on claims and service lines."
+      },
+      "Payer": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Payer",
+        "description": "Health plan or payer entity responsible for adjudication and payment of claims."
+      },
+      "PaymentBreakdown": {
+        "properties": {
+          "billed_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billed Amount"
+          },
+          "allowed_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Amount"
+          },
+          "paid_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Amount"
+          },
+          "denied_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denied Amount"
+          },
+          "potential_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potential Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PaymentBreakdown",
+        "description": "Breakdown of billed, allowed, paid, denied, and potential amounts for claim/service."
+      },
+      "Procedure": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "Procedure",
+        "description": "Procedure coding details (e.g., CPT/HCPCS) for a service line."
+      },
+      "ProcessData": {
+        "properties": {
+          "step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          },
+          "attempt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "ProcessData",
+        "description": "Data related to the process execution step"
+      },
+      "Provider": {
+        "properties": {
+          "firstname": {
+            "type": "string",
+            "title": "Firstname"
+          },
+          "middlename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Middlename"
+          },
+          "lastname": {
+            "type": "string",
+            "title": "Lastname"
+          },
+          "npi": {
+            "type": "string",
+            "title": "Npi"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "firstname",
+          "lastname",
+          "npi"
+        ],
+        "title": "Provider",
+        "description": "Rendering/billing provider information associated with a claim or service."
+      },
+      "Service": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "dates": {
+            "$ref": "#/components/schemas/ServiceDates"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentBreakdown"
+          },
+          "diagnosis": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnosis"
+            },
+            "type": "array",
+            "title": "Diagnosis"
+          },
+          "procedure": {
+            "$ref": "#/components/schemas/Procedure"
+          },
+          "adjustments": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Adjustment"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjustments"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceRecommendation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "dates",
+          "payment",
+          "diagnosis",
+          "procedure"
+        ],
+        "title": "Service",
+        "description": "Claim service line details including procedure, diagnosis, and adjudication info."
+      },
+      "ServiceDates": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "ServiceDates",
+        "description": "Service period window including start and end timestamps."
+      },
+      "ServiceRecommendation": {
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "confidence_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence Score"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentBreakdown"
+          },
+          "diagnosis": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Diagnosis"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diagnosis"
+          },
+          "procedure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Procedure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Analysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "citations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CitationModel"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "created_at",
+          "payment"
+        ],
+        "title": "ServiceRecommendation",
+        "description": "Recommendation scoped to a service line with suggested changes and rationale."
+      },
+      "SettingCreateUpdate": {
+        "properties": {
+          "api_connection": {
+            "type": "string",
+            "title": "Api Connection"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Billing System",
+              "Patient Billing System"
+            ],
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_connection",
+          "username",
+          "password",
+          "type",
+          "id"
+        ],
+        "title": "SettingCreateUpdate",
+        "description": "Create or update model for settings."
+      },
+      "SettingResponse": {
+        "properties": {
+          "api_connection": {
+            "type": "string",
+            "title": "Api Connection"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Billing System",
+              "Patient Billing System"
+            ],
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Updated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_connection",
+          "username",
+          "password",
+          "type",
+          "id",
+          "last_updated"
+        ],
+        "title": "SettingResponse",
+        "description": "Response model for settings."
+      },
+      "Sex": {
+        "type": "string",
+        "enum": [
+          "M",
+          "F",
+          "O"
+        ],
+        "title": "Sex",
+        "description": "Administrative sex: M (male), F (female), O (other/unknown)."
+      },
+      "Status": {
+        "type": "string",
+        "enum": [
+          "not_started",
+          "in_progress",
+          "complete",
+          "unsolvable"
+        ],
+        "title": "Status",
+        "description": "Internal processing status for the claim reconciliation workflow."
+      },
+      "SystemSettingsResponse": {
+        "properties": {
+          "billing_system": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SettingResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patient_medical_system": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SettingResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Updated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "last_updated"
+        ],
+        "title": "SystemSettingsResponse",
+        "description": "Response model for system settings."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WorkflowCreateRequest": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "title": "Mode",
+            "description": "Mode for the workflow (e.g., 'workflow')"
+          },
+          "yaml_content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yaml Content",
+            "description": "YAML content for the workflow definition"
+          },
+          "yaml_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yaml Url",
+            "description": "Optional URL to the workflow YAML"
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval",
+            "description": "ISO-like duration string (e.g., '5m', '1d'). Defaults to '1h'.",
+            "default": "1h"
+          },
+          "terminate_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminate After",
+            "description": "Optional termination ISO-like duration string (e.g., '5m', '1d'). Defaults to null."
+          },
+          "max_retries": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Retries",
+            "description": "Maximum number of retries. Defaults to 3.",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "WorkflowCreateRequest",
+        "description": "Request model for creating/importing a workflow."
+      },
+      "WorkflowListResponse": {
+        "properties": {
+          "workflows": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowResponse"
+            },
+            "type": "array",
+            "title": "Workflows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workflows"
+        ],
+        "title": "WorkflowListResponse",
+        "description": "Data model for the Workflows API response."
+      },
+      "WorkflowResponse": {
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id",
+            "description": "The Elastic document ID of the workflow."
+          },
+          "app_id": {
+            "type": "string",
+            "title": "App Id",
+            "description": "The unique identifier of the workflow."
+          },
+          "app_name": {
+            "type": "string",
+            "title": "App Name",
+            "description": "The name of the workflow."
+          },
+          "api_key": {
+            "type": "string",
+            "title": "Api Key",
+            "description": "The API key for the workflow."
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Whether the workflow is active or not."
+          },
+          "last_workflow_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Workflow Run Id",
+            "description": "The ID of the last workflow run."
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval",
+            "description": "ISO-like duration string (e.g., '5m', '1d'). Defaults to '1h'.",
+            "default": "1h"
+          },
+          "terminate_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminate After",
+            "description": "Optional termination ISO-like duration string (e.g., '5m', '1d'). Defaults to null.",
+            "default": "1h"
+          },
+          "last_run_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run Time",
+            "description": "ISO 8601 timestamp of the last execution. Defaults to null.",
+            "default": "1h"
+          },
+          "max_retries": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Retries",
+            "description": "Maximum number of retries. Defaults to 3.",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_id",
+          "app_id",
+          "app_name",
+          "api_key",
+          "active",
+          "last_workflow_run_id"
+        ],
+        "title": "WorkflowResponse",
+        "description": "Data model for the Workflows API response."
+      },
+      "WorkflowRunningResponse": {
+        "properties": {
+          "is_running": {
+            "type": "boolean",
+            "title": "Is Running",
+            "description": "Whether the workflow is currently running."
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_running"
+        ],
+        "title": "WorkflowRunningResponse",
+        "description": "Response model for checking if a workflow is running."
+      }
+    }
+  }
+}

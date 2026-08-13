@@ -1,0 +1,131 @@
+trigger: none
+pr: none
+
+name: ${{ parameters.customer }}-${{ parameters.environment }}-${{ parameters.update_scope }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+- name: update_scope
+  displayName: Update Scope
+  values:
+    - prometheus
+    - servicemonitor
+    - prometheus-operator
+    - all
+  default: prometheus
+
+variables:
+- group: grafana-cloud
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+
+stages:       
+  - stage: UpdatePrometheus
+    jobs:
+    - job: UpdatePrometheus
+      workspace:
+        clean: all
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - ${{ if or(eq(parameters.update_scope, 'servicemonitor'), eq(parameters.update_scope, 'all')) }}:
+        - task: replacetokens@6
+          displayName: Replace tokens in infra scrape-configs
+          inputs:
+            targetFiles: additional-scrape-configs.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/monitoring
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f servicemonitor.yaml
+          workingDirectory: resource-sre/monitoring
+          displayName: Update ServiceMonitor
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f additional-scrape-configs.yaml
+          workingDirectory: resource-sre/monitoring
+          displayName: Update infra scrape-configs
+          retryCountOnTaskFailure: 3
+
+      - ${{ if or(eq(parameters.update_scope, 'prometheus-operator'), eq(parameters.update_scope, 'all')) }}:
+        - pwsh: |
+            Write-Host "Updating prometheus-operator..."
+          displayName: Update prometheus-operator
+          retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace tokens in Prometheus
+        inputs:
+          targetFiles: prometheus.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/monitoring
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f prometheus.yaml
+          kubectl rollout restart statefulset -n monitoring prometheus-prometheus
+        workingDirectory: resource-sre/monitoring
+        displayName: Deploy Prometheus
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          $timeoutSeconds = 420
+          $timeoutMinutes = [math]::Round($timeoutSeconds / 60, 2)
+
+          Write-Host "Waiting for Prometheus StatefulSet rollout to complete (timeout: $timeoutSeconds seconds / $timeoutMinutes minutes)..."
+
+          kubectl rollout status statefulset/prometheus-prometheus `
+            -n monitoring `
+            --timeout=${timeoutSeconds}s
+
+          if ($LASTEXITCODE -ne 0) {
+              Write-Error "Prometheus rollout did not complete within $timeoutSeconds seconds."
+              kubectl get pods -n monitoring
+              exit 1
+          }
+
+          Write-Host "Prometheus successfully restarted and is running. ✅"
+        displayName: Wait for Prometheus rollout

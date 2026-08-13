@@ -1,0 +1,54 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - service-ai-data
+      - service-ai-workflow
+      - service-ai-executor
+      - service-ai-dify-manager
+      - service-ai-claim
+      - service-ai-claims-analytics
+      - library-python-common
+
+pr: none
+
+name: e2e-$(Date:yyMMdd)$(Rev:.r)
+
+variables:
+- group: ailevate-test-config
+- name: customer
+  value: ailevate
+- name: environment
+  value: test
+- name: platform
+  value: ailevate-test
+- name: location
+  value: eastus2
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-web-$(Build.BuildId)'
+
+stages:
+  - stage: PreliminaryTests
+    displayName: Preliminary tests
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ variables.platform }}
+    jobs:
+      - template: test-pod-status.yaml
+
+  - stage: RunClaimsWebTests
+    displayName: Run Claims Web Tests
+    pool:
+      name: global-aks
+      demands:
+        - AI_PLATFORM -equals global-ci
+    dependsOn: PreliminaryTests
+    jobs:
+    - template: ../resource-qa-automation-web/automated-claims-web-test.yaml
+      parameters:
+        environment: ${environment}
+        isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'

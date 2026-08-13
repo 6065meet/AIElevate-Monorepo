@@ -1,0 +1,29 @@
+[
+    {
+        "model_provider": "langgenius",
+        "app_name": "openai-api-compatible-ailevate",
+        "model_config": {
+            "config_from": "predefined-model",
+            "credentials": {
+                "display_name": "DIFY_LLM_DISPLAY_NAME",
+                "api_key": "DIFY_LLM_API_KEY",
+                "endpoint_url": "DIFY_LLM_ENDPOINT_URL",
+                "endpoint_model_name": "DIFY_LLM_ENDPOINT_MODEL_NAME",
+                "mode": "chat",
+                "context_size": "DIFY_LLM_CONTEXT_SIZE",
+                "max_tokens_to_sample": "DIFY_LLM_MAX_TOKENS",
+                "agent_though_support": "supported",
+                "function_calling_type": "tool_call",
+                "stream_function_calling": "not_supported",
+                "vision_support": "no_support",
+                "structured_output_support": "not_supported",
+                "stream_mode_auth": "not_use",
+                "stream_mode_delimiter": "\n\n"
+            },
+            "load_balancing": {
+                "enabled": false,
+                "configs": []
+            }
+        }
+    }
+]

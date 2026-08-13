@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/execution_steps/entities/execution_step_statuses.json",
+  "title": "ExecutionStepStatus",
+  "description": "Allowed terminal execution step statuses.",
+  "type": "string",
+  "enum": [
+    "success",
+    "failed",
+    "skipped"
+  ]
+}

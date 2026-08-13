@@ -1,0 +1,487 @@
+trigger: none
+pr: none
+
+name: ${{ parameters.customer }}-${{ parameters.environment }}-lab-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: dev
+
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+- name: dns_prefix
+  displayName: DNS Prefix
+  default: none
+
+variables:
+- group: ailevate-${{ parameters.environment }}-config
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}-lab-tmp
+- name: location
+  value: ${{ parameters.location }}
+- name: lab_dns_url
+  ${{ if eq(parameters.environment,'prod') }}:
+    value: 'lab-nextgen.${{ parameters.dns_prefix }}.ailevate.com'
+  ${{ else }}:
+    value: 'lab-nextgen.${{ parameters.environment }}-env.eng.ailevate.com'
+
+stages:       
+  - stage: CleanupExistingResources
+    displayName: Cleanup Existing Lab Resources
+    jobs:
+    - job: Cleanup
+      displayName: Remove Existing Lab Environment
+      workspace:
+        clean: all
+      pool:
+        name: global-aks
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzurePowerShell@5
+        displayName: Remove DNS Record for Lab
+        inputs:
+          azureSubscription: global_azdo_sre
+          ScriptPath: resource-sre/pipeline-scripts/Remove-DnsRecord.ps1
+          ScriptArguments: -platform "$(platform)"
+          azurePowerShellVersion: LatestVersion
+          pwsh: true
+        continueOnError: true # Don't fail cleanup if DNS record doesn't exist
+
+      - task: AzurePowerShell@5
+        displayName: Remove Existing Resource Group
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptPath: resource-sre/pipeline-scripts/lab-environment/Remove-ResourceGroup.ps1
+          ScriptArguments: -ResourceGroupName "$(platform)"
+          azurePowerShellVersion: LatestVersion
+        continueOnError: true # Don't fail the pipeline if cleanup has issues
+
+  - stage: DeployLabInfra
+    displayName: Deploy Lab Infrastructure
+    dependsOn: CleanupExistingResources
+    jobs:
+    - job: DeployLabInfra
+      workspace:
+        clean: all
+      pool:
+        name: global-aks
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzureKeyVault@2
+        displayName: Fetch SRE vault secrets
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: ailevate-whitelist-addresses
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch Subscription ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $sub = (Get-AzContext).Subscription.Id
+            Write-Host "##vso[task.setvariable variable=subscription_id;]$sub"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzureCLI@2
+        displayName: Generate unique salt for KeyVault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            $sub = $(az account show --query id -o tsv)
+            $rand = (-join (( 0x41..0x5A) | Get-Random -Count 3 | % {[char]$_})).ToLower()
+            $kvname = $("${{ parameters.customer }}-${{ parameters.environment }}-lab-$rand")
+            $body = @"
+            {
+              "name": '$kvname',
+              "type": 'Microsoft.KeyVault/vaults'
+            }
+            "@
+
+            $check=$(az rest --method post --headers "Content-Type=application/json" --url "https://management.azure.com/subscriptions/$sub/providers/Microsoft.KeyVault/checkNameAvailability?api-version=2019-09-01" --body $body | jq '.nameAvailable')
+            while(-not $check)
+            {
+              $check=$(az rest --method post --headers "Content-Type=application/json" --url "https://management.azure.com/subscriptions/$sub/providers/Microsoft.KeyVault/checkNameAvailability?api-version=2019-09-01" --body $body | jq '.nameAvailable')
+              $rand = (-join (( 0x41..0x5A) | Get-Random -Count 3  | % {[char]$_})).ToLower()
+              $kvname = $("${{ parameters.customer }}-${{ parameters.environment }}-lab-$rand")
+            }
+            write-host "##vso[task.setvariable variable=salt;]$rand"
+
+      - template: templates/terraform.yaml
+        parameters:
+          arm_connection: ${{ parameters.arm_connection }}
+          working_directory: resource-sre/infra/envs/lab-environment
+          terraform_state_key: ${{ parameters.customer }}-${{ parameters.environment }}-lab
+          keep_state: false
+
+      - task: AzurePowerShell@5
+        displayName: Get SQL VM details
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $resourceGroup = "$(platform)"
+            $vmName = "$(platform)-sql-vm"
+            
+            # Get VM details
+            $vm = Get-AzVM -ResourceGroupName $resourceGroup -Name $vmName
+            if (-not $vm) {
+                throw "SQL VM $vmName not found in resource group $resourceGroup"
+            }
+            
+            # Get public IP
+            $publicIp = Get-AzPublicIpAddress -ResourceGroupName $resourceGroup -Name "$(platform)-sql-vm-pip"
+            $vmPublicIp = $publicIp.IpAddress
+            $vmFqdn = $publicIp.Fqdn
+            
+            Write-Host "SQL VM Public IP: $vmPublicIp"
+            Write-Host "SQL VM FQDN: $vmFqdn"
+            
+            Write-Host "##vso[task.setvariable variable=sql_vm_public_ip;]$vmPublicIp"
+            Write-Host "##vso[task.setvariable variable=sql_vm_fqdn;]$vmFqdn"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Create DNS Record for Lab
+        inputs:
+          azureSubscription: global_azdo_sre
+          ScriptPath: resource-sre/pipeline-scripts/Set-DnsRecord.ps1
+          ScriptArguments: -platformUrl "$(lab_dns_url)" -ip $(sql_vm_public_ip) -platform "$(platform)" -zoneName "ailevate.com"
+          azurePowerShellVersion: LatestVersion
+          pwsh: true
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch KeyVault name
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $kv = Get-AzKeyVault -ResourceGroupName "$(platform)" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+            Write-Host "Found KeyVault: $kv"
+            Write-Host "##vso[task.setvariable variable=lab_keyvault;]$kv"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzureKeyVault@2
+        displayName: Fetch SQL SA password from KeyVault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          KeyVaultName: '$(lab_keyvault)'
+          SecretsFilter: sql-sa-password
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Wait for SQL VM to be ready
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptPath: resource-sre/pipeline-scripts/lab-environment/Wait-VmReady.ps1
+          ScriptArguments: -ResourceGroupName "$(platform)" -VmName "$(platform)-sql-vm"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+  - stage: RestoreDatabase
+    displayName: Restore Database
+    dependsOn:
+      - DeployLabInfra
+    jobs:
+    - job: RestoreDatabase
+      workspace:
+        clean: all
+      pool:
+        name: global-aks
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzurePowerShell@5
+        displayName: Fetch KeyVault name
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $kv = Get-AzKeyVault -ResourceGroupName "$(platform)" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+            Write-Host "Found KeyVault: $kv"
+            Write-Host "##vso[task.setvariable variable=lab_keyvault;]$kv"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzureKeyVault@2
+        displayName: Fetch SQL SA credentials from KeyVault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          KeyVaultName: '$(lab_keyvault)'
+          SecretsFilter: sql-sa-password,sql-sa-username
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Get SQL VM FQDN
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptPath: resource-sre/pipeline-scripts/lab-environment/Get-SqlVmFqdn.ps1
+          ScriptArguments: -ResourceGroupName "$(platform)" -PublicIpName "$(platform)-sql-vm-pip"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzureCLI@2
+        displayName: Login to Azure CLI for storage access
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            Write-Host "Azure CLI authenticated for storage access"
+            az account show
+
+      - task: AzureCLI@2
+        displayName: Generate SAS Tokens for Database Files
+        inputs:
+          azureSubscription: global_azdo_dev
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            $storageAccountName = "lucsa"
+            $storageResourceGroup = "luc-playground"
+            $containerName = "nextgen-db-backup-aug25"
+            $mdfFileName = "NGProd.mdf"
+            $ldfFileName = "NGProd_log.ldf"
+            
+            try {
+                # Set expiry time to 8 hours from now
+                $expiryTime = (Get-Date).AddHours(8).ToString("yyyy-MM-ddTHH:mm:ssZ")
+                
+                Write-Host "Generating SAS token for MDF file..."
+                $mdfSasToken = az storage blob generate-sas `
+                  --account-name $storageAccountName `
+                  --container-name $containerName `
+                  --name $mdfFileName `
+                  --permissions r `
+                  --expiry $expiryTime `
+                  --output tsv  
+                if (-not $mdfSasToken) {
+                    throw "Failed to generate SAS token for MDF file '$mdfFileName'"
+                }
+                
+                Write-Host "Generating SAS token for LDF file..."
+                $ldfSasToken = az storage blob generate-sas `
+                  --account-name $storageAccountName `
+                  --container-name $containerName `
+                  --name $ldfFileName `
+                  --permissions r `
+                  --expiry $expiryTime `
+                  --output tsv  
+                if (-not $ldfSasToken) {
+                    throw "Failed to generate SAS token for LDF file '$ldfFileName'"
+                }
+                
+                Write-Host "✅ Successfully generated SAS tokens for both database files"
+                
+                Write-Host "##vso[task.setvariable variable=storage_account_name;]$storageAccountName"
+                Write-Host "##vso[task.setvariable variable=container_name;]$containerName"
+                Write-Host "##vso[task.setvariable variable=mdf_file_name;]$mdfFileName"
+                Write-Host "##vso[task.setvariable variable=ldf_file_name;]$ldfFileName"
+                Write-Host "##vso[task.setvariable variable=mdf_sas_token;issecret=true]?$mdfSasToken"
+                Write-Host "##vso[task.setvariable variable=ldf_sas_token;issecret=true]?$ldfSasToken"
+                
+            }
+            catch {
+                Write-Error "Failed to generate SAS tokens: $($_.Exception.Message)"
+                throw
+            }
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Wait for SQL Server to be ready
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptPath: resource-sre/pipeline-scripts/lab-environment/Wait-SqlServerReady.ps1
+          ScriptArguments: -SqlServerName "$(sql_vm_fqdn)" -SqlAdminUsername "$(sql-sa-username)" -SqlAdminPassword '$(sql-sa-password)'
+          azurePowerShellVersion: LatestVersion
+          pwsh: true
+        retryCountOnTaskFailure: 3
+
+      - task: AzureCLI@2
+        displayName: Install AzCopy on SQL Server VM
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            # Configuration variables
+            $resourceGroup = "$(platform)"
+            $vmName = "$(platform)-sql-vm"
+            $scriptPath = "resource-sre/pipeline-scripts/lab-environment/Install-AzCopy.ps1"
+                        
+            try {
+                $installScript = Get-Content $scriptPath -Raw
+                
+                Write-Host "Executing AzCopy installation on VM..."
+                $installResult = az vm run-command invoke `
+                    --resource-group $resourceGroup `
+                    --name $vmName `
+                    --command-id "RunPowerShellScript" `
+                    --scripts $installScript `
+                    --output json 2>&1
+                
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Error "Failed to install AzCopy on VM. Exit code: $LASTEXITCODE"
+                    Write-Error "Command output: $installResult"
+                    throw "AzCopy installation failed on SQL Server VM"
+                }                
+            }
+            catch {
+                Write-Error "Failed to install AzCopy on SQL Server VM: $($_.Exception.Message)"
+                throw
+            }
+        retryCountOnTaskFailure: 3
+
+      - task: AzureCLI@2
+        displayName: Download Database Files Using AzCopy on SQL Server VM
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            $resourceGroup = "$(platform)"
+            $vmName = "$(platform)-sql-vm"
+            $scriptPath = "resource-sre/pipeline-scripts/lab-environment/Download-DatabaseFiles.ps1"
+            $storageAccountName = "$(storage_account_name)"
+            $containerName = "$(container_name)"
+            $mdfFileName = "$(mdf_file_name)"
+            $ldfFileName = "$(ldf_file_name)"
+            $mdfSasToken = "$(mdf_sas_token)"
+            $ldfSasToken = "$(ldf_sas_token)"
+                        
+            # Read the external PowerShell script
+            $downloadScript = Get-Content $scriptPath -Raw
+            
+            # Create download script with both SAS tokens
+            $paramScript = @"
+            `$StorageAccountName = '$storageAccountName'
+            `$MdfSasToken = '$mdfSasToken'
+            `$LdfSasToken = '$ldfSasToken'
+            `$ContainerName = '$containerName'
+            `$MdfFileName = '$mdfFileName'
+            `$LdfFileName = '$ldfFileName'
+            `$TargetPath = 'C:\backup'
+            
+            $downloadScript
+            "@
+            
+            $result = az vm run-command invoke `
+                --resource-group $resourceGroup `
+                --name $vmName `
+                --command-id "RunPowerShellScript" `
+                --scripts $paramScript `
+                --output json
+            
+            if ($LASTEXITCODE -ne 0) {
+                Write-Error "Database download script failed on VM"
+                throw "Script execution failed"
+            }
+
+      - task: AzureCLI@2
+        displayName: Restore NGProd Database
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            $resourceGroup = "$(platform)"
+            $vmName = "$(platform)-sql-vm"
+            $scriptPath = "resource-sre/pipeline-scripts/lab-environment/Restore-Database.ps1"
+            $sqlAdminUsername = "$(sql-sa-username)"
+            $sqlAdminPassword = "$(sql-sa-password)"
+                        
+            # Read the external PowerShell script
+            $restoreScript = Get-Content $scriptPath -Raw
+            
+            # Create restore script with parameters
+            $paramScript = @"
+            `$SqlServerName = 'localhost'
+            `$SqlAdminUsername = '$sqlAdminUsername'
+            `$SqlAdminPassword = '$sqlAdminPassword'
+            `$MdfFile = 'NGProd.mdf'
+            `$LdfFile = 'NGProd_log.ldf'
+            `$BackupFolder = 'C:\backup\'
+            `$DatabaseName = 'NGProd'
+            
+            $restoreScript
+            "@
+            
+            $result = az vm run-command invoke `
+                --resource-group $resourceGroup `
+                --name $vmName `
+                --command-id "RunPowerShellScript" `
+                --scripts $paramScript `
+                --output json
+            
+            if ($LASTEXITCODE -ne 0) {
+                Write-Error "Database restoration script failed on VM"
+                throw "Script execution failed"
+            }
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          Write-Host "🎉 Lab environment deployment completed successfully!"
+          Write-Host ""
+          Write-Host "📋 Lab Environment Details:"
+          Write-Host "   • Resource Group: $(platform)"
+          Write-Host "   • SQL Server FQDN: $(sql_vm_fqdn)"
+          Write-Host "   • Database Name: NGProd"
+          Write-Host "   • SQL Admin User: sa"
+          Write-Host "   • DNS URL: $(lab_dns_url)"
+          Write-Host ""
+          Write-Host "🔐 Credentials are stored in Azure KeyVault: $(lab_keyvault)"
+          Write-Host "   • Username Secret: sql-sa-username"
+          Write-Host "   • Password Secret: sql-sa-password"
+          Write-Host ""
+          Write-Host "🌐 Access Information:"
+          Write-Host "   • SQL Server: $(lab_dns_url),1433"
+          Write-Host "   • RDP Access: $(lab_dns_url):3389"
+          Write-Host ""
+          Write-Host "⚠️  Security Notice:"
+          Write-Host "   • Access is restricted to whitelisted IP ranges only"
+          Write-Host "   • NSG rules prevent unauthorized access"
+        displayName: Display Lab Environment Summary
+

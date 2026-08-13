@@ -1,0 +1,110 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-ai-llm
+  namespace: ai
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-ai-llm
+  template:
+    metadata:
+      labels:
+        app: service-ai-llm
+        platform: <-platform->
+    spec:
+      containers:
+      - name: service-ai-llm
+        image: ailevate.azurecr.io/service-ai-llm:<-tag->
+        imagePullPolicy: Always
+        env:
+        - name: SERVICE_NAME
+          value: "service-ai-llm"
+        - name: VLLM_API_URL
+          valueFrom:
+            configMapKeyRef:
+              name: tt-config
+              key: vllm_api_url
+        - name: GPT_MODEL_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: tt-config
+              key: gpt_model_name
+        - name: GPT_TEMPERATURE
+          valueFrom:
+            configMapKeyRef:
+              name: tt-config
+              key: gpt_temperature
+        - name: GPT_MAX_TOKENS
+          valueFrom:
+            configMapKeyRef:
+              name: tt-config
+              key: gpt_max_tokens
+        - name: MODEL_VERSION
+          valueFrom:
+            configMapKeyRef:
+              name: tt-config
+              key: model_version
+        - name: CHAT_OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: tt-secret
+              key: apikey
+        - name: MCP_URL
+          value: "http://service-ai-mcp-server:8000/mcp/"
+        - name: TOOL_CACHE_TTL
+          value: "300"
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://otel-collector.monitoring.svc.cluster.local:4317
+        - name: AILEVATE_CUSTOMER_NAME
+          value: <-customer->
+        - name: AILEVATE_CUSTOMER_ENVIRONMENT
+          value: <-environment->
+        - name: AILEVATE_CUSTOMER_BUILD_ID
+          value: "<-build_id->"
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 20
+          periodSeconds: 10
+      nodeSelector:
+        pool: platform
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ai-llm
+  namespace: ai
+  labels:
+    app: service-ai-llm
+    platform: <-platform->
+spec:
+  selector:
+    app: service-ai-llm
+  ports:
+    - name: service-ai-llm
+      protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP

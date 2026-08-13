@@ -1,0 +1,1073 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/patient_encounter.json",
+  "title": "Patient Encounter",
+  "description": "Patient encounter details from EHR",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_bcd236d0": "SELECT pe.checkin_datetime, pe.enc_nbr FROM patient_encounter pe JOIN claims c ON pe.enc_id = c.enc_id WHERE c.claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "checkin_datetime": {
+      "type": "string",
+      "description": "Check-in date/time",
+      "x-discovery": {
+        "semantic_type": "patient_checkin_datetime",
+        "alternative_names": [
+          "check_in_date_time",
+          "patient_arrival_datetime",
+          "encounter_checkin_time",
+          "visit_checkin_timestamp",
+          "registration_datetime",
+          "check_in_timestamp",
+          "patient_checkin_time",
+          "facility_checkin_datetime",
+          "checkin_time",
+          "check_in_date",
+          "checkin_date_time",
+          "checkin_timestamp"
+        ],
+        "description_for_llm": "The 'checkin_datetime' field represents the exact date and time when a patient arrives at and is officially checked in to a healthcare facility for an encounter. This timestamp is crucial for tracking patient flow, managing appointment schedules, and documenting the start of care delivery. It typically follows a standard datetime format (e.g., YYYY-MM-DD HH:MM:SS) but may vary depending on the EHR system. This field should not be confused with 'check-out datetime' or 'discharge datetime' which mark the end of the encounter. In EDI 837 claims, this information may be included in the patient visit information loop (e.g., loop 2300) to provide context about the timing of services rendered.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bcheckin_datetime\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcheck_in_date_time\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_checkin_datetime\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_arrival_datetime\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bencounter_checkin_time\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bvisit_checkin_timestamp\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bregistration_datetime\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bcheck_in_timestamp\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_checkin_time\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bfacility_checkin_datetime\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bcheckin_time\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bcheck_in_date\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bcheckin_date_time\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bcheckin_timestamp\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*checkin.*datetime.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*check_in.*date_time.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*arrival.*datetime.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_checkin\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bcheckin_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bcheckin_date\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bcheckin_time_only\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bcheckin_without_timezone\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bcheckin_approximate\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bcheckin_scheduled\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bcheckin_estimated\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_encounters",
+            "appointment_checkins",
+            "visit_logs",
+            "facility_checkin_records",
+            "clinical_visits",
+            "outpatient_appointments",
+            "emergency_department_visits",
+            "patient_flow_tracking"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "datetime",
+            "timestamp",
+            "date"
+          ],
+          "typical_length_range": [
+            19,
+            25
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (valid datetime format)",
+            "DEFAULT CURRENT_TIMESTAMP"
+          ],
+          "sample_values": [
+            "2023-04-15 08:30:45",
+            "20230415083045",
+            "2023-04-15T08:30:45Z",
+            "04/15/2023 08:30:45 AM",
+            "15-APR-2023 08:30:45",
+            "2023-04-15 08:30:45.123",
+            "2023-04-15 08:30",
+            "2023-04-15"
+          ],
+          "not_examples": [
+            "2023-04-15",
+            "08:30:45",
+            "2023-04-15 08:30:45 PM",
+            "2023-04-15 08:30:45 (EDT)",
+            "2023-04-15 08:30:45.123456",
+            "2023-04-15 08:30:45.123456+00:00"
+          ],
+          "query_context": "The 'checkin_datetime' field is commonly used in WHERE clauses to filter encounters by specific date ranges or to identify patients who checked in during certain hours. It's often used in JOIN operations with other tables that track patient services or treatments to ensure proper temporal alignment of care events. Analysts frequently use this field to calculate wait times, track patient flow through facilities, and analyze appointment adherence patterns."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patient-encounters",
+            "/api/v1/appointments",
+            "/api/v1/visits",
+            "/api/v1/check-ins"
+          ],
+          "json_paths": [
+            "$.encounter.checkin_datetime",
+            "$.visit.checkin_datetime",
+            "$.patientEncounter.patient_checkin_datetime"
+          ],
+          "fhir_mappings": [
+            "Encounter.period.start"
+          ],
+          "hl7_segments": [
+            "A01-7 (Admission date/time)",
+            "PV1-48 (Check-in date/time)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[-+]\\d{2}:\\d{2})?\\b",
+          "format_rules": [
+            "Must be in ISO 8601 format (YYYY-MM-DDTHH:MM:SS)",
+            "Must include both date and time components",
+            "Must be a valid datetime value"
+          ],
+          "business_rules": [
+            "Must be in the past (cannot be a future date/time)",
+            "Must be earlier than the checkout datetime (if present)",
+            "Required for all confirmed patient encounters",
+            "Must be consistent with the scheduled appointment time (if applicable)"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "encounter_id",
+            "checkin_location",
+            "provider_id",
+            "checkout_datetime"
+          ],
+          "required_for": [
+            "scheduling",
+            "wait_time_analysis",
+            "patient_flow_management",
+            "billing"
+          ],
+          "depends_on": [
+            "encounter_id",
+            "patient_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "q_bcd236d0",
+        "mappings": [
+          {
+            "sql_table": "patient_encounter",
+            "sql_column": "checkin_datetime"
+          }
+        ],
+        "sql_query": "SELECT pe.checkin_datetime FROM patient_encounter pe JOIN claims c ON pe.enc_id = c.enc_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [checkin_datetime, checkin_datetime_tz, enc_timestamp, billable_timestamp, modify_timestamp]. Validation: checkin_datetime has the exact column name and sample values match the expected datetime format with high precision (including microseconds). Decision: checkin_datetime in patient_encounter is the correct match for patient_checkin_datetime."
+      }
+    },
+    "checkout_datetime": {
+      "type": "string",
+      "description": "Check-out date/time",
+      "x-discovery": {
+        "semantic_type": "patient_encounter_check_out_datetime",
+        "alternative_names": [
+          "discharge_datetime",
+          "encounter_end_datetime",
+          "visit_end_datetime",
+          "check_out_time",
+          "facility_exit_datetime",
+          "departure_datetime",
+          "out_time",
+          "release_datetime",
+          "exit_datetime",
+          "end_of_service_datetime",
+          "checkout_date",
+          "checkout_time"
+        ],
+        "description_for_llm": "This field represents the exact date and time when a patient leaves a healthcare facility after completing an encounter or receiving services. It is a critical timestamp in the patient's care journey, marking the official end of the encounter. The field typically contains a datetime value in a format like YYYY-MM-DD HH:MM, though specific formatting may vary between systems. It is distinct from check-in or admission times, which mark the beginning of the encounter. In EDI 837 claims, this information might be found in the NM1 segment with appropriate qualifiers to indicate the end of service. This field is important for claim processing as it helps determine the period of service, length of stay, and proper billing for services rendered during the encounter.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bcheckout_datetime\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bdischarge_datetime\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcheck_out_time\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(encounter_end|visit_end|facility_exit|departure)_datetime\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(out|release|exit|end_of_service)_datetime\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b.*_checkout_datetime\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_discharge_datetime\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bcheck_out_.*\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bcheckout_date\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*|.*_audit|.*_history|.*_archive\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bcheck_in|admission|arrival|entry|start|in_time\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bdatetime|date|time\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\b.*_timestamp|.*_log|.*_record\\b",
+                "weight": -2.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_encounters",
+            "encounter_checkouts",
+            "visit_logs",
+            "facility_checkouts",
+            "patient_discharges",
+            "service_end_times",
+            "encounter_timeline",
+            "patient_flow"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "date",
+            "datetime",
+            "datetime2",
+            "timestamp",
+            "string"
+          ],
+          "typical_length_range": [
+            10,
+            20
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (valid datetime format)",
+            "FOREIGN KEY",
+            "DEFAULT"
+          ],
+          "sample_values": [
+            "2023-04-15 14:30:00",
+            "2023-04-15 14:30",
+            "2023-04-15T14:30:00Z",
+            "04/15/2023 2:30 PM",
+            "15-APR-2023 14:30",
+            "20230415143000",
+            "2023-04-15",
+            "2023-04-15 14:30:00.000"
+          ],
+          "not_examples": [
+            "2023-04-15 08:00:00",
+            "2023-04-15",
+            "14:30",
+            "2023-04-15T14:30:00-05:00",
+            "2023-04-15 14:30:00.000000",
+            "2023-04-15 14:30:00 UTC"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter encounters by their checkout time, such as finding all encounters that occurred on a specific day or within a certain time window. It's often joined with patient_encounters table on encounter_id to link checkout information with the main encounter record. The field is also used in calculations to determine length of stay by subtracting check-in time from checkout time."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patient-encounters",
+            "/api/v1/visits",
+            "/api/v1/checkouts",
+            "/api/v1/appointments"
+          ],
+          "json_paths": [
+            "$.encounter.checkoutDatetime",
+            "$.visit.checkoutDateTime",
+            "$.patientEncounter.checkoutDateTime"
+          ],
+          "fhir_mappings": [
+            "Encounter.period.end",
+            "Encounter.dischargeDateTime"
+          ],
+          "hl7_segments": [
+            "PV1-45 (Discharge date/time)",
+            "OBR-7 (Observation end date/time)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|([+-]\\d{2}:\\d{2}))\\b",
+          "format_rules": [
+            "Must be in ISO 8601 format (YYYY-MM-DDTHH:MM:SS)",
+            "Must include both date and time components",
+            "Must be a valid calendar date and time"
+          ],
+          "business_rules": [
+            "Must be after check-in datetime",
+            "When used for scheduling, this value may represent a future date/time",
+            "Must be within business hours",
+            "Required for completed encounters"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "checkin_datetime",
+            "patient_id",
+            "encounter_id",
+            "provider_id",
+            "location_id"
+          ],
+          "required_for": [
+            "billing_process",
+            "length_of_stay_calculation",
+            "appointment_scheduling",
+            "quality_reporting"
+          ],
+          "depends_on": [
+            "encounter_id",
+            "claim_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [enc_timestamp, billable_timestamp, mrkt_comments, wc_cond_codes, ud_billing_collections2]. Validation: None of these columns match the expected format for a patient check-out datetime. The 'enc_timestamp' and 'billable_timestamp' columns contain datetime values, but they appear to represent the encounter timestamp and when the encounter was marked as billable, not specifically the check-out datetime. The other columns are either empty or contain non-datetime data. Decision: None of the candidates match the 'patient_encounter_check_out_datetime' field definition."
+      }
+    },
+    "enc_nbr": {
+      "type": "integer",
+      "description": "Encounter number",
+      "x-discovery": {
+        "semantic_type": "encounter_identifier",
+        "alternative_names": [
+          "Encounter ID",
+          "Encounter Number",
+          "ENC NBR",
+          "ENC ID",
+          "Visit ID",
+          "Visit Number",
+          "ENCOUNTER_NBR",
+          "ENCOUNTER_ID",
+          "ENC_NBR",
+          "ENC_ID",
+          "Patient Visit ID",
+          "Clinical Encounter Number"
+        ],
+        "description_for_llm": "The 'enc_nbr' field represents a unique numeric identifier assigned to a specific patient encounter or visit within an electronic health record (EHR) system. This identifier is used to track and reference all clinical and administrative data related to a single healthcare interaction between a patient and a provider. In the context of claim processing, the encounter number is crucial for linking clinical documentation to billing information, ensuring accurate reimbursement for services rendered. It is typically formatted as an integer without specific length constraints, though some systems may use sequential numbering patterns. This field should not be confused with other identifiers like patient ID, provider ID, or claim ID, as it specifically refers to a single encounter rather than broader entities. In EDI 837 claims, encounter numbers may be used in various loops to reference specific services or procedures related to a particular visit.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\benc_nbr\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bencounter_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bencounter_number\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\benc_id\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\benc_nbr\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bvisit_id\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bvisit_number\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bencounter_?nbr\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\benc_?id\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bvisit_?id\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bclinical_encounter\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*encounter\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*encounter\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpatient_id\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprovider_id\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bclaim_id\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bencounter_.*history\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bencounter_.*audit\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bencounter_.*seq\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bencounter_.*count\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bencounter_.*flag\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "encounter",
+            "patient_encounter",
+            "visit",
+            "clinical_encounter",
+            "encounter_details",
+            "encounter_billing",
+            "encounter_procedures",
+            "encounter_diagnoses"
+          ],
+          "data_types": [
+            "int",
+            "bigint",
+            "numeric",
+            "decimal",
+            "varchar"
+          ],
+          "typical_length_range": null,
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK"
+          ],
+          "sample_values": [
+            "123456789",
+            "987654321",
+            "1000001",
+            "2023000456",
+            "111222333",
+            "456789012",
+            "765432109",
+            "333444555"
+          ],
+          "not_examples": [
+            "PAT12345",
+            "DR001",
+            "CLAIM-2023-001",
+            "2023-04-05",
+            "123456789012345",
+            "A1B2C3D4"
+          ],
+          "query_context": "The 'enc_nbr' field is typically used as a primary key in encounter tables and is frequently used to join with other tables such as encounter_procedures, encounter_diagnoses, and encounter_billing to retrieve all information related to a specific patient encounter. It is commonly used in WHERE clauses to filter data for a specific visit, such as 'SELECT * FROM encounter WHERE enc_nbr = 123456789' or 'SELECT * FROM encounter_procedures WHERE enc_nbr IN (SELECT enc_nbr FROM encounter WHERE visit_date BETWEEN '2023-01-01' AND '2023-01-31')'."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/encounters",
+            "/api/v1/claims",
+            "/api/v1/patient-encounters",
+            "/api/v1/visit-details"
+          ],
+          "json_paths": [
+            "$.encounter.enc_nbr",
+            "$.claim.encounter.enc_nbr",
+            "$.visit.identifier"
+          ],
+          "fhir_mappings": [
+            "Encounter.identifier"
+          ],
+          "hl7_segments": [
+            "PV1-19 (Visit Number)",
+            "PV1-18 (Alternate Visit ID)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\d+$",
+          "format_rules": [
+            "Must be numeric",
+            "Must be a positive integer",
+            "Length 5-10 digits"
+          ],
+          "business_rules": [
+            "Must be unique per patient",
+            "Must match encounter number in encounter table",
+            "Cannot be null for active encounters",
+            "Must be associated with valid date range"
+          ]
+        },
+        "relationships": {},
+        "discovery_process": {}
+      },
+      "x-collection": {
+        "source": "q_bcd236d0",
+        "mappings": [
+          {
+            "sql_table": "patient_encounter",
+            "sql_column": "enc_nbr"
+          }
+        ],
+        "sql_query": "SELECT pe.enc_nbr FROM patient_encounter pe JOIN claims c ON pe.enc_id = c.enc_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [patient_encounter.enc_nbr, patient_notes.enc_id, HOPI_.enc_id, lab_nor.enc_id, patient_images.enc_id]. Validation: The 'patient_encounter.enc_nbr' column contains numeric values (e.g., 2713, 2150) that match the expected format of an encounter identifier. All values are unique (unique_count matches row_count), and the data type is numeric, which aligns with the validation criteria. The other candidates use UUIDs, which don't match the expected numeric format. Decision: 'patient_encounter.enc_nbr' is the strong match for the encounter_identifier field."
+      }
+    },
+    "person_id": {
+      "type": "string",
+      "description": "Person identifier",
+      "x-discovery": {
+        "semantic_type": "patient_identifier",
+        "alternative_names": [
+          "patient_id",
+          "person_id",
+          "subject_id",
+          "individual_id",
+          "mrn",
+          "unique_patient_id",
+          "patient_number",
+          "person_number",
+          "subject_number",
+          "individual_number",
+          "patient_identifier",
+          "person_identifier"
+        ],
+        "description_for_llm": "The 'person_id' field represents a unique identifier assigned to an individual person within a healthcare system. This identifier is used to track and link all clinical and administrative data related to that person, including patient encounters, diagnoses, treatments, and claims. It is typically a numeric or alphanumeric string that follows a specific format defined by the healthcare organization or EHR system. This field is distinct from encounter-specific identifiers, which track individual visits rather than the person themselves. In EDI 837 claims, this would typically be found in the NM1 segment (Name) with the entity identifier code 'QC' for a patient. The person_id is critical for maintaining data integrity, ensuring accurate patient matching, and facilitating proper claim processing by linking all relevant clinical information to the correct individual.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bperson_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bsubject_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bmrn\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_number\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bperson_number\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bindividual_id\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bunique_patient_id\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpatient_identifier\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bperson_identifier\\b",
+                "weight": 3.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bencounter_id\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bvisit_id\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bclaim_id\\b",
+                "weight": -3.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_encounters",
+            "clinical_data",
+            "diagnoses",
+            "treatments",
+            "claims",
+            "billing_information",
+            "demographics",
+            "insurance_coverage"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            2,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK (person_id ~ '^[A-Za-z0-9]{2,100}$')"
+          ],
+          "sample_values": [
+            "1234567890",
+            "P123456789",
+            "9876543210A",
+            "QC1234567890",
+            "123-45-6789",
+            "ABC123456789XYZ",
+            "12345678901234567890",
+            "0000001234"
+          ],
+          "not_examples": [
+            "12345",
+            "JohnDoe123",
+            "1234567890-01",
+            "1234567890A1",
+            "123456789012345678901234567890",
+            "1234567890/01"
+          ],
+          "query_context": "The person_id field is commonly used in JOIN operations to link patient data across multiple tables, such as joining patient_encounters with diagnoses or claims to get a complete picture of a patient's healthcare history. It is frequently used in WHERE clauses to filter data for a specific patient, for example: SELECT * FROM patient_encounters WHERE person_id = '1234567890'. In aggregate queries, person_id is often used with GROUP BY to analyze data at the individual patient level, such as counting the number of encounters per patient."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/encounters",
+            "/api/v1/appointments",
+            "/api/v1/visits"
+          ],
+          "json_paths": [
+            "$.encounter.patient.identifier",
+            "$.patient.identifier",
+            "$.visit.patientId"
+          ],
+          "fhir_mappings": [
+            "Patient.identifier",
+            "Encounter.subject.reference"
+          ],
+          "hl7_segments": [
+            "PID-3",
+            "PV1-18"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z0-9]{8,50}$",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 8-50 characters",
+            "No special characters allowed"
+          ],
+          "business_rules": [
+            "Must match identifier in patient master table",
+            "Cannot be null for encounter records",
+            "Must be unique across the system",
+            "Should follow organization's ID format standards"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "encounter_id",
+            "date_of_service",
+            "provider_id",
+            "diagnosis_code"
+          ],
+          "required_for": [
+            "patient_record_matching",
+            "clinical_analytics",
+            "billing",
+            "care_coordination"
+          ],
+          "depends_on": [
+            "org_id",
+            "system_id"
+          ],
+          "privacy_level": "restricted"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.95,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [patient_encounter.person_id, patient_problems.person_id, patient_medication.person_id, patient_images.person_id, claims.person_id]. Validation: All candidates have UUID values (e.g., 'ED5A54E5-9E1E-43E2-A8F9-4C972103EFD7') which are system-generated unique identifiers, but none match the expected format for a patient identifier in EDI 837 claims (NM1 segment with 'QC' code) or the expected data types (varchar, nvarchar, char, int, bigint). The definition specifically mentions that the identifier should be found in the NM1 segment with code 'QC', which none of the candidates satisfy. Decision: None of the provided candidates match the definition of a patient identifier."
+      }
+    },
+    "practice_id": {
+      "type": "string",
+      "description": "Practice identifier",
+      "x-discovery": {
+        "semantic_type": "practice_identifier",
+        "alternative_names": [
+          "practice_id",
+          "facility_id",
+          "provider_facility_id",
+          "clinic_id",
+          "office_id",
+          "medical_center_id",
+          "practice_npi",
+          "facility_npi",
+          "provider_facility_npi",
+          "practice_code",
+          "facility_code",
+          "office_code",
+          "clinic_code",
+          "medical_center_code",
+          "practice_number",
+          "facility_number"
+        ],
+        "description_for_llm": "The 'practice_id' field represents a unique identifier for the medical practice or facility where a patient encounter occurred. This identifier is typically a numeric or alphanumeric code that distinguishes one practice from another within a healthcare organization or network. It is essential for claim processing as it helps route claims to the correct practice for billing and reimbursement, and for clinical care as it accurately documents where services were provided. This field should not be confused with the provider NPI (National Provider Identifier), which identifies the individual healthcare provider rather than the practice itself. In EDI 837 claims, this information might appear in the NM1 segment with a qualifier indicating it's a facility identifier, or in other segments depending on the specific implementation.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpractice_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bfacility_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprovider_facility_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(practice|facility|clinic|office|medical_center)_(npi|code|number)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(practice|facility|clinic|office|medical_center)_id\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(practice|facility|clinic|office|medical_center)_(code|number)\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*practice.*id.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*facility.*id.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*practice.*code.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*facility.*code.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*practice_id\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpractice_id_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprovider_npi\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bpatient_id\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b.*_id\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_encounters",
+            "claims",
+            "appointments",
+            "facility_services",
+            "provider_assignments",
+            "billing_transactions",
+            "clinical_documents",
+            "practice_locations"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            2,
+            20
+          ],
+          "constraints": [
+            "NOT NULL",
+            "FOREIGN KEY",
+            "CHECK",
+            "UNIQUE"
+          ],
+          "sample_values": [
+            "P12345",
+            "789012",
+            "ABC-123",
+            "1234-5678",
+            "FACILITY001",
+            "0012345678",
+            "PDX-001",
+            "1234567890"
+          ],
+          "not_examples": [
+            "12345678901234567890",
+            "DR-1234",
+            "123-45-6789",
+            "9876543210",
+            "XYZ-9876-5432",
+            "1234567890-1"
+          ],
+          "query_context": "The practice_id field is commonly used in JOIN operations to link encounter data with practice information tables, such as practice_locations or facility_services. It is frequently used in WHERE clauses to filter data by a specific practice, especially in reports or analytics that need to be practice-specific. In claims processing, practice_id is used to route claims to the correct billing department or to verify that services were provided at an authorized facility."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/encounters",
+            "/api/v1/practices",
+            "/api/v1/patients/{patient_id}/encounters",
+            "/api/v1/claims"
+          ],
+          "json_paths": [
+            "$.encounter.practice.identifier",
+            "$.encounter.location.practiceId",
+            "$.practice.identifier"
+          ],
+          "fhir_mappings": [
+            "Encounter.location.practice.identifier",
+            "Encounter.provider.practice.identifier"
+          ],
+          "hl7_segments": [
+            "PV1-19 (Admitting Doctor)",
+            "PV1-20 (Referring Doctor)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z][A-Za-z0-9]{4,19}\\b",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 5-20 characters",
+            "Must start with a letter",
+            "No special characters allowed"
+          ],
+          "business_rules": [
+            "Must match a valid practice ID in the practice database",
+            "Cannot be null for encounters requiring practice association",
+            "Must be consistent with provider's associated practice",
+            "Should be unique within the system"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "encounter_date",
+            "provider_id",
+            "location_id",
+            "service_date"
+          ],
+          "required_for": [
+            "claims_processing",
+            "quality_reporting",
+            "referral_tracking",
+            "practice_performance_analysis"
+          ],
+          "depends_on": [
+            "org_id",
+            "facility_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [claim_charges, claims, claim_transactions, claim_requests, practice_assoc_xref]. Validation: All candidates have the same value '0001' which is a 4-character numeric code, not matching the expected format of an alphanumeric code starting with a letter. None of the columns match the regex pattern \\b[A-Za-z][A-Za-z0-9]{4,19}\\b. Decision: None of the candidates match the expected format for a practice identifier."
+      }
+    }
+  }
+}

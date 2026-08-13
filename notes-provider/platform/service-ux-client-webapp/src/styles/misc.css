@@ -1,0 +1,33 @@
+/* try not to add anything in this file, and try to refactor anything in here so it is no longer needed */
+
+.auth-type-picker .auth-tag-group > span:empty {
+  display: none;
+}
+
+.w-\[--trigger-width\] {
+  min-width: fit-content;
+}
+.bg-popover {
+  min-width: fit-content;
+}
+
+.error-page-active {
+  .organization-picker-wrapper {
+    display: none;
+  }
+}
+
+.jolly-GridListItem[data-is-draggable="false"] [slot="drag"] {
+  visibility: hidden;
+}
+
+/* Global rule to bold text in highlighted filter controls */
+.border-control-highlight-border * {
+  font-weight: bold;
+}
+
+@media screen {
+  body:not(.print-mode) {
+    overflow: hidden; /* scrollbars should be set on containers */
+  }
+}

@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dify-web
+  namespace: dify
+  labels:
+    app: dify-web
+spec:
+  replicas: 1
+  revisionHistoryLimit: 1
+  selector:
+    matchLabels:
+      app: dify-web
+  template:
+    metadata:
+      labels:
+        app: dify-web
+        platform: <-platform->
+    spec:
+      nodeSelector:
+        pool: platform
+      automountServiceAccountToken: false
+      containers:
+      - name: dify-web
+        image: langgenius/dify-web:1.8.1
+        env:
+        - name: EDITION
+          value: SELF_HOSTED
+        - name: CONSOLE_API_URL
+          value: ""
+        - name: APP_API_URL
+          value: ""
+        - name: SENTRY_DSN
+          value: ""
+        - name: NEXT_TELEMETRY_DISABLED
+          value: "0"
+        - name: TEXT_GENERATION_TIMEOUT_MS
+          value: "60000"
+        - name: CSP_WHITELIST
+          value: ""
+          # dify marketplace
+        - name: 'MARKETPLACE_API_URL'
+          value: 'https://marketplace.dify.ai'
+        - name: 'MARKETPLACE_URL'
+          value: 'https://marketplace.dify.ai'
+        - name: 'TOP_K_MAX_VALUE'
+          value: ''
+        - name: 'INDEXING_MAX_SEGMENTATION_TOKENS_LENGTH'
+          value: ''
+        - name: 'PM2_INSTANCES'
+          value: '2'
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 1Gi
+        ports:
+        - containerPort: 3000
+        imagePullPolicy: IfNotPresent
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-web
+  namespace: dify
+  labels:
+    app: service-ai-llm
+    platform: <-platform->
+spec:
+  ports:
+  - port: 3000
+    targetPort: 3000
+    protocol: TCP
+    name: dify-web
+  type: ClusterIP
+  selector:
+    app: dify-web

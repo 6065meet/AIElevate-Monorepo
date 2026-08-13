@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/api_response_assertion.json",
+  "title": "API Response Assertion",
+  "description": "Simple assertion against a JSON response body.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Dot-path into the JSON response."
+    },
+    "operator": {
+      "type": "string",
+      "enum": ["exists", "equals", "not_empty"],
+      "description": "Assertion operator."
+    },
+    "value": {
+      "description": "Expected value for equals assertions."
+    }
+  },
+  "required": ["path", "operator"]
+}

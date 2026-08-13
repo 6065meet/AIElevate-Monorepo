@@ -1,0 +1,94 @@
+coverage:
+  status:
+    project: #add everything under here, more options at https://docs.codecov.com/docs/commit-status
+      default:
+        target: 80% #default: auto, but you cna set a value like 80%
+        threshold: 1% # adjust accordingly based on how flaky your tests are. this allows a 1% drop from the previous base commit coverage
+        informational: false # make it blocker for now
+    patch:
+      default:
+        target: 80% #default: auto, but you cna set a value like 80%
+        threshold: 1% # adjust accordingly based on how flaky your tests are. this allows a 1% drop from the previous base commit coverage
+        informational: false # make it blocker for now
+comment:
+  layout: " diff, flags, files"
+  behavior: default
+  require_changes: false  # if true: only post the comment if coverage changes
+  require_base: false     # [true :: must have a base report to post]
+  require_head: true      # [true :: must have a head report to post]
+  hide_project_coverage: false # [true :: only show coverage on the git diff aka patch coverage]]
+component_management:
+  default_rules:  # default rules that will be inherited by all components
+    statuses:
+      - type: project # in this case every component that doens't have a status defined will have a project type one
+        target: 80%
+        threshold: 1%
+  individual_components:
+    - component_id: service-ai-data # this is an identifier that should not be changed
+      name: service-ai-data # this is a display name, and can be changed freely
+      paths:
+        - service-ai-data/**
+    - component_id: service-ai-executor
+      name: service-ai-executor
+      paths:
+        - service-ai-executor/**
+    - component_id: service-ai-gateway
+      name: service-ai-gateway
+      paths:
+        - service-ai-gateway/**
+    - component_id: service-ai-llm
+      name: service-ai-llm
+      paths:
+        - service-ai-llm/**
+    - component_id: service-ai-connection-manager
+      name: service-ai-connection-manager
+      paths:
+        - service-ai-connection-manager/**
+    - component_id: service-ai-claim
+      name: service-ai-claim
+      paths:
+        - service-ai-claim/**
+    - component_id: service-ai-mcp-server
+      name: service-ai-mcp-server
+      paths:
+        - service-ai-mcp-server/**
+    - component_id: service-ai-mcp-tools-manager
+      name: service-ai-mcp-tools-manager
+      paths:
+        - service-ai-mcp-tools-manager/**
+    - component_id: service-ux-api-webapp
+      name: service-ux-api-webapp
+      paths:
+        - service-ux-api-webapp/**
+    - component_id: service-ux-client-msteams
+      name: service-ux-client-msteams
+      paths:
+        - service-ux-client-msteams/**
+    - component_id: service-ux-client-slack
+      name: service-ux-client-slack
+      paths:
+        - service-ux-client-slack/**
+    - component_id: service-ux-client-webapp
+      name: service-ux-client-webapp
+      paths:
+        - service-ux-client-webapp/**
+    - component_id: library-python-common
+      name: library-python-common
+      statuses:
+        - type: project
+          target: 90%
+          threshold: 1%
+      paths:
+        - library-python-common/**
+    - component_id: library-nodejs-common
+      name: library-nodejs-common
+      statuses:
+        - type: project
+          target: 90%
+          threshold: 1%
+      paths:
+        - library-nodejs-common/**
+ignore:
+  - service-ux-client-webapp/src/init/ReactQueryDevtools.tsx
+  - service-ux-client-webapp/src/init/RouterDevtools.tsx
+  - resource-ds

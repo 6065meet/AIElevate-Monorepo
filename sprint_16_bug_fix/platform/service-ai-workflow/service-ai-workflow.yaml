@@ -1,0 +1,135 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-ai-workflow
+  namespace: ai
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-ai-workflow
+  template:
+    metadata:
+      labels:
+        app: service-ai-workflow
+        platform: <-platform->
+    spec:
+      containers:
+      - name: service-ai-workflow
+        image: ailevate.azurecr.io/service-ai-workflow:<-tag->
+        imagePullPolicy: Always
+        env:
+        - name: DATA_SERVICE_URL
+          value: "http://service-ai-data:8000"
+        - name: CONNECTIONS_SERVICE_URL
+          value: "http://service-ai-connection-manager:8000"
+        - name: DIFY_SERVICE_URL
+          value: "http://dify-nginx.dify.svc.cluster.local:80"
+        - name: DIFY_USERNAME 
+          valueFrom:
+            secretKeyRef:
+              name: dify-credentials
+              key: dify-username
+        - name: DIFY_PASSWORD 
+          valueFrom:
+            secretKeyRef:
+              name: dify-credentials
+              key: dify-password
+        - name: DIFY_PG_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: dify-config
+              key: pg-username
+        - name: DIFY_PG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dify-credentials
+              key: pg-password
+        - name: DIFY_PG_HOST
+          value: "dify-postgres.dify.svc.cluster.local"
+        - name: DIFY_PG_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: dify-config
+              key: pg-port
+        - name: DIFY_PG_DATABASE
+          valueFrom:
+              configMapKeyRef:
+                name: dify-config
+                key: pg-database
+        - name: AUTHORIZED_WORKFLOWS
+          value: '["main-nextgen-kickstart", "main-kpi-workflow-revenue-recollection-rate", "main-kpi-workflow-write-off-ratio", "main-kpi-workflow-accounts-receivable", "main-kpi-workflow-potential-revenue"]'
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://otel-collector.monitoring.svc.cluster.local:4317
+        - name: DIFY_LLM_DISPLAY_NAME
+          value: "Qwen3-32B"
+        - name: DIFY_LLM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: tt-secret
+              key: apikey
+        - name: DIFY_LLM_ENDPOINT_URL
+          valueFrom:
+            configMapKeyRef:
+              name: tt-config
+              key: vllm_api_url
+        - name: DIFY_LLM_CONTEXT_SIZE
+          value: "128000"
+        - name: DIFY_LLM_MAX_TOKENS
+          value: "128000"
+        - name: DIFY_LLM_ENDPOINT_MODEL_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: tt-config
+              key: gpt_model_name
+        - name: AILEVATE_CUSTOMER_NAME
+          value: <-customer->
+        - name: AILEVATE_CUSTOMER_ENVIRONMENT
+          value: <-environment->
+        - name: AILEVATE_CUSTOMER_BUILD_ID
+          value: "<-build_id->"
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      nodeSelector:
+        pool: platform
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ai-workflow
+  namespace: ai
+  labels:
+    app: service-ai-workflow
+    platform: <-platform->
+spec:
+  selector:
+    app: service-ai-workflow
+  ports:
+    - name: service-ai-workflow
+      protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP

@@ -1,0 +1,236 @@
+"""Components to format and transform claim data for downstream processing."""
+
+import json
+from typing import Any
+
+from app.observability import described_component as component
+
+
+def build_working_memory(
+    elastic_doc: dict[str, Any], organization_id: str
+) -> dict[str, Any]:
+    """Build a compact working-memory object from the raw ES doc.
+
+    Keeps it small, serializable, and consistent for downstream agents.
+
+    Args:
+        elastic_doc: The raw Elasticsearch document containing claim data.
+        organization_id: Organization identifier from pipeline input.
+
+    Returns:
+        A dictionary containing:
+          - service_lines: List of service lines from the claim
+          - dap: Diagnostic assessment results
+          - orders: Clinical orders history
+          - phys_ex: Physical examination history
+          - hopi: History of present illness
+          - procedures: Deduplicated list of CPT codes with descriptions
+          - loop2000s: JSON string of loop2000s data
+          - original_837: JSON string of original EDI data
+          - person_id: Patient person ID
+          - practice_id: Practice ID
+          - claim_id_nbr: Claim ID number
+          - service_date: Date of service
+          - organization_id: Organization identifier
+          - payer_id: Payer ID
+          - payer_name: Payer name
+          - payer_alias: Payer alias
+          - patient: Raw patient object for frontend mapping
+          - provider: Raw provider object for frontend mapping
+          - patient_encounter: First patient encounter record
+          - source_created_at: Source claim create timestamp
+          - source_modified_at: Source claim modify timestamp
+          - source_claim_guid: Source claim GUID
+
+    """
+    claim = elastic_doc["claim"]
+    misc = elastic_doc["misc"]
+    service_lines = elastic_doc["claim"]["serviceLines"]
+    service_date = service_lines[0]["submission"]["serviceDate"]
+    payer = claim.get("loop2000b", {}).get("payer", {})
+    patient = claim.get("loop2000b", {}).get("patient", {})
+    provider = claim.get("loop2300", {}).get("renderingProvider", {})
+    patient_encounter = (misc.get("patient_encounter") or [{}])[0]
+
+    cpt_codes = []
+    for service_line in service_lines:
+        submission_line = service_line["submission"]
+        # Truncate to 5 chars to strip EHR-appended suffixes (e.g. "G0506mds" → "G0506").  # noqa: E501
+        submission_line["procedureCode"] = submission_line["procedureCode"][:5]
+        cpt_code = submission_line["procedureCode"]
+        cpt_description = submission_line["procedureDescription"]
+        code_and_desc = f"{cpt_code} - {cpt_description}"
+        cpt_codes.append(code_and_desc)
+
+    return {
+        "service_lines": service_lines,
+        "dap": str(elastic_doc["clinical"]["historical"]["dap"]),
+        "orders": str(elastic_doc["clinical"]["historical"]["orders"]),
+        "phys_ex": str(elastic_doc["clinical"]["historical"]["physical_exam_history"]),
+        "hopi": str(elastic_doc["clinical"]["historical"]["hopi"]),
+        "procedures": str(list(set(cpt_codes))),
+        "loop2000s": json.dumps(misc["loop2000s"]),
+        "original_837": str(misc.get("original_837", "")),
+        "person_id": str(patient_encounter.get("person_id", "")),
+        "practice_id": str(patient_encounter.get("practice_id", "")),
+        "claim_id_nbr": str(claim["claimIdNumber"]),
+        "service_date": service_date,
+        "organization_id": organization_id,
+        "payer_id": str(payer.get("id", "")),
+        "payer_name": str(payer.get("name", "")),
+        "payer_alias": str(payer.get("alias_name", "")),
+        "patient": patient,
+        "provider": provider,
+        "patient_encounter": patient_encounter,
+        "source_created_at": claim.get("createTimestamp", ""),
+        "source_modified_at": claim.get("modifyTimestamp", ""),
+        "source_claim_guid": str(elastic_doc.get("claim_id", "")),
+    }
+
+
+@component
+class ClaimFormatterNode:
+    """Node to format raw claim documents into working memory structures.
+
+    Transforms raw Elasticsearch documents into compact, serializable working
+    memory objects suitable for downstream agent processing.
+    """
+
+    @component.output_types(
+        service_lines=list[dict[str, Any]],
+        service_date=str,
+        hopi=str,
+        phys_ex=str,
+        dap=str,
+        orders=str,
+        organization_id=str,
+        claim_id_nbr=str,
+        payer_id=str,
+        payer_name=str,
+        payer_alias=str,
+        patient=dict[str, Any],
+        provider=dict[str, Any],
+        patient_encounter=dict[str, Any],
+        original_837=str,
+        source_created_at=str,
+        source_modified_at=str,
+        source_claim_guid=str,
+        frontend_context=dict[str, Any],
+    )
+    def run(self, claim: dict[str, Any], organization_id: str) -> dict[str, Any]:
+        """Transform a raw claim document into minimal claim memory fields.
+
+        Args:
+            claim: Raw Elasticsearch claim document.
+            organization_id: Organization identifier from pipeline input.
+
+        Returns:
+            Dictionary containing only the memory fields required downstream.
+
+        Raises:
+            ValueError: If the claim document is missing required fields.
+
+        """
+        return self._format_claim(claim, organization_id)
+
+    @component.output_types(
+        service_lines=list[dict[str, Any]],
+        service_date=str,
+        hopi=str,
+        phys_ex=str,
+        dap=str,
+        orders=str,
+        organization_id=str,
+        claim_id_nbr=str,
+        payer_id=str,
+        payer_name=str,
+        payer_alias=str,
+        patient=dict[str, Any],
+        provider=dict[str, Any],
+        patient_encounter=dict[str, Any],
+        original_837=str,
+        source_created_at=str,
+        source_modified_at=str,
+        source_claim_guid=str,
+        frontend_context=dict[str, Any],
+    )
+    async def run_async(
+        self, claim: dict[str, Any], organization_id: str
+    ) -> dict[str, Any]:
+        """Async variant to transform a raw claim document into minimal fields.
+
+        Args:
+            claim: Raw Elasticsearch claim document.
+            organization_id: Organization identifier from pipeline input.
+
+        Returns:
+            Dictionary containing only the memory fields required downstream.
+
+        Raises:
+            ValueError: If the claim document is missing required fields.
+
+        """
+        return self._format_claim(claim, organization_id)
+
+    def _format_claim(
+        self, claim: dict[str, Any], organization_id: str
+    ) -> dict[str, Any]:
+        """Format claims into minimal claim memory fields.
+
+        Args:
+            claim: Raw Elasticsearch claim document.
+            organization_id: Organization identifier from pipeline input.
+
+        Returns:
+            Dictionary containing only the memory fields required downstream.
+
+        Raises:
+            ValueError: If the claim document is missing required fields.
+
+        """
+        if not claim:
+            raise ValueError("Claim document cannot be empty")
+
+        try:
+            working_memory = build_working_memory(claim, organization_id)
+            frontend_context = {
+                "organization_id": working_memory["organization_id"],
+                "claim_id_nbr": working_memory["claim_id_nbr"],
+                "payer_id": working_memory["payer_id"],
+                "payer_name": working_memory["payer_name"],
+                "patient_encounter": working_memory["patient_encounter"],
+                "patient": working_memory["patient"],
+                "provider": working_memory["provider"],
+                "original_837": working_memory["original_837"],
+                "source_created_at": working_memory["source_created_at"],
+                "source_modified_at": working_memory["source_modified_at"],
+                "source_claim_guid": working_memory["source_claim_guid"],
+                "service_lines": working_memory["service_lines"],
+            }
+            return {
+                "service_lines": working_memory["service_lines"],
+                "service_date": working_memory["service_date"],
+                "hopi": working_memory["hopi"],
+                "phys_ex": working_memory["phys_ex"],
+                "dap": working_memory["dap"],
+                "orders": working_memory["orders"],
+                "organization_id": working_memory["organization_id"],
+                "claim_id_nbr": working_memory["claim_id_nbr"],
+                "payer_id": working_memory["payer_id"],
+                "payer_name": working_memory["payer_name"],
+                "payer_alias": working_memory["payer_alias"],
+                "patient": working_memory["patient"],
+                "provider": working_memory["provider"],
+                "patient_encounter": working_memory["patient_encounter"],
+                "original_837": working_memory["original_837"],
+                "source_created_at": working_memory["source_created_at"],
+                "source_modified_at": working_memory["source_modified_at"],
+                "source_claim_guid": working_memory["source_claim_guid"],
+                "frontend_context": frontend_context,
+            }
+        except KeyError as e:
+            raise ValueError(f"Claim document is missing required field: {e}") from e
+        except Exception as e:
+            raise RuntimeError(
+                f"Failed to format claim into working memory: {e}"
+            ) from e

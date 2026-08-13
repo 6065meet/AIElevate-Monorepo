@@ -1,0 +1,26 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Status.stories";
+
+<Meta of={Stories} />
+
+# Status
+
+The `Status` component is used to indicate the status of a property
+
+## Usage
+
+Use the `Status` component to provide users with an indication of the value of a property
+
+<ArgTypes of={Stories} />
+### Stories
+#### Default
+<Canvas of={Stories.Default} />
+#### LeftLabel
+<Canvas of={Stories.LeftLabel} />
+#### RightLabel
+<Canvas of={Stories.RightLabel} />
+#### BothLabels
+<Canvas of={Stories.BothLabels} />
+#### Disabled
+<Canvas of={Stories.Disabled} />
+

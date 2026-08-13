@@ -1,0 +1,830 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/service_line_remittance.json",
+  "title": "Service Line Remittance",
+  "description": "Payment and adjustment information from 835 remittance",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_8f0c445e": "SELECT allowed_amt FROM claim_detail WHERE claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "allowedAmount": {
+      "type": "number",
+      "description": "Allowed amount",
+      "x-discovery": {
+        "semantic_type": "allowed_service_amount",
+        "alternative_names": [
+          "allowed_amount",
+          "allowed_charge",
+          "allowed_charge_amount",
+          "allowed_service_amount",
+          "allowed_payment",
+          "allowed_value",
+          "allowed_fee",
+          "allowed_reimbursement",
+          "allowed_payer_amount",
+          "allowed_claim_amount",
+          "allowed_line_item_amount",
+          "allowed_service_charge"
+        ],
+        "description_for_llm": "The allowed amount represents the maximum amount a payer is willing to reimburse for a specific service line on a healthcare claim. This value is determined by the payer's fee schedule and represents the negotiated rate for the service provided. In the context of EDI 835 remittance, it indicates what the payer has approved as payable for the service, which may be less than the billed amount. This field is typically represented as a numeric value without a specific format requirement. It is distinct from the billed amount (what the provider charges) and the paid amount (what the payer actually pays, which may include adjustments). In EDI 837 claim formats, while not directly part of the 837 itself, the concept of allowed amounts is crucial for understanding how claims are adjudicated and paid. This information is vital for claim processing as it helps providers understand what portion of their charges will be reimbursed, and for clinical care as it informs billing expectations and patient cost-sharing calculations.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\ballowedAmount\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\ballowed_service_amount\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(allowed_amount|allowed_charge|allowed_payment)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(allowed_charge_amount|allowed_reimbursement|allowed_value)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(allowed_fee|allowed_payer_amount|allowed_claim_amount)\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\ballowed_line_item_amount\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*allowed.*amount.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*allowed.*charge.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\b(audit|history|log)\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\b(billed|submitted|charged)_amount\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\b(paid|reimbursed|processed)_amount\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b(adjustment|deductible|copay|coinsurance)\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\b.*fee.*schedule\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_remit_service_line",
+            "remittance_advice_service_line",
+            "claim_payment_detail",
+            "service_line_remit",
+            "claim_line_item",
+            "payment_remit_line",
+            "claim_adjustment",
+            "edi_835_service_line"
+          ],
+          "data_types": [
+            "decimal",
+            "numeric",
+            "float",
+            "money"
+          ],
+          "typical_length_range": [
+            10,
+            2
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (allowedAmount >= 0)"
+          ],
+          "sample_values": [
+            "125.00",
+            "87.50",
+            "0.00",
+            "345.75",
+            "1000.00",
+            "250.25",
+            "65.00",
+            "987.65"
+          ],
+          "not_examples": [
+            "\"Allowed\"",
+            "\"Negotiated Rate\"",
+            "12345",
+            "-50.00",
+            "\"Approved\"",
+            "100.00.00"
+          ],
+          "query_context": "The allowedAmount field is commonly used in queries to compare against billed amounts to identify discrepancies or to calculate patient responsibility. It's often joined with claim_line_item tables to match remittance information with original claims. In WHERE clauses, it's used to filter for specific allowed amount ranges or to identify services where the allowed amount differs from the billed amount."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/remittances",
+            "/api/v1/service-lines",
+            "/api/v1/claims/remittance",
+            "/api/v1/billing/remittance",
+            "/api/v1/payer/remittance"
+          ],
+          "json_paths": [
+            "$.remittance.serviceLines[0].allowedAmount",
+            "$.claim.remittance.serviceLine.allowedAmount",
+            "$.billing.serviceLine.allowedServiceAmount",
+            "$.payer.remittance.lineItems.allowedAmount"
+          ],
+          "fhir_mappings": [
+            "Claim.item.allowedAmount"
+          ],
+          "hl7_segments": [
+            "SBR-10"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\d+(\\.\\d+)?$",
+          "format_rules": [
+            "Must be a numeric value",
+            "Can include decimal points",
+            "Must be non-negative",
+            "Should have appropriate precision for monetary values"
+          ],
+          "business_rules": [
+            "Must be less than or equal to the billed amount",
+            "Must be greater than or equal to zero",
+            "Required for remittance processing",
+            "Should match the allowed amount in the corresponding claim",
+            "May need to be consistent with payer contract terms"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "serviceDate",
+            "serviceCode",
+            "billedAmount",
+            "paidAmount",
+            "serviceLineId"
+          ],
+          "required_for": [
+            "claimsAdjudication",
+            "paymentCalculation",
+            "financialReporting",
+            "reconciliation"
+          ],
+          "depends_on": [
+            "claimId",
+            "serviceLineId",
+            "orgId"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "q_8f0c445e",
+        "mappings": [
+          {
+            "sql_table": "claim_detail",
+            "sql_column": "allowed_amt"
+          }
+        ],
+        "sql_query": "SELECT allowed_amt FROM claim_detail WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claim_detail.allowed_amt, claim_transactions.allowed_amt, charges.amt, file_archive_era.file_total_allowed, file_archive_era.batches_total_allowed]. Validation: claim_detail.allowed_amt has a numeric data type, contains both positive and negative values (including zero), and has a range from -209.00 to 12672.00, which matches the expected pattern for allowed service amounts. Decision: claim_detail.allowed_amt is the best match for the allowed_service_amount field as it represents the amount of the claim that was allowed by the payer for specific service lines."
+      }
+    },
+    "createTimestamp": {
+      "type": "string",
+      "description": "Remittance creation timestamp",
+      "x-discovery": {
+        "semantic_type": "remittance_creation_timestamp",
+        "alternative_names": [
+          "createTimestamp",
+          "remittanceCreationTimestamp",
+          "create_timestamp",
+          "remittance_creation_timestamp",
+          "remittance_date_time",
+          "payment_creation_date",
+          "adjustment_timestamp",
+          "remittance_processed_at",
+          "remittance_received_date",
+          "payment_initiation_time"
+        ],
+        "description_for_llm": "The remittance_creation_timestamp represents the exact date and time when a remittance (payment or adjustment information) was generated by the payer. This timestamp is crucial for tracking when payment information was made available to the provider, helping with reconciliation processes and payment tracking. In EDI 835 context, this information typically appears in the ISA segment (Interchange Control Header) or the ST segment (Transaction Set Header), depending on the specific implementation. It's important to distinguish this from claim submission dates or service dates, as it specifically indicates when the payment information was created by the insurance company. The timestamp format should follow standard date-time conventions, typically including both date and time components for precise tracking.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bcreateTimestamp\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bremittanceCreationTimestamp\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcreate_timestamp\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bremittance_creation_timestamp\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bremittance_date_time\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpayment_creation_date\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\badjustment_timestamp\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bremittance_processed_at\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bremittance_received_date\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bpayment_initiation_time\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*timestamp\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*timestamp\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bsubmission_.*date\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bservice_.*date\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bclaim_.*timestamp\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "remittance_headers",
+            "payment_transactions",
+            "claim_remit_advice",
+            "insurance_payments",
+            "remittance_line_items",
+            "financial_transactions",
+            "edi_835_headers",
+            "remittance_activity_log"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "datetime",
+            "timestamp",
+            "date"
+          ],
+          "typical_length_range": [
+            19,
+            25
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (valid timestamp format)",
+            "DEFAULT (CURRENT_TIMESTAMP)"
+          ],
+          "sample_values": [
+            "'2023-04-15 10:30:45'",
+            "'20230415103045'",
+            "'2023-04-15T10:30:45Z'",
+            "'2023-04-15 10:30:45.123'",
+            "'2023-04-15 10:30:45-05:00'",
+            "'20230415103045.123456'",
+            "'2023-04-15 10:30:45.123456-05:00'"
+          ],
+          "not_examples": [
+            "'2023-04-15'",
+            "'04/15/2023'",
+            "'10:30:45'",
+            "'April 15, 2023'",
+            "'15-Apr-2023 10:30 AM'",
+            "'20230415'"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter remittances based on when they were created, such as \"SELECT * FROM remittance_headers WHERE createTimestamp >= '2023-04-01 00:00:00' AND createTimestamp <= '2023-04-30 23:59:59'\". It's also used in JOIN operations to link remittance data with other financial records based on timing, and in ORDER BY clauses to sort remittances chronologically. In EDI 835 processing, it helps identify the interchange or transaction set creation time for reconciliation purposes."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/remittances",
+            "/api/v1/service-lines",
+            "/api/v1/claims/remittance",
+            "/api/v1/billing/remittance",
+            "/api/v1/payers/remittance"
+          ],
+          "json_paths": [
+            "$.remittance.createTimestamp",
+            "$.serviceLine.remittance.creationTimestamp",
+            "$.claim.remittanceDetails.createTimestamp",
+            "$.billingLine.remittance.createTimestamp"
+          ],
+          "fhir_mappings": [
+            "ClaimResponse.issued"
+          ],
+          "hl7_segments": [
+            "QRD-7",
+            "RSP-1",
+            "ORC-10"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[-+]\\d{2}:\\d{2})\\b",
+          "format_rules": [
+            "Must be in ISO 8601 format",
+            "Must be a valid date and time",
+            "Must not be in the future",
+            "Must be a string type"
+          ],
+          "business_rules": [
+            "Must be present for all remittance records",
+            "Must be earlier than or equal to the payment date",
+            "Must be consistent with the timestamp on the corresponding claim response",
+            "Must not be modified after initial creation"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "remittance_id",
+            "claim_id",
+            "service_date",
+            "payment_amount",
+            "remittance_status"
+          ],
+          "required_for": [
+            "remittance_tracking",
+            "audit_trail_generation",
+            "reporting_analytics",
+            "data_lineage_analysis"
+          ],
+          "depends_on": [
+            "remittance_id"
+          ],
+          "privacy_level": "none"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After examining all the top candidates, I found that none of them specifically match the definition of remittance_creation_timestamp. While all candidates have the correct data type (datetime) and format (ISO 8601 with milliseconds), their descriptions indicate they track when various types of records (diagnoses, charges, notes, etc.) were created, not specifically when remittance (payment or adjustment information) was generated by the payer. The remittance_creation_timestamp would typically appear in tables related to insurance payments or claim responses, but none of the candidates provided in the list match this specific requirement."
+      }
+    },
+    "paidAmount": {
+      "type": "number",
+      "description": "Paid amount",
+      "x-discovery": {
+        "semantic_type": "payment_amount_service_line",
+        "alternative_names": [
+          "amount_paid",
+          "payment_amount",
+          "remittance_amount",
+          "paid_amount",
+          "service_line_payment",
+          "claim_payment",
+          "payment_received",
+          "paid_to_provider",
+          "payment_for_service",
+          "service_reimbursement",
+          "line_item_payment",
+          "paid_value"
+        ],
+        "description_for_llm": "This field represents the monetary amount that has been paid by the insurance payer to the healthcare provider for a specific service line on a claim. It is a numeric value that indicates the actual payment made after processing the claim, which may be less than the billed amount due to adjustments, deductibles, or co-pays. In the context of EDI 835 remittance, this field would typically appear in the service line remittance loop, specifically in the AMT segment with a qualifier indicating it's a payment amount. It's important for claim processing as it helps providers track payments received and reconcile their accounts. This field should not be confused with the billed amount (what was charged) or the allowed amount (what the payer agrees to pay), which represent different values in the claims processing workflow.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bamount_paid\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpayment_amount\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bremittance_amount\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpaid_amount\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_line_payment\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclaim_payment\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpayment_received\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpaid_to_provider\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bservice_reimbursement\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bline_item_payment\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bbilled_amount\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\ballowed_amount\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bcharge_amount\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_remit_service_line",
+            "service_line_remittance",
+            "claim_payment_detail",
+            "remittance_line_item",
+            "claim_service_line",
+            "payment_remit_line",
+            "service_line_payment",
+            "claim_remit_line"
+          ],
+          "data_types": [
+            "decimal",
+            "numeric",
+            "float",
+            "money"
+          ],
+          "typical_length_range": [
+            10,
+            2
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (paidAmount >= 0)"
+          ],
+          "sample_values": [
+            "150.00",
+            "0.00",
+            "87.50",
+            "1250.75",
+            "34.99",
+            "2500.00",
+            "62.34",
+            "987.65"
+          ],
+          "not_examples": [
+            "250.00 (billed amount)",
+            "200.00 (allowed amount)",
+            "'PAID' (status indicator)",
+            "100 (missing decimal places)",
+            "-50.00 (negative value)",
+            "'FIFTY DOLLARS' (text description)"
+          ],
+          "query_context": "The paidAmount field is commonly used in queries to calculate total payments received for claims, analyze payment patterns, or identify discrepancies between billed and paid amounts. It's typically joined with claim identifiers to link remittance information to specific claims, and filtered in WHERE clauses to find claims with specific payment amounts or ranges."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims/remittance",
+            "/api/v1/billing/service-lines",
+            "/api/v1/payer/remittance-details"
+          ],
+          "json_paths": [
+            "$.remittance.serviceLines[].paidAmount",
+            "$.claim.serviceLineRemittance.paymentAmount"
+          ],
+          "fhir_mappings": [
+            "Claim.item.detail.net.value",
+            "Invoice.lineItem.priceComponent.value"
+          ],
+          "hl7_segments": [
+            "BIL-3 for service line payment amount",
+            "FT1-4 for financial transaction amount"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b\\d+(\\.\\d{1,2})?\\b",
+          "format_rules": [
+            "Must be numeric with optional 2 decimal places",
+            "No currency symbols allowed",
+            "Must be non-negative"
+          ],
+          "business_rules": [
+            "Must not exceed the total charge amount for the service line",
+            "Required for processed claims with payment status",
+            "Must match corresponding amount in remittance advice",
+            "Should be consistent with payer contract rates"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "service_date",
+            "service_code",
+            "billed_amount",
+            "claim_id"
+          ],
+          "required_for": [
+            "financial_reporting",
+            "payment_reconciliation",
+            "claims_processing"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [claim_transactions.paid_amt, claim_detail.paid_amt, claim_transactions.allowed_amt, file_archive_era.file_total_paid, claim_detail.line_charges]. Validation: None of these columns match the definition of 'payment_amount_service_line'. The 'allowed_amt' in claim_transactions has a mix of values but doesn't represent the actual payment made. The 'file_total_paid' in file_archive_era represents total file payments, not service line-specific payments. The 'line_charges' in claim_detail represents billed amounts, not payment amounts. Decision: None of the top candidates match the definition of a service line payment amount."
+      }
+    },
+    "status": {
+      "type": "string",
+      "description": "Payment status",
+      "x-discovery": {
+        "semantic_type": "payment_status",
+        "alternative_names": [
+          "payment_status",
+          "remittance_status",
+          "claim_line_status",
+          "service_line_status",
+          "adjudication_status",
+          "payment_code",
+          "remittance_code",
+          "claim_status",
+          "line_item_status",
+          "processing_status",
+          "payment_outcome",
+          "remittance_outcome"
+        ],
+        "description_for_llm": "This field represents the current status of payment for a specific service line on a healthcare claim, typically derived from the 835 remittance (Health Care Payment and Remittance Advice). It indicates whether the payment has been processed, denied, partially paid, or is pending, and may include specific codes or descriptions that explain the payment outcome. In the context of EDI 835, this information would typically appear in the PRV (Provider) or DTP (Date/Time) segments, or in the CLP (Claim Payment) loop. The field is crucial for claim processing as it helps providers understand the payment status of individual services, identify issues with claims, and track revenue. It's important to distinguish this from the overall claim status, as this field specifically relates to the payment status of individual service lines.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpayment_status\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bremittance_status\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaim_line_status\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(service_line|adjudication|claim|line_item|processing)_status\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(payment_code|remittance_code)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bstatus\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_status\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*_code\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b(payment|remittance|claim)_.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*|.*_audit|.*_history|.*_archive\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bclaim_status|overall_status|case_status|patient_status\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bpayment_date|remittance_date|service_date\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b.*_id|.*_key|.*_code|.*_type\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bdescription|note|memo|comment\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_service_line_remittance",
+            "service_line_payment_status",
+            "remittance_advice_details",
+            "claim_payment_status",
+            "service_line_status",
+            "payment_remit_line",
+            "claim_remit_line",
+            "service_line_remit"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "smallint",
+            "tinyint"
+          ],
+          "typical_length_range": [
+            2,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK constraint for valid status values (e.g., 'PAID', 'DENIED', 'PENDING', 'PARTIAL')",
+            "FOREIGN KEY constraint if referencing a status code table"
+          ],
+          "sample_values": [
+            "PAID",
+            "DENIED - Duplicate Claim",
+            "PENDING - Awaiting Verification",
+            "PARTIAL - Short Paid by $50",
+            "PROCESSED",
+            "REJECTED - Invalid NPI",
+            "APPROVED - Conditional",
+            "03"
+          ],
+          "not_examples": [
+            "SUBMITTED (this would be claim status, not payment status)",
+            "ACTIVE (this would be a claim or service line status, not payment status)",
+            "CLOSED (this would be a claim status, not payment status)",
+            "IN_PROGRESS (this would be a claim processing status, not payment status)",
+            "APPROVED (this would be a claim adjudication status, not payment status)",
+            "RECEIVED (this would be a claim receipt status, not payment status)"
+          ],
+          "query_context": "The 'status' field is commonly used in WHERE clauses to filter service lines by their payment status, such as 'SELECT * FROM claim_service_line_remittance WHERE status = 'PAID''. It's also frequently used in JOIN operations with status code lookup tables to get more detailed descriptions of the payment status. Analysts often use this field in GROUP BY clauses to analyze payment patterns, like 'SELECT status, COUNT(*) FROM service_line_payment_status GROUP BY status'."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/remittances",
+            "/api/v1/claims/payment-status",
+            "/api/v1/service-lines",
+            "/api/v1/payments"
+          ],
+          "json_paths": [
+            "$.remittance.serviceLines[].status",
+            "$.claim.payment.status",
+            "$.paymentLine.status"
+          ],
+          "fhir_mappings": [
+            "ExplanationOfBenefit.payment.status",
+            "PaymentNotice.status"
+          ],
+          "hl7_segments": [
+            "FT1-17 (Financial Transaction Status)",
+            "BPT-1 (Billable Product Type)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(paid|unpaid|partial|denied|pending)\\b",
+          "format_rules": [
+            "Must be one of the allowed values: paid, unpaid, partial, denied, pending",
+            "Case-insensitive matching",
+            "No leading or trailing whitespace"
+          ],
+          "business_rules": [
+            "Must match the actual payment status from the payer",
+            "Cannot be 'paid' if the payment amount is zero",
+            "Cannot be 'partial' without specifying the paid amount",
+            "Must be 'pending' for claims under review",
+            "Cannot be changed once the claim is finalized"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "service_date",
+            "amount",
+            "patient_id",
+            "provider_id"
+          ],
+          "required_for": [
+            "financial_reporting",
+            "claims_processing",
+            "payment_reconciliation",
+            "denial_management"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "none"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [claim_detail.copay_status_ind, claims.status, claim_requests.ack_status, patient_encounter.enc_status, patient_medication.formu_status]. Validation: None of the candidates match the expected payment status values. All queries returned either single-character codes, repeated values, or statuses that don't align with the definition of payment status for healthcare claims. Decision: No column matches the definition of 'payment_status' which should contain values like 'PAID', 'DENIED - Duplicate Claim', 'PENDING - Awaiting Verification', etc."
+      }
+    },
+    "carcs": {
+      "type": "array",
+      "description": "Claim Adjustment Reason Codes",
+      "items": {
+        "$ref": "./carc.json"
+      }
+    },
+    "rarcs": {
+      "type": "array",
+      "description": "Remittance Advice Remark Codes",
+      "items": {
+        "$ref": "./rarc.json"
+      }
+    }
+  }
+}

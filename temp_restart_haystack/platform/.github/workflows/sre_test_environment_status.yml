@@ -1,0 +1,330 @@
+name: Test Environment Status
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+# Cancel any stale status-update run for the same PR when a new commit is pushed.
+concurrency:
+  group: claim-regression-info-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  # ============================================================================
+  # Test Environment Status Reporter
+  #
+  # Behaviour summary:
+  #   PR opened      → fetch global latest run of Pipeline #48; post status comment
+  #   PR synchronize → fetch global latest run of Pipeline #48; update status comment
+  #
+  # This job is purely informational — it always exits 0 regardless of pipeline
+  # status. It does NOT block merges. The single PR comment (marker:
+  # <!-- claim-regression-gate -->) is created on first run and updated in-place
+  # on every subsequent execution.
+  #
+  # Comment states:
+  #   ✅ Green       — Test env is healthy; PR will be tested after merge
+  #   ❌ Red         — Test env is failing; PR won't reach Staging until fixed
+  #   🔄 In Progress — Pipeline is currently running; status unknown
+  #   ⚠️  No run     — No recent run found; neutral notice with pipeline link
+  # ============================================================================
+  report_test_env_status:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Report Pipeline #48 Status & Update PR Comment
+        env:
+          AZDO_PAT:     ${{ secrets.AZDO_RAW_PAT_READ_BUILD_PIPELINE_STATUS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER:    ${{ github.event.pull_request.number }}
+          REPO:         ${{ github.repository }}
+        run: |
+          python <<'PYEOF'
+          import os
+          import sys
+          import base64
+          import json
+          from urllib.request import Request, urlopen
+          from urllib.error import URLError, HTTPError
+
+          # ============================================================================
+          # Constants
+          # ============================================================================
+          AZDO_ORG             = "ailevate"
+          AZDO_PROJECT         = "Platform"
+          AZDO_PIPELINE_DEF_ID = "48"
+          AZDO_API_VERSION     = "7.1"
+
+          # Summary page for the pipeline (used in all comments)
+          AZDO_PIPELINE_URL = (
+              f"https://dev.azure.com/{AZDO_ORG}/{AZDO_PROJECT}"
+              f"/_build?definitionId={AZDO_PIPELINE_DEF_ID}&_a=summary"
+          )
+
+          COMMENT_MARKER = "<!-- claim-regression-gate -->"
+
+          # ============================================================================
+          # Environment
+          # ============================================================================
+          PR_NUMBER    = os.environ.get("PR_NUMBER", "").strip()
+          AZDO_PAT     = os.environ.get("AZDO_PAT", "").strip()
+          GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+          REPO         = os.environ.get("REPO", "").strip()
+
+          # ============================================================================
+          # AZDO Helpers
+          # ============================================================================
+
+          def azdo_auth_header() -> str:
+              """Basic auth header for Azure DevOps REST API."""
+              return "Basic " + base64.b64encode(f":{AZDO_PAT}".encode()).decode()
+
+
+          def fetch_azdo_builds() -> list:
+              """
+              Fetch the 5 most recent global runs of Pipeline #48, newest-first.
+              No branch filter — we want the global Test environment health.
+              """
+              url = (
+                  f"https://dev.azure.com/{AZDO_ORG}/{AZDO_PROJECT}"
+                  f"/_apis/build/builds"
+                  f"?definitions={AZDO_PIPELINE_DEF_ID}"
+                  f"&$top=5"
+                  f"&queryOrder=queueTimeDescending"
+                  f"&api-version={AZDO_API_VERSION}"
+              )
+              req = Request(url)
+              req.add_header("Authorization", azdo_auth_header())
+              req.add_header("Content-Type", "application/json")
+              with urlopen(req, timeout=30) as resp:
+                  return json.loads(resp.read().decode()).get("value", [])
+
+
+          def build_web_url(build_id) -> str:
+              return (
+                  f"https://dev.azure.com/{AZDO_ORG}/{AZDO_PROJECT}"
+                  f"/_build/results?buildId={build_id}"
+              )
+
+          # ============================================================================
+          # GitHub Comment Helpers
+          # ============================================================================
+
+          def gh_headers() -> dict:
+              return {
+                  "Authorization":        f"Bearer {GITHUB_TOKEN}",
+                  "Accept":               "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "Content-Type":         "application/json",
+              }
+
+
+          def find_gate_comment():
+              """Return the existing gate comment dict, or None."""
+              page = 1
+              while True:
+                  url = (
+                      f"https://api.github.com/repos/{REPO}/issues/{PR_NUMBER}/comments"
+                      f"?per_page=100&page={page}"
+                  )
+                  req = Request(url)
+                  for k, v in gh_headers().items():
+                      req.add_header(k, v)
+                  try:
+                      with urlopen(req, timeout=30) as resp:
+                          comments = json.loads(resp.read().decode())
+                          if not comments:
+                              return None
+                          for c in comments:
+                              if COMMENT_MARKER in c.get("body", ""):
+                                  return c
+                          if len(comments) < 100:
+                              return None
+                          page += 1
+                  except Exception as e:
+                      print(f"   ⚠️  Could not fetch PR comments: {e}")
+                      return None
+
+
+          def upsert_comment(body: str) -> None:
+              """
+              Create the status comment if it does not exist, or PATCH it in-place.
+              Comment failures are non-fatal — they never affect the job result.
+              """
+              if not GITHUB_TOKEN or not REPO or not PR_NUMBER:
+                  return
+              try:
+                  existing = find_gate_comment()
+                  if existing:
+                      url = (
+                          f"https://api.github.com/repos/{REPO}"
+                          f"/issues/comments/{existing['id']}"
+                      )
+                      req = Request(url, data=json.dumps({"body": body}).encode(), method="PATCH")
+                  else:
+                      url = f"https://api.github.com/repos/{REPO}/issues/{PR_NUMBER}/comments"
+                      req = Request(url, data=json.dumps({"body": body}).encode(), method="POST")
+                  for k, v in gh_headers().items():
+                      req.add_header(k, v)
+                  with urlopen(req, timeout=30) as resp:
+                      verb = "updated" if existing else "created"
+                      print(f"   💬 PR comment {verb} (HTTP {resp.status}).")
+              except Exception as e:
+                  print(f"   ⚠️  Could not upsert PR comment: {e}")
+
+          # ============================================================================
+          # Comment Templates
+          # ============================================================================
+
+          def comment_green(build_id, build_url: str) -> str:
+              return (
+                  f"{COMMENT_MARKER}\n"
+                  f"## ✅ Test Environment — Healthy\n\n"
+                  f"The [latest Stable E2E Test run **#{build_id}**]({build_url}) passed. "
+                  f"The Test environment is in good shape.\n\n"
+                  f"**What happens when you merge?**\n"
+                  f"Your PR will be automatically deployed to the **Test environment**. "
+                  f"It will only be promoted to **Staging** if it passes the E2E tests there. "
+                  f"You're good to request a review and merge when ready. 🚀\n\n"
+                  f"<sub>_Status last refreshed when this PR was opened or updated. "
+                  f"Push a new commit to refresh. "
+                  f"[View pipeline]({AZDO_PIPELINE_URL})_</sub>"
+              )
+
+
+          def comment_red(build_id, build_url: str) -> str:
+              return (
+                  f"{COMMENT_MARKER}\n"
+                  f"## ❌ Test Environment — Failing\n\n"
+                  f"The [latest Stable E2E Test run **#{build_id}**]({build_url}) **failed**. "
+                  f"The Test environment is currently broken.\n\n"
+                  f"**What happens when you merge?**\n"
+                  f"- If your PR **does not fix** the failing tests: it will be deployed to Test "
+                  f"but **will not be promoted to Staging** until the Test environment is green again.\n"
+                  f"- If your PR **is the fix**: it will still be deployed and tested — "
+                  f"a passing run will unblock the pipeline.\n\n"
+                  f"> 🔧 **Please take a look at the [failing run]({build_url})** and fix it if you can. "
+                  f"The Test environment should not remain red for too long — a broken environment "
+                  f"blocks everyone's PRs from reaching Staging.\n\n"
+                  f"<sub>_Status last refreshed when this PR was opened or updated. "
+                  f"Push a new commit to refresh. "
+                  f"[View pipeline]({AZDO_PIPELINE_URL})_</sub>"
+              )
+
+
+          def comment_in_progress(build_id, build_url: str) -> str:
+              return (
+                  f"{COMMENT_MARKER}\n"
+                  f"## 🔄 Test Environment — Pipeline Running\n\n"
+                  f"The [Stable E2E Test pipeline (run **#{build_id}**)]({build_url}) is currently running. "
+                  f"The Test environment health is not yet known.\n\n"
+                  f"**What happens when you merge?**\n"
+                  f"The result of this in-progress run will determine whether your PR is promoted "
+                  f"to **Staging** after being deployed to Test. "
+                  f"Push a new commit to this PR to refresh this status once the pipeline finishes.\n\n"
+                  f"<sub>_Status last refreshed when this PR was opened or updated. "
+                  f"Push a new commit to refresh. "
+                  f"[View pipeline]({AZDO_PIPELINE_URL})_</sub>"
+              )
+
+
+          def comment_no_run() -> str:
+              return (
+                  f"{COMMENT_MARKER}\n"
+                  f"## ⚠️ Test Environment — Status Unknown\n\n"
+                  f"No recent completed run was found for the "
+                  f"[Stable E2E Test pipeline]({AZDO_PIPELINE_URL}). "
+                  f"The Test environment health cannot be determined at this time.\n\n"
+                  f"Push a new commit to this PR to retry, or "
+                  f"[check the pipeline directly]({AZDO_PIPELINE_URL}).\n\n"
+                  f"<sub>_Status last refreshed when this PR was opened or updated._</sub>"
+              )
+
+          # ============================================================================
+          # Main Logic
+          # ============================================================================
+
+          def report_status() -> None:
+              if not AZDO_PAT:
+                  print("⚠️  AZDO_PAT is not set — cannot query pipeline status. Skipping comment.")
+                  sys.exit(0)
+
+              print(f"🔍 Fetching latest global runs for Pipeline #{AZDO_PIPELINE_DEF_ID}...")
+              print(f"   Pipeline : {AZDO_PIPELINE_URL}")
+              print()
+
+              try:
+                  builds = fetch_azdo_builds()
+              except HTTPError as e:
+                  print(f"⚠️  HTTP {e.code} fetching AZDO builds: {e.reason} — skipping comment.")
+                  sys.exit(0)
+              except URLError as e:
+                  print(f"⚠️  Network error fetching AZDO builds: {e.reason} — skipping comment.")
+                  sys.exit(0)
+              except Exception as e:
+                  print(f"⚠️  Unexpected error fetching AZDO builds: {e} — skipping comment.")
+                  sys.exit(0)
+
+              if not builds:
+                  print("⚠️  No pipeline runs returned by AZDO API.")
+                  upsert_comment(comment_no_run())
+                  sys.exit(0)
+
+              # Sort newest-first (API already does this, re-sort for safety)
+              builds.sort(
+                  key=lambda b: b.get("queueTime") or b.get("startTime") or "",
+                  reverse=True,
+              )
+
+              latest     = builds[0]
+              build_id   = latest.get("id", 0)
+              status     = latest.get("status", "unknown")   # inProgress | notStarted | completed | cancelling
+              result     = latest.get("result", "")           # succeeded | partiallySucceeded | failed | canceled
+              build_url  = build_web_url(build_id)
+              queue_time = latest.get("queueTime", "—")
+
+              print(f"📊 Latest AZDO run: #{build_id}")
+              print(f"   Queued  : {queue_time}")
+              print(f"   Status  : {status}")
+              print(f"   Result  : {result or '(not yet completed)'}")
+              print(f"   URL     : {build_url}")
+              print()
+
+              # ------------------------------------------------------------------
+              # Pipeline still running — report neutral in-progress status
+              # ------------------------------------------------------------------
+              if status in ("inProgress", "notStarted", "cancelling"):
+                  print(f"🔄 Pipeline is '{status}' — posting in-progress comment.")
+                  upsert_comment(comment_in_progress(build_id, build_url))
+                  sys.exit(0)
+
+              # ------------------------------------------------------------------
+              # Completed — evaluate result
+              # ------------------------------------------------------------------
+              if result in ("succeeded", "partiallySucceeded"):
+                  label = "succeeded" if result == "succeeded" else "partially succeeded"
+                  print(f"✅ Pipeline run #{build_id} {label} — Test environment is healthy.")
+                  upsert_comment(comment_green(build_id, build_url))
+
+              elif result == "failed":
+                  print(f"❌ Pipeline run #{build_id} failed — Test environment is broken.")
+                  upsert_comment(comment_red(build_id, build_url))
+
+              else:
+                  # canceled, unknown, or any other state
+                  print(f"⚠️  Pipeline run #{build_id} result is '{result or 'unknown'}' — posting unknown status.")
+                  upsert_comment(comment_no_run())
+
+              sys.exit(0)
+
+
+          # ============================================================================
+          # Entry point
+          # ============================================================================
+          report_status()
+          PYEOF

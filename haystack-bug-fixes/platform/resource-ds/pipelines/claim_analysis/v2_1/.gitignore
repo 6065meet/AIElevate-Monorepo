@@ -1,0 +1,9 @@
+.venv
+v1_source
+*.ipynb
+!pipeline_detailed_inspection.ipynb
+output
+clinical_*
+consensus_mediator
+policy_verificator
+service_line_recommender

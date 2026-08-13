@@ -1,0 +1,264 @@
+import { useDelete, useOne } from "@refinedev/core";
+import { useParams, useNavigate } from "react-router";
+import * as React from "react";
+import { StatusBadge } from "@/components/custom/status-badge";
+import { TenantFormSheet } from "@/components/custom/tenant-form-sheet";
+import { ShowView, ShowViewHeader } from "@/components/refine-ui/views/show-view";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Separator } from "@/components/ui/separator";
+import { formatDate } from "@/lib/format-date";
+import { cn } from "@/lib/utils";
+import { Building2, Globe, Calendar, Mail, User } from "lucide-react";
+
+function getExpirationColor(dateString: string | null | undefined): string {
+  if (!dateString) return "";
+  const expirationDate = new Date(dateString);
+  const now = new Date();
+  if (expirationDate < now) return "text-red-500";
+  const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  if (expirationDate < thirtyDaysFromNow) return "text-amber-500";
+  return "";
+}
+
+export const GetTenant = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [editOpen, setEditOpen] = React.useState(false);
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
+  const { mutate: deleteTenant, mutation: deleteMutation } = useDelete();
+  const {
+    result,
+    query: { isLoading, refetch },
+  } = useOne({ resource: "tenants", id });
+
+  const handleDelete = () => {
+    deleteTenant(
+      { resource: "tenants", id: id! },
+      {
+        onSuccess: () => {
+          navigate("/tenants");
+        },
+      }
+    );
+  };
+
+  if (isLoading) {
+    return (
+      <ShowView>
+        <ShowViewHeader onEdit={() => setEditOpen(true)} />
+
+        {/* Header skeleton */}
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="h-6 w-24" />
+        </div>
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-5 w-32" />
+        </div>
+
+        {/* Info sections skeleton */}
+        <Separator className="my-6" />
+        <div className="space-y-4">
+          {[...Array(8)].map((_, i) => (
+            <Skeleton key={i} className="h-4 w-3/4" />
+          ))}
+        </div>
+      </ShowView>
+    );
+  }
+
+  const tenant = result;
+
+  return (
+    <ShowView>
+      <ShowViewHeader
+        onEdit={() => setEditOpen(true)}
+        onDelete={() => setDeleteOpen(true)}
+      />
+
+      {/* Page header section */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-3">
+          <h1 className="text-3xl font-bold">{tenant?.name}</h1>
+          <StatusBadge status={tenant?.status || "Unknown"} />
+        </div>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          {tenant?.tenant_type && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-secondary text-secondary-foreground">
+              <Building2 className="h-3.5 w-3.5" />
+              {tenant.tenant_type}
+            </span>
+          )}
+          {tenant?.environment && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-secondary text-secondary-foreground">
+              <Globe className="h-3.5 w-3.5" />
+              {tenant.environment}
+            </span>
+          )}
+          {tenant?.platform_id && (
+            <span className="inline-flex items-center gap-1.5">
+              Platform ID: {tenant.platform_id}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* General information section */}
+      <Separator className="my-6" />
+      <div>
+        <h2 className="text-lg font-semibold mb-4 pb-2 border-b">
+          General Information
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">Name</div>
+            <div className="text-sm font-medium">{tenant?.name || "N/A"}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">Description</div>
+            <div className="text-sm font-medium">{tenant?.description || "N/A"}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">Platform ID</div>
+            <div className="text-sm font-medium font-mono">
+              {tenant?.platform_id || "N/A"}
+            </div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">Platform DNS</div>
+            <div className="text-sm font-medium font-mono">
+              {tenant?.platform_dns || "N/A"}
+            </div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">Tenant Type</div>
+            <div className="text-sm font-medium">{tenant?.tenant_type || "N/A"}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">Status</div>
+            <div className="text-sm font-medium">
+              <StatusBadge status={tenant?.status || "Unknown"} />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">Environment</div>
+            <div className="text-sm font-medium">{tenant?.environment || "N/A"}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">Salesforce Opportunity</div>
+            <div className="text-sm font-medium">
+              {tenant?.salesforce_opportunity || "N/A"}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Ownership & contact section */}
+      <Separator className="my-6" />
+      <div>
+        <h2 className="text-lg font-semibold mb-4 pb-2 border-b">
+          Ownership & Contact
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">Ailevate Owner</div>
+            <div className="text-sm font-medium inline-flex items-center gap-1.5">
+              <User className="h-3.5 w-3.5" />
+              {tenant?.virgo_user_owner_user_id || "N/A"}
+            </div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">Enterprise</div>
+            <div className="text-sm font-medium font-mono">
+              {tenant?.enterprise_id || "N/A"}
+            </div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">Customer Contact</div>
+            <div className="text-sm font-medium inline-flex items-center gap-1.5">
+              <Mail className="h-3.5 w-3.5" />
+              {tenant?.customer_contact_tenant_admin_contact_id || "N/A"}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Dates section */}
+      <Separator className="my-6" />
+      <div>
+        <h2 className="text-lg font-semibold mb-4 pb-2 border-b">Timeline</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground inline-flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5" />
+              Created At
+            </div>
+            <div className="text-sm font-medium">{formatDate(tenant?.created_at)}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground inline-flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5" />
+              Updated At
+            </div>
+            <div className="text-sm font-medium">{formatDate(tenant?.updated_at)}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground inline-flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5" />
+              Expiration Date
+            </div>
+            <div
+              className={cn(
+                "text-sm font-medium",
+                getExpirationColor(tenant?.expiration_date)
+              )}
+            >
+              {formatDate(tenant?.expiration_date)}
+            </div>
+          </div>
+        </div>
+      </div>
+      <TenantFormSheet
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        tenant={tenant}
+        onSuccess={() => refetch()}
+      />
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Tenant</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <strong>{tenant?.name}</strong>? This
+              action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={deleteMutation.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteMutation.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </ShowView>
+  );
+};

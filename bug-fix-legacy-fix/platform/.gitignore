@@ -1,0 +1,43 @@
+# Ignore node_modules, build artifacts, and environment files
+node_modules/
+build/
+dist/
+.env
+*.env
+*.env.local
+*.log
+tmp/ca.pem
+env/
+.coverage
+.idea/
+*.python-version
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info
+
+#Ignore vscode files
+.vscode/launch.json
+.vscode/settings.json
+
+# Ignore Terraform
+**/.terraform/*
+*.tfstate*
+*.plan
+.terraform.lock.hcl
+
+# Ignore generic junk
+.DS_Store
+**/bootstrap.lock
+
+# Coverage
+junit.xml
+
+# Ignore auto-generated files but keep __init__.py
+/library-python-common/library_ai_pydantic_model_generator/pydantic_generated_models/*.py
+!/library-python-common/library_ai_pydantic_model_generator/pydantic_generated_models/__init__.py
+library-python-common/library_ai_sqlalchemy_model_generator/sqlalchemy_generated_models/*.py
+

@@ -1,0 +1,253 @@
+trigger: none
+pr: none
+
+name: approval-${{ parameters.commit }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: services
+  displayName: Services (comma-separated)
+  type: string
+
+- name: commit
+  displayName: Commit
+  type: string
+
+- name: pr_number
+  displayName: PR Number
+  type: string
+
+- name: build_id
+  displayName: E2E Build ID
+  type: string
+
+stages:            
+  - stage: Staging
+    pool:
+      vmImage: ubuntu-latest
+    jobs:
+      - deployment: StagingApproval
+        displayName: Staging Approval
+        environment: ailevate-staging
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+              - pwsh: |
+                  $services = "${{ parameters.services }}" -split ','
+                  Write-Host "Starting Staging approval gate for commit ${{ parameters.commit }}"
+                  Write-Host "PR number is ${{ parameters.pr_number }}"
+                  Write-Host "Event is triggered by the E2E test build ID ${{ parameters.build_id }}"
+                  Write-Host "Services to deploy: $($services.Count)"
+                  foreach ($svc in $services) {
+                    Write-Host "  - $($svc.Trim())"
+                  }
+                displayName: Display commit info
+
+              - task: AzureKeyVault@2
+                displayName: Fetch LA endpoint
+                continueOnError: true
+                inputs:
+                  azureSubscription: global_azdo_sre
+                  KeyVaultName: ailevate-integrations
+                  SecretsFilter: https-la-cd-dispatcher
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  $endpoint = $env:HTTPS_LA_CD_DISPATCHER
+                  if (![string]::IsNullOrEmpty($endpoint)) {
+                    $services = "${{ parameters.services }}" -split ','
+                    $successCount = 0
+                    $failCount = 0
+                    
+                    foreach ($service in $services) {
+                      $service = $service.Trim()
+                      Write-Host "Dispatching CD for $service..."
+                      
+                      try {
+                        $payload = @{
+                          reason = "ailevate-staging"
+                          ciBuildId = "${{ parameters.build_id }}"
+                          ciName = $service
+                          commit = "${{ parameters.commit }}"
+                          branch = "refs/heads/main"
+                        } | ConvertTo-Json -Depth 2
+                        
+                        $response = Invoke-RestMethod -Uri $endpoint `
+                                                      -Method POST `
+                                                      -Body $payload `
+                                                      -ContentType "application/json"
+                        Write-Host "✅ $service dispatched successfully"
+                        $successCount++
+                      }
+                      catch {
+                        Write-Error "❌ Failed to dispatch $service. Error: $($_.Exception.Message)"
+                        $failCount++
+                      }
+                    }
+                    
+                    Write-Host ""
+                    Write-Host "Summary: $successCount succeeded, $failCount failed out of $($services.Count) services"
+                    
+                    if ($failCount -gt 0) {
+                      Write-Error "One or more services failed to dispatch. Failing the stage."
+                      exit 1
+                    }
+                  } else {
+                    Write-Error "Skipping Logic App call: secret not available"
+                    exit 1
+                  }
+                displayName: Dispatch CD for all services
+                env:
+                  HTTPS_LA_CD_DISPATCHER: $(https-la-cd-dispatcher)
+
+  - stage: QaSignoff
+    displayName: QA SignOff
+    pool:
+      vmImage: ubuntu-latest
+    dependsOn:
+      - Staging
+    jobs:
+      - deployment: QaSignoff
+        displayName: QA Signoff
+        environment: ailevate-qa-signoff
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+              - pwsh: |
+                  $services = "${{ parameters.services }}" -split ','
+                  Write-Host "QA SignOff for commit ${{ parameters.commit }}"
+                  Write-Host "Promoting $($services.Count) services to :stable tag"
+                  foreach ($svc in $services) {
+                    Write-Host "  - $($svc.Trim())"
+                  }
+                displayName: Display promotion info
+
+              - task: AzureCLI@2
+                inputs: 
+                  azureSubscription: global_azdo_sre
+                  scriptType: pscore
+                  scriptLocation: inlineScript
+                  inlineScript: |
+                    $services = "${{ parameters.services }}" -split ','
+                    $successCount = 0
+                    $failCount = 0
+                    
+                    Write-Host "Promoting $($services.Count) services to :stable..."
+                    
+                    foreach ($service in $services) {
+                      $service = $service.Trim()
+                      Write-Host "Promoting $service`:${{ parameters.commit }} → :stable"
+                      
+                      try {
+                        az acr import `
+                          --name ailevate `
+                          --source ailevate.azurecr.io/${service}:${{ parameters.commit }} `
+                          --image ${service}:stable `
+                          --force
+                        
+                        if ($LASTEXITCODE -eq 0) {
+                          Write-Host "✅ Successfully promoted $service to :stable"
+                          $successCount++
+                        } else {
+                          Write-Error "❌ Failed to promote $service (exit code: $LASTEXITCODE)"
+                          $failCount++
+                        }
+                      }
+                      catch {
+                        Write-Error "❌ Exception promoting $service`: $($_.Exception.Message)"
+                        $failCount++
+                      }
+                    }
+                    
+                    Write-Host ""
+                    Write-Host "Promotion Summary: $successCount succeeded, $failCount failed out of $($services.Count) services"
+                    
+                    if ($failCount -gt 0) {
+                      Write-Error "One or more services failed to promote. Failing the stage."
+                      exit 1
+                    } else {
+                      Write-Host "✅ All services successfully promoted to :stable"
+                    }
+                displayName: Promote all services to stable tag
+                condition: succeededOrFailed()
+                retryCountOnTaskFailure: 3
+
+  - stage: Production
+    pool:
+      vmImage: ubuntu-latest
+    dependsOn:
+     - QaSignoff
+    jobs:
+      - deployment: ProductionApproval
+        displayName: Production Approval
+        environment: ailevate-prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+              - pwsh: |
+                  $services = "${{ parameters.services }}" -split ','
+                  Write-Host "Starting Production approval gate for commit ${{ parameters.commit }}"
+                  Write-Host "Services to deploy: $($services.Count)"
+                  foreach ($svc in $services) {
+                    Write-Host "  - $($svc.Trim())"
+                  }
+                displayName: Display commit info
+
+              - task: AzureKeyVault@2
+                displayName: Fetch LA endpoint
+                continueOnError: true
+                inputs:
+                  azureSubscription: global_azdo_sre
+                  KeyVaultName: ailevate-integrations
+                  SecretsFilter: https-la-cd-dispatcher
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  $endpoint = $env:HTTPS_LA_CD_DISPATCHER
+                  if (![string]::IsNullOrEmpty($endpoint)) {
+                    $services = "${{ parameters.services }}" -split ','
+                    $successCount = 0
+                    $failCount = 0
+                    
+                    foreach ($service in $services) {
+                      $service = $service.Trim()
+                      Write-Host "Dispatching CD for $service to production..."
+                      
+                      try {
+                        $payload = @{
+                          reason = "ailevate-prod"
+                          ciBuildId = "${{ parameters.build_id }}"
+                          ciName = $service
+                          commit = "${{ parameters.commit }}"
+                          branch = "refs/heads/main"
+                        } | ConvertTo-Json -Depth 2
+                        
+                        $response = Invoke-RestMethod -Uri $endpoint `
+                                                      -Method POST `
+                                                      -Body $payload `
+                                                      -ContentType "application/json"
+                        Write-Host "✅ $service dispatched successfully"
+                        $successCount++
+                      }
+                      catch {
+                        Write-Error "❌ Failed to dispatch $service. Error: $($_.Exception.Message)"
+                        $failCount++
+                      }
+                    }
+                    
+                    Write-Host ""
+                    Write-Host "Summary: $successCount succeeded, $failCount failed out of $($services.Count) services"
+                    
+                    if ($failCount -gt 0) {
+                      Write-Error "One or more services failed to dispatch. Failing the stage."
+                      exit 1
+                    }
+                  } else {
+                    Write-Error "Skipping Logic App call: secret not available"
+                    exit 1
+                  }
+                displayName: Dispatch CD for all services to production
+                env:
+                  HTTPS_LA_CD_DISPATCHER: $(https-la-cd-dispatcher)

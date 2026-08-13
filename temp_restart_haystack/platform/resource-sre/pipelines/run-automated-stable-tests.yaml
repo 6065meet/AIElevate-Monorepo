@@ -1,0 +1,181 @@
+trigger: none
+pr: none
+
+name: e2e-${{ parameters.commit }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: services
+  displayName: Services (comma-separated)
+  type: string
+
+- name: commit
+  displayName: Commit
+  type: string
+
+- name: pr_number
+  displayName: PR Number
+  type: string
+
+variables:
+- group: ailevate-test-config
+- name: customer
+  value: ailevate
+- name: environment
+  value: test
+- name: platform
+  value: ailevate-test
+- name: location
+  value: eastus2
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-web-$(Build.BuildId)'
+
+stages:
+  - stage: RunStableTests
+    displayName: Run Stable Tests
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ variables.platform }}
+        - AZP_FLAVOR -equals CI
+    lockBehavior: sequential
+    jobs:
+      - job: RunStableTests
+        displayName: Run Stable Tests
+        workspace:
+            clean: all
+        steps:
+          - template: templates/playground-tests-cancellation.yaml
+
+          - checkout: self
+
+          - template: templates/pods-health-check.yaml
+
+          - template: ../../resource-qa-automation-api/automated-stable-api-test.yaml
+            parameters:
+              environment: '$(environment)'
+              isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+          - template: ../../resource-qa-automation-web/automated-stable-web-test.yaml
+            parameters:
+              environment: '$(environment)'
+              isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+          
+          - template: ../../resource-qa-automation-web/automated-claims-web-test.yaml
+            parameters:
+              environment: '$(environment)'
+              isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+  - stage: PromoteBuildOnStaging
+    pool:
+      vmImage: ubuntu-latest
+    dependsOn:
+      - RunStableTests
+    condition: always()
+    jobs: 
+      - job: PromoteBuildOnStaging
+        variables:
+          - name: status
+            value: $[ stageDependencies.RunStableTests.RunStableTests.result ]
+        steps:
+        - script: |
+            echo "Overall Build status: $(status)"
+            echo "Services to promote: ${{ parameters.services }}"
+            echo "Commit: ${{ parameters.commit }}"
+            echo "PR: ${{ parameters.pr_number }}"
+          displayName: Display Build Info
+          condition: always()
+
+        - task: AzureKeyVault@2
+          displayName: Fetch LA endpoint
+          continueOnError: true
+          inputs:
+            azureSubscription: global_azdo_sre
+            KeyVaultName: ailevate-integrations
+            SecretsFilter: https-la-cd-trigger-staging-production
+          condition: always()
+          retryCountOnTaskFailure: 3
+
+        # Promote all services if tests passed
+        - task: AzureCLI@2
+          inputs: 
+            azureSubscription: global_azdo_sre
+            scriptType: pscore
+            scriptLocation: inlineScript
+            inlineScript: |
+              if ("$(status)" -eq "Succeeded") {
+                $services = "${{ parameters.services }}" -split ','
+                Write-Host "Promoting $($services.Count) services to staging..."
+                
+                foreach ($service in $services) {
+                  $service = $service.Trim()
+                  Write-Host "Promoting $service`:${{ parameters.commit }} to staging..."
+                  
+                  az acr import `
+                    --name ailevate `
+                    --source ailevate.azurecr.io/${service}:${{ parameters.commit }} `
+                    --image ${service}:staging `
+                    --force
+                  
+                  if ($LASTEXITCODE -eq 0) {
+                    Write-Host "✅ Successfully promoted $service to staging"
+                  } else {
+                    Write-Error "❌ Failed to promote $service to staging"
+                  }
+                }
+                
+                Write-Host "Promotion complete: $($services.Count) services processed"
+              } else { 
+                Write-Warning "Promotion criteria not met (status: $(status)), skipping all promotions." 
+              }
+          displayName: Promote all services to staging
+          condition: always()
+          retryCountOnTaskFailure: 3
+
+        # Notify Logic App with results
+        - pwsh: |
+            $endpoint = $env:HTTPS_LA_CD_TRIGGER_STAGING_PRODUCTION
+            if (![string]::IsNullOrEmpty($endpoint)) {
+              try {
+                $servicesArray = "${{ parameters.services }}" -split ',' | ForEach-Object { $_.Trim() }
+                
+                $payload = @{
+                  testBuildId  = "$(Build.BuildId)"
+                  commit       = "${{ parameters.commit }}"
+                  prNumber     = "${{ parameters.pr_number }}"
+                  status       = "$(status)"
+                  services     = $servicesArray
+                } | ConvertTo-Json -Depth 3
+                
+                Write-Host "Payload:"
+                Write-Host $payload
+                
+                $response = Invoke-RestMethod -Uri $endpoint `
+                                              -Method POST `
+                                              -Body $payload `
+                                              -ContentType "application/json"
+                Write-Host "✅ Logic App called successfully."
+              }
+              catch {
+                Write-Warning "⚠️ Non-blocking: Failed to notify Logic App. Error: $($_.Exception.Message)"
+              }
+            } else {
+              Write-Warning "Skipping Logic App call: secret not available"
+            }
+          displayName: Trigger Staging-Prod Approval Flow
+          condition: always()
+          env:
+            HTTPS_LA_CD_TRIGGER_STAGING_PRODUCTION: $(https-la-cd-trigger-staging-production)
+
+        - pwsh: |
+            if ("$(status)" -ne "Succeeded") {
+              Write-Error "❌ E2E tests failed. No services promoted to staging."
+            } else {
+              $services = "${{ parameters.services }}" -split ','
+              Write-Host "✅ E2E tests passed! $($services.Count) services promoted to staging:"
+              foreach ($svc in $services) {
+                Write-Host "  - $($svc.Trim())"
+              }
+            }
+          displayName: Overall Build Status
+          name: OverallBuildStatus
+          condition: always()

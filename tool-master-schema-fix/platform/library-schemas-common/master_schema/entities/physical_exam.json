@@ -1,0 +1,863 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/physical_exam.json",
+  "title": "Physical Examination",
+  "description": "Physical examination record",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_89fd1de7": "SELECT txt_description FROM assessment_impression_plan_ WHERE enc_id = (SELECT enc_id FROM claims WHERE claim_id = {CLAIM_ID})",
+      "q_85ab723a": "SELECT pe.create_timestamp FROM patient_encounter pe JOIN claims c ON pe.enc_id = c.enc_id WHERE c.claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "ExamFindings": {
+      "type": "string",
+      "description": "Examination findings",
+      "x-discovery": {
+        "semantic_type": "clinical_exam_findings",
+        "alternative_names": [
+          "physical_exam_findings",
+          "exam_notes",
+          "clinical_findings",
+          "physical_assessment",
+          "exam_results",
+          "physical_exam_results",
+          "physical_exam_notes",
+          "exam_summary",
+          "physical_exam_summary",
+          "physical_exam_observations",
+          "physical_exam_data",
+          "physical_exam_report"
+        ],
+        "description_for_llm": "The 'ExamFindings' field represents the clinical observations and results documented by a healthcare provider during a physical examination of a patient. It contains a narrative description of what was found during the examination, including any abnormalities or significant findings that may impact diagnosis or treatment. This field typically appears in a free-text format, allowing clinicians to record detailed descriptions of their observations. It's important to distinguish this field from more structured fields like 'vital_signs' or 'diagnosis_code' which capture specific measurable data points. In EDI 837 context, this information might be captured in the LX (Line) segment under the clinical information loop, specifically in the CL1 (Clinical Information) segment with the appropriate qualifiers to indicate examination findings. This field is crucial for both clinical care and claim processing, as it provides a complete record of the physical examination that can guide diagnosis and treatment decisions, and helps justify the medical necessity of services rendered for billing purposes.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bexam_findings\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclinical_exam_findings\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bphysical_exam_findings\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bexam_notes\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclinical_findings\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bphysical_assessment\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bexam_results\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bphysical_exam_results\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bphysical_exam_notes\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bexam_summary\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bvital_.*",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bdiagnosis_.*",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bcode_.*",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_examinations",
+            "clinical_notes",
+            "encounter_details",
+            "physical_exam_results",
+            "provider_assessments",
+            "visit_summaries",
+            "admission_exams",
+            "procedure_notes"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            50,
+            5000
+          ],
+          "constraints": [
+            "NULL",
+            "No UNIQUE constraint",
+            "No CHECK constraint"
+          ],
+          "sample_values": [
+            "Patient exhibits tenderness in the right lower quadrant with guarding. Bowel sounds are hypoactive.",
+            "No acute distress noted. Lungs clear to auscultation bilaterally. Heart rate regular, no murmurs detected.",
+            "Abdominal examination reveals a palpable mass in the epigastric region. No rebound tenderness.",
+            "Neurological examination shows decreased sensation in the left foot. Reflexes 1+ in lower extremities.",
+            "Skin examination reveals multiple erythematous lesions on the back, consistent with shingles.",
+            "Cardiovascular examination: regular rate and rhythm, no S3 or S4 gallops heard.",
+            "Musculoskeletal examination shows limited range of motion in the right shoulder with crepitus on movement.",
+            "Ophthalmologic examination: visual acuity 20/20 in both eyes, no signs of conjunctivitis."
+          ],
+          "not_examples": [
+            "120/80",
+            "98.6\u00b0F",
+            "N94.8",
+            "150",
+            "2023-04-05",
+            "A1C: 6.5%"
+          ],
+          "query_context": "This field is commonly queried using LIKE or full-text search operators to find specific findings across patient records, such as 'SELECT * FROM patient_examinations WHERE ExamFindings LIKE '%tenderness%''. It's often joined with other clinical tables to provide context for diagnoses or treatments, for example: 'JOIN encounter_details ON patient_examinations.encounter_id = encounter_details.encounter_id'. In billing contexts, it may be used in WHERE clauses to filter encounters that include specific findings relevant to coding and reimbursement: 'WHERE ExamFindings LIKE '%trauma%' AND encounter_type = 'emergency'."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients/{id}/exams",
+            "/api/v1/encounters/{id}/clinical-findings",
+            "/api/v1/physical-examinations"
+          ],
+          "json_paths": [
+            "$.exam.findings",
+            "$.clinicalExam.examFindings",
+            "$.physicalExam.findings.description"
+          ],
+          "fhir_mappings": [
+            "Observation.valueString",
+            "Encounter.reasonCode.text"
+          ],
+          "hl7_segments": [
+            "OBX-3 (Observation Identifier)",
+            "OBX-5 (Observation Value)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9\\s.,;:()\\-]{10,500}\\b",
+          "format_rules": [
+            "Must be alphanumeric with spaces and common punctuation",
+            "Length 10-500 characters",
+            "Should not contain special characters like @, #, %"
+          ],
+          "business_rules": [
+            "Must be present for all completed physical exams",
+            "Should follow standard clinical documentation format",
+            "Cannot contain PHI identifiers like patient names or SSNs",
+            "Must be written by a licensed healthcare provider"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "ExamType",
+            "ExamDate",
+            "PhysicianNotes",
+            "PatientVitals",
+            "Diagnosis"
+          ],
+          "required_for": [
+            "Clinical Decision Support",
+            "Patient Monitoring",
+            "Medical Documentation",
+            "Quality Assurance"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_89fd1de7",
+        "mappings": [
+          {
+            "sql_table": "assessment_impression_plan_",
+            "sql_column": "txt_description"
+          }
+        ],
+        "sql_query": "SELECT txt_description FROM assessment_impression_plan_ WHERE enc_id = (SELECT enc_id FROM claims WHERE claim_id = {CLAIM_ID})",
+        "note": "Triage: Selected [assessment_impression_plan_.txt_description, patient_encounter.mrkt_comments, patient_encounter.mrkt_details, charges.batch_info, patient_encounter.ud_billing_collections2]. Validation: The 'txt_description' column in 'assessment_impression_plan_' has a data type of 'varchar', contains clinical descriptions of diagnoses and conditions, and has sample values that match the expected format of clinical exam findings. Decision: 'assessment_impression_plan_.txt_description' is the best match for the 'clinical_exam_findings' field as it contains structured clinical descriptions that align with the definition provided."
+      }
+    },
+    "ExamName": {
+      "type": "string",
+      "description": "Examination name",
+      "x-discovery": {
+        "semantic_type": "clinical_procedure_name",
+        "alternative_names": [
+          "ExamName",
+          "ExamType",
+          "ProcedureName",
+          "AssessmentName",
+          "PhysicalExamType",
+          "ExamDescription",
+          "ClinicalExamName",
+          "ExamCodeDescription",
+          "ProcedureDescription",
+          "AssessmentType",
+          "ExamTitle",
+          "ExamCodeName"
+        ],
+        "description_for_llm": "The ExamName field represents the specific name or description of a clinical examination performed as part of a physical examination. This field identifies the type of examination conducted, such as 'Cardiovascular Exam' or 'Neurological Assessment', and is crucial for documenting the clinical services provided to a patient. In claim processing, this information helps determine the appropriate billing codes and reimbursement rates for the examination services. The field typically contains free text descriptions rather than standardized codes, though it may be linked to specific procedure codes in some systems. It is distinct from fields that contain examination results or findings, which would capture the outcomes rather than the name of the examination itself.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bExamName\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bExamType\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bProcedureName\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(Exam|Assessment|Procedure)Description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bClinicalExamName\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bExamCodeDescription\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*Exam.*Name.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*Assessment.*Type.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*Physical.*Exam.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_ExamName\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bExamHistory\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bExamResult\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bExamCode\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\b.*Exam.*Finding.*",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "PhysicalExaminations",
+            "ClinicalExams",
+            "PatientEncounters",
+            "ProcedureLogs",
+            "ExamResults",
+            "VisitDetails",
+            "PhysicianNotes",
+            "BillingProcedures"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text"
+          ],
+          "typical_length_range": [
+            5,
+            100
+          ],
+          "constraints": [
+            "NOT NULL"
+          ],
+          "sample_values": [
+            "Cardiovascular Exam",
+            "Neurological Assessment",
+            "Respiratory System Examination",
+            "Abdominal and Pelvic Exam",
+            "Musculoskeletal Evaluation",
+            "Ophthalmologic Exam",
+            "Dermatological Skin Assessment",
+            "Complete Physical Examination"
+          ],
+          "not_examples": [
+            "Normal heart sounds",
+            "12/05/2023",
+            "98.6\u00b0F",
+            "N45.9",
+            "12345",
+            "Positive"
+          ],
+          "query_context": "The ExamName field is typically used in queries to filter for specific types of examinations, such as WHERE ExamName = 'Cardiovascular Exam'. It's also commonly used in JOIN operations to link examination records with other tables like billing or results, for example: JOIN BillingProcedures ON ExamName = ProcedureDescription. Additionally, it may be used in GROUP BY clauses to analyze the frequency of different types of examinations across patient populations."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients/{id}/examinations",
+            "/api/v1/clinical-records",
+            "/api/v1/encounters/{id}/procedures",
+            "/api/v1/clinical-procedures",
+            "/api/v1/physical-exams"
+          ],
+          "json_paths": [
+            "$.examination.name",
+            "$.clinicalRecord.procedures[0].examName",
+            "$.encounter.procedure[0].clinicalProcedureName",
+            "$.physicalExam.examName"
+          ],
+          "fhir_mappings": [
+            "Procedure.code.text",
+            "Procedure.code.coding.display"
+          ],
+          "hl7_segments": [
+            "PR1-3 (Procedure Code)",
+            "PR1-4 (Procedure Description)",
+            "OBR-4 (Procedure Code)",
+            "OBR-5 (Procedure Name)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(?:Cardiovascular|Neurological|Respiratory|Musculoskeletal|Abdominal|Ear Nose Throat|Dermatological|Ophthalmological|Psychiatric|Genitourinary|Gastrointestinal|Endocrine|Hematological|Immunological|Lymphatic|Nervous|Reproductive|Urinary|Vascular|Thoracic|Abdominal|Pelvic|Chest|Head|Neck|Back|Spine|Extremities|General|System|Assessment|Exam|Evaluation)\\b(?:\\s+\\w+)*",
+          "format_rules": [
+            "Must be alphanumeric with spaces and common punctuation",
+            "Length 5-100 characters",
+            "Must not contain special characters like @, #, %, etc.",
+            "Must be properly capitalized"
+          ],
+          "business_rules": [
+            "Must match a standard clinical examination name from a predefined list",
+            "Cannot be null or empty",
+            "Must be relevant to the patient's condition and visit",
+            "Must be documented by a licensed healthcare provider",
+            "Must be consistent with other clinical findings in the record"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "ProcedureDate",
+            "ProcedureCode",
+            "ProviderID",
+            "PatientID",
+            "Location"
+          ],
+          "required_for": [
+            "Billing and reimbursement",
+            "Clinical decision support",
+            "Quality reporting",
+            "Research studies"
+          ],
+          "depends_on": [
+            "ClaimID",
+            "OrgID",
+            "EncounterID"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After examining all potential candidates, I couldn't find a column that matches the clinical_procedure_name field definition. The most promising candidate was 'charges.icd9cm_code_desc_5', but it contains diagnosis descriptions rather than procedure names. None of the other columns I checked contained clinical procedure names as defined in the requirements."
+      }
+    },
+    "ExamResult": {
+      "type": "string",
+      "description": "Examination result",
+      "x-discovery": {
+        "semantic_type": "physical_exam_result",
+        "alternative_names": [
+          "exam_findings",
+          "clinical_exam_result",
+          "physical_exam_findings",
+          "physical_exam_outcome",
+          "exam_outcome",
+          "physical_assessment_result",
+          "physical_exam_notes",
+          "exam_notes",
+          "physical_exam_summary",
+          "physical_exam_conclusion",
+          "physical_exam_report",
+          "physical_exam_data"
+        ],
+        "description_for_llm": "The 'ExamResult' field represents the documented findings and outcomes of a physical examination conducted by a healthcare provider. It contains a narrative description of what was observed during the examination, including any abnormalities or significant findings. This field is typically structured as free text, allowing clinicians to provide detailed descriptions of the examination results. It is distinct from structured fields that might contain specific measurements or coded findings, as it provides a more comprehensive, narrative account of the physical examination. In the context of claim processing, this information is important for justifying the medical necessity of services rendered and for proper coding and billing. In clinical care, it provides essential information for diagnosis, treatment planning, and continuity of care. In EDI 837 claims, examination results might be included in the clinical information loops (such as loop 2400) to provide supporting documentation for the services billed. The field is critical for ensuring accurate representation of the patient's condition and the services provided, which directly impacts reimbursement and quality of care.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bExamResult\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bphysical_exam_result\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclinical_exam_result\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bexam_findings\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bphysical_exam_findings\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bexam_outcome\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bphysical_exam_notes\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bexam_notes\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bphysical_exam_summary\\b",
+                "weight": 2.0
+              },
+              {
+                "pattern": "\\bphysical_exam_conclusion\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_.*",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\blab_result.*",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bmedication_.*",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "physical_exams",
+            "patient_encounters",
+            "clinical_notes",
+            "examination_results",
+            "provider_notes",
+            "visit_details",
+            "assessment_findings",
+            "medical_records"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "text",
+            "ntext",
+            "clob",
+            "longtext"
+          ],
+          "typical_length_range": [
+            50,
+            5000
+          ],
+          "constraints": [
+            "NULL"
+          ],
+          "sample_values": [
+            "Patient appears alert and oriented. No acute distress noted. Lungs clear to auscultation bilaterally. Heart sounds regular without murmurs. Abdomen soft, non-tender, with normal bowel sounds.",
+            "Positive Romberg sign. Mild ataxia noted in gait. Reflexes 2+ throughout. Sensation intact to light touch.",
+            "No signs of trauma or deformity. Joint range of motion within normal limits. No erythema, warmth, or swelling noted.",
+            "Abnormal neurological exam: Left-sided facial droop, slurred speech, and decreased strength in left extremities.",
+            "Cardiovascular exam: Regular rate and rhythm, no S3 or S4 gallops, no murmurs, rubs, or clicks.",
+            "Respiratory exam: Coarse crackles heard in the right lower lobe. No wheezing or stridor.",
+            "Abdominal exam: Tenderness in the right lower quadrant. Guarding and rebound tenderness present.",
+            "Skin exam: Multiple seborrheic keratoses noted on the back and arms. No evidence of active infection or rash."
+          ],
+          "not_examples": [
+            "120/80",
+            "98.6\u00b0F",
+            "N99.9",
+            "1",
+            "2023-04-05",
+            "123456"
+          ],
+          "query_context": "The ExamResult field is typically queried using LIKE or full-text search operators to find specific findings or patterns in physical exams. For example: SELECT * FROM physical_exams WHERE ExamResult LIKE '%tenderness in right lower quadrant%'; It is often joined with patient_encounters or medical_records tables to associate exam results with specific patient visits or overall medical history. In more complex queries, it may be used in conjunction with other structured fields to identify patients with specific clinical findings that require further investigation or treatment."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients/{id}/exams",
+            "/api/v1/encounters/{id}/results",
+            "/api/v1/reports/physical-exam",
+            "/api/v1/providers/{id}/exams"
+          ],
+          "json_paths": [
+            "$.exam.result",
+            "$.encounter.results.physicalExam",
+            "$.report.findings.examResult"
+          ],
+          "fhir_mappings": [
+            "Observation.valueString",
+            "DiagnosticReport.result",
+            "Encounter.reasonCode",
+            "Procedure.note"
+          ],
+          "hl7_segments": [
+            "ORU-OBX-3",
+            "PV1-19",
+            "PV1-20",
+            "PV1-21"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[a-zA-Z0-9 .,;:()\\-]{1,255}$",
+          "format_rules": [
+            "Must be alphanumeric with spaces and common punctuation",
+            "Length 1-255 characters"
+          ],
+          "business_rules": [
+            "Must be associated with a valid encounter date",
+            "Should include relevant findings from the physical examination",
+            "If abnormal findings are present, they must be documented with appropriate codes"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "ExamType",
+            "ExamDate",
+            "PhysicianNotes",
+            "PatientVitals",
+            "AbnormalFindings"
+          ],
+          "required_for": [
+            "DiagnosisAssessment",
+            "TreatmentPlanning",
+            "PatientMonitoring",
+            "QualityReporting"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [assessment_impression_plan_.txt_description, patient_encounter.mrkt_comments, patient_encounter.mrkt_details, claims.clinc_rate_claim_ind, charges.batch_info]. Validation: None of the candidates contained narrative physical exam results as described in the field definition. The 'txt_description' column contained clinical diagnoses and referrals, 'mrkt_comments' contained billing codes and notes, 'mrkt_details' contained billing status information, 'clinc_rate_claim_ind' contained a simple flag, and 'batch_info' contained billing batch information. Decision: None of the candidates matched the expected format of a narrative physical exam result."
+      }
+    },
+    "create_timestamp": {
+      "type": "string",
+      "description": "Record creation timestamp",
+      "x-discovery": {
+        "semantic_type": "record_creation_date_time",
+        "alternative_names": [
+          "record_creation_date",
+          "date_created",
+          "created_at",
+          "creation_date",
+          "timestamp_created",
+          "record_date",
+          "entry_date",
+          "created_on",
+          "date_time_created",
+          "initial_entry_date",
+          "original_entry_date",
+          "first_entry_date"
+        ],
+        "description_for_llm": "The 'create_timestamp' field represents the exact date and time when a physical examination record was first created in the electronic health record (EHR) system. This timestamp is crucial for tracking the chronology of patient care, ensuring data integrity, and maintaining an audit trail of when clinical documentation was initially recorded. It typically follows a standardized datetime format such as ISO 8601 (YYYY-MM-DDTHH:MM:SS) or another format consistent with the EHR system's specifications. This field should not be confused with 'last_modified_timestamp' or 'updated_at' fields, which track when the record was most recently changed. In EDI 837 claims, similar timestamps might appear in the 'Date' segment (e.g., in loop 2000A for patient information) to indicate when services were rendered or when claims were submitted. For clinical care, this timestamp helps establish the timeliness of documentation and the sequence of care events. For claim processing, it can help determine the appropriate billing period and ensure accurate representation of when services were provided.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bcreate_timestamp\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\brecord_creation_date\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bdate_created\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bcreated_at\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bcreation_date\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\btimestamp_created\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\brecord_date\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bentry_date\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bcreated_on\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bdate_time_created\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\binitial_entry_date\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\boriginal_entry_date\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bfirst_entry_date\\b",
+                "weight": 2.5
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bmodified_.*",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bupdated_.*",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bdatetime_.*",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\btime_.*",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bdate_.*",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\btimestamp_.*",
+                "weight": -2.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "physical_examination_records",
+            "patient_vitals",
+            "clinical_notes",
+            "examination_findings",
+            "provider_assessments",
+            "diagnostic_imaging",
+            "lab_results",
+            "care_events"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "date",
+            "datetime",
+            "datetime2",
+            "timestamp",
+            "text"
+          ],
+          "typical_length_range": [
+            19,
+            25
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (valid datetime format)",
+            "DEFAULT (current timestamp)"
+          ],
+          "sample_values": [
+            "2023-04-15T09:30:45",
+            "2023-04-15 09:30:45",
+            "2023-04-15T09:30:45Z",
+            "2023-04-15T09:30:45-05:00",
+            "04/15/2023 09:30:45 AM",
+            "15-APR-2023 09:30:45",
+            "20230415093045",
+            "2023-04-15T09:30:45.123"
+          ],
+          "not_examples": [
+            "2023-04-15",
+            "09:30:45",
+            "15-04-2023",
+            "2023-13-01T00:00:00",
+            "2023-04-31T00:00:00",
+            "2023-04-15T25:00:00"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter records based on when they were created, such as finding all physical exams performed in the last 30 days. It's often used in JOIN operations to synchronize examination records with other clinical data based on creation time. The field is also used in ORDER BY clauses to sort examination records chronologically by when they were first documented."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/examinations",
+            "/api/v1/patients/{id}/examinations",
+            "/api/v1/clinical-records"
+          ],
+          "json_paths": [
+            "$.examination.create_timestamp",
+            "$.record.record_creation_date_time",
+            "$.physicalExam.timestamp"
+          ],
+          "fhir_mappings": [
+            "Observation.issued",
+            "Encounter.period.start",
+            "Procedure.performedDateTime"
+          ],
+          "hl7_segments": [
+            "PV1-45",
+            "OBR-7",
+            "ZEX-1"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|([+-]\\d{2}:\\d{2}))\\b",
+          "format_rules": [
+            "Must be in ISO 8601 format (YYYY-MM-DDTHH:MM:SSZ)",
+            "Must be a string type",
+            "Cannot be in the future",
+            "Must not be empty"
+          ],
+          "business_rules": [
+            "Must be set at the time of record creation",
+            "Cannot be modified after initial creation",
+            "Must match system clock timestamp",
+            "Must be consistent with other timestamps in the examination record"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "examination_type",
+            "location",
+            "blood_pressure",
+            "heart_rate"
+          ],
+          "required_for": [
+            "audit_trail_generation",
+            "record_retention_policy",
+            "examination_timeliness_analysis"
+          ],
+          "depends_on": [
+            "patient_id",
+            "encounter_id"
+          ],
+          "privacy_level": "none"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "q_85ab723a",
+        "mappings": [
+          {
+            "sql_table": "patient_encounter",
+            "sql_column": "create_timestamp"
+          }
+        ],
+        "sql_query": "SELECT pe.create_timestamp FROM patient_encounter pe JOIN claims c ON pe.enc_id = c.enc_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [patient_encounter.create_timestamp, claim_transactions.create_timestamp, encounter_diags.create_timestamp, patient_diagnosis.create_timestamp, Histories_Master_.create_timestamp]. Validation: All candidates have create_timestamp columns with datetime data types and values in a format similar to ISO 8601. However, the patient_encounter.create_timestamp most closely matches the field definition as it specifically represents when a patient encounter record (which would include physical examination records) was first created in the EHR system. The description clearly states it's used to track the creation time of each record for audit, reporting, or chronological tracking purposes, which aligns with the requirement for record_creation_date_time."
+      }
+    }
+  }
+}

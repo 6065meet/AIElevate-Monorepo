@@ -1,0 +1,13 @@
+{
+	"name": "API Automation Connection <unique_string>",
+	"type": "sql",
+	"frequency": "every 12 hours",
+	"time": "02:30:00",
+	"config": {
+		"host": 123,
+		"port": "123",
+		"user": 123,
+		"password": ["abc"],
+		"database": 123
+	}
+}

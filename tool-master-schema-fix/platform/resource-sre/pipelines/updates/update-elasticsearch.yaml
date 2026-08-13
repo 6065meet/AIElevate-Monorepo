@@ -1,0 +1,189 @@
+trigger: none
+pr: none
+
+name: ${{ parameters.customer }}-${{ parameters.environment }}-elasticsearch-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+- name: update_scope
+  displayName: Update Scope
+  values:
+    - elasticsearch
+    - other
+  default: elasticsearch
+
+variables:
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+
+stages:       
+  - stage: UpdateElasticsearch
+    jobs:
+    - job: UpdateElasticsearch
+      workspace:
+        clean: all
+      pool:
+        name: global-aks
+      variables:
+        aks_max_pod_number: 100
+        role: elastic
+        es_ilb_ip: 192.168.131.254
+        cpu: 3000m
+        memory: 12Gi
+        jvmheap: 6g
+        k8s_node_vm_size: Standard_D4as_v5
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzureCLI@2
+        inputs: 
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            az aks get-credentials --resource-group ${{ parameters.customer }}-${{ parameters.environment }} --name "${{ parameters.customer }}-${{ parameters.environment }}-elastic" --overwrite-existing
+            kubelogin convert-kubeconfig -l azurecli
+        displayName: Connect AKS
+
+      - ${{ if eq(parameters.update_scope, 'elasticsearch') }}:
+        - task: replacetokens@6
+          displayName: Replace Elastic tokens
+          inputs:
+            targetFiles: |
+              elasticsearch.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/elastic
+          retryCountOnTaskFailure: 3
+
+        - task: AzureCLI@2
+          displayName: Deploy Elasticsearch
+          retryCountOnTaskFailure: 3
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            scriptType: pscore
+            scriptLocation: inlineScript
+            workingDirectory: resource-sre/elastic
+            inlineScript: |
+              kubectl apply -f elasticsearch.yaml
+
+        - task: AzureCLI@2
+          displayName: Wait for Elasticsearch pods Ready
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            scriptType: pscore
+            scriptLocation: inlineScript
+            inlineScript: |
+              $ErrorActionPreference = 'Stop'
+
+              $ns   = 'elastic'
+              $name = 'platform'
+              $label = "elasticsearch.k8s.elastic.co/cluster-name=$name"
+              $timeoutSec = 600
+
+              Write-Host "==> Waiting for Elasticsearch pods to appear..."
+              $deadline = (Get-Date).AddSeconds($timeoutSec)
+              do {
+                $pods = kubectl get pods -n $ns -l $label -o name 2>$null
+                if ($LASTEXITCODE -eq 0 -and $pods) { break }
+                Start-Sleep -Seconds 5
+              } while ((Get-Date) -lt $deadline)
+
+              if (-not $pods) {
+                throw "No pods found with label '$label' in namespace '$ns' within $timeoutSec seconds."
+              }
+
+              Write-Host "==> Pods detected. Waiting for Ready..."
+              kubectl wait pod -n $ns -l $label --for=condition=Ready --timeout=${timeoutSec}s
+              if ($LASTEXITCODE -ne 0) {
+                throw "Pods did not become Ready within $timeoutSec seconds."
+              }
+
+              Write-Host "All Elasticsearch pods are Ready."
+
+        - task: AzureCLI@2
+          displayName: Get Elasticsearch password
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            scriptType: pscore
+            scriptLocation: inlineScript
+            inlineScript: |
+              $ErrorActionPreference = 'Stop'
+              $esPassword = kubectl get secret platform-es-elastic-user -n elastic `
+                -o jsonpath='{.data.elastic}' | base64 -d
+              if (-not $esPassword) {
+                throw "Failed to retrieve Elasticsearch password."
+              }
+              Write-Host "##vso[task.setvariable variable=esPassword;issecret=true]$esPassword"
+
+        - task: AzureCLI@2
+          displayName: Wait for Elasticsearch cluster healthy
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            scriptType: pscore
+            scriptLocation: inlineScript
+            inlineScript: |
+              $ErrorActionPreference = 'Stop'
+              $ns    = 'elastic'
+              $name  = 'platform'
+              $label = "elasticsearch.k8s.elastic.co/cluster-name=$name"
+              $timeoutSec = 300
+              $esPassword = '$(esPassword)'
+
+              $podName = (kubectl get pod -n $ns -l $label -o name | Select-Object -First 1).Replace("pod/","")
+              Write-Host "==> Using pod: $podName"
+
+              Write-Host "==> Checking Elasticsearch cluster health..."
+              $healthDeadline = (Get-Date).AddSeconds($timeoutSec)
+
+              do {
+                $health = kubectl exec -n $ns $podName -c elasticsearch `
+                  -- curl -sk -u "elastic:$esPassword" https://localhost:9200/_cluster/health `
+                  | ConvertFrom-Json
+
+                if ($health.status -eq "green" -or $health.status -eq "yellow") {
+                  Write-Host "Cluster health is $($health.status.ToUpper()). Acceptable for single-node cluster."
+                  break
+                }
+
+                Write-Host "Current health: $($health.status). Waiting..."
+                Start-Sleep -Seconds 10
+              } while ((Get-Date) -lt $healthDeadline)
+
+              if ($health.status -ne "green" -and $health.status -ne "yellow") {
+                throw "Elasticsearch cluster did not reach acceptable health within $timeoutSec seconds. Current: $($health.status)"
+              }

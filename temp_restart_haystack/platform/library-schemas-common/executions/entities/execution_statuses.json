@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/executions/entities/execution_statuses.json",
+  "title": "ExecutionStatus",
+  "description": "Allowed top-level execution lifecycle statuses.",
+  "type": "string",
+  "enum": [
+    "queued",
+    "started",
+    "running",
+    "interrupt_requested",
+    "success",
+    "failed",
+    "interrupted",
+    "skipped",
+    "partial_success"
+  ]
+}

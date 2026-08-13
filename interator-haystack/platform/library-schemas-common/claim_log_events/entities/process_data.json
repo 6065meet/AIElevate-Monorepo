@@ -1,0 +1,17 @@
+{
+  "$id": "file:///schemas/claim_log_events/entities/process_data.json",
+  "title": "ProcessData",
+  "type": "object",
+  "description": "Data related to the process execution step",
+  "properties": {
+    "step": {
+      "type": "string",
+      "description": "The current step in the process"
+    },
+    "attempt": {
+      "type": "number",
+      "description": "The attempt number for this process step"
+    }
+  },
+  "additionalProperties": true
+}

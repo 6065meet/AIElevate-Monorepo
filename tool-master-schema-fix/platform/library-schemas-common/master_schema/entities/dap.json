@@ -1,0 +1,1531 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/dap.json",
+  "title": "Diagnosis, Assessment, and Plan",
+  "description": "Clinical diagnosis, assessment, and plan record",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_5ecd1cf0": "SELECT txt_description FROM assessment_impression_plan_ WHERE enc_id = {ENC_ID}",
+      "q_636c0f97": "SELECT seq_nbr FROM encounter_diags WHERE enc_id = (SELECT enc_id FROM claims WHERE claim_id = {CLAIM_ID})",
+      "q_bdf36f92": "SELECT enc_timestamp FROM patient_encounter WHERE enc_id = {ENC_ID}"
+    }
+  },
+  "properties": {
+    "Assessment": {
+      "type": "string",
+      "description": "Clinical assessment",
+      "x-discovery": {
+        "semantic_type": "clinical_assessment",
+        "alternative_names": [
+          "clinical_assessment",
+          "assessment_note",
+          "provider_assessment",
+          "patient_assessment",
+          "medical_assessment",
+          "diagnostic_assessment",
+          "clinical_evaluation",
+          "assessment_summary",
+          "problem_assessment",
+          "care_plan_assessment",
+          "physician_assessment",
+          "assessment_findings"
+        ],
+        "description_for_llm": "The clinical assessment field represents a clinician's professional evaluation of a patient's health status, symptoms, and potential diagnoses. It contains narrative documentation that captures the provider's interpretation of clinical findings, differential diagnoses, and reasoning process. This field is essential for clinical decision-making and serves as critical supporting documentation for claim processing by justifying the medical necessity of services. In EHR systems, it may appear as free text or structured templates, while in EDI 837 claims, similar information is often found in diagnosis-related segments (e.g., DTP for dates, DX for diagnosis codes) with the narrative assessment itself typically appearing in a free text field. It should not be confused with formal diagnosis code fields, as it provides more detailed context and reasoning rather than just coded diagnoses.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bassessment\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclinical_assessment\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bassess\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bassmnt\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bassmnts\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\beval\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b.*_assessment\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bassessment_.*\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_eval\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bnote\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bdiagnosis\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bcode\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bdx\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bdate\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_encounters",
+            "clinical_notes",
+            "assessment_and_plan",
+            "progress_notes",
+            "visit_summaries",
+            "provider_documents",
+            "care_plans",
+            "diagnosis_assessment"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "text",
+            "ntext",
+            "clob",
+            "nclob"
+          ],
+          "typical_length_range": [
+            50,
+            5000
+          ],
+          "constraints": [
+            "NULLABLE",
+            "CHECK (length <= 5000)"
+          ],
+          "sample_values": [
+            "The patient presents with acute chest pain radiating to the left arm. Differential diagnosis includes myocardial infarction, pericarditis, and musculoskeletal pain. EKG shows ST elevation in leads II, III, and aVF. Troponin levels are elevated. Working diagnosis is inferior wall myocardial infarction.",
+            "This is a 65-year-old male with a history of type 2 diabetes and hypertension. He reports increased fatigue and shortness of breath over the past week. Physical exam reveals lower extremity edema and crackles in the lungs. Assessment suggests possible heart failure exacerbation.",
+            "Patient with known asthma presents with worsening symptoms. Peak flow measurements are 60% of predicted. No signs of respiratory distress. Assessment: acute asthma exacerbation, likely triggered by recent viral infection.",
+            "The patient's symptoms are consistent with a mild concussion. No focal neurological deficits. GCS is 15. Recommend rest and follow-up in 24-48 hours.",
+            "Based on the MRI findings and clinical presentation, the assessment is degenerative disc disease at L4-L5 with possible nerve root compression."
+          ],
+          "not_examples": [
+            "Type 2 diabetes mellitus",
+            "99213",
+            "2023-04-15",
+            "123456",
+            "N99.9"
+          ],
+          "query_context": "The Assessment field is commonly queried to identify patterns in clinical reasoning or to search for specific diagnostic considerations. It's often used in WHERE clauses with LIKE or full-text search operators to find encounters containing certain keywords or phrases. When joined with diagnosis tables, it provides context for coded diagnoses, helping to understand the clinician's thought process that led to specific diagnostic codes."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/patients",
+            "/api/v1/encounters",
+            "/api/v1/clinical-documents",
+            "/api/v1/assessments"
+          ],
+          "json_paths": [
+            "$.claim.diagnosisAssessmentPlan.assessment",
+            "$.patient.encounter.assessment",
+            "$.clinicalDocument.section.assessment.text",
+            "$.assessment.assessmentText"
+          ],
+          "fhir_mappings": [
+            "Claim.diagnosis.assessment",
+            "Encounter.reasonCode",
+            "ClinicalDocument.section.assessment.text",
+            "Assessment.finding"
+          ],
+          "hl7_segments": [
+            "DG1-3 (Diagnosis Code)",
+            "OBR-4 (Test/Procedure)",
+            "OBX-3 (Observation Value)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[a-zA-Z0-9\\s.,;:()\\-]{10,500}\\b",
+          "format_rules": [
+            "Must be alphanumeric with spaces and common punctuation",
+            "Length 10-500 characters",
+            "No special characters that could disrupt data processing",
+            "Cannot be empty or just whitespace"
+          ],
+          "business_rules": [
+            "Must be present for all clinical encounters",
+            "Must be consistent with diagnosis and plan sections",
+            "Must follow proper clinical documentation standards",
+            "Must not contain PHI if used in de-identified context",
+            "Must be reviewed and signed by licensed provider"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "diagnosis",
+            "plan_of_care",
+            "patient_id",
+            "claim_id",
+            "encounter_date"
+          ],
+          "required_for": [
+            "clinical_decision_making",
+            "care_planning",
+            "billing_processes",
+            "treatment_monitoring"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id",
+            "patient_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "clinical_assessment",
+            "assessment",
+            "clinical_evaluation",
+            "medical_assessment"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_5ecd1cf0",
+        "mappings": [
+          {
+            "sql_table": "assessment_impression_plan_",
+            "sql_column": "txt_description"
+          }
+        ],
+        "sql_query": "SELECT txt_description FROM assessment_impression_plan_ WHERE enc_id = 'FDE98E57-E2F9-48A2-BEF6-6EAF80291E17'",
+        "note": "Triage: Selected [assessment_impression_plan_.txt_description, assessment_impression_plan_.detail_type, assessment_impression_plan_.txt_hx_record_ind, patient_notes.field_name, patient_notes.dictation_marker]. Validation: The 'txt_description' column contains clinical descriptions that match the expected format of clinical assessments, with a varchar data type. The other columns either contain categorization data or are binary indicators, not the actual narrative assessments. Decision: 'assessment_impression_plan_.txt_description' is the best match for the clinical assessment field."
+      }
+    },
+    "DiagnosisPriority": {
+      "type": "integer",
+      "description": "Priority of diagnosis",
+      "x-discovery": {
+        "semantic_type": "diagnosis_priority",
+        "alternative_names": [
+          "DiagnosisPriority",
+          "DiagnosisRank",
+          "DiagnosisOrder",
+          "PrimaryDiagnosisIndicator",
+          "PrincipalDiagnosisCode",
+          "DiagnosisSequence",
+          "DiagnosisSequenceNumber",
+          "DiagnosisPriorityCode",
+          "DiagnosisRanking",
+          "DiagnosisPosition",
+          "DiagnosisHierarchy",
+          "DiagnosisIndex"
+        ],
+        "description_for_llm": "The 'DiagnosisPriority' field represents the relative importance or ranking of a diagnosis in a clinical record, particularly when multiple diagnoses are present. In healthcare context, this field helps identify which diagnosis is considered primary (most significant) versus secondary or tertiary, which is crucial for accurate billing, coding, and clinical decision-making. It typically takes the form of an integer value where 1 usually represents the highest priority diagnosis. This field is distinct from actual diagnosis codes (like ICD-10 codes) as it doesn't contain the medical diagnosis itself, but rather indicates the order of importance of the diagnoses listed. In EDI 837 claims, diagnosis priority is often represented in the LX (Line Number) segment within the DTP (Diagnosis) loop, helping to establish which diagnosis is the principal one for billing purposes. The priority ranking is important for claim processing because insurance companies use this information to determine which diagnosis should be used for reimbursement decisions and to understand the primary reason for the encounter. In clinical care, it helps providers focus on the most critical conditions first and organize treatment plans accordingly.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bDiagnosisPriority\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bDiagnosisRank\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bDiagnosisOrder\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(DiagnosisSeq|DiagPriority|DiagRank|DiagOrder)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": ".*DiagnosisPri.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": ".*DiagnosisRan.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": ".*DxPriority.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\b(Audit_DiagnosisPriority|DiagnosisPriority_History)\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\b(DiagnosisCode|ICD10Code|DiagnosisDate)\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bDiagnosis\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "Diagnosis",
+            "ClinicalEncounterDiagnosis",
+            "PatientEncounter",
+            "ClaimDiagnosis",
+            "EDIClaim837",
+            "EpisodeOfCare",
+            "VisitDiagnosis",
+            "Condition"
+          ],
+          "data_types": [
+            "int",
+            "smallint",
+            "tinyint",
+            "numeric(3,0)"
+          ],
+          "typical_length_range": null,
+          "constraints": [
+            "NOT NULL",
+            "CHECK (DiagnosisPriority >= 1 AND DiagnosisPriority <= 10)",
+            "DEFAULT 1"
+          ],
+          "sample_values": [
+            "/1",
+            "/2",
+            "/3",
+            "/5",
+            "/7",
+            "/10",
+            "/1",
+            "/3"
+          ],
+          "not_examples": [
+            "\"Primary\"",
+            "\"ICD-10-CM\"",
+            "\"Diabetes Mellitus\"",
+            "\"2023-04-15\"",
+            "\"A1234\"",
+            "\"Confirmed\""
+          ],
+          "query_context": "This field is commonly used in queries to identify the primary diagnosis for a patient encounter, such as: SELECT * FROM Diagnosis WHERE DiagnosisPriority = 1 AND EncounterID = '12345'. It's often used in sorting to display diagnoses in order of importance: SELECT * FROM ClinicalEncounterDiagnosis ORDER BY DiagnosisPriority ASC. When joining diagnosis tables with other clinical data, the priority field helps ensure the most relevant diagnosis is used for analysis: JOIN Diagnosis d ON p.EncounterID = d.EncounterID WHERE d.DiagnosisPriority = 1."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/patients",
+            "/api/v1/encounters",
+            "/api/v1/diagnoses",
+            "/api/v1/providers"
+          ],
+          "json_paths": [
+            "$.diagnosis.priority",
+            "$.diagnoses[0].priority",
+            "$.claim.diagnosis.priority",
+            "$.encounter.diagnosis.priority"
+          ],
+          "fhir_mappings": [
+            "Condition.priority",
+            "Encounter.diagnosis.priority",
+            "Claim.diagnosis.priority"
+          ],
+          "hl7_segments": [
+            "DG1-3 (Diagnosis Code)",
+            "DG1-4 (Diagnosis Description)",
+            "PV1-8 (Attending Doctor)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\d+$",
+          "format_rules": [
+            "Must be a positive integer",
+            "Must not exceed 10 digits",
+            "Cannot contain decimal points or fractions"
+          ],
+          "business_rules": [
+            "Must be between 1 and 10 for priority levels",
+            "Required field for all diagnoses",
+            "Must be unique within a set of diagnoses for a particular encounter or claim",
+            "Cannot be null or empty",
+            "Must be consistent with other diagnosis-related fields"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "diagnosis_code",
+            "diagnosis_description",
+            "treatment_plan",
+            "severity_level",
+            "encounter_date"
+          ],
+          "required_for": [
+            "treatment_prioritization",
+            "resource_allocation",
+            "care_planning",
+            "insurance_claims_processing"
+          ],
+          "depends_on": [
+            "patient_id",
+            "encounter_id",
+            "claim_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "diagnosis_code",
+            "diagnosis_description",
+            "treatment_plan",
+            "severity_level",
+            "encounter_date"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_636c0f97",
+        "mappings": [
+          {
+            "sql_table": "CARD_DAP_",
+            "sql_column": "DiagnosisPriority"
+          }
+        ],
+        "sql_query": "SELECT seq_nbr FROM encounter_diags WHERE enc_id = (SELECT enc_id FROM claims WHERE claim_id = {CLAIM_ID})",
+        "note": "Triage: Selected [CARD_DAP_.DiagnosisPriority]. Validation: The column 'DiagnosisPriority' in the 'CARD_DAP_' table contains decimal values that represent the priority or ranking of a diagnosis, which matches the definition of 'diagnosis_priority' as a field that indicates the relative importance or ranking of a diagnosis. The sample values (e.g., '1.20', '3.20', '2.00') are numeric and represent priority levels, and the statistics show a range from 1.00 to 37.20 with 9018555 non-null entries. This is a strong match for the 'diagnosis_priority' field."
+      }
+    },
+    "EncounterDate": {
+      "type": "string",
+      "description": "Encounter date",
+      "x-discovery": {
+        "semantic_type": "clinical_encounter_date",
+        "alternative_names": [
+          "EncounterDate",
+          "VisitDate",
+          "ClinicalVisitDate",
+          "PatientVisitDate",
+          "OfficeVisitDate",
+          "ConsultationDate",
+          "ServiceDate",
+          "EncounterDateTime",
+          "VisitDateTime",
+          "ClinicalEncounterDate",
+          "PatientEncounterDate",
+          "CareEncounterDate",
+          "EncounterOn"
+        ],
+        "description_for_llm": "The 'EncounterDate' field represents the specific date and time when a clinical encounter occurred between a patient and a healthcare provider. This is a critical piece of information in both clinical documentation and billing processes, as it establishes when care was delivered. The field is typically formatted as a date-time string (e.g., 'YYYY-MM-DDTHH:MM:SS') to capture both the calendar date and the specific time of the encounter. In the context of EDI 837 claims, this information would typically appear in the 'SV1' segment with the 'DTP' (Date/Time) qualifier code '455' for the service date. It's important to distinguish this from other date fields such as 'AdmissionDate' or 'DischargeDate' which are specific to inpatient encounters, or 'ProcedureDate' which refers to specific procedures performed during an encounter. The EncounterDate is essential for claim processing as it helps determine the correct billing period, coordination of benefits, and timely filing limits. In clinical care, it helps establish the timeline of care delivery and is used for tracking patient progress and outcomes.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bEncounterDate\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bVisitDate\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bClinicalVisitDate\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(Encounter|Visit)DateTime\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(Patient|Office|Consultation|Service)Date\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(Clinical|Patient|Care)EncounterDate\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bEncounterOn\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*Date.*Encounter.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*Visit.*Date.*",
+                "weight": 2.0
+              },
+              {
+                "pattern": "\\b.*Clinical.*Date.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\bAudit.*Date\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bHistory.*Date\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bAdmissionDate\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bDischargeDate\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bProcedureDate\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bBillingDate\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bClaimDate\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\b.*Time.*Stamp\\b",
+                "weight": -2.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "ClinicalEncounters",
+            "PatientVisits",
+            "EncounterDiagnoses",
+            "EncounterProcedures",
+            "BillingClaims",
+            "EDIClaims",
+            "ProviderAppointments",
+            "VisitSummaries"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "date",
+            "datetime",
+            "datetime2",
+            "timestamp"
+          ],
+          "typical_length_range": [
+            10,
+            20
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (EncounterDate >= '1900-01-01')",
+            "CHECK (EncounterDate <= GETDATE())",
+            "CHECK (ISDATE(EncounterDate) = 1)"
+          ],
+          "sample_values": [
+            "'2023-04-15T10:30:00'",
+            "'2023-04-15'",
+            "'2023-04-15 10:30:00'",
+            "'2023-04-15T10:30:00Z'",
+            "'2023-04-15T10:30:00-05:00'",
+            "'2023-04-15T10:30:00.000'",
+            "'2023-04-15T10:30:00.000Z'",
+            "'2023-04-15T10:30:00.000-05:00'"
+          ],
+          "not_examples": [
+            "'2023-04-15T10:30'",
+            "'15-04-2023T10:30:00'",
+            "'April 15, 2023'",
+            "'15 April 2023 10:30 AM'",
+            "'2023/04/15 10:30:00'",
+            "'15/04/2023'"
+          ],
+          "query_context": "The EncounterDate field is commonly used in WHERE clauses to filter encounters by specific date ranges, such as \"WHERE EncounterDate BETWEEN '2023-04-01' AND '2023-04-30\"'. It's frequently used in JOIN operations to link encounters with related data like diagnoses, procedures, and billing information, for example: \"JOIN EncounterDiagnoses ON Encounters.EncounterID = EncounterDiagnoses.EncounterID\". The field is also used in sorting and grouping operations to analyze trends over time, such as \"GROUP BY CAST(EncounterDate AS DATE)\" to count encounters by day."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/clinical-encounters",
+            "/api/v1/diagnoses",
+            "/api/v1/care-plans",
+            "/api/v1/patient-summaries"
+          ],
+          "json_paths": [
+            "$.encounter.date",
+            "$.diagnosis.encounterDate",
+            "$.plan.encounterDateTime"
+          ],
+          "fhir_mappings": [
+            "Encounter.period.start",
+            "DiagnosticReport.encounter.reference",
+            "Condition.onsetDateTime"
+          ],
+          "hl7_segments": [
+            "AIG-10.1 (Start Date/Time of Episode of Care)",
+            "DG1-13 (Date/Time of Diagnosis)",
+            "PV1-44 (Date/Time of Consultation)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(19|20)\\d\\d-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)\\b",
+          "format_rules": [
+            "Must be in ISO 8601 format (YYYY-MM-DDTHH:MM:SS)",
+            "Must be a valid calendar date",
+            "Time component is optional but must be valid if present"
+          ],
+          "business_rules": [
+            "Must be before the current date/time",
+            "Should match the date range of related clinical documentation",
+            "Must be consistent with admission/discharge dates if applicable",
+            "Required for all active diagnoses and care plans"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "PatientID",
+            "ProviderID",
+            "DiagnosisCode",
+            "EncounterType"
+          ],
+          "required_for": [
+            "Clinical timeline analysis",
+            "Treatment effectiveness tracking",
+            "Billing and reimbursement",
+            "Quality reporting"
+          ],
+          "depends_on": [
+            "PatientID",
+            "EncounterID",
+            "FacilityID"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "q_bdf36f92",
+        "mappings": [
+          {
+            "sql_table": "patient_encounter",
+            "sql_column": "enc_timestamp"
+          }
+        ],
+        "sql_query": "SELECT enc_timestamp FROM patient_encounter WHERE enc_id = 'FDE98E57-E2F9-48A2-BEF6-6EAF80291E17'",
+        "note": "Triage: Selected [patient_encounter.enc_timestamp, order_.encounterDate, claim_detail.service_from_date, CARD_DAP_.hx_encDate, Histories_Master_.txt_date_px_display]. Validation: The 'patient_encounter.enc_timestamp' column has a clear name related to encounters, a datetime data type, and sample values that match the expected date-time format (e.g., '2008-06-26 15:20:00'). It also has complete data with no null values. The other candidates either have incorrect data formats (storing dates as numeric strings) or incomplete data patterns that don't match the clinical_encounter_date requirements. Decision: 'patient_encounter.enc_timestamp' is the best match for clinical_encounter_date as it meets all the criteria specified in the validation rules."
+      }
+    },
+    "Plan": {
+      "type": "string",
+      "description": "Treatment plan",
+      "x-discovery": {
+        "semantic_type": "treatment_plan",
+        "alternative_names": [
+          "treatment_plan",
+          "care_plan",
+          "management_plan",
+          "therapeutic_plan",
+          "intervention_plan",
+          "clinical_plan",
+          "treatment_strategy",
+          "care_strategy",
+          "management_strategy",
+          "plan_of_care",
+          "therapeutic_strategy",
+          "intervention_strategy"
+        ],
+        "description_for_llm": "The 'Plan' field represents the treatment plan or care plan in a clinical documentation context. It is a structured or unstructured description of the specific interventions, therapies, medications, or actions that a healthcare provider intends to implement to address a patient's diagnosed condition or health issue. In EHR systems, this field may appear in various formats, including free text or structured templates, and typically follows the diagnosis and assessment sections in clinical notes. It is distinct from the diagnosis field, which identifies the health condition, and the assessment field, which evaluates the diagnosis. In EDI 837 claims, while not directly mapped to a specific segment, the treatment plan information may influence the coding of procedures and services in the service line items (2400 loop) by providing context for medical necessity. This field is crucial for clinical care as it guides the actual treatment provided to the patient, and for claim processing as it helps justify the medical necessity of services rendered.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bplan\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\btreatment_plan\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcare_plan\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bmanagement_plan\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\btherapeutic_plan\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bintervention_plan\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclinical_plan\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\btreatment_strategy\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bcare_strategy\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bmanagement_strategy\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bplan_of_care\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\btherapeutic_strategy\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bintervention_strategy\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*plan.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*strategy.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_plan\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bplan_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bdiagnosis\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bassessment\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprocedure\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bcode.*",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\b.*_id\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "clinical_notes",
+            "progress_notes",
+            "encounter_plans",
+            "care_plans",
+            "treatment_plans",
+            "discharge_plans",
+            "follow_up_plans",
+            "patient_encounters"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "text",
+            "ntext",
+            "clob",
+            "nclob"
+          ],
+          "typical_length_range": [
+            50,
+            5000
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (length(Plan) > 50)",
+            "CHECK (Plan NOT LIKE '%[diagnosis]%')",
+            "CHECK (Plan NOT LIKE '%[assessment]%')"
+          ],
+          "sample_values": [
+            "1. Prescribe metformin 500mg twice daily for type 2 diabetes. 2. Schedule follow-up blood work in 2 weeks. 3. Refer to endocrinology for further evaluation.",
+            "Initiate antibiotic therapy with amoxicillin 500mg three times daily for 10 days. Apply warm compresses to affected area. Return for reevaluation in 5 days.",
+            "Order MRI of the lumbar spine. Physical therapy twice weekly starting next week. Continue current pain management regimen.",
+            "Start insulin glargine 10 units at bedtime. Monitor blood glucose levels four times daily. Schedule diabetes education session.",
+            "Prescribe lisinopril 10mg daily for hypertension. Schedule echocardiogram in 3 weeks. Follow up in 1 month.",
+            "Begin chemotherapy regimen with paclitaxel weekly for 6 weeks. Monitor for side effects. Nutritional counseling twice weekly.",
+            "Order chest X-ray and sputum culture. Initiate azithromycin 500mg daily for 3 days. Follow up in 3 days if symptoms persist."
+          ],
+          "not_examples": [
+            "Type 2 diabetes mellitus",
+            "Patient presents with worsening shortness of breath",
+            "Blood pressure 140/90 mmHg",
+            "Patient denies chest pain",
+            "CC: Fatigue for 2 weeks",
+            "DX: Uncontrolled hypertension"
+          ],
+          "query_context": "The Plan field is typically queried to identify specific treatment interventions for patients, often in conjunction with diagnosis and assessment fields to understand the complete clinical picture. It's commonly used in WHERE clauses to filter records based on specific treatments, such as \"SELECT * FROM clinical_notes WHERE Plan LIKE '%insulin%'\". When joined with other tables, it might be used to track treatment adherence or outcomes, for example, joining with medication_administration tables to verify if prescribed treatments were actually administered."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/encounters",
+            "/api/v1/clinical-documents",
+            "/api/v1/visit-notes",
+            "/api/v1/consultations",
+            "/api/v1/health-records"
+          ],
+          "json_paths": [
+            "$.encounter.diagnosisAssessmentPlan.plan",
+            "$.clinicalDocument.section.plan",
+            "$.visitNote.assessmentAndPlan.plan",
+            "$.consultation.carePlan"
+          ],
+          "fhir_mappings": [
+            "Encounter.carePlan",
+            "Composition.section.carePlan"
+          ],
+          "hl7_segments": [
+            "OBR-23 (Plan of Care)",
+            "CPOE-1 (Plan of Care)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[a-zA-Z0-9\\s\\.,;:()\\-']+$",
+          "format_rules": [
+            "Must be alphanumeric with spaces and common punctuation",
+            "Length 10-500 characters",
+            "Must not contain special characters like @, #, %, etc.",
+            "Must not be empty or whitespace only"
+          ],
+          "business_rules": [
+            "Must be present for all clinical encounters",
+            "Must be consistent with diagnosis and assessment",
+            "Must not contain confidential or sensitive information",
+            "Must follow standard medical documentation guidelines",
+            "Must be reviewed and approved by a licensed healthcare provider"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "diagnosis",
+            "assessment",
+            "patient_id",
+            "claim_id",
+            "org_id"
+          ],
+          "required_for": [
+            "treatment_planning",
+            "care_coordination",
+            "quality_assurance",
+            "clinical_decision_support"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id",
+            "patient_id"
+          ],
+          "privacy_level": "restricted"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.95,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [order_.therapy_type, master_im_.atxt_bmi_plan, assessment_impression_plan_.create_timestamp_tz, claims.local_use_19, assessment_impression_plan_.modify_timestamp_tz]. Validation: None of the candidates contained structured treatment plan information that matched the expected format. The 'therapy_type' column only contained 'BMI Plan' values, 'atxt_bmi_plan' only contained '1' values, and the timestamp columns contained only '0' or null values. None of the other columns contained structured treatment plan information. Decision: No column in the provided list contains the treatment plan information as described in the requirements."
+      }
+    },
+    "enc_id": {
+      "type": "string",
+      "description": "Encounter identifier",
+      "x-discovery": {
+        "semantic_type": "encounter_identifier",
+        "alternative_names": [
+          "enc_id",
+          "encounter_id",
+          "encounter_number",
+          "visit_id",
+          "visit_number",
+          "encounter_ref",
+          "encounter_code",
+          "clinical_encounter_id",
+          "patient_encounter_id",
+          "encounter_key",
+          "encounter_uid",
+          "visit_ref"
+        ],
+        "description_for_llm": "The 'encounter identifier' is a unique alphanumeric code that represents a specific clinical encounter between a patient and a healthcare provider. It is used to track and reference all clinical documentation, diagnoses, treatments, and services provided during a single visit or episode of care. This identifier is typically generated by the EHR system at the time of the encounter and is used throughout the healthcare system to link related data elements. In the context of EDI 837 claims, this identifier is often found in the CLM (Claim) segment as the 'Claim Identifier' (CLM01) or in the REF (Reference Information) segment with a specific qualifier. It is distinct from other identifiers like the patient ID, provider ID, or claim control number, as it specifically identifies the encounter itself rather than the patient, provider, or claim. The encounter identifier is crucial for claim processing as it links all services provided during a single encounter to the appropriate clinical documentation and billing information.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\benc_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bencounter_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bvisit_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bencounter_number\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bvisit_number\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bencounter_ref\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclinical_encounter_id\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpatient_encounter_id\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bencounter_key\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bencounter_uid\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_encounter\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bencounter_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpatient_id\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprovider_id\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bclaim_control_number\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "encounters",
+            "clinical_encounters",
+            "patient_visits",
+            "visit_details",
+            "claim_lines",
+            "diagnoses",
+            "procedures",
+            "billing_services"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "string"
+          ],
+          "typical_length_range": [
+            8,
+            30
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK (enc_id ~ '^[A-Za-z0-9]{8,30}$')"
+          ],
+          "sample_values": [
+            "ENC12345678",
+            "V20230415-001",
+            "9876543210ABCD",
+            "20230415-123456",
+            "P12345-20230415",
+            "A1B2C3D4E5F6",
+            "20230415123456",
+            "XYZ123-20230415"
+          ],
+          "not_examples": [
+            "PAT123456",
+            "PROV9876",
+            "CLAIM20230415",
+            "CTRL123456",
+            "1234567890",
+            "20230415"
+          ],
+          "query_context": "The 'enc_id' field is typically used to link clinical data with billing information, such as joining encounters with claim lines or diagnoses. It is commonly used in WHERE clauses to filter data for a specific encounter, e.g., \"SELECT * FROM diagnoses WHERE enc_id = 'ENC12345678'\", and in JOIN operations to connect related tables, such as \"JOIN claim_lines ON encounters.enc_id = claim_lines.enc_id\"."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/encounters",
+            "/api/v1/diagnoses",
+            "/api/v1/clinical-documents",
+            "/api/v1/patient-records",
+            "/api/v1/visit-plans"
+          ],
+          "json_paths": [
+            "$.encounter.identifier",
+            "$.diagnosis.encounterId",
+            "$.plan.encounterReference",
+            "$.clinicalDocument.encounterId"
+          ],
+          "fhir_mappings": [
+            "Encounter.identifier"
+          ],
+          "hl7_segments": [
+            "PV1-19 (Visit Number)",
+            "DG1-25 (Encounter ID)",
+            "AIG-10 (Encounter ID)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z0-9]{8,20}$",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 8-20 characters",
+            "No spaces or special characters allowed"
+          ],
+          "business_rules": [
+            "Must match an existing encounter in the system",
+            "Required for all diagnosis, assessment, and plan records",
+            "Must be consistent across related resources",
+            "Cannot be changed once set (immutable)",
+            "Must be associated with a valid patient"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "encounter_date",
+            "diagnosis_code",
+            "provider_id",
+            "visit_type"
+          ],
+          "required_for": [
+            "clinical_decision_support",
+            "quality_reporting",
+            "care_coordination",
+            "episode_of_care_analysis"
+          ],
+          "depends_on": [
+            "org_id",
+            "facility_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [patient_encounter.enc_nbr, patient_encounter.enc_id, claims.enc_id, claim_charges.enc_id, patient_diagnosis.enc_id]. Validation: All candidates use the uniqueidentifier (UUID) data type, which doesn't match the expected data types (varchar, nvarchar, char, string) specified in the validation criteria. The encounter identifier should be an alphanumeric code, not a UUID. None of the checked candidates match the expected format of an encounter identifier (e.g., \"ENC12345678\", \"V20230415-001\") with a length between 8-30 characters. Decision: None of the candidates match the expected format for an encounter identifier."
+      }
+    },
+    "Diagnosis": {
+      "type": "object",
+      "description": "Diagnosis information",
+      "properties": {
+        "Code": {
+          "type": "string",
+          "description": "Diagnosis code",
+          "x-discovery": {
+            "semantic_type": "diagnosis_code",
+            "alternative_names": [
+              "DiagnosisCode",
+              "DxCode",
+              "ICDCode",
+              "ICD10Code",
+              "ICD9Code",
+              "DiagnosisICDCode",
+              "ClinicalDiagnosisCode",
+              "ProblemCode",
+              "ConditionCode",
+              "MedicalConditionCode",
+              "EncounterDiagnosisCode",
+              "PrincipalDiagnosisCode"
+            ],
+            "description_for_llm": "The diagnosis code field represents a standardized classification of a patient's medical condition or diagnosis. It is typically formatted using ICD-10 or ICD-9 coding systems, which are internationally recognized standards for classifying diseases and health conditions. This field is critical for claim processing as it determines the medical necessity of services and impacts reimbursement. In clinical care, it helps with accurate documentation, treatment planning, and population health management. The code must be valid according to the current coding standards and must accurately reflect the patient's condition. In EDI 837 claims, diagnosis codes appear in the DI (Diagnosis) segment, specifically in the DI01 field, and are used to support the services rendered in the claim.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bdiagnosis_code\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bdiagnosiscode\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bdx_code\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bdiagnosis_icd_code\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bclinical_diagnosis_code\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bproblem_code\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bcondition_code\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bmedical_condition_code\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bencounter_diagnosis_code\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bprincipal_diagnosis_code\\b",
+                    "weight": 3.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit_diagnosis_code\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bdiagnosis_code_history\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bdiagnosis_description\\b",
+                    "weight": -4.5
+                  },
+                  {
+                    "pattern": "\\bprocedure_code\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bdrug_code\\b",
+                    "weight": -3.5
+                  }
+                ]
+              },
+              "table_patterns": [
+                "diagnosis",
+                "diagnosis_codes",
+                "claim_diagnoses",
+                "encounter_diagnoses",
+                "patient_encounters",
+                "clinical_documents",
+                "assessment_plan",
+                "procedure_diagnoses"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "char",
+                "string"
+              ],
+              "typical_length_range": [
+                3,
+                7
+              ],
+              "constraints": [
+                "NOT NULL",
+                "CHECK (code IN (valid ICD-9/ICD-10 codes))",
+                "FOREIGN KEY (if there's a separate diagnosis code table)",
+                "VALIDATION against standard code sets"
+              ],
+              "sample_values": [
+                "250.00",
+                "E11.9",
+                "491.21",
+                "J44.1",
+                "V71.3",
+                "Z12.31",
+                "786.50",
+                "R07.9"
+              ],
+              "not_examples": [
+                "Diabetes",
+                "Patient has chest pain",
+                "12345",
+                "A1234",
+                "00000",
+                "ICD-10"
+              ],
+              "query_context": "This field is commonly used in WHERE clauses to filter patients by specific diagnoses, such as 'SELECT * FROM diagnosis WHERE code = 'E11.9''. It's frequently joined with diagnosis code reference tables to get the full description of the diagnosis, like 'JOIN diagnosis_codes dc ON d.code = dc.icd10_code'. In claims processing, it's used to validate that services rendered are appropriate for the diagnosed condition, often in complex queries that check for code combinations and sequencing rules."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/patients",
+                "/api/v1/encounters",
+                "/api/v1/clinical-documents"
+              ],
+              "json_paths": [
+                "$.claim.diagnosis.diagnosisCode",
+                "$.encounter.diagnosis.code",
+                "$.patient.record.diagnosis.code",
+                "$.clinicalDocument.section.diagnosis.code"
+              ],
+              "fhir_mappings": [
+                "Claim.diagnosis.code",
+                "Encounter.diagnosis.condition.code",
+                "DiagnosticReport.finding.code",
+                "Observation.valueCodeableConcept.code"
+              ],
+              "hl7_segments": [
+                "DG1-3 (Diagnosis Code)",
+                "PV1-8 (Attending Doctor NPI)",
+                "OBR-15 (Diagnosis Code)"
+              ]
+            },
+            "validation_hints": {
+              "regex": "^[A-Za-z]\\d{2}\\.\\d{1,4}$|^[0-9]{3,5}(\\.[0-9]{2})?$|^[0-9]{7,8}$",
+              "format_rules": [
+                "Must be alphanumeric or numeric depending on coding system",
+                "Length 3-8 characters",
+                "Must follow specific format patterns for ICD-10, ICD-9, CPT, or SNOMED-CT"
+              ],
+              "business_rules": [
+                "Must be from an approved coding system (e.g., ICD-10, ICD-9, CPT, SNOMED-CT)",
+                "Must be valid according to the specific coding system's rules",
+                "Must match the expected code type for the context (e.g., ICD-10 for inpatient claims)",
+                "Cannot be null for required diagnosis fields",
+                "Must be associated with a valid diagnosis description"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "diagnosis_description",
+                "patient_id",
+                "encounter_date",
+                "provider_id",
+                "procedure_code"
+              ],
+              "required_for": [
+                "claims_processing",
+                "clinical_research",
+                "quality_reporting",
+                "population_health_management"
+              ],
+              "depends_on": [
+                "claim_id",
+                "encounter_id",
+                "patient_id"
+              ],
+              "privacy_level": "high"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "high"
+              ],
+              "confidence_threshold": 0.8,
+              "validation_method": "reference_data"
+            }
+          },
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claims",
+                "sql_column": "diagnosis_code_id_1"
+              }
+            ],
+            "sql_query": "SELECT diagnosis_code_id_1 FROM claims WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected [claims.diagnosis_code_id_4, CARD_DAP_.diagnosis_code_id, order_.actDiagnosisCode, patient_diagnosis.diagnosis_code_id, claims.diagnosis_code_id_1]. Validation: All candidates showed values consistent with diagnosis codes, but claims.diagnosis_code_id_1 is the most appropriate as it's part of the claims table (directly related to EDI 837 claims) and has a clear naming convention indicating it's the primary diagnosis code. Decision: claims.diagnosis_code_id_1 is the best match for the diagnosis_code field as it aligns with the definition of being in the DI segment of EDI 837 claims and contains valid ICD-9/ICD-10 codes."
+          }
+        },
+        "Description": {
+          "type": "string",
+          "description": "Diagnosis description",
+          "x-discovery": {
+            "semantic_type": "diagnosis_description",
+            "alternative_names": [
+              "diagnosis_text",
+              "dx_description",
+              "problem_description",
+              "condition_description",
+              "medical_diagnosis",
+              "clinical_diagnosis",
+              "diagnosis_code_description",
+              "dx_note",
+              "assessment_description",
+              "plan_description",
+              "diagnosis_summary",
+              "icd_description",
+              "diagnosis_detail"
+            ],
+            "description_for_llm": "The 'diagnosis_description' field represents a detailed narrative explanation of a specific medical diagnosis made by a healthcare provider. It provides clinical context about the diagnosed condition, including symptoms, findings, and other relevant information that clarifies the diagnosis. This field is typically used in conjunction with standardized diagnosis codes (like ICD-10) to provide additional detail about the patient's condition. In EHR systems, it serves as a documentation tool for providers to explain their assessment and rationale. In EDI 837 claims, this information would typically be found in the DTP (Date/Time) segment with a specific qualifier or in the HI (Health Insurance) segment when used with diagnosis codes. The diagnosis description is important for claim processing as it helps insurers understand the nature of the diagnosis and determine coverage, and it's critical for clinical care as it provides detailed information about the patient's condition for treatment planning and continuity of care.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bdiagnosis_description\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bmedical_diagnosis\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bclinical_diagnosis\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\b(dx_description|problem_description|condition_description)\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\b(diagnosis_code_description|icd_description)\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\b(dx_note|assessment_description|plan_description)\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bdiagnosis.*description\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\bdescription.*diagnosis\\b",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\bdiagnosis.*text\\b",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit.*diagnosis\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bhistory.*diagnosis\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bdiagnosis.*code\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bdiagnosis.*date\\b",
+                    "weight": -3.5
+                  },
+                  {
+                    "pattern": "\\bdiagnosis.*id\\b",
+                    "weight": -3.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "diagnosis",
+                "diagnosis_codes",
+                "clinical_assessments",
+                "patient_encounters",
+                "encounter_diagnoses",
+                "claims_diagnoses",
+                "problem_list",
+                "assessment_plan"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "text",
+                "ntext"
+              ],
+              "typical_length_range": [
+                10,
+                500
+              ],
+              "constraints": [
+                "NOT NULL",
+                "CHECK (description IS NOT NULL AND description <> '')",
+                "FOREIGN KEY (diagnosis_code) REFERENCES diagnosis_codes(code)"
+              ],
+              "sample_values": [
+                "Patient presents with acute bronchitis, coughing for 5 days, no fever",
+                "Diagnosis of type 2 diabetes mellitus based on elevated HbA1c and fasting glucose",
+                "Suspected deep vein thrombosis in left leg, pending ultrasound results",
+                "Chronic obstructive pulmonary disease exacerbation with increased sputum production",
+                "Migraine headache with aura, responding well to sumatriptan",
+                "Stage III hypertension with target organ damage",
+                "Allergic rhinitis due to seasonal pollen exposure",
+                "Postoperative status following laparoscopic cholecystectomy"
+              ],
+              "not_examples": [
+                "A15.0",
+                "123456",
+                "2023-04-15",
+                "Dr. Smith",
+                "123 Main St",
+                "123-45-6789"
+              ],
+              "query_context": "The diagnosis_description field is commonly used in WHERE clauses to filter for specific conditions, such as: SELECT * FROM diagnosis WHERE diagnosis_description LIKE '%diabetes%'; It's often joined with diagnosis_code fields to link narrative descriptions with standardized codes: SELECT d.description, c.code FROM diagnosis d JOIN diagnosis_codes c ON d.diagnosis_code = c.code; In claims processing, this field may be used to validate that the diagnosis code is appropriately supported by clinical documentation: SELECT * FROM claims_diagnoses WHERE diagnosis_code = 'E11.9' AND diagnosis_description NOT LIKE '%diabetes%';"
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/patients",
+                "/api/v1/encounters",
+                "/api/v1/conditions",
+                "/api/v1/clinical-statements"
+              ],
+              "json_paths": [
+                "$.claim.diagnosis.description",
+                "$.patient.medicalHistory.diagnosis.description",
+                "$.encounter.diagnoses[0].description",
+                "$.condition.code.text"
+              ],
+              "fhir_mappings": [
+                "Condition.code.text",
+                "DiagnosticReport.finding.description",
+                "Encounter.diagnosis.condition",
+                "Claim.diagnosis.diagnosisCodeableConcept.text"
+              ],
+              "hl7_segments": [
+                "DG1-3 (Diagnosis Description)",
+                "PV1-8 (Attending Doctor Name)",
+                "OBX-3 (Observation Identifier)"
+              ]
+            },
+            "validation_hints": {
+              "regex": "\\b[A-Za-z0-9\\s.,;:\\'\\-()]+\\b",
+              "format_rules": [
+                "Must be alphanumeric with spaces and common punctuation",
+                "Length 10-500 characters",
+                "Should contain valid medical terminology"
+              ],
+              "business_rules": [
+                "Must match ICD-10 or SNOMED-CT coding if a code is provided",
+                "Cannot be null for required clinical documentation",
+                "Should be consistent with diagnosis code field",
+                "Must be reviewed by healthcare professional for accuracy",
+                "Should follow standard medical documentation conventions"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "diagnosis_code",
+                "assessment_findings",
+                "treatment_plan",
+                "patient_id",
+                "encounter_date"
+              ],
+              "required_for": [
+                "clinical documentation",
+                "insurance claims processing",
+                "treatment planning",
+                "quality reporting"
+              ],
+              "depends_on": [
+                "patient_id",
+                "encounter_id",
+                "visit_date"
+              ],
+              "privacy_level": "high"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "diagnosis_code",
+                "assessment_findings",
+                "treatment_plan",
+                "patient_id",
+                "encounter_date"
+              ],
+              "confidence_threshold": 0.95,
+              "validation_method": "regex_match"
+            }
+          },
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "assessment_impression_plan_",
+                "sql_column": "txt_description"
+              }
+            ],
+            "sql_query": "SELECT icd9cm_code_desc FROM charges WHERE icd9cm_code_id = 'I83.019'",
+            "note": "Triage: Selected [assessment_impression_plan_.txt_description, patient_diagnosis.description, patient_problems.description, CARD_DAP_.hx_Description, order_.actDiagnosis]. Validation: The 'assessment_impression_plan_.txt_description' column contains clinical descriptions of diagnoses, conditions, and medical notes that match the expected format of a diagnosis description. It has a varchar data type and contains values like 'Type 2 diabetes mellitus without complications' and 'Essential (primary) hypertension', which are detailed narrative explanations of medical diagnoses. The length statistics (min: 3, max: 1260, avg: 35) also align with the expected range of 10-500 characters. Decision: This column best matches the definition of 'diagnosis_description' as it provides detailed narrative explanations of medical diagnoses in conjunction with standardized codes."
+          }
+        }
+      }
+    }
+  }
+}

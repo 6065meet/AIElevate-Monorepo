@@ -1,0 +1,218 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - service-ux-client-webapp
+      - library-nodejs-common/library-common-resources
+      - resource-qa-automation-api
+      - resource-qa-automation-web
+pr:
+  autoCancel: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - service-ux-client-webapp
+      - library-schemas-common
+      - library-nodejs-common/library-common-resources
+      - resource-qa-automation-api
+      - resource-qa-automation-web
+
+variables:
+  - name: vmImage
+    value: Ubuntu-22.04
+  - name: nodeVersion
+    value: 22.21.1
+  - name: serviceName
+    value: service-ux-client-webapp
+  - name: containerRegistry
+    value: ailevate
+  - name: DOCKER_BUILDKIT
+    value: 1
+  - name: basePath
+    value: $(Build.SourcesDirectory)/service-ux-client-webapp
+  - name: branchName
+    value: $[replace(variables['System.PullRequest.SourceBranch'], 'refs/heads/', '')]
+  - name: build_buildid
+    value: $(Build.BuildId)
+  - name: build_buildnumber
+    value: $(Build.BuildNumber)
+  - name: build_sourcebranch
+    value: $(Build.SourceBranch)
+  - name: build_sourceversion
+    value: $(Build.SourceVersion)
+  - name: build_repositoryname
+    value: $(Build.Repository.Name)
+  - name: system_teamfoundationserveruri
+    value: $(System.TeamFoundationServerUri)
+  - name: system_teamproject
+    value: $(System.TeamProject)
+  - name: tagOrigin
+    ${{ if eq(variables['Build.Reason'],'PullRequest') }}:
+      value: pr$(System.PullRequest.PullRequestNumber)
+    ${{ elseif eq(variables['Build.Reason'],'BatchedCI') }}:
+      value: main
+    ${{ else }}:
+      value: manual
+
+jobs:
+  - job: BuildAndTest
+    pool:
+      vmImage: $(vmImage)
+    steps:
+      - checkout: self
+        submodules: true
+        fetchDepth: 1
+        fetchTags: false
+
+      - template: ../resource-sre/pipelines/templates/ci-started.yaml
+
+      # Pin Node (and therefore the bundled npm) so builds do not drift with
+      # the hosted image default. npm majors differ in how they apply
+      # package.json "overrides", which can desync a committed lockfile.
+      - task: UseNode@1
+        displayName: Setup Node.js $(nodeVersion)
+        inputs:
+          version: $(nodeVersion)
+
+      - script:  |
+          if [ -f "$(basePath)/.npmrc" ]; then
+            rm -f $(basePath)/.npmrc
+            echo "Removed existing .npmrc file"
+          else
+            echo "No existing .npmrc file to remove"
+          fi
+        displayName: Remove .npmrc if exists
+
+      - script:  |
+          if [ ! -f "$(basePath)/.npmrc.build" ]; then
+            echo "Error: .npmrc.build template not found"
+            exit 1
+          fi
+          cp $(basePath)/.npmrc.build $(basePath)/.npmrc
+        displayName: Copy .npmrc.build to .npmrc
+
+      - task: replacetokens@6
+        displayName: Replace tokens in .npmrc
+        inputs:
+          sources: '$(basePath)/.npmrc'
+          tokenPattern: 'custom'
+          tokenPrefix: '${'
+          tokenSuffix: '}'
+          addBOM: true
+          missingVarAction: 'keep'
+          missingVarLog: 'error'
+          ifNoFilesFound: 'error'
+
+      - script:  |
+          echo "Contents of nginx.build.conf:"
+          cat $(basePath)/nginx.build.conf
+        displayName: Echo nginx.build.conf contents
+
+      - script: |
+          cd $(Build.SourcesDirectory)/library-nodejs-common/library_front_logging
+          npm ci
+          npm run build
+        displayName: Build library_front_logging dependency
+
+      - script: |
+          cd $(Build.SourcesDirectory)/library-nodejs-common/library-common-resources
+          npm ci
+          npm run build
+          npm run precommit:ci
+        displayName: Install, build and validate library dependencies
+
+      - script: npm ci
+        workingDirectory: $(basePath)
+        displayName: Install npm dependencies
+
+      - script: npm run precommit:ci
+        workingDirectory: $(basePath)
+        displayName: Run precommit tests
+
+      - script: |
+          if [[ -n "$VITE_AG_GRID_LICENSE_KEY" ]]; then echo "VITE_AG_GRID_LICENSE_KEY is set"; else echo "VITE_AG_GRID_LICENSE_KEY is not set"; fi;
+          npm run build
+        workingDirectory: $(basePath)
+        env:
+          VITE_AG_GRID_LICENSE_KEY: $(ag-grid-license-key)
+        displayName: Run build
+
+      - task: PublishPipelineArtifact@1
+        inputs:
+          targetPath: '$(basePath)/dist'
+          artifact: 'service-ux-client-webapp-dist'
+          publishLocation: 'pipeline'
+
+  - job: Docker
+    pool:
+      vmImage: $(vmImage)
+    dependsOn: BuildAndTest
+    steps:
+      - checkout: self
+        submodules: true
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: DownloadPipelineArtifact@2
+        inputs:
+          artifact: 'service-ux-client-webapp-dist'
+          path: $(serviceName)/dist
+
+      - task: Docker@2
+        displayName: Build $(serviceName) image
+        inputs:
+          containerRegistry: $(containerRegistry)
+          repository: $(serviceName)
+          command: build
+          Dockerfile: $(serviceName)/Dockerfile
+          buildContext: .
+          arguments: |
+            --build-arg NPM_USER=$(npm-user)
+            --build-arg NPM_EMAIL=$(npm-email)
+            --build-arg NPM_TOKEN=$(npm-token)
+            --build-arg BRANCH_NAME=$(branchName)
+            --build-arg CODECOV_TOKEN=$(codecov-token)
+            --build-arg BUILD_BUILDID=${{ variables.build_buildid }}
+            --build-arg BUILD_BUILDNUMBER=${{ variables.build_buildnumber }}
+            --build-arg BUILD_SOURCEBRANCH=${{ variables.build_sourcebranch }}
+            --build-arg BUILD_SOURCEVERSION=${{ variables.build_sourceversion }}
+            --build-arg BUILD_REPOSITORY_NAME=${{ variables.build_repositoryname }}
+            --build-arg SYSTEM_TEAMFOUNDATIONSERVERURI=${{ variables.system_teamfoundationserveruri }}
+            --build-arg SYSTEM_TEAMPROJECT=${{ variables.system_teamproject }}
+          tags: |
+            latest
+            $(Build.BuildId)
+            $(tagOrigin)
+            $(Build.SourceVersion)
+
+      - task: Docker@2
+        displayName: Push $(serviceName) image
+        inputs:
+          containerRegistry: $(containerRegistry)
+          repository: $(serviceName)
+          command: push
+          tags: |
+            latest
+            $(Build.BuildId)
+            $(tagOrigin)
+            $(Build.SourceVersion)
+
+  - job: ReportStatus
+    pool:
+      vmImage: $(vmImage)
+    condition: always()
+    dependsOn:
+      - BuildAndTest
+      - Docker
+    variables:
+      - name: buildTestResult
+        value: $[ dependencies.BuildAndTest.result ]
+      - name: dockerResult
+        value: $[ dependencies.Docker.result ]
+    steps:
+      - template: ../resource-sre/pipelines/templates/ci-deployment-complete.yaml

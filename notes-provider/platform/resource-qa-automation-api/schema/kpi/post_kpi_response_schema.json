@@ -1,0 +1,25 @@
+{
+    "type": "object",
+		"properties": {
+            "currentValue": { 
+                "type": "object",
+                "properties": {
+                    "unit": { "type": "string" },
+                    "value": { "type": "number" }
+                }
+        },
+        "comparisonValue": { 
+                "type": "object",
+                "properties": {
+                    "unit": { "type": "string" },
+                    "value": { "type": "number" }
+                }
+        },
+        "chartData": { 
+                "type": "object",
+                "properties": {
+                    "data": { "type": "array" }
+                }
+        }
+    }
+}

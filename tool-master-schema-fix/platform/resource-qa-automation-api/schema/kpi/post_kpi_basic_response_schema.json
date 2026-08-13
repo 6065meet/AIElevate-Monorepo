@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "currentValue": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

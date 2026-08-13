@@ -1,0 +1,137 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-sre-virgo-api
+  namespace: <-namespace->
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-sre-virgo-api
+  template:
+    metadata:
+      labels:
+        app: service-sre-virgo-api
+        platform: sre-virgo
+    spec:
+      nodeSelector:
+        pool: system
+      containers:
+      - name: service-sre-virgo-api
+        image: ailevate.azurecr.io/service-sre-virgo-api:<-tag->
+        imagePullPolicy: Always
+        env:
+        - name: VIRGO_DATA_SERVICE_URL
+          value: http://service-sre-virgo-data.sre.svc.cluster.local
+        - name: VIRGO_DATA_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: VIRGO_DATA_API_KEY
+        - name: ENTRA_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: ENTRA_TENANT_ID
+        - name: ENTRA_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: ENTRA_CLIENT_ID
+        - name: ENTRA_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: ENTRA_CLIENT_SECRET
+        - name: ENTRA_REDIRECT_URL
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: ENTRA_REDIRECT_URL
+        - name: ENTRA_ALLOW_HTTP_REDIRECT
+          value: 'true'
+        - name: CLIENT_WEBAPP_REDIRECT_URL
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: CLIENT_WEBAPP_REDIRECT_URL
+        - name: CORS_ORIGINS
+          value: 'https://<-platform_url->'
+        - name: SENDGRID_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: SENDGRID_API_KEY
+        - name: SRE_TEAM_EMAIL
+          value: eng-sre@ailevate.com
+        - name: SESSION_FOLDER
+          value: /tmp/sessions
+        - name: SESSION_SECRET
+          value: your_session_secret_key_change_in_production
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://otel-collector.monitoring.svc.cluster.local:4317
+        - name: OTEL_SERVICE_NAME
+          value: service-sre-virgo-api
+        - name: PROMETHEUS_ENABLED
+          value: 'true'
+        - name: SERVICE_NAME
+          value: service-sre-virgo-api
+        - name: ENVIRONMENT
+          value: <-environment->
+        - name: LOG_LEVEL
+          value: INFO
+        - name: DISABLE_AUTH
+          value: 'false'
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            cpu: 200m
+            memory: 512Mi
+          limits:
+            cpu: 1000m
+            memory: 2048Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 15
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          periodSeconds: 10
+          failureThreshold: 60
+        volumeMounts:
+        - name: session-storage
+          mountPath: /usr/src/sessions
+      volumes:
+      - name: sessions-storage
+        persistentVolumeClaim:
+          claimName: virgo-sessions-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-sre-virgo-api
+  namespace: <-namespace->
+spec:
+  selector:
+    app: service-sre-virgo-api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP

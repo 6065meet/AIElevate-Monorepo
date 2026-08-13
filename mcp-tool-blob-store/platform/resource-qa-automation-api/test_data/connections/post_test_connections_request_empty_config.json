@@ -1,0 +1,7 @@
+{
+	"name": "API Automation Connection <unique_string>",
+	"type": "sql",
+	"frequency": "every 12 hours",
+	"config": {
+	}
+}

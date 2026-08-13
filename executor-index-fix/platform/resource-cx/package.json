@@ -1,0 +1,36 @@
+{
+  "name": "platform",
+  "version": "1.0.0",
+  "description": "Ailevate Platform",
+  "scripts": {
+    "install:deps": "./install.sh",
+    "start:dev": "concurrently --prefixColors=auto --names \"ux-api,ux-client,ux-report,ux-processing\" \"npm run start:dev:ux-api\" \"npm run start:dev:ux-client\" \"npm run start:dev:ux-report\" \"npm run start:dev:ux-processing\"",
+    "start:dev:ux-client": "npm run dev --prefix ../service-ux-client-webapp",
+    "start:dev:ux-api": "npm run dev --prefix ../service-ux-api-webapp",
+    "start:dev:ux-report": "npm run dev --prefix ../service-ux-report-generator",
+    "start:dev:ux-processing": "npm run dev --prefix ../service-ux-processing",
+    "start:localstack": "concurrently --prefixColors=auto --names \"ai-gateway,ai-data\" \"npm run start:ai:gateway\" \"npm run start:ai:data\"",
+    "start:ai:gateway": "(cd ../service-ai-gateway && poetry run uvicorn app.main:app --port 8000 --reload)",
+    "start:ai:data": "(cd ../service-ai-data && poetry run generate-mappings && poetry run uvicorn app.main:app --port 8001 --reload)",
+    "check:code": "concurrently --raw \"npm run check:code:ux-api\" \"npm run check:code:ux-client\" \"npm run check:code:ux-report\" \"npm run check:code:ux-processing\" \"npm run check:code:library-common-resources\"",
+    "check:code:ux-client": "npm run check:code --prefix ../service-ux-client-webapp",
+    "check:code:ux-api": "npm run check:code --prefix ../service-ux-api-webapp",
+    "check:code:ux-report": "npm run check:code --prefix ../service-ux-report-generator",
+    "check:code:ux-processing": "npm run check:code --prefix ../service-ux-processing",
+    "check:code:library-common-resources": "npm run check:code --prefix ../library-nodejs-common/library-common-resources",
+    "check:code:library-common-metrics": "npm run check:code --prefix ../library-nodejs-common/library-common-metrics",
+    "build:resources": "npm run build --prefix ../library-nodejs-common/library-common-resources",
+    "test": "concurrently --raw --max-processes 1 \"npm run test:run --prefix ../service-ux-client-webapp\" \"npm run test --prefix ../service-ux-api-webapp\" \"npm run test --prefix ../service-ux-processing\" \"npm run test --prefix ../library-nodejs-common/library-common-resources\" \"npm run test --prefix ../library-nodejs-common/library-common-metrics\""
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.7",
+    "concurrently": "^9.2.1",
+    "vite": "^7.2.4",
+    "vitest": "^4.0.14"
+  },
+  "dependencies": {
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,338 @@
+trigger: none
+pr: none
+
+name: virgo-deploy-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_sre
+  default: global_azdo_sre
+
+- name: location
+  values:
+    - eastus2
+  displayName: Azure Region
+
+variables:
+- template: templates/vars/aks-vars.yaml
+- name: location
+  value: ${{ parameters.location }}
+
+stages:
+  - stage: DeployVirgo
+    displayName: Deploy Virgo
+    pool:
+      name: global-aks
+    variables:
+      aks_max_pod_number: 100
+      k8s_node_vm_size: Standard_D4as_v5
+    jobs:
+    - job: DeployVirgo
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzureKeyVault@2
+        displayName: Fetch SRE vault secrets
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: acr-resource-id,ailevate-whitelist-addresses,virgo-admin-password
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch Sub ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $sub = (Get-AzContext).Subscription.Id
+            Write-Host "##vso[task.setvariable variable=subscription_id;]$sub"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Find latest AKS patch version
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $location = "${{ parameters.location }}"
+            $aksMinor = "$(aks_minor_version)"
+            $patchVersion = Get-AzAksVersion -Location $location | Where-Object { $_.OrchestratorVersion -match $aksMinor } | Select-Object -ExpandProperty OrchestratorVersion | Sort-Object -Descending | Select-Object -First 1
+            Write-Output "Found $patchVersion for $location location"
+            Write-Host "##vso[task.setvariable variable=aks_version]$patchVersion"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - template: templates/terraform.yaml
+        parameters:
+          arm_connection: ${{ parameters.arm_connection }}
+          working_directory: resource-sre/infra/envs/virgo
+          terraform_state_key: sre-virgo
+          keep_state: false
+
+      - task: AzureCLI@2
+        inputs: 
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            az aks get-credentials --resource-group sre-virgo --name sre-virgo --overwrite-existing
+        displayName: Connect AKS
+
+      - pwsh: |
+          $agent_tag    = "v0.3"
+          $agent_pool   = "platform-aks"
+          $flavor       = "cd"
+          $pool         = "system"
+          $platform     = "sre-virgo"
+
+          Write-Host "##vso[task.setvariable variable=agent_tag;]$agent_tag"
+          Write-Host "##vso[task.setvariable variable=agent_pool;]$agent_pool"
+          Write-Host "##vso[task.setvariable variable=flavor;]$flavor"
+          Write-Host "##vso[task.setvariable variable=pool;]$pool"
+          Write-Host "##vso[task.setvariable variable=platform;]$platform"
+        displayName: Set agent parameters as variable
+        name: SetVariables
+
+      - task: AzureKeyVault@2
+        displayName: Get AzDO PAT for agent pool
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: azdo-private-agent-pat
+        retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace tokens in K8S manifest
+        inputs:
+          targetFiles: |
+            azdo-agent.yaml
+            azdo-pat-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/azdoagents
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl delete clusterrolebinding azdo-agent --ignore-not-found=true
+          kubectl apply -f azdo-pat-secret.yaml
+          kubectl apply -f azdo-agent.yaml
+        workingDirectory: resource-sre/azdoagents
+        displayName: Deploy azdo agent
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          $pods = (kubectl get pods -o json | ConvertFrom-Json).items.metadata.name | Where-Object {$_ -match '^agent'}
+          foreach ($pod in $pods) {         
+              $startTime = Get-Date
+              $endTime = $startTime.AddMinutes(10)              
+              do {
+                  $currentTime = Get-Date
+                  $podStatus = (kubectl get pod $pod -o json | ConvertFrom-Json).status.phase
+                  Write-Host "Waiting for running $pod pod, current state is $podStatus"
+                  Start-Sleep -Seconds 5              
+              } until (($podStatus -eq "Running") -or ($currentTime -ge $endTime))              
+              if ($podStatus -eq "Running") {
+                  Write-Host "Pod $pod is $podStatus."
+              } else {
+                  throw "There is something wrong with $pod, please investigate."
+              }
+          }
+        displayName: Wait for AzDO agent pod running
+
+      - pwsh: |
+          @"
+          apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: dev
+          "@ | kubectl apply -f -
+
+          @"
+          apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: prod
+          "@ | kubectl apply -f -
+        displayName: Create namespaces
+
+      - task: AzurePowerShell@5
+        displayName: Lock RG
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            Set-AzResourceLock -LockName "lock-rg" `
+              -LockLevel CanNotDelete `
+              -ResourceGroupName sre-virgo `
+              -Force
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+  - stage: SetupDev
+    displayName: Setup Dev
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals sre-virgo
+    variables:
+    - group: virgo-dev
+    - name: namespace
+      value: dev
+    jobs:
+    - job: SetupDev
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzureKeyVault@2
+        displayName: Fetch SRE vault secrets
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: virgo-admin-password,send-grid-api-key,base64-wildcard-app-cert-prod,base64-wildcard-app-key-prod
+        retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace virgo secret
+        inputs:
+          targetFiles: |
+            resource-sre/virgo/virgo-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f virgo-secret.yaml
+        displayName: Deploy virgo-secret
+        workingDirectory: resource-sre/virgo
+        retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace virgo PVC
+        inputs:
+          targetFiles: |
+            resource-sre/virgo/virgo-sessions-pvc.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f virgo-sessions-pvc.yaml
+        displayName: Deploy virgo PVC
+        workingDirectory: resource-sre/virgo
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          Write-Host "##vso[task.setvariable variable=base64-wildcard-app-cert]$(base64-wildcard-app-cert-prod)"
+          Write-Host "##vso[task.setvariable variable=base64-wildcard-app-key]$(base64-wildcard-app-key-prod)"
+        displayName: Wildcard Cert Transform
+
+      - task: replacetokens@6
+        displayName: Replace wildcard tokens
+        inputs:
+          targetFiles: |
+            resource-sre/virgo/wildcard-app-cert-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f wildcard-app-cert-secret.yaml
+        displayName: Deploy app-cert-secret
+        workingDirectory: resource-sre/virgo
+        retryCountOnTaskFailure: 3
+
+  - stage: SetupProd
+    displayName: Setup Prod
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals sre-virgo
+    variables:
+    - group: virgo-prod
+    - name: namespace
+      value: prod
+    jobs:
+    - job: SetupProd
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzureKeyVault@2
+        displayName: Fetch SRE vault secrets
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: virgo-admin-password,send-grid-api-key,base64-wildcard-app-cert-prod,base64-wildcard-app-key-prod
+        retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace virgo secret
+        inputs:
+          targetFiles: |
+            resource-sre/virgo/virgo-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f virgo-secret.yaml
+        displayName: Deploy virgo-secret
+        workingDirectory: resource-sre/virgo
+        retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace virgo PVC
+        inputs:
+          targetFiles: |
+            resource-sre/virgo/virgo-sessions-pvc.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f virgo-sessions-pvc.yaml
+        displayName: Deploy virgo PVC
+        workingDirectory: resource-sre/virgo
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          Write-Host "##vso[task.setvariable variable=base64-wildcard-app-cert]$(base64-wildcard-app-cert-prod)"
+          Write-Host "##vso[task.setvariable variable=base64-wildcard-app-key]$(base64-wildcard-app-key-prod)"
+        displayName: Wildcard Cert Transform
+
+      - task: replacetokens@6
+        displayName: Replace wildcard tokens
+        inputs:
+          targetFiles: |
+            resource-sre/virgo/wildcard-app-cert-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f wildcard-app-cert-secret.yaml
+        displayName: Deploy app-cert-secret
+        workingDirectory: resource-sre/virgo
+        retryCountOnTaskFailure: 3

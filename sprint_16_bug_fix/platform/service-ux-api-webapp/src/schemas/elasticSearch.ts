@@ -1,0 +1,276 @@
+import { z } from 'zod'
+
+const zNumberLike = z.preprocess(v => {
+  if (v == null) return 0
+  if (typeof v === 'string' && v.trim() !== '') return Number(v)
+  return v
+}, z.number())
+
+export const ShardsSchema = z.object({
+  total: z.number(),
+  successful: z.number(),
+  skipped: z.number(),
+  failed: z.number()
+})
+
+export const HitsMetaHitsSchema = z.looseObject({
+  _id: z.string()
+})
+
+export const HitsMetaSchema = z.object({
+  total: z.object({
+    value: z.number(),
+    relation: z.enum(['eq', 'gte']).catch('eq')
+  }),
+  max_score: z.number().nullable().optional(),
+  hits: z.array(HitsMetaHitsSchema).optional()
+})
+
+export const MetricSchema = z.object({
+  value: zNumberLike
+})
+
+export const NullableMetricSchema = z.object({
+  value: zNumberLike.nullable()
+})
+
+export const ServicesAggSchema = z.object({
+  doc_count: z.number(),
+  metric: MetricSchema
+})
+
+export const DayBucketSchema = z.object({
+  key_as_string: z.string(),
+  key: z.number().optional(),
+  doc_count: z.number(),
+  services: ServicesAggSchema.optional(),
+  metric: MetricSchema
+})
+
+export const ByDayAggSchema = z.object({
+  buckets: z.array(DayBucketSchema)
+})
+
+export const PayerBucketSchema = z.object({
+  key: z.string(),
+  doc_count: z.number(),
+  services_total: ServicesAggSchema.optional(),
+  by_day: ByDayAggSchema,
+  metric: MetricSchema
+})
+
+export const ByPayerAggSchema = z.object({
+  doc_count_error_upper_bound: z.number().optional(),
+  sum_other_doc_count: z.number().optional(),
+  buckets: z.array(PayerBucketSchema)
+})
+
+export const NestedServicesBucketSchema = z.object({
+  doc_count: z.number().optional(),
+  total_potential: MetricSchema.optional(),
+  total_billed: MetricSchema.optional()
+})
+
+export const PayerBreakdownBucketSchema = z.object({
+  key: z.string(),
+  doc_count: z.number().optional(),
+  to_services: NestedServicesBucketSchema.optional()
+})
+
+export const PayersAggSchema = z.object({
+  buckets: z.array(PayerBreakdownBucketSchema)
+})
+
+export const ToClaimsAggSchema = z.object({
+  doc_count: z.number().optional(),
+  payers: PayersAggSchema
+})
+
+export const PotentialRevenueBreakdownSchema = z.object({
+  doc_count: z.number().optional(),
+  services_total_potential: MetricSchema,
+  services_total_collected: MetricSchema,
+  to_claims: ToClaimsAggSchema
+})
+
+export const DeniedClaimsBreakdownSchema = z.object({
+  buckets: z.array(
+    z.object({
+      key: z.string(),
+      doc_count: z.number()
+    })
+  )
+})
+
+export const ClaimValueBreakdownSchema = z.object({
+  doc_count: z.number().optional(),
+  services_total: MetricSchema.optional(),
+  to_claims: ToClaimsAggSchema
+})
+
+export const FirstPassClaimsSchema = z.object({
+  doc_count: z.number()
+})
+
+export const TotalClaimsSchema = z.object({
+  value: z.number()
+})
+
+export const CarcBucketSchema = z.object({
+  key: z.string(),
+  doc_count: z.number().optional(),
+  total_amount: NullableMetricSchema
+})
+
+export const ByCarcAggSchema = z.object({
+  buckets: z.array(CarcBucketSchema)
+})
+
+export const WriteOffRatioBreakdownSchema = z.object({
+  doc_count: z.number().optional(),
+  by_carc: ByCarcAggSchema
+})
+
+export const AccountsReceivableRangeSchema = z.object({
+  doc_count: z.number().nullable().optional()
+})
+
+export const AccountsReceivableBreakdownSchema = z.object({
+  buckets: z.record(z.string(), AccountsReceivableRangeSchema)
+})
+
+export const AggregationsSchema = z.object({
+  services_total: ServicesAggSchema.optional(),
+  by_day: ByDayAggSchema.optional(),
+  by_payer: ByPayerAggSchema.optional(),
+  breakdown: z
+    .union([
+      PotentialRevenueBreakdownSchema,
+      DeniedClaimsBreakdownSchema,
+      ClaimValueBreakdownSchema,
+      AccountsReceivableBreakdownSchema,
+      WriteOffRatioBreakdownSchema
+    ])
+    .optional(),
+  first_pass_claims: FirstPassClaimsSchema.optional(),
+  total_claims: TotalClaimsSchema.optional(),
+  metric: MetricSchema.optional()
+})
+
+export const EsSearchResponseSchema = z.looseObject({
+  took: z.number(),
+  timed_out: z.boolean(),
+  _shards: ShardsSchema,
+  hits: HitsMetaSchema,
+  aggregations: AggregationsSchema.optional()
+})
+
+export const EsWithByDaySchema = z.object({
+  aggregations: z.object({
+    by_day: ByDayAggSchema
+  })
+})
+
+export const EsWithByPayerSchema = z.object({
+  aggregations: z.object({
+    by_payer: ByPayerAggSchema
+  })
+})
+
+export const EsPotentialRevenueBreakdownSchema = z.object({
+  aggregations: z.object({
+    breakdown: PotentialRevenueBreakdownSchema
+  })
+})
+
+export const EsDeniedClaimsBreakdownSchema = z.object({
+  hits: HitsMetaSchema,
+  aggregations: z.object({
+    breakdown: DeniedClaimsBreakdownSchema
+  })
+})
+
+export const EsClaimValueBreakdownSchema = z.object({
+  aggregations: z.object({
+    breakdown: ClaimValueBreakdownSchema
+  })
+})
+
+export const EsRevenueRecollectionRateBreakdownSchema = z.object({
+  aggregations: z.object({
+    first_pass_claims: FirstPassClaimsSchema,
+    total_claims: TotalClaimsSchema
+  })
+})
+
+export const EsAccountsReceivableBreakdownSchema = z.object({
+  aggregations: z.object({
+    breakdown: AccountsReceivableBreakdownSchema
+  })
+})
+
+export const EsWriteOffRatioBreakdownSchema = z.object({
+  aggregations: z.object({
+    breakdown: WriteOffRatioBreakdownSchema
+  })
+})
+
+// Elasticsearch Query Schemas
+export const WildcardQuerySchema = z.object({
+  wildcard: z.record(
+    z.string(),
+    z.object({
+      value: z.string(),
+      case_insensitive: z.boolean().optional()
+    })
+  )
+})
+
+export const BoolQuerySchema = z.object({
+  bool: z.object({
+    must: z.array(z.any()).optional(),
+    should: z.array(z.any()).optional(),
+    filter: z.array(z.any()).optional(),
+    must_not: z.array(z.any()).optional(),
+    minimum_should_match: z.union([z.string(), z.number()]).optional()
+  })
+})
+
+// Multi-match query schema for cross-field searches
+export const MultiMatchQuerySchema = z.object({
+  multi_match: z.object({
+    query: z.string(),
+    fields: z.array(z.string()),
+    type: z
+      .enum([
+        'best_fields',
+        'most_fields',
+        'cross_fields',
+        'phrase',
+        'phrase_prefix',
+        'bool_prefix'
+      ])
+      .optional(),
+    operator: z.enum(['and', 'or']).optional(),
+    minimum_should_match: z.union([z.string(), z.number()]).optional(),
+    fuzziness: z.union([z.string(), z.number()]).optional(),
+    analyzer: z.string().optional(),
+    boost: z.number().optional()
+  })
+})
+
+// Union type for all search query types
+export const SearchQuerySchema = z.union([
+  WildcardQuerySchema,
+  BoolQuerySchema,
+  MultiMatchQuerySchema
+])
+
+export type EsSearchResponse = z.infer<typeof EsSearchResponseSchema>
+export type EsByDay = z.infer<typeof EsWithByDaySchema>
+export type EsByPayer = z.infer<typeof EsWithByPayerSchema>
+export type WildcardQuery = z.infer<typeof WildcardQuerySchema>
+export type BoolQuery = z.infer<typeof BoolQuerySchema>
+export type MultiMatchQuery = z.infer<typeof MultiMatchQuerySchema>
+export type SearchQuery = z.infer<typeof SearchQuerySchema>
+export type HitsMetaHitsSchema = z.infer<typeof HitsMetaHitsSchema>

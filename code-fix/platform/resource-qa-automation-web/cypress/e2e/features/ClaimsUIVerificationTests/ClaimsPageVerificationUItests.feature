@@ -1,0 +1,175 @@
+@claimsautomation
+Feature: Claims Verification UI tests
+
+    Background:
+        Given I am on the Dashboard page
+        And I click on claims link
+
+    @beta
+    Scenario: Verify claims page should be visible
+        Then I should see the "Claim Flow" page header
+
+    @beta @claimsfetch
+    Scenario: verify that user is able to see the claims for the specific ehr connection
+        When I apply filter for the ehr connection
+        Then verify that claims related to that ehr connection should be displayed
+
+    @AI-8021 @beta
+    Scenario: Verify that Revenue Recovery - Claim Flow title should be displayed
+        Then verify that "Revenue Recovery - Claim Flow" page title should be displayed
+
+    @AI-8021 @beta
+    Scenario: Verify that Revenue Recovery - Claim ID: "<claim>" title should be displayed
+        When I apply filter for the ehr connection "automation organization_xdltp"
+        And I click on "<claim>" after applying "Claim ID" filter
+        Then verify that "Revenue Recovery - Claim ID: <claim>" page title should be displayed
+
+        Examples:
+            | claim   |
+            | 2089420 |
+            | 2073311 |
+
+    @AI-6109 @beta
+    Scenario: Verify that each claim shows claim ID
+        When I apply filter for the ehr connection "automation organization_xdltp"
+        And I click on "<claim>" after applying "Claim ID" filter
+        Then verify that "<claim>" should be displayed in claim interface
+
+        Examples:
+            | claim   |
+            | 2089420 |
+
+    @AI-6109 @beta
+    Scenario: Verify that each claim shows patient ID
+        When I apply filter for the ehr connection "automation organization_xdltp"
+        And I click on "<claim>" after applying "Claim ID" filter
+        Then verify that patient ID "<patient ID>" should be displayed in claim interface
+
+        Examples:
+            | claim   | patient ID                           |
+            | 2089420 | bd7103d1-08bc-4076-9c5b-49c3051dda82 |
+
+    @AI-6112 @beta
+    Scenario:  Verify cost of treatment is visible for each claim
+        When I apply filter for the ehr connection "automation organization_xdltp"
+        And I click on "<claim>" after applying "Claim ID" filter
+        Then each claim entry should display the total cost "$92.00" of the treatment associated with that claim
+
+        Examples:
+            | claim   |
+            | 2089420 |
+
+    @AI-6153 @beta
+    Scenario: Verify my search supports partial encounter id "<Encounter ID>" match
+        When I enter the "<Encounter ID>" in search textbox
+        Then verify that encounter id "<Encounter ID>" should be displayed in list
+
+        Examples:
+            | Encounter ID |
+            | 4386         |
+            | 4386867      |
+
+    @AI-6153 @beta
+    Scenario: Verify my search supports partial claim id "<Claim ID>" match
+        When I enter the "<Claim ID>" in search textbox
+        Then verify that claim id "<Claim ID>" should be displayed in list
+
+        Examples:
+            | Claim ID |
+            | 2338176  |
+            | 2338     |
+
+    @AI-6153 @beta
+    Scenario: Verify my search supports partial patient id "<Patient ID>" match
+        When I enter the "<Patient ID>" in search textbox
+        Then verify that patient id "<Patient ID>" should be displayed in list
+
+        Examples:
+            | Patient ID                           |
+            | e284fcad-585f-4133-be91-acad3d5dd5b6 |
+            | e284fcad                             |
+
+    @AI-6153 @beta
+    Scenario: Verify my search supports partial patient name "<Patient Name>" match
+        When I enter the "<Patient Name>" in search textbox
+        Then verify that patient name "<Patient Name>" should be displayed in list
+
+        Examples:
+            | Patient Name  |
+            | Gabino Suarez |
+            | Gabino        |
+            | Suarez        |
+
+    @AI-6153 @beta
+    Scenario: Verify my search supports partial payer "<payer>" Name match
+        When I enter the "<payer>" in search textbox
+        Then verify that payer "<payer>" should be displayed in list
+
+        Examples:
+            | payer           |
+            | Medicare Part B |
+            | Medicare        |
+            | Part B          |
+
+    @AI-6153 @beta
+    Scenario: Verify my search supports partial ehr status "<ehr status>" match
+        When I enter the "<ehr status>" in search textbox
+        Then verify that ehr status should be displayed in list
+
+        Examples:
+            | ehr status |
+            | Complete   |
+            | Comple     |
+
+    @beta @AI-6135
+    Scenario:  Verify I can see Search bar in Claim Flow page
+        Then verify that search textbox should be displayed
+        And verify that "Search..." search placeholder text should be displayed
+        And verify that magnifying glass icon should be displayed
+
+    @beta @AI-6652
+    Scenario: Verify that X icon should be displayed to clear the search text
+        When I enter the "2338176" in search textbox
+        Then verify that X icon should be displayed
+
+    @beta @AI-6652
+    Scenario: Verify that after clicking on X icon should clear the search textbox
+        When I enter the "2338176" in search textbox
+        Then verify that X icon should be displayed
+        When I click on X icon
+        Then verify that claims search textbox should be empty
+
+    @beta @AI-6995
+    Scenario: Verify the error message after searching with the "<Search Term>" special char
+        When I enter the "<Search Term>" in search textbox
+        Then verify that "No Claims Available" error message should be displayed while no claims are present
+
+        Examples:
+            | Search Term |
+            | @@@@@@@@@   |
+            | #########   |
+            | $$$$$       |
+            | &&&&&&&&    |
+
+    @beta @AI-6995
+    Scenario: Verify that user is able to search with space
+        When I enter the "  " in search textbox
+        Then verify that claim id "2338176" should be displayed in list
+
+    @beta @AI-6137
+    Scenario: Verify I can sort in ascending order by clicking on sort icon once
+        When I apply filter for the ehr connection "automation organization_xdltp"
+        And I click claim id sort indicator once
+        Then verify that Sort order should be ascending for that column
+
+    @beta @AI-6138
+    Scenario: Verify I can sort in descending order by clicking on sort icon once
+        When I apply filter for the ehr connection "automation organization_xdltp"
+        And I click claim id sort indicator twice
+        Then verify that Sort order should be descending for that column
+
+    # It is failing because of bug
+    @beta @AI-6139
+    Scenario: Verify clicking on Sort icon 3 times can reset the sort order applied on the column
+        When I apply filter for the ehr connection "automation organization_xdltp"
+        Then verify that sort order should reset for that column

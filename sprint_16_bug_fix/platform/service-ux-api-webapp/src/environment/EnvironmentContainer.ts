@@ -1,0 +1,259 @@
+import type { PassportStatic } from 'passport'
+import passport from 'passport'
+import { OIDCStrategy } from 'passport-azure-ad'
+import { type AppConfig, appConfig } from '@/src/config'
+import { ClaimController } from '@/src/controllers/ClaimController'
+import { ConnectionController } from '@/src/controllers/ConnectionController'
+import { EntraController } from '@/src/controllers/EntraController'
+import { KpiController } from '@/src/controllers/KpiController'
+import { OnboardingController } from '@/src/controllers/OnboardingController'
+import { OrganizationsController } from '@/src/controllers/OrganizationsController'
+import { PdfController } from '@/src/controllers/PdfController'
+import { ProductSetupController } from '@/src/controllers/ProductSetupController'
+import { ReportController } from '@/src/controllers/ReportController'
+import { SecurityController } from '@/src/controllers/SecurityController'
+import { UserManagementController } from '@/src/controllers/UserManagementController'
+import { UserController } from '@/src/controllers/userController'
+import type { IBaseEnvironment, IEnvironment } from '@/src/environment/types'
+import { FetchClient } from '@/src/lib/FetchClient'
+import { createServiceUnavailableInterceptor } from '@/src/lib/FetchClient/interceptors'
+import type { FetchClientInstance } from '@/src/lib/FetchClient/types'
+import { createLogger } from '@/src/lib/logger'
+import { ClaimManager } from '@/src/managers/ClaimManager'
+import { ConnectionManager } from '@/src/managers/ConnectionManager'
+import { EntraManager } from '@/src/managers/EntraManager'
+import { OnboardingManager } from '@/src/managers/OnboardingManager'
+import { OrganizationsManager } from '@/src/managers/OrganizationsManager'
+import { PdfManager } from '@/src/managers/PdfManager'
+import { ReportManager } from '@/src/managers/ReportManager'
+import { UserManagementManager } from '@/src/managers/UserManagementManager'
+import { UserManager } from '@/src/managers/userManager'
+import { AccessControlService } from '@/src/services/AccessControlService'
+import { AuthenticationService } from '@/src/services/AuthenticationService'
+import { AuthHelperService } from '@/src/services/AuthHelperService'
+import { DataService } from '@/src/services/DataService'
+import { EHRConnectionService } from '@/src/services/EHRConnectionService'
+import { EntraService } from '@/src/services/EntraService'
+import { KpiHelperService } from '@/src/services/KpiHelperService'
+import { KpiService } from '@/src/services/KpiService'
+import { KpiWelcomeService } from '@/src/services/KpiWelcomeService'
+import { MagicLinkService } from '@/src/services/MagicLinkService'
+import { OrganizationService } from '@/src/services/OrganizationService'
+import { ProductSetupService } from '@/src/services/ProductSetupService'
+import { RestService } from '@/src/services/RestService'
+import { UserService } from '@/src/services/UserService'
+import { WorkflowService } from '@/src/services/WorkflowService'
+
+/**
+ * Container for environment-aware instances.
+ */
+export class EnvironmentContainer {
+  public appConfig: AppConfig
+  public logger: ReturnType<typeof createLogger>
+  public fetchClient: FetchClientInstance
+  public passport: PassportStatic
+  public passportAzureAd: {
+    OIDCStrategy: typeof OIDCStrategy
+  }
+
+  // Controllers
+  public claimController: ClaimController
+  public connectionController: ConnectionController
+  public entraController: EntraController
+  public kpiController: KpiController
+  public onboardingController: OnboardingController
+  public organizationsController: OrganizationsController
+  public pdfController: PdfController
+  public reportController: ReportController
+  public securityController: SecurityController
+  public userController: UserController
+  public userManagementController: UserManagementController
+  public productSetupController: ProductSetupController
+
+  // Services
+  public accessControlService: AccessControlService
+  public authenticationService: AuthenticationService
+  public authHelperService: AuthHelperService
+  public dataService: DataService
+  public ehrConnectionService: EHRConnectionService
+  public entraService: EntraService
+  public kpiHelperService: KpiHelperService
+  public kpiService: KpiService
+  public kpiWelcomeService: KpiWelcomeService
+  public magicLinkService: MagicLinkService
+  public organizationService: OrganizationService
+  public restService: RestService
+  public userService: UserService
+  public workflowService: WorkflowService
+  public productSetupService: ProductSetupService
+
+  // Managers
+  public claimManager: ClaimManager
+  public connectionManager: ConnectionManager
+  public entraManager: EntraManager
+  public onboardingManager: OnboardingManager
+  public organizationsManager: OrganizationsManager
+  public pdfManager: PdfManager
+  public reportManager: ReportManager
+  public userManager: UserManager
+  public userManagementManager: UserManagementManager
+
+  constructor(baseEnvironment?: Partial<IBaseEnvironment>) {
+    // Initialize tooling
+    this.appConfig = baseEnvironment?.appConfig || appConfig
+    this.logger = baseEnvironment?.logger || createLogger()
+    this.fetchClient =
+      baseEnvironment?.fetchClient ||
+      new FetchClient().registerInterceptor(
+        createServiceUnavailableInterceptor()
+      )
+    this.passport = baseEnvironment?.passport || passport
+    this.passportAzureAd = {
+      OIDCStrategy:
+        baseEnvironment?.passportAzureAd?.OIDCStrategy || OIDCStrategy
+    }
+
+    // Initialize Controllers
+    this.claimController =
+      baseEnvironment?.claimController || new ClaimController(this)
+    this.connectionController =
+      baseEnvironment?.connectionController || new ConnectionController(this)
+    this.entraController =
+      baseEnvironment?.entraController || new EntraController(this)
+    this.kpiController =
+      baseEnvironment?.kpiController || new KpiController(this)
+    this.onboardingController =
+      baseEnvironment?.onboardingController || new OnboardingController(this)
+    this.organizationsController =
+      baseEnvironment?.organizationsController ||
+      new OrganizationsController(this)
+    this.pdfController =
+      baseEnvironment?.pdfController || new PdfController(this)
+    this.reportController =
+      baseEnvironment?.reportController || new ReportController(this)
+    this.securityController =
+      baseEnvironment?.securityController || new SecurityController(this)
+    this.userController =
+      baseEnvironment?.userController || new UserController(this)
+    this.userManagementController =
+      baseEnvironment?.userManagementController ||
+      new UserManagementController(this)
+    this.productSetupController =
+      baseEnvironment?.productSetupController ||
+      new ProductSetupController(this)
+
+    // Initialize Services
+    this.accessControlService =
+      baseEnvironment?.accessControlService || new AccessControlService(this)
+    this.authenticationService =
+      baseEnvironment?.authenticationService || new AuthenticationService(this)
+    this.authHelperService =
+      baseEnvironment?.authHelperService || new AuthHelperService(this)
+    this.dataService = baseEnvironment?.dataService || new DataService(this)
+    this.ehrConnectionService =
+      baseEnvironment?.ehrConnectionService || new EHRConnectionService(this)
+    this.entraService = baseEnvironment?.entraService || new EntraService(this)
+    this.kpiHelperService =
+      baseEnvironment?.kpiHelperService || new KpiHelperService(this)
+    this.kpiService = baseEnvironment?.kpiService || new KpiService(this)
+    this.kpiWelcomeService =
+      baseEnvironment?.kpiWelcomeService || new KpiWelcomeService(this)
+    this.magicLinkService =
+      baseEnvironment?.magicLinkService || new MagicLinkService(this)
+    this.organizationService =
+      baseEnvironment?.organizationService || new OrganizationService(this)
+    this.restService = baseEnvironment?.restService || new RestService(this)
+    this.userService = baseEnvironment?.userService || new UserService(this)
+    this.workflowService =
+      baseEnvironment?.workflowService || new WorkflowService(this)
+    this.productSetupService =
+      baseEnvironment?.productSetupService || new ProductSetupService(this)
+
+    // Initialize Managers
+    this.claimManager = baseEnvironment?.claimManager || new ClaimManager(this)
+    this.connectionManager =
+      baseEnvironment?.connectionManager || new ConnectionManager(this)
+    this.entraManager = baseEnvironment?.entraManager || new EntraManager(this)
+    this.onboardingManager =
+      baseEnvironment?.onboardingManager || new OnboardingManager(this)
+    this.organizationsManager =
+      baseEnvironment?.organizationsManager || new OrganizationsManager(this)
+    this.pdfManager = baseEnvironment?.pdfManager || new PdfManager(this)
+    this.reportManager =
+      baseEnvironment?.reportManager || new ReportManager(this)
+    this.userManager = baseEnvironment?.userManager || new UserManager(this)
+    this.userManagementManager =
+      baseEnvironment?.userManagementManager || new UserManagementManager(this)
+  }
+
+  /**
+   * Returns the base environment without request-specific data.
+   */
+  getBaseEnvironment(): IBaseEnvironment {
+    return {
+      logger: this.logger,
+      appConfig: this.appConfig,
+      fetchClient: this.fetchClient,
+      passport: this.passport,
+      passportAzureAd: this.passportAzureAd,
+
+      // Controllers
+      claimController: this.claimController,
+      connectionController: this.connectionController,
+      entraController: this.entraController,
+      kpiController: this.kpiController,
+      onboardingController: this.onboardingController,
+      organizationsController: this.organizationsController,
+      pdfController: this.pdfController,
+      reportController: this.reportController,
+      securityController: this.securityController,
+      userController: this.userController,
+      userManagementController: this.userManagementController,
+      productSetupController: this.productSetupController,
+
+      // Services
+      accessControlService: this.accessControlService,
+      authenticationService: this.authenticationService,
+      authHelperService: this.authHelperService,
+      dataService: this.dataService,
+      ehrConnectionService: this.ehrConnectionService,
+      entraService: this.entraService,
+      kpiHelperService: this.kpiHelperService,
+      kpiService: this.kpiService,
+      kpiWelcomeService: this.kpiWelcomeService,
+      magicLinkService: this.magicLinkService,
+      organizationService: this.organizationService,
+      restService: this.restService,
+      userService: this.userService,
+      workflowService: this.workflowService,
+      productSetupService: this.productSetupService,
+
+      // Managers
+      claimManager: this.claimManager,
+      connectionManager: this.connectionManager,
+      entraManager: this.entraManager,
+      onboardingManager: this.onboardingManager,
+      organizationsManager: this.organizationsManager,
+      pdfManager: this.pdfManager,
+      reportManager: this.reportManager,
+      userManager: this.userManager,
+      userManagementManager: this.userManagementManager
+    }
+  }
+
+  /**
+   * Actions post instantiations.
+   * Can be different based on the environment (e.g., test vs production).
+   */
+  async init(): Promise<this> {
+    await this.accessControlService.refreshConfig()
+    return this
+  }
+
+  /**
+   * Returns the full environment including request-specific data.
+   */
+  getEnvironment(): IEnvironment {
+    return this.getBaseEnvironment()
+  }
+}

@@ -1,0 +1,72 @@
+[tool.poetry]
+name = "service-ai-gateway"
+version = "0.1.0"
+description = "The AI Gateway Service acts as the centralized API gateway, managing routing, authentication, and security for all backend services. It ensures secure and efficient communication between external clients and internal services."
+authors = ["Prince Edouard"]
+readme = "README.md"
+
+# Move this line here
+packages = [{ include = "app" }]
+
+
+
+[tool.poetry.dependencies]
+python = ">=3.14,<4.0"
+fastapi = "~0.136.0"
+starlette = ">=1.3.1"
+uvicorn = "^0.34.0"
+httpx = "^0.28.1"
+urllib3 = "2.7.0"
+idna = ">=3.15"
+filelock = ">=3.20.1"
+prometheus-client = "^0.21.1"
+
+# Local libraries
+library-ai-logging = { path = "../library-python-common/library_ai_logging", develop = true }
+library-ai-tracing = { path = "../library-python-common/library_ai_tracing", develop = true }
+library-ai-lifecycle-management = { path = "../library-python-common/library_ai_lifecycle_management", develop = true }
+library-ai-api-client = { path = "../library-python-common/library_ai_api_client", develop = true }
+
+requests = "^2.33.0"
+pydantic-settings = ">=2.14.2,<3.0"
+h11 = "^0.16.0"
+black = "^26.3.1"
+pre-commit = "^4.3.0"
+protobuf = "^6.33.5"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "^9.0.3"
+pre-commit = "*"
+pytest-cov = "^6.0.0"
+pytest-asyncio = "^1.3.0"
+debugpy = "^1.8.20"
+
+[tool.ruff]
+line-length = 88
+
+
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle
+  "F",   # Pyflakes
+  "UP",  # pyupgrade
+  "B",   # flake8-bugbear
+  "SIM", # flake8-simplify
+  "I",   # isort
+  "D",   # pydocstyle
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core"]
+
+[tool.pytest.ini_options]
+addopts = "--verbose -q --disable-warnings"
+testpaths = [
+    "tests"
+]
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

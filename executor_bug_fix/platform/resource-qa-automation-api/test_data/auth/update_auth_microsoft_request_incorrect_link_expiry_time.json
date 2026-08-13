@@ -1,0 +1,8 @@
+{
+    "active": true,
+    "protocol": "OAuth",
+    "type": "login_method",
+    "description": "Microsoft Entra ID authentication",
+    "default_role_id": "role_contributor",
+    "link_expiry_time": 10
+}

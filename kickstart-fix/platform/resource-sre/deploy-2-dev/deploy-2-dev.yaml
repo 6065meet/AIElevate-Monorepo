@@ -1,0 +1,202 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - resource-sre/deploy-2-dev
+pr: none
+
+name: d2d-app-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: slack_workspace
+  displayName: Slack Workspace
+  values:
+    - ailevate
+  default: ailevate
+
+stages:       
+  - stage: DeploySlackApp
+    jobs:
+    - job: DeploySlackApp
+      workspace:
+        clean: all
+      pool:
+        name: global-aks
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzureKeyVault@2
+        displayName: Fetch Deployment Secrets
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: deploy2dev-logic-app-url,deploy2dev-github-token,deploy2dev-slack-service-token,deploy2dev-slack-app-token,deploy2dev-slack-bot-token
+
+      - task: replacetokens@6
+        displayName: Replace domain tokens
+        inputs:
+          targetFiles: |
+            slack.json
+            manifest.ts
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/deploy-2-dev
+
+      - task: UseNode@1
+        displayName: Setup Node.js
+        inputs:
+          version: '18.x'
+
+      - script: |
+          # Install Deno
+          curl -fsSL https://deno.land/install.sh | sh
+          echo 'export PATH="$HOME/.deno/bin:$PATH"' >> ~/.bashrc
+          export PATH="$HOME/.deno/bin:$PATH"
+          
+          # Verify Deno installation
+          deno --version
+        displayName: Install Deno
+
+      - script: |
+          # Get latest Slack CLI version and download URL
+          echo "Fetching latest Slack CLI version..."
+          
+          # Get latest release info from GitHub API
+          LATEST_RELEASE=$(curl -s https://api.github.com/repos/slackapi/slack-cli/releases/latest)
+          
+          # Extract version tag (remove 'v' prefix if present)
+          VERSION=$(echo "$LATEST_RELEASE" | grep '"tag_name":' | sed -E 's/.*"v?([^"]+)".*/\1/')
+          echo "Latest Slack CLI version: $VERSION"
+          
+          # Construct download URL for Linux 64-bit
+          DOWNLOAD_URL="https://downloads.slack-edge.com/slack-cli/slack_cli_${VERSION}_linux_64-bit.tar.gz"
+          echo "Download URL: $DOWNLOAD_URL"
+          
+          # Verify URL exists
+          if curl --output /dev/null --silent --head --fail "$DOWNLOAD_URL"; then
+            echo "Download URL verified successfully"
+            echo "##vso[task.setvariable variable=slack_cli_version]$VERSION"
+            echo "##vso[task.setvariable variable=slack_cli_download_url]$DOWNLOAD_URL"
+          else
+            echo "Error: Download URL not accessible. Falling back to known version."
+            echo "##vso[task.setvariable variable=slack_cli_version]3.6.1"
+            echo "##vso[task.setvariable variable=slack_cli_download_url]https://downloads.slack-edge.com/slack-cli/slack_cli_3.6.1_linux_64-bit.tar.gz"
+          fi
+        displayName: Get Latest Slack CLI Version
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$PATH"
+          
+          # Install Slack CLI to user directory
+          mkdir -p $HOME/.slack/bin
+          cd $HOME/.slack
+          
+          # Download and extract Slack CLI using dynamically retrieved URL
+          echo "Downloading Slack CLI version $(slack_cli_version) from $(slack_cli_download_url)"
+          curl -fsSL -o slack-cli.tar.gz $(slack_cli_download_url)
+          tar -xzf slack-cli.tar.gz
+          
+          # Move the slack binary to our target location
+          mv ./bin/slack $HOME/.slack/bin/
+          rm slack-cli.tar.gz
+          
+          # Add to PATH
+          export PATH="$HOME/.slack/bin:$PATH"
+          echo 'export PATH="$HOME/.slack/bin:$PATH"' >> ~/.bashrc
+          
+          # Verify Slack CLI installation
+          slack version
+        displayName: Install Slack CLI
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$HOME/.slack/bin:$PATH"
+          cd resource-sre/deploy-2-dev
+          
+          # Run tests first
+          echo "Running tests..."
+          deno task test
+          
+          # Check code formatting and linting
+          echo "Checking code quality..."
+          deno task fmt --check
+          deno task lint
+        displayName: Test Slack auth
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$HOME/.slack/bin:$PATH"
+          cd resource-sre/deploy-2-dev
+          
+          echo "Authenticating to ${{ parameters.slack_workspace }} workspace..."
+          slack login --token "$(deploy2dev-slack-service-token)" -w ${{ parameters.slack_workspace }}
+        displayName: Test Slack Authentication
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$HOME/.slack/bin:$PATH"
+          cd resource-sre/deploy-2-dev
+
+          echo "Checking for existing Deploy2Dev app..."
+          APP_LIST=$(slack app list --token "$(deploy2dev-slack-service-token)" --team ${{ parameters.slack_workspace }} 2>/dev/null || echo "")
+          
+          if echo "$APP_LIST" | grep -qi "Installed"; then
+            echo "Found existing Deploy2Dev app. Extracting app ID..."
+            APP_ID=$(echo "$APP_LIST" | grep "App.*ID:" | sed 's/.*App.*ID: \([A-Z0-9]*\).*/\1/')
+            echo "Extracted APP ID: $APP_ID"
+
+            if [ -n "$APP_ID" ]; then
+              echo "Deleting app with ID: $APP_ID"
+              slack app delete --app "$APP_ID" --force --token "$(deploy2dev-slack-service-token)" --team ${{ parameters.slack_workspace }}
+            else
+              echo "Could not extract app ID, but continuing with deployment"
+            fi
+          else
+            echo "No existing Deploy2Dev app found"
+          fi
+        displayName: Delete Existing Deploy2Dev App
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$HOME/.slack/bin:$PATH"
+          cd resource-sre/deploy-2-dev
+
+          # Deploy to Slack and get App ID
+          echo "Deploying to Slack team: ${{ parameters.slack_workspace }}"
+          slack deploy -s --token "$(deploy2dev-slack-service-token)" --team ${{ parameters.slack_workspace }}
+          
+          # Extract app_id from apps.json
+          DEPLOYED_APP_ID=$(jq -r '.apps | to_entries[0].value.app_id' .slack/apps.json)
+          echo "##vso[task.setvariable variable=slack_app_id]$DEPLOYED_APP_ID"
+          echo "App ID: $DEPLOYED_APP_ID"
+        displayName: Deploy Slack App
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$HOME/.slack/bin:$PATH"
+          cd resource-sre/deploy-2-dev
+
+          echo "Setting up environment variables for App ID: $(slack_app_id)"
+          slack env add LOGIC_APP_URL "$(deploy2dev-logic-app-url)" --app "$(slack_app_id)" --token "$(deploy2dev-slack-service-token)" --team ${{ parameters.slack_workspace }}
+          slack env add GITHUB_TOKEN_PLATFORM_REPO "$(deploy2dev-github-token)" --app "$(slack_app_id)" --token "$(deploy2dev-slack-service-token)" --team ${{ parameters.slack_workspace }}
+        displayName: Setup Environment Variables
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$HOME/.slack/bin:$PATH"
+          cd resource-sre/deploy-2-dev
+
+          TRIGGER_FILE="triggers/deploy_trigger.ts"
+          
+          echo "Setting up Deploy2Dev trigger for App ID: $(slack_app_id)"
+          slack login --token "$(deploy2dev-slack-service-token)" -w ${{ parameters.slack_workspace }}
+          
+          # Check if Deploy2Dev trigger exists
+          if slack trigger list --app "$(slack_app_id)" --token "$(deploy2dev-slack-service-token)" --team ${{ parameters.slack_workspace }} | grep -q "Deploy2Dev"; then
+            echo "Deploy2Dev trigger already exists - skipping creation"
+          else
+            echo "Creating Deploy2Dev trigger..."
+            slack trigger create --trigger-def "$TRIGGER_FILE" --app "$(slack_app_id)" --token "$(deploy2dev-slack-service-token)" --team ${{ parameters.slack_workspace }}
+          fi
+        displayName: Setup Slack Trigger
+

@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/virgo/tenant_hosting_region.json",
+  "title": "TenantHostingRegion",
+  "description": "Geographic hosting region configuration for a tenant deployment.",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Reference to the tenant (Primary Key and Foreign Key)",
+      "x-primary-key": true,
+      "x-foreign-key": {
+        "table": "tenant",
+        "column": "id",
+        "onDelete": "CASCADE"
+      }
+    },
+    "region_name": {
+      "type": "string",
+      "description": "Display name of the region",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "region_programmatic_name": {
+      "type": "string",
+      "description": "Programmatic identifier for the region (e.g., Azure region code)",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "region_location": {
+      "type": "string",
+      "description": "Geographic location description (e.g., 'Virginia', 'Amsterdam')",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "region_geography": {
+      "type": "string",
+      "description": "Broader geography classification (e.g., 'North America', 'Europe', 'Asia Pacific')",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this hosting region configuration was created"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this hosting region configuration was last updated"
+    }
+  },
+  "required": ["tenant_id", "region_name", "region_programmatic_name", "region_location", "region_geography", "created_at", "updated_at"],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "tenant_id": "c50e8400-e29b-41d4-a716-446655440000",
+      "region_name": "East US",
+      "region_programmatic_name": "eastus",
+      "region_location": "Virginia",
+      "region_geography": "North America",
+      "created_at": "2025-01-15T10:00:00Z",
+      "updated_at": "2025-10-27T12:00:00Z"
+    }
+  ]
+}

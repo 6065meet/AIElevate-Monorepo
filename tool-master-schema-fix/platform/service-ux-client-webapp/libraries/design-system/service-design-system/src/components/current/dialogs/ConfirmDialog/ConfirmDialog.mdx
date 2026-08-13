@@ -1,0 +1,96 @@
+import { Meta, Controls, Story, Canvas } from '@storybook/addon-docs/blocks'
+import * as ConfirmStories from './ConfirmDialog.stories'
+
+<Meta of={ConfirmStories} />
+
+# ConfirmDialog Dialog
+
+The `ConfirmDialog` component extends the `Dialog` component to provide a specialized modal for prompting users to confirm or cancel an action.
+
+## Features
+
+- Modal by default - captures user focus until a decision is made
+- No Escape key dismissal - users must click a button to proceed
+- No close (X) button - forces user interaction with provided options
+- Two footer buttons (cancel and confirm) to confirm or cancel the action
+
+## Usage
+
+```tsx
+import { ConfirmDialog } from '@ailevate/design-system'
+
+export function DeleteItem() {
+  const handleConfirm = () => {
+    // Handle confirmation logic
+    console.log('User confirmed')
+  }
+
+  const handleCancel = () => {
+    // Handle cancellation logic
+    console.log('User cancelled')
+  }
+
+  return (
+    <ConfirmDialog
+      triggerButtonLabel="Delete Item..."
+      title="ConfirmDialog Delete Item"
+      content="Are you sure you want to delete this item? This action cannot be undone."
+      confirmLabel="Delete"
+      cancelLabel="Cancel"
+      onConfirm={handleConfirm}
+      onCancel={handleCancel}
+    />
+  )
+}
+```
+
+### With Async Callbacks
+
+The `onConfirm` and `onCancel` callbacks can be async functions that return a boolean value to control whether the dialog should close:
+
+```tsx
+import { ConfirmDialog } from '@ailevate/design-system'
+
+export function AsyncConfirmExample() {
+  const handleConfirm = async () => {
+    // Simulate API call or any async operation
+    try {
+      await saveDataToServer()
+      return true // Dialog will close
+    } catch (error) {
+      console.error('Failed to save:', error)
+      return false // Dialog will stay open
+    }
+  }
+
+  const handleCancel = async () => {
+    // You can also perform async operations on cancel
+    const hasUnsavedChanges = await checkUnsavedChanges()
+    
+    if (hasUnsavedChanges) {
+      const shouldDiscard = await showDiscardWarning()
+      return shouldDiscard // Only close if user confirms discarding changes
+    }
+    
+    return true // No unsaved changes, safe to close
+  }
+
+  return (
+    <ConfirmDialog
+      triggerButtonLabel="Save Changes"
+      title="Save Changes"
+      content="Do you want to save your changes?"
+      confirmLabel="Save"
+      cancelLabel="Cancel"
+      onConfirm={handleConfirm}
+      onCancel={handleCancel}
+    />
+  )
+}
+```
+
+## Examples
+
+### With Trigger Button
+
+<Canvas of={ConfirmStories.WithTriggerButton} />

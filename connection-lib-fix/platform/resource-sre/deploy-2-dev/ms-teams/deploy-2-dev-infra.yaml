@@ -1,0 +1,60 @@
+trigger: none
+pr: none
+
+name: d2d-infra-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_sre
+  default: global_azdo_sre
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+variables:
+- name: location
+  value: ${{ parameters.location }}
+- name: resource_group_name
+  value: sre-deploy2dev
+- name: storage_account_name
+  value: deploy2dev
+- name: static_index_document
+  value: "index.html"
+- name: static_error_document
+  value: "index.html"
+
+stages:       
+  - stage: Deploy2DevInfra
+    jobs:
+    - job: Deploy2DevInfra
+      workspace:
+        clean: all
+      pool:
+        name: global-aks
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzurePowerShell@5
+        displayName: Fetch Sub ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $sub = (Get-AzContext).Subscription.Id
+            Write-Host "##vso[task.setvariable variable=subscription_id;]$sub"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - template: ../pipelines/templates/terraform.yaml
+        parameters:
+          arm_connection: ${{ parameters.arm_connection }}
+          working_directory: resource-sre/deploy-2-dev/ms-teams/terraform
+          terraform_state_key: deploy-2-dev
+          keep_state: true

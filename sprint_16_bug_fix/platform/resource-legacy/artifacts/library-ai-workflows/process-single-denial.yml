@@ -1,0 +1,1837 @@
+app:
+  description: Processes a single denial based on elastic document ID
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: Process Single Denial
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/azure_openai:0.0.8@59c461863a2753aaa07c3fad5831b2026232920342cced3781f94ae92d220eb4
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/openai_api_compatible:0.0.7@f20c7275bbcf055ec5d170dd5128e341986e2dcba5266d08fd080d4bdf2288f6
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/tavily:0.0.3@07ba4586c8a20844ade890b7d8f5c9d316a800a539b1d11f5bfda5be6ffbaef3
+kind: app
+version: 0.1.5
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: ''
+    id: 1bf67dfc-3474-44b2-b09e-734f98989217
+    name: tavily_key
+    selector:
+    - env
+    - tavily_key
+    value: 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
+    value_type: string
+  - description: ''
+    id: c183f5c2-f18e-464d-a251-428935e81c2f
+    name: elastic_key
+    selector:
+    - env
+    - elastic_key
+    value: ZWxhc3RpYzoxdlM3VXZnWTM4bDA4Y2UycUczZDE0RGQ=
+    value_type: string
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1741783370368-source-1741791880360-target
+      selected: false
+      source: '1741783370368'
+      sourceHandle: source
+      target: '1741791880360'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: knowledge-retrieval
+      id: 1741791880360-source-1741792565653-target
+      selected: false
+      source: '1741791880360'
+      sourceHandle: source
+      target: '1741792565653'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: knowledge-retrieval
+        targetType: llm
+      id: 1741792565653-source-1741792576947-target
+      selected: false
+      source: '1741792565653'
+      sourceHandle: source
+      target: '1741792576947'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1741794009189-source-1741799665551-target
+      selected: false
+      source: '1741794009189'
+      sourceHandle: source
+      target: '1741799665551'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1741794009189-source-1741799936489-target
+      selected: false
+      source: '1741794009189'
+      sourceHandle: source
+      target: '1741799936489'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1741800191584-source-1741800590374-target
+      selected: false
+      source: '1741800191584'
+      sourceHandle: source
+      target: '1741800590374'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1741800521576-source-1741805064531-target
+      selected: false
+      source: '1741800521576'
+      sourceHandle: source
+      target: '1741805064531'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1741805064531'
+        sourceType: iteration-start
+        targetType: tool
+      id: 1741805064531start-source-1741805072350-target
+      selected: false
+      source: 1741805064531start
+      sourceHandle: source
+      target: '1741805072350'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1741805064531'
+        sourceType: tool
+        targetType: llm
+      id: 1741805072350-source-1741805114743-target
+      selected: false
+      source: '1741805072350'
+      sourceHandle: source
+      target: '1741805114743'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1741800590374-source-1741808137439-target
+      selected: false
+      source: '1741800590374'
+      sourceHandle: source
+      target: '1741808137439'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1741808137439'
+        sourceType: iteration-start
+        targetType: code
+      id: 1741808137439start-source-1741808141848-target
+      selected: false
+      source: 1741808137439start
+      sourceHandle: source
+      target: '1741808141848'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1741808137439'
+        sourceType: code
+        targetType: knowledge-retrieval
+      id: 1741808141848-source-1741808143927-target
+      selected: false
+      source: '1741808141848'
+      sourceHandle: source
+      target: '1741808143927'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1741808137439'
+        sourceType: knowledge-retrieval
+        targetType: llm
+      id: 1741808143927-source-1741808150159-target
+      selected: false
+      source: '1741808143927'
+      sourceHandle: source
+      target: '1741808150159'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1741800191584-source-1741800521576-target
+      selected: false
+      source: '1741800191584'
+      sourceHandle: source
+      target: '1741800521576'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: iteration
+        targetType: llm
+      id: 1741805064531-source-1741809729986-target
+      selected: false
+      source: '1741805064531'
+      sourceHandle: source
+      target: '1741809729986'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: 1741799936489-source-1741809729986-target
+      selected: false
+      source: '1741799936489'
+      sourceHandle: source
+      target: '1741809729986'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: 1741799665551-source-1741809729986-target
+      selected: false
+      source: '1741799665551'
+      sourceHandle: source
+      target: '1741809729986'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 1741792576947-source-1741809729986-target
+      selected: false
+      source: '1741792576947'
+      sourceHandle: source
+      target: '1741809729986'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: iteration
+        targetType: llm
+      id: 1741808137439-source-1741809729986-target
+      selected: false
+      source: '1741808137439'
+      sourceHandle: source
+      target: '1741809729986'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1741810877111-source-1741811286854-target
+      source: '1741810877111'
+      sourceHandle: source
+      target: '1741811286854'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: 1741811286854-source-1741809729986-target
+      source: '1741811286854'
+      sourceHandle: source
+      target: '1741809729986'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1741985411469-source-1741985605203-target
+      source: '1741985411469'
+      sourceHandle: source
+      target: '1741985605203'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 1741809729986-source-1741985675890-target
+      source: '1741809729986'
+      sourceHandle: source
+      target: '1741985675890'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: end
+      id: 1741985675890-source-1741810466317-target
+      source: '1741985675890'
+      sourceHandle: source
+      target: '1741810466317'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1740509895123-source-1741985411469-target
+      source: '1740509895123'
+      sourceHandle: source
+      target: '1741985411469'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1740509895123-source-1741810877111-target
+      source: '1740509895123'
+      sourceHandle: source
+      target: '1741810877111'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1740509895123-source-1741800191584-target
+      source: '1740509895123'
+      sourceHandle: source
+      target: '1741800191584'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1740509895123-source-1741794009189-target
+      source: '1740509895123'
+      sourceHandle: source
+      target: '1741794009189'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1740509895123-source-1741783370368-target
+      source: '1740509895123'
+      sourceHandle: source
+      target: '1741783370368'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: 1741985605203-source-1741809729986-target
+      source: '1741985605203'
+      sourceHandle: source
+      target: '1741809729986'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: elastic_doc_id
+          max_length: 48
+          options:
+          - y0_jkJUB_uOanPW4Ytzu
+          - zE_jkJUB_uOanPW4Y9wa
+          - yk_jkJUB_uOanPW4Ytx3
+          required: true
+          type: text-input
+          variable: elastic_doc_id
+      height: 89
+      id: '1740509895123'
+      position:
+        x: -57.42737326534052
+        y: -508.35850924999437
+      positionAbsolute:
+        x: -57.42737326534052
+        y: -508.35850924999437
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        authorization:
+          config:
+            api_key: '{{#env.elastic_key#}}'
+            type: basic
+          type: api-key
+        body:
+          data:
+          - id: key-value-1
+            key: ''
+            type: text
+            value: "{\n  \"_source\": [\"remittance_835_for_error\"],\n  \"query\"\
+              : {\n    \"term\": {\n      \"_id\": \"{{#1740509895123.elastic_doc_id#}}\"\
+              \n    }\n  }\n}"
+          type: json
+        desc: ''
+        headers: ''
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Get 835
+        type: http-request
+        url: https://es-platform-dev-es-http.elastic.svc.cluster.local:9200/test_health_data/_search
+        variables: []
+      height: 150
+      id: '1741783370368'
+      position:
+        x: 809.1126362854839
+        y: -945.0570566491525
+      positionAbsolute:
+        x: 809.1126362854839
+        y: -945.0570566491525
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        code: "import json\n\ndef get_carc_rarc_string(es_response_str):\n    \"\"\
+          \"\n    Extract CARC and RARC values from Elasticsearch response and create\
+          \ formatted string\n    \n    Args:\n        es_response_str (str): The\
+          \ Elasticsearch response as a string\n        \n    Returns:\n        str:\
+          \ Formatted string with CARC and RARC values, or 'default' if values differ\n\
+          \    \"\"\"\n    try:\n        # Parse the JSON string\n        response\
+          \ = json.loads(es_response_str)\n        \n        # Get the first hit\n\
+          \        hit = response.get(\"hits\", {}).get(\"hits\", [])[0]\n       \
+          \ \n        # Navigate to the source data\n        source = hit.get(\"_source\"\
+          , {})\n        \n        # Navigate to remittance data\n        remittance_data\
+          \ = source.get(\"remittance_835_for_error\", {})\n        \n        # Extract\
+          \ service lines\n        service_lines = remittance_data.get(\"service_lines\"\
+          , [])\n        \n        # Collect all CARC-RARC pairs from all adjustment\
+          \ reasons\n        carc_rarc_pairs = []\n        for line in service_lines:\n\
+          \            adjustment_reasons = line.get(\"adjustment_reasons\", [])\n\
+          \            for reason in adjustment_reasons:\n                if \"carc\"\
+          \ in reason and \"rarc\" in reason:\n                    carc_rarc_pairs.append((reason[\"\
+          carc\"], reason[\"rarc\"]))\n        \n        # Check if all pairs are\
+          \ the same\n        if not carc_rarc_pairs:\n            return \"default\"\
+          \  # No pairs found\n        \n        first_pair = carc_rarc_pairs[0]\n\
+          \        all_same = all(pair == first_pair for pair in carc_rarc_pairs)\n\
+          \        \n        if all_same:\n            # If all pairs are the same,\
+          \ return formatted string\n            return f\"{first_pair[0]} {first_pair[1]}\"\
+          \n        else:\n            # If pairs differ, return default\n       \
+          \     return \"default\"\n            \n    except Exception as e:\n   \
+          \     return f\"Error processing CARC-RARC values: {str(e)}\"\n\ndef main(es_response_str):\n\
+          \    \"\"\"\n    Main function to process CARC-RARC values from Elasticsearch\
+          \ response\n    \n    Args:\n        es_response_str (str): The Elasticsearch\
+          \ response as a string\n        \n    Returns:\n        dict: Dictionary\
+          \ with the result key containing the formatted string\n    \"\"\"\n    result_string\
+          \ = get_carc_rarc_string(es_response_str)\n    \n    return {\"result\"\
+          : result_string}"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: Get CARC and RARC
+        type: code
+        variables:
+        - value_selector:
+          - '1741783370368'
+          - body
+          variable: es_response_str
+      height: 53
+      id: '1741791880360'
+      position:
+        x: 1163.2316952578421
+        y: -945.0570566491525
+      positionAbsolute:
+        x: 1163.2316952578421
+        y: -945.0570566491525
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        dataset_ids:
+        - d3bd397c-cda5-4abc-861b-a0ce424fe7b8
+        desc: ''
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: weighted_score
+          top_k: 4
+          weights:
+            keyword_setting:
+              keyword_weight: 1
+            vector_setting:
+              embedding_model_name: text-embedding-3-large
+              embedding_provider_name: langgenius/azure_openai/azure_openai
+              vector_weight: 0
+        query_variable_selector:
+        - '1741791880360'
+        - result
+        retrieval_mode: multiple
+        selected: false
+        title: Knowledge Retrieval
+        type: knowledge-retrieval
+      height: 91
+      id: '1741792565653'
+      position:
+        x: 1495.3172868473855
+        y: -945.0570566491525
+      positionAbsolute:
+        x: 1495.3172868473855
+        y: -945.0570566491525
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1741792565653'
+          - result
+        desc: ''
+        model:
+          completion_params:
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen2.5-72B-Instruct
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - id: 7ad36960-bfc7-4370-b0ba-9ad67d574d3c
+          role: system
+          text: You are working in a healthcare Revenue Cycle Management (RCM) workflow.
+            Your task is to identify and explain why a claim was denied based on the
+            provided Claim Adjustment Reason Code (CARC) and Remittance Advice Remark
+            Code (RARC), along with the context provided from a knowledge base.
+        - id: 970c428e-bd43-4c09-a719-1e6ae99261b4
+          role: user
+          text: 'Here are the CARC and RARC codes:
+
+            <CARC_RARC>
+
+            {{#1741791880360.result#}}
+
+            </CARC_RARC>
+
+
+            Below is the relevant information from the knowledge base about these
+            codes. Identify where these codes are mentioned to understand their descriptions:
+
+
+            <knowledge_base>
+
+            {{#context#}}
+
+            </knowledge_base>
+
+
+            In your analysis, you should:
+
+            1. Find where these two codes are connected and described
+
+            2. Interpret the meaning of each to clarify the denial reason.
+
+
+            Return an output that explains:
+
+            1. What the codes are and their definitions
+
+            2. What this means in terms of why the claim was denied
+
+            3. What additional information is needed to help resolve the claim based
+            on the denial code'
+        selected: false
+        title: Explain Denial Codes
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 89
+      id: '1741792576947'
+      position:
+        x: 2140.6524496372663
+        y: -945.0570566491525
+      positionAbsolute:
+        x: 2140.6524496372663
+        y: -945.0570566491525
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        authorization:
+          config:
+            api_key: '{{#env.elastic_key#}}'
+            type: basic
+          type: api-key
+        body:
+          data:
+          - id: key-value-3086
+            key: ''
+            type: text
+            value: "{\n  \"_source\": [\"epic_emr\"],\n  \"query\": {\n    \"term\"\
+              : {\n      \"_id\": \"{{#1740509895123.elastic_doc_id#}}\"\n    }\n\
+              \  }\n}"
+          type: json
+        desc: ''
+        headers: ''
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Get Epic Info
+        type: http-request
+        url: https://es-platform-dev-es-http.elastic.svc.cluster.local:9200/test_health_data/_search
+        variables: []
+      height: 150
+      id: '1741794009189'
+      position:
+        x: 821.7118473529943
+        y: -726.1785230382883
+      positionAbsolute:
+        x: 821.7118473529943
+        y: -726.1785230382883
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        code: "import json\n\ndef extract_multiple_epic_emr_fields(es_response_str):\n\
+          \    \"\"\"\n    Extract multiple fields and their contents from the epic_emr\
+          \ object\n    \n    Args:\n        es_response_str (str): The Elasticsearch\
+          \ response as a string\n        field_names (list): List of field names\
+          \ to extract (e.g., [\"progress_note\", \"patient_banner\"])\n        \n\
+          \    Returns:\n        dict: Dictionary containing the content of all specified\
+          \ fields\n    \"\"\"\n    try:\n        # Parse the JSON string\n      \
+          \  response = json.loads(es_response_str)\n        \n        # Navigate\
+          \ to the first hit's _source data\n        hit = response.get(\"hits\",\
+          \ {}).get(\"hits\", [])[0]\n        source = hit.get(\"_source\", {})\n\
+          \        \n        # Extract the epic_emr object\n        epic_emr = source.get(\"\
+          epic_emr\", {})\n        \n        # Initialize result dictionary\n    \
+          \    result = {}\n        \n        # If field_names is a string (single\
+          \ field), convert to list\n        field_names = [\"patient_banner\", \"\
+          problem_list\", \"medication_list\", \"orders\", \"billing_info\"]\n   \
+          \     \n        # Extract each requested field\n        for field_name in\
+          \ field_names:\n            if field_name in epic_emr:\n               \
+          \ result[field_name] = epic_emr.get(field_name, {})\n        \n        return\
+          \ result\n    except Exception as e:\n        return f\"Error extracting\
+          \ epic_emr fields: {str(e)}\"\n\ndef main(es_response_str):\n    \"\"\"\n\
+          \    Main function to extract multiple fields from epic_emr\n    \n    Args:\n\
+          \        es_response_str (str): The Elasticsearch response as a string\n\
+          \        field_names (list): List of field names to extract (defaults to\
+          \ [\"progress_note\"])\n        \n    Returns:\n        dict: Dictionary\
+          \ with the result key containing all requested field contents\n    \"\"\"\
+          \n    field_contents = extract_multiple_epic_emr_fields(es_response_str)\n\
+          \    \n    return {\"result\": str(field_contents)}"
+        code_language: python3
+        desc: patient_banner, problem_list, medication_list, orders, billing_info
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: Get Patient Information
+        type: code
+        variables:
+        - value_selector:
+          - '1741794009189'
+          - body
+          variable: es_response_str
+      height: 97
+      id: '1741799665551'
+      position:
+        x: 1175.0558706885483
+        y: -806.8622312026516
+      positionAbsolute:
+        x: 1175.0558706885483
+        y: -806.8622312026516
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        code: "import json\n\ndef extract_multiple_epic_emr_fields(es_response_str):\n\
+          \    \"\"\"\n    Extract multiple fields and their contents from the epic_emr\
+          \ object\n    \n    Args:\n        es_response_str (str): The Elasticsearch\
+          \ response as a string\n        field_names (list): List of field names\
+          \ to extract (e.g., [\"progress_note\", \"patient_banner\"])\n        \n\
+          \    Returns:\n        dict: Dictionary containing the content of all specified\
+          \ fields\n    \"\"\"\n    try:\n        # Parse the JSON string\n      \
+          \  response = json.loads(es_response_str)\n        \n        # Navigate\
+          \ to the first hit's _source data\n        hit = response.get(\"hits\",\
+          \ {}).get(\"hits\", [])[0]\n        source = hit.get(\"_source\", {})\n\
+          \        \n        # Extract the epic_emr object\n        epic_emr = source.get(\"\
+          epic_emr\", {})\n        \n        # Initialize result dictionary\n    \
+          \    result = {}\n        \n        # If field_names is a string (single\
+          \ field), convert to list\n        field_names = [\"encounter_info\", \"\
+          progress_note\"]\n        \n        # Extract each requested field\n   \
+          \     for field_name in field_names:\n            if field_name in epic_emr:\n\
+          \                result[field_name] = epic_emr.get(field_name, {})\n   \
+          \     \n        return result\n    except Exception as e:\n        return\
+          \ f\"Error extracting epic_emr fields: {str(e)}\"\n\ndef main(es_response_str):\n\
+          \    \"\"\"\n    Main function to extract multiple fields from epic_emr\n\
+          \    \n    Args:\n        es_response_str (str): The Elasticsearch response\
+          \ as a string\n        field_names (list): List of field names to extract\
+          \ (defaults to [\"progress_note\"])\n        \n    Returns:\n        dict:\
+          \ Dictionary with the result key containing all requested field contents\n\
+          \    \"\"\"\n    field_contents = extract_multiple_epic_emr_fields(es_response_str)\n\
+          \    \n    return {\"result\": str(field_contents)}"
+        code_language: python3
+        desc: encounter_info, progress_note
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: Encounter Info + Progress Notes
+        type: code
+        variables:
+        - value_selector:
+          - '1741794009189'
+          - body
+          variable: es_response_str
+      height: 81
+      id: '1741799936489'
+      position:
+        x: 1175.0558706885483
+        y: -654.8042075587343
+      positionAbsolute:
+        x: 1175.0558706885483
+        y: -654.8042075587343
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        authorization:
+          config:
+            api_key: '{{#env.elastic_key#}}'
+            type: basic
+          type: api-key
+        body:
+          data:
+          - id: key-value-5840
+            key: ''
+            type: text
+            value: "{\n  \"_source\": [\"err_procedure\", \"err_diagnostic\"],\n \
+              \ \"query\": {\n    \"term\": {\n      \"_id\": \"{{#1740509895123.elastic_doc_id#}}\"\
+              \n    }\n  }\n}"
+          type: json
+        desc: ''
+        headers: ''
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Get Procedure / Diagnostic Codes
+        type: http-request
+        url: https://es-platform-dev-es-http.elastic.svc.cluster.local:9200/test_health_data/_search
+        variables: []
+      height: 150
+      id: '1741800191584'
+      position:
+        x: 844.3904272745131
+        y: -412.17175888575775
+      positionAbsolute:
+        x: 844.3904272745131
+        y: -412.17175888575775
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        code: "import json\n\ndef extract_act_codes(es_response_str):\n    \"\"\"\n\
+          \    Extract specified code list (act_procedure or act_diagnostic) from\
+          \ Elasticsearch response\n    \n    Args:\n        es_response_str (str):\
+          \ The Elasticsearch response as a string\n        code_type (str): Type\
+          \ of codes to extract (\"act_procedure\" or \"act_diagnostic\")\n      \
+          \  \n    Returns:\n        list: List of specified codes\n    \"\"\"\n \
+          \   code_type = \"err_procedure\"\n    try:\n        # Parse the JSON string\n\
+          \        response = json.loads(es_response_str)\n        \n        # Navigate\
+          \ to the first hit's _source data\n        hit = response.get(\"hits\",\
+          \ {}).get(\"hits\", [])[0]\n        source = hit.get(\"_source\", {})\n\
+          \        \n        # Extract the specified code list\n        codes = source.get(code_type,\
+          \ [])\n        \n        return codes\n    except Exception as e:\n    \
+          \    return f\"Error extracting {code_type}: {str(e)}\"\n\ndef main(es_response_str):\n\
+          \    \"\"\"\n    Main function to extract specified codes from Elasticsearch\
+          \ response\n    \n    Args:\n        es_response_str (str): The Elasticsearch\
+          \ response as a string\n        code_type (str): Type of codes to extract\
+          \ (defaults to \"act_procedure\")\n        \n    Returns:\n        dict:\
+          \ Dictionary with the result key containing the code list\n    \"\"\"\n\
+          \    codes = extract_act_codes(es_response_str)\n    \n    return {\"result\"\
+          : codes}"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: array[string]
+        selected: false
+        title: Get Procedure Codes
+        type: code
+        variables:
+        - value_selector:
+          - '1741800191584'
+          - body
+          variable: es_response_str
+      height: 53
+      id: '1741800521576'
+      position:
+        x: 1163.2316952578421
+        y: -496.37235474039596
+      positionAbsolute:
+        x: 1163.2316952578421
+        y: -496.37235474039596
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        code: "import json\n\ndef extract_act_codes(es_response_str):\n    \"\"\"\n\
+          \    Extract specified code list (act_procedure or act_diagnostic) from\
+          \ Elasticsearch response\n    \n    Args:\n        es_response_str (str):\
+          \ The Elasticsearch response as a string\n        code_type (str): Type\
+          \ of codes to extract (\"act_procedure\" or \"act_diagnostic\")\n      \
+          \  \n    Returns:\n        list: List of specified codes\n    \"\"\"\n \
+          \   code_type = \"err_diagnostic\"\n    try:\n        # Parse the JSON string\n\
+          \        response = json.loads(es_response_str)\n        \n        # Navigate\
+          \ to the first hit's _source data\n        hit = response.get(\"hits\",\
+          \ {}).get(\"hits\", [])[0]\n        source = hit.get(\"_source\", {})\n\
+          \        \n        # Extract the specified code list\n        codes = source.get(code_type,\
+          \ [])\n        \n        return codes\n    except Exception as e:\n    \
+          \    return f\"Error extracting {code_type}: {str(e)}\"\n\ndef main(es_response_str):\n\
+          \    \"\"\"\n    Main function to extract specified codes from Elasticsearch\
+          \ response\n    \n    Args:\n        es_response_str (str): The Elasticsearch\
+          \ response as a string\n        code_type (str): Type of codes to extract\
+          \ (defaults to \"act_procedure\")\n        \n    Returns:\n        dict:\
+          \ Dictionary with the result key containing the code list\n    \"\"\"\n\
+          \    codes = extract_act_codes(es_response_str)\n    \n    return {\"result\"\
+          : codes}"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: array[string]
+        selected: false
+        title: Get Diagnostic Codes
+        type: code
+        variables:
+        - value_selector:
+          - '1741800191584'
+          - body
+          variable: es_response_str
+      height: 53
+      id: '1741800590374'
+      position:
+        x: 1182.6153973290545
+        y: -240.09070616189283
+      positionAbsolute:
+        x: 1182.6153973290545
+        y: -240.09070616189283
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        desc: ''
+        error_handle_mode: terminated
+        height: 199
+        is_parallel: true
+        iterator_selector:
+        - '1741800521576'
+        - result
+        output_selector:
+        - '1741805114743'
+        - text
+        output_type: array[string]
+        parallel_nums: 10
+        selected: false
+        start_node_id: 1741805064531start
+        title: Procedure Codes
+        type: iteration
+        width: 691
+      height: 199
+      id: '1741805064531'
+      position:
+        x: 1495.3172868473855
+        y: -508.35850924999437
+      positionAbsolute:
+        x: 1495.3172868473855
+        y: -508.35850924999437
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 691
+      zIndex: 1
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: 1741805064531start
+      parentId: '1741805064531'
+      position:
+        x: 24
+        y: 68
+      positionAbsolute:
+        x: 1519.3172868473855
+        y: -440.35850924999437
+      selectable: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1002
+    - data:
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: '1741805064531'
+        output_schema: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: One or more URLs to extract content from (comma-separated if multiple).
+            ja_JP: One or more URLs to extract content from (comma-separated if multiple).
+            pt_BR: One or more URLs to extract content from (comma-separated if multiple).
+            zh_Hans: 要从中提取内容的一个或多个 URL（如果有多个，请用逗号分隔）。
+          label:
+            en_US: URLs
+            ja_JP: URLs
+            pt_BR: URLs
+            zh_Hans: URLs
+          llm_description: One or more URLs to extract content from (comma-separated
+            if multiple).
+          max: null
+          min: null
+          name: urls
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: 0
+          form: form
+          human_description:
+            en_US: Include a list of images extracted from the URLs in the response.
+            ja_JP: Include a list of images extracted from the URLs in the response.
+            pt_BR: Include a list of images extracted from the URLs in the response.
+            zh_Hans: 在响应中包含从 URL 提取的图像列表。
+          label:
+            en_US: Include Images
+            ja_JP: Include Images
+            pt_BR: Include Images
+            zh_Hans: 包含图像
+          llm_description: Include images from the URLs in the response. Default is
+            false.
+          max: null
+          min: null
+          name: include_images
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: basic
+          form: llm
+          human_description:
+            en_US: The depth of the extraction process. 'advanced' retrieves more
+              data but may increase latency and costs more credits.
+            ja_JP: The depth of the extraction process. 'advanced' retrieves more
+              data but may increase latency and costs more credits.
+            pt_BR: The depth of the extraction process. 'advanced' retrieves more
+              data but may increase latency and costs more credits.
+            zh_Hans: 提取过程的深度。"advanced"检索更多数据，但可能增加延迟和消耗更多积分。
+          label:
+            en_US: Extract Depth
+            ja_JP: Extract Depth
+            pt_BR: Extract Depth
+            zh_Hans: 提取深度
+          llm_description: Extraction depth - 'basic' (default, faster) or 'advanced'
+            (more data, higher cost).
+          max: null
+          min: null
+          name: extract_depth
+          options:
+          - label:
+              en_US: Basic
+              ja_JP: Basic
+              pt_BR: Basic
+              zh_Hans: 基本
+            value: basic
+          - label:
+              en_US: Advanced
+              ja_JP: Advanced
+              pt_BR: Advanced
+              zh_Hans: 高级
+            value: advanced
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        params:
+          extract_depth: ''
+          include_images: ''
+          urls: ''
+        provider_id: langgenius/tavily/tavily
+        provider_name: langgenius/tavily/tavily
+        provider_type: builtin
+        selected: false
+        title: Tavily Extract CPT Code
+        tool_configurations:
+          include_images: 0
+        tool_label: Tavily Extract
+        tool_name: tavily_extract
+        tool_parameters:
+          extract_depth:
+            type: constant
+            value: advanced
+          urls:
+            type: mixed
+            value: https://www.aapc.com/codes/cpt-codes/{{#1741805064531.item#}}
+        type: tool
+      height: 89
+      id: '1741805072350'
+      parentId: '1741805064531'
+      position:
+        x: 128
+        y: 68
+      positionAbsolute:
+        x: 1623.3172868473855
+        y: -440.35850924999437
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+      zIndex: 1002
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1741805064531'
+        model:
+          completion_params:
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen2.5-72B-Instruct
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - id: 91b6e96b-e2c0-478c-a5e9-2b278aa95698
+          role: system
+          text: You are a helpful AI assistant. You will be given the search results
+            from a site where we can look up definitions for specific CPT codes. Your
+            task is to analyze the full search results and simply return the definition
+            of the code in question.
+        - id: ff42cf32-476e-4978-834c-21832e303f33
+          role: user
+          text: 'Here is the search result for code {{#1741805064531.item#}}:
+
+
+            <search_result>
+
+            {{#1741805072350.text#}}
+
+            </search_result>'
+        selected: false
+        title: Get CPT Code Description
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 89
+      id: '1741805114743'
+      parentId: '1741805064531'
+      position:
+        x: 431
+        y: 68
+      positionAbsolute:
+        x: 1926.3172868473855
+        y: -440.35850924999437
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+      zIndex: 1002
+    - data:
+        desc: ''
+        error_handle_mode: terminated
+        height: 177
+        is_parallel: true
+        iterator_selector:
+        - '1741800590374'
+        - result
+        output_selector:
+        - '1741808150159'
+        - text
+        output_type: array[string]
+        parallel_nums: 10
+        selected: false
+        start_node_id: 1741808137439start
+        title: ICD-10 Codes
+        type: iteration
+        width: 993
+      height: 177
+      id: '1741808137439'
+      position:
+        x: 1479.2657925481078
+        y: -262.59180373650145
+      positionAbsolute:
+        x: 1479.2657925481078
+        y: -262.59180373650145
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 993
+      zIndex: 1
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: 1741808137439start
+      parentId: '1741808137439'
+      position:
+        x: 24
+        y: 68
+      positionAbsolute:
+        x: 1503.2657925481078
+        y: -194.59180373650145
+      selectable: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1002
+    - data:
+        code: "def main(arg1):\n    stripped = arg1.replace(\".\", \"\")\n    return\
+          \ {\n        \"result\": str(stripped)\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1741808137439'
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: Remove . from ICD for search
+        type: code
+        variables:
+        - value_selector:
+          - '1741808137439'
+          - item
+          variable: arg1
+      height: 53
+      id: '1741808141848'
+      parentId: '1741808137439'
+      position:
+        x: 128
+        y: 68
+      positionAbsolute:
+        x: 1607.2657925481078
+        y: -194.59180373650145
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+      zIndex: 1002
+    - data:
+        dataset_ids:
+        - cf7f72d4-ef24-46ae-aa62-7c26ee73879e
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1741808137439'
+        multiple_retrieval_config:
+          reranking_enable: false
+          reranking_mode: weighted_score
+          top_k: 4
+          weights:
+            keyword_setting:
+              keyword_weight: 1
+            vector_setting:
+              embedding_model_name: text-embedding-3-large
+              embedding_provider_name: langgenius/azure_openai/azure_openai
+              vector_weight: 0
+        query_variable_selector:
+        - '1741808141848'
+        - result
+        retrieval_mode: multiple
+        selected: false
+        title: ICD-10 Retrieval
+        type: knowledge-retrieval
+      height: 91
+      id: '1741808143927'
+      parentId: '1741808137439'
+      position:
+        x: 431
+        y: 68
+      positionAbsolute:
+        x: 1910.2657925481078
+        y: -194.59180373650145
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+      zIndex: 1002
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1741808143927'
+          - result
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1741808137439'
+        model:
+          completion_params:
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen2.5-72B-Instruct
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - id: fefa43e9-bf33-49f8-a3f7-13305dee1a4a
+          role: system
+          text: 'You are an expert in ICD-10 codes. You will be given the top results
+            from a hybrid vector and full text search on a knowledge base that contains
+            current valid ICD-10 codes. Your tasked with finding where the code {{#1741808141848.result#}}is,
+            and returning the definition as it is specified.
+
+
+            If a code does not appear to exist, return that the code is not found.'
+        - id: 17a209e6-f618-4f8f-b97d-5a2d95217c87
+          role: user
+          text: 'Here are the search results for code {{#1741808137439.item#}}:
+
+
+            <search_results>
+
+            {{#context#}}
+
+            </search_results>'
+        selected: false
+        title: Get ICD-10 Definitions
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 89
+      id: '1741808150159'
+      parentId: '1741808137439'
+      position:
+        x: 734
+        y: 68
+      positionAbsolute:
+        x: 2213.265792548108
+        y: -194.59180373650145
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+      zIndex: 1002
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params:
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen2.5-72B-Instruct
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - id: 58c36227-dc0c-4b0b-a4d5-2b6962916be2
+          role: system
+          text: You are an AI agent working in a healthcare Revenue Cycle Management
+            (RCM) workflow, specifically tasked with resolving denied claims. Your
+            goal is to analyze the provided information and identify the error in
+            question that lead to the denied claim and how the claim should be amended
+            to successfully be resolved.
+        - id: 25c80290-3e01-4b5d-9d74-2f7a4ca01cd4
+          role: user
+          text: 'First, review the denial analysis information:
+
+            <denial_analysis>
+
+            {{#1741792576947.text#}}
+
+            </denial_analysis>
+
+
+            Next, examine the patient and visit information for this claim:
+
+            <patient_info>
+
+            {{#1741799665551.result#}}
+
+            </patient_info>
+
+
+            <visit_info>
+
+            {{#1741799936489.result#}}
+
+            </visit_info>
+
+
+            Now, review the definitions for the procedure codes and ICD-10 codes related
+            to this claim:
+
+            <procedure_codes>
+
+            {{#1741805064531.output#}}
+
+            </procedure_codes>
+
+
+            <icd10_codes>
+
+            {{#1741808137439.output#}}
+
+            </icd10_codes>
+
+
+            Carefully analyze all of the provided information. Consider the following:
+
+            1. The reason for the claim denial as indicated by the CARC and RARC codes
+            and descriptions
+
+            2. The patient''s demographic and clinical information
+
+            3. The details of the visit related to this claim
+
+            4. The procedure codes and ICD-10 codes used in the claim
+
+
+            Your analysis should use this information to identify the error made that
+            lead to the claim denial.
+
+
+            At this point, you should consider the details of the original 837 claim:
+
+            <837>
+
+            {{#1741811286854.result#}}
+
+            </837>
+
+
+            And based on your analysis and the details of the original, denied claim,
+            give explicit instructions on the changes needed to resolve the denied
+            claim.
+
+
+            Your response should:
+
+            1. Begin with explicit instructions on the changes needed to resolve the
+            denied claim
+
+            2. Then it should include supporting information, such as your findings,
+            thought process, and rationale
+
+
+            If you believe you do not have enough information:
+
+            1. Identify what additional information is needed to successfully resolve
+            the denied claim
+
+            2. Explain why this information is necessary and how it would help in
+            resolving the claim'
+        selected: false
+        title: Process Information for Resolution
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 89
+      id: '1741809729986'
+      position:
+        x: 3297.2448459643606
+        y: -311.30297191257546
+      positionAbsolute:
+        x: 3297.2448459643606
+        y: -311.30297191257546
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - '1741809729986'
+          - text
+          variable: text
+        - value_selector:
+          - '1741985675890'
+          - text
+          variable: text
+        selected: false
+        title: End
+        type: end
+      height: 115
+      id: '1741810466317'
+      position:
+        x: 4262.172290917053
+        y: -311.30297191257546
+      positionAbsolute:
+        x: 4262.172290917053
+        y: -311.30297191257546
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        authorization:
+          config:
+            api_key: '{{#env.elastic_key#}}'
+            type: basic
+          type: api-key
+        body:
+          data:
+          - id: key-value-6554
+            key: ''
+            type: text
+            value: "{\n  \"_source\": \"claim_837_error\",\n  \"query\": {\n    \"\
+              term\": {\n      \"_id\": \"{{#1740509895123.elastic_doc_id#}}\"\n \
+              \   }\n  }\n}"
+          type: json
+        desc: ''
+        headers: ''
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Original 837 information
+        type: http-request
+        url: https://es-platform-dev-es-http.elastic.svc.cluster.local:9200/test_health_data/_search
+        variables: []
+      height: 150
+      id: '1741810877111'
+      position:
+        x: 1060.5915973070985
+        y: 144.30638673495636
+      positionAbsolute:
+        x: 1060.5915973070985
+        y: 144.30638673495636
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        code: "import json\n\ndef extract_claim_error_data(es_response_str):\n   \
+          \ \"\"\"\n    Extract the complete claim_837_error object from Elasticsearch\
+          \ response\n    \n    Args:\n        es_response_str (str): The Elasticsearch\
+          \ response as a string\n        \n    Returns:\n        dict: The claim_837_error\
+          \ object with all its contents\n    \"\"\"\n    try:\n        # Parse the\
+          \ JSON string\n        response = json.loads(es_response_str)\n        \n\
+          \        # Navigate to the first hit's _source data\n        hit = response.get(\"\
+          hits\", {}).get(\"hits\", [])[0]\n        source = hit.get(\"_source\",\
+          \ {})\n        \n        # Extract the claim_837_error object\n        claim_error\
+          \ = source.get(\"claim_837_error\", {})\n        \n        return claim_error\n\
+          \    except Exception as e:\n        return f\"Error extracting claim_837_error\
+          \ data: {str(e)}\"\n\ndef main(es_response_str):\n    \"\"\"\n    Main function\
+          \ to extract claim_837_error data from Elasticsearch response\n    \n  \
+          \  Args:\n        es_response_str (str): The Elasticsearch response as a\
+          \ string\n        \n    Returns:\n        dict: Dictionary with the result\
+          \ key containing the claim_837_error object\n    \"\"\"\n    claim_error\
+          \ = extract_claim_error_data(es_response_str)\n    \n    return {\"result\"\
+          : str(claim_error)}"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: Get 837 Details
+        type: code
+        variables:
+        - value_selector:
+          - '1741810877111'
+          - body
+          variable: es_response_str
+      height: 53
+      id: '1741811286854'
+      position:
+        x: 2217.830859103107
+        y: 115.70794960611553
+      positionAbsolute:
+        x: 2217.830859103107
+        y: 115.70794960611553
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        authorization:
+          config:
+            api_key: '{{#env.elastic_key#}}'
+            type: basic
+          type: api-key
+        body:
+          data:
+          - id: key-value-1
+            key: ''
+            type: text
+            value: "{\n  \"_source\": \"claim_837_error_raw_x12\",\n  \"query\": {\n\
+              \    \"term\": {\n      \"_id\": \"{{#1740509895123.elastic_doc_id#}}\"\
+              \n    }\n  }\n}"
+          type: json
+        desc: ''
+        headers: ''
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Get Original raw 837
+        type: http-request
+        url: https://es-platform-dev-es-http.elastic.svc.cluster.local:9200/test_health_data/_search
+        variables: []
+      height: 150
+      id: '1741985411469'
+      position:
+        x: 1042.952702111079
+        y: 501.61597001171344
+      positionAbsolute:
+        x: 1042.952702111079
+        y: 501.61597001171344
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        code: "import json\n\ndef extract_claim_error_data(es_response_str):\n   \
+          \ \"\"\"\n    Extract the complete claim_837_error_raw_x12 object from Elasticsearch\
+          \ response\n    \n    Args:\n        es_response_str (str): The Elasticsearch\
+          \ response as a string\n        \n    Returns:\n        dict: The claim_837_error_raw_x12\
+          \ object with all its contents\n    \"\"\"\n    try:\n        # Parse the\
+          \ JSON string\n        response = json.loads(es_response_str)\n        \n\
+          \        # Navigate to the first hit's _source data\n        hit = response.get(\"\
+          hits\", {}).get(\"hits\", [])[0]\n        source = hit.get(\"_source\",\
+          \ {})\n        \n        # Extract the claim_837_error_raw_x12 object\n\
+          \        claim_error = source.get(\"claim_837_error_raw_x12\", {})\n   \
+          \     \n        return claim_error\n    except Exception as e:\n       \
+          \ return f\"Error extracting claim_837_error_raw_x12 data: {str(e)}\"\n\n\
+          def main(es_response_str):\n    \"\"\"\n    Main function to extract claim_837_error_raw_x12\
+          \ data from Elasticsearch response\n    \n    Args:\n        es_response_str\
+          \ (str): The Elasticsearch response as a string\n        \n    Returns:\n\
+          \        dict: Dictionary with the result key containing the claim_837_error_raw_x12\
+          \ object\n    \"\"\"\n    claim_error = extract_claim_error_data(es_response_str)\n\
+          \    \n    return {\"result\": str(claim_error)}"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: Parse out raw 837
+        type: code
+        variables:
+        - value_selector:
+          - '1741985411469'
+          - body
+          variable: es_response_str
+      height: 53
+      id: '1741985605203'
+      position:
+        x: 2226.3776197412035
+        y: 484.49691688501844
+      positionAbsolute:
+        x: 2226.3776197412035
+        y: 484.49691688501844
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params:
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen2.5-72B-Instruct
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - id: ff228f83-0110-4b24-91ba-e06dacd293d1
+          role: system
+          text: "You are an AI agent working in a healthcare Revenue Cycle Management\
+            \ (RCM) workflow, specifically tasked with resolving denied claims. \n\
+            \nGiven context:\n1. You will be given a comprehensive analysis for a\
+            \ claim that has been denied. The analysis will include instructions on\
+            \ the changes necessary to resolve the denied claim, as well as supporting\
+            \ information.\n2. You will also be given the original 837, which was\
+            \ ultimately processed and denied\n\nInstructions:\n1. Understand the\
+            \ given analysis for how to resolve the claim, using the rationale as\
+            \ additional context for why the changes need to be made.\n2. Carefully\
+            \ inspect and analyze the original 837. Locate where in the original 837\
+            \ the incorrect codes are\n3. Create the new 837, ready to be submitted,\
+            \ addressing any necessary changes while keeping the rest the same, so\
+            \ as not to raise a new error. Adhere to your knowledge of 837 guidelines\
+            \ and syntax.\n\nYour response must only be the resolved 837, with no\
+            \ additional text or reasoning, so that it can seamlessly run through\
+            \ the pipeline to be resubmitted."
+        - id: c8a508d6-c1e7-4221-9593-1bb0ed5e3f75
+          role: user
+          text: 'Here are the instructions and supporting analysis to resolve the
+            claim:
+
+            <analysis>
+
+            {{#1741809729986.text#}}
+
+            </analysis>
+
+
+            Here is the original 837:
+
+            <837>
+
+            {{#1741985605203.result#}}
+
+            </837>
+
+
+            Remember to only output the resolved 837 per the instructions given.'
+        selected: false
+        title: Generate Resolved 837
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 89
+      id: '1741985675890'
+      position:
+        x: 3774.858953048931
+        y: -311.30297191257546
+      positionAbsolute:
+        x: 3774.858953048931
+        y: -311.30297191257546
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    viewport:
+      x: 77.9505424852747
+      y: 533.6140190233647
+      zoom: 0.4999999746161923

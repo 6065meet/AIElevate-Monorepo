@@ -1,0 +1,38 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./BasicHeader.stories";
+
+<Meta of={Stories} />
+
+# BasicHeader
+The `BasicHeader` component can serve as a header for a page or section. 
+This component has no specific styles other than a top border and some top padding and margin.
+It has 3 slots (left, center, right) that use a horizontal flex layout that wraps.
+Width of the columns is content-dependent.
+All columns should be present even if there is no content in one or two slots - however if none of the slots have content, the header will not be rendered.
+Actual positioning at the bottom of a layout is done by the parent component
+
+## Usage
+
+Just add the <code>BasicHeader</code> component to your layout, providing it the content for the left, center, and right slots.
+For example:
+
+```jsx
+<BasicHeader left="On the left" center={<div>Center <em>content</em></div>} right="On the right" />
+```
+
+<ArgTypes of={Stories} />
+### Stories
+#### Default
+<Canvas of={Stories.Default}/>
+#### No Content
+<Canvas of={Stories.NoContent}/>
+#### Left Only
+<Canvas of={Stories.LeftOnly}/>
+#### Right Only
+<Canvas of={Stories.RightOnly}/>
+#### Center Only
+<Canvas of={Stories.CenterOnly}/>
+### Left And Right Only
+<Canvas of={Stories.LeftAndRightOnly}/>
+### Transparent Background
+<Canvas of={Stories.TransparentBackground}/>

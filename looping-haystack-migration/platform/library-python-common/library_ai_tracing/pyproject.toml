@@ -1,0 +1,31 @@
+[tool.poetry]
+name = "library-ai-tracing"
+version = "0.1.0"
+description = "Minimal FastAPI OpenTelemetry Tracing Setup"
+authors = ["Rory Thompson <rory.thompson@ailevate.com>"]
+readme = "README.md"
+
+packages = [
+  { include = "library_ai_tracing" }
+]
+
+[tool.poetry.dependencies]
+python = ">=3.10"
+opentelemetry-sdk = "^1.34.0"
+opentelemetry-api = "^1.34.0"
+opentelemetry-instrumentation-fastapi = "^0.60b0"
+opentelemetry-exporter-otlp-proto-grpc = "^1.28.0"
+fastapi = "^0.121.3"
+library-ai-logging = { path = "../library_ai_logging", develop = true }
+starlette = "^0.50.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4.0"
+pytest-asyncio = "^0.21.0"
+pytest-cov = "^4.1.0"
+starlette = "^0.50.0"
+black = "^25.1.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

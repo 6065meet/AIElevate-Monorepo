@@ -1,0 +1,12 @@
+{
+	"name": "API Automation Connection <unique_string>",
+	"type": "sql",
+	"frequency": "every 12 hours",
+	"config": {
+		"host": "172.200.99.231",
+		"port": 1433,
+		"user": "username01",
+		"password": "<ehr_connection_password>",
+		"database": "NGProd_small"
+	}
+}

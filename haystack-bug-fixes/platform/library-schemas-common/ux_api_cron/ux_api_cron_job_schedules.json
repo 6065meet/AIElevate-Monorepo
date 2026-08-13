@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Cron Job Schedule",
+  "description": "Configuration and metadata for scheduled cron jobs. Tracks job definition, scheduling, and execution statistics.",
+  "required": [
+    "service",
+    "jobId",
+    "name",
+    "cronExpression",
+    "enabled",
+    "timezone",
+    "totalExecutions",
+    "createdAt"
+  ],
+  "properties": {
+    "service": {
+      "type": "string",
+      "description": "Service identifier (e.g., 'service-ux-api-webapp', 'service-ux-report-generator')"
+    },
+    "jobId": {
+      "type": "string",
+      "description": "Unique identifier for the cron job within the service"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable name for the job"
+    },
+    "cronExpression": {
+      "type": "string",
+      "description": "Cron expression defining the schedule (e.g., '0 0 * * *' for daily at midnight)"
+    },
+    "enabled": {
+      "type": "boolean",
+      "description": "Whether the job is currently enabled"
+    },
+    "timezone": {
+      "type": "string",
+      "description": "IANA timezone identifier (e.g., 'America/New_York')"
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional detailed description of the job's purpose"
+    },
+    "lastRunAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of the last execution"
+    },
+    "nextRunAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of the next scheduled execution"
+    },
+    "totalExecutions": {
+      "type": "integer",
+      "description": "Total number of executions since creation",
+      "minimum": 0
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the job was first registered"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the job definition was last modified"
+    }
+  }
+}

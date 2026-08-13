@@ -1,0 +1,21 @@
+customer      = "<-customer->"
+environment   = "<-environment->"
+resource_group_id = "<-resource_group_id->"
+aks_subnet_id     = "<-aks_subnet_id->"
+location      = "<-location->"
+tags = {
+  environment = "<-environment->"
+  platform    = "<-platform->"
+  role        = "<-role->"
+}
+aks_version                  = "<-aks_version->"
+k8s_node_vm_size             = "<-k8s_node_vm_size->"
+subscription_id              = "<-subscription_id->"
+tenant_id                    = "<-tenant_id->"
+acr_resource_id              = "<-acr-resource-id->"
+ailevate_whitelist_addresses = [<-ailevate-whitelist-addresses->]
+key_vault_id                 = "<-key_vault_id->"
+storage_id                   = "<-storage_id->"
+role                         = "<-role->"
+vnet_id                      = "<-vnet_id->"
+es_ilb_ip                    = "<-es_ilb_ip->"

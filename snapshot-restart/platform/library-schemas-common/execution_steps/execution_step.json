@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/executions/execution_step.json",
+  "title": "ExecutionStep",
+  "description": "Record of a single step/component execution within a Haystack pipeline.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": ["string", "null"],
+      "description": "Elasticsearch document ID, populated when reading from the index."
+    },
+    "execution_id": {
+      "type": "string",
+      "description": "Unique identifier for the parent pipeline execution."
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "Identifier of the organization running the pipeline."
+    },
+    "claim_id": {
+      "type": ["string", "null"],
+      "description": "Optional identifier of the claim being processed in this step."
+    },
+    "pipeline_name": {
+      "type": "string",
+      "description": "Name of the pipeline being executed."
+    },
+    "step_uuid": {
+      "type": "string",
+      "description": "Unique identifier for this step execution."
+    },
+    "step_name": {
+      "type": "string",
+      "description": "Name of the component/step being executed (includes operation type)."
+    },
+    "component_name": {
+      "type": ["string", "null"],
+      "description": "Specific component name extracted from Haystack tags (e.g., 'ClaimFormatterNode'), if available."
+    },
+    "description": {
+      "type": ["string", "null"],
+      "description": "Human-readable description of the component."
+    },
+    "status": {
+      "$ref": "./entities/execution_step_statuses.json",
+      "description": "Status of the step execution."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of when the step was recorded."
+    },
+    "error": {
+      "type": ["object", "null"],
+      "description": "Error information if step failed.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Exception type or error code."
+        },
+        "message": {
+          "type": "string",
+          "description": "Error message."
+        }
+      },
+      "required": ["type", "message"]
+    },
+    "metadata": {
+      "type": ["object", "null"],
+      "description": "Optional metadata for the step execution."
+    }
+  },
+  "required": [
+    "execution_id",
+    "organization_id",
+    "pipeline_name",
+    "step_uuid",
+    "step_name",
+    "status",
+    "timestamp"
+  ]
+}

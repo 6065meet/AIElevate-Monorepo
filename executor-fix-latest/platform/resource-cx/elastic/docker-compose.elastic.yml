@@ -1,0 +1,83 @@
+###############################################################################
+# Elastic Stack Docker Compose Configuration
+#
+# This configuration sets up a basic Elastic Stack environment with
+# Elasticsearch and Kibana using Docker Compose.
+#
+# Usage:
+# cd /path/to/platform
+# make es-start
+#
+# -----------------------------------------------------------------------------
+#
+# To dynamically change the password for reconnection purposes:
+#
+# curl -u elastic:elastic_password -X POST "http://localhost:9200/_security/user/elastic/_password" \
+#   -H 'Content-Type: application/json' \
+#   -d '{"password":"elastic_password2"}'"
+#
+# Then:
+# curl -u elastic:elastic_password2 http://localhost:9200/_cluster/health\?pretty
+###############################################################################
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.1.4
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=true
+      # disable transport SSL
+      - xpack.security.transport.ssl.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      # set known superuser password
+      - ELASTIC_PASSWORD=elastic_password
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    networks:
+      - elastic
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.1.4
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      # Kibana connects as kibana_system
+      - ELASTICSEARCH_USERNAME=kibana_system
+      - ELASTICSEARCH_PASSWORD=elastic_password
+      - SERVER_HOST=0.0.0.0
+      # ensure the key for encrypted saved objects, minimum 32 characters
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=encryption_key_123456789012345678901234567890
+      # set tiny logging
+      - LOGGING_ROOT_LEVEL=error
+      # switch off some options we don't need
+      - XPACK_FLEET_ENABLED=false
+      - TELEMETRY_ENABLED=false
+    depends_on:
+      - elasticsearch
+    ports:
+      - "5601:5601"
+    command: >
+      bash -c "
+        # Wait until Elasticsearch is ready and the elastic user can authenticate
+        until curl -s -u elastic:elastic_password http://elasticsearch:9200/_cluster/health?wait_for_status=yellow >/dev/null; do
+          echo 'Waiting for Elasticsearch…';
+          sleep 3;
+        done;
+        # set the kibana_system user password if not already set
+        curl -s -u elastic:elastic_password -X POST http://elasticsearch:9200/_security/user/kibana_system/_password -H 'Content-Type: application/json' -d '{\"password\":\"elastic_password\"}' || true;
+        exec /usr/local/bin/kibana-docker
+      "
+    networks:
+      - elastic
+
+volumes:
+  es-data:
+    driver: local
+
+networks:
+  elastic:
+    driver: bridge

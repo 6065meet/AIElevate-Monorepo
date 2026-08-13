@@ -1,0 +1,64 @@
+{
+  "mappings": {
+    "properties": {
+      "pipeline": {
+        "type": "keyword"
+      },
+      "status": {
+        "type": "keyword"
+      },
+      "run_id": {
+        "type": "keyword"
+      },
+      "schema_revision": {
+        "type": "keyword"
+      },
+      "rerun_required": {
+        "type": "boolean"
+      },
+      "rerun_reason": {
+        "type": "keyword"
+      },
+      "start_time": {
+        "type": "date",
+        "format": "strict_date_optional_time||strict_date"
+      },
+      "end_time": {
+        "type": "date",
+        "format": "strict_date_optional_time||strict_date"
+      },
+      "duration_seconds": {
+        "type": "float"
+      },
+      "states_processed": {
+        "type": "integer"
+      },
+      "articles_written": {
+        "type": "integer"
+      },
+      "code_lookup_written": {
+        "type": "integer"
+      },
+      "code_index_written": {
+        "type": "integer"
+      },
+      "documents_written": {
+        "type": "integer"
+      },
+      "source_files": {
+        "type": "object",
+        "enabled": false
+      },
+      "errors": {
+        "type": "integer"
+      },
+      "error_message": {
+        "type": "text"
+      }
+    },
+    "_source": {
+      "enabled": true
+    },
+    "dynamic": "strict"
+  }
+}

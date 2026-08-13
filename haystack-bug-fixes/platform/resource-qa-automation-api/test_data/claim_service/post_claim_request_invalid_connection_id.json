@@ -1,0 +1,20 @@
+{
+  "connectionId": "123",
+  "createdBy": "APIAutomation",
+  "noteContent": {
+    "createTimestamp": "2025-12-18T16:08:40.333",
+    "createTimestampTz": 0,
+    "createdBy": "0",
+    "deleteInd": "N",
+    "description": "This is a note is generated for the testing purpose.",
+    "lockoutInd": "N",
+    "modifiedBy": "540",
+    "modifyTimestamp": "2025-12-18T16:09:40.333",
+    "modifyTimestampTz": 0,
+    "personId": "89ca4ece-0f52-49c1-9b48-4d1ece249dde",
+    "practiceId": "0001",
+    "subject": "AI Recommendation Test",
+    "text": "For the testing purpose, the claim note is added."
+  },
+  "timestamp": "2025-12-18T16:10:40.333"
+}

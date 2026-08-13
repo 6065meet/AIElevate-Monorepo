@@ -1,0 +1,56 @@
+{
+  "name": "@ailevate/library-front-logging",
+  "version": "0.1.0",
+  "description": "Pino-based logging library for Node.js frontend services",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "check:code": "tsc --noEmit",
+    "format:code": "biome format --write ./src",
+    "format:code:ci": "biome format ./src",
+    "lint:code": "biome check --fix ./src",
+    "lint:code:ci": "biome check ./src",
+    "precommit": "npm run check:code && npm run format:code && npm run lint:code && npm run test",
+    "precommit:ci": "npm run check:code && npm run format:code:ci && npm run lint:code:ci && npm run test",
+    "lint": "biome check --fix",
+    "format": "biome format --write",
+    "clean": "rimraf dist"
+  },
+  "keywords": [
+    "pino",
+    "logging",
+    "nodejs",
+    "frontend",
+    "http",
+    "express"
+  ],
+  "author": "Ailevate LLC",
+  "files": [
+    "dist/**/*",
+    "README.md"
+  ],
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "pino": "^10.1.0",
+    "pino-http": "^11.0.0",
+    "pino-pretty": "^13.1.2"
+  },
+  "overrides": {
+    "thread-stream": "^4"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.7",
+    "@types/express": "^5.0.5",
+    "@types/node": "^24.10.1",
+    "@types/pino": "^7.0.5",
+    "rimraf": "^6.1.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.8",
+    "@vitest/coverage-v8": "^4.1.8"
+  }
+}

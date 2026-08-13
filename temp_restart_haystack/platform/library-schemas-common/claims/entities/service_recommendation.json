@@ -1,0 +1,56 @@
+{
+  "$id": "file:///schemas/claims/entities/service_recommendation.json",
+  "title": "ServiceRecommendation",
+  "description": "Recommendation scoped to a service line with suggested changes and rationale.",
+  "type": "object",
+  "properties": {
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the service recommendation was created (ISO 8601)."
+    },
+    "confidence_score": {
+      "type": "number",
+      "description": "Model confidence score (0–1) for the recommendation."
+    },
+    "payment": {
+      "$ref": "./payment_breakdown.json",
+      "description": "Proposed or expected payment breakdown after applying the recommendation."
+    },
+    "diagnosis": {
+      "type": "array",
+      "description": "Suggested diagnosis changes (add/remove/modify).",
+      "items": {
+        "$ref": "./diagnosis.json"
+      }
+    },
+    "procedure": {
+      "$ref": "./procedure.json",
+      "description": "Suggested procedure change (if applicable)."
+    },
+    "analysis": {
+      "$ref": "./analysis.json",
+      "description": "Instructions and rationale for implementing the recommendation."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Narrative summary of the recommendation."
+    },
+    "citations": {
+      "type": "array",
+      "description": "Supporting references and source materials.",
+      "items": {
+        "$ref": "./citation.json"
+      }
+    },
+    "enhanced_recommendation": {
+      "$ref": "./service_recommendation_enhanced.json",
+      "description": "Optional enhanced service-line recommendation payload used by the enhanced remediation pipeline."
+    }
+  },
+  "required": [
+    "created_at",
+    "payment"
+  ],
+  "additionalProperties": false
+}

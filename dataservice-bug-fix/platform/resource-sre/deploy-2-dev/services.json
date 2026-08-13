@@ -1,0 +1,15 @@
+[
+  "service-ai-data",
+  "service-ai-gateway",
+  "service-ai-llm",
+  "service-ai-executor",
+  "service-ai-claim",
+  "service-ai-claims-analytics",
+  "service-ai-mcp-server",
+  "service-ai-mcp-tools-manager",
+  "service-ai-connection-manager",
+  "service-ai-dify-manager",
+  "service-ux-client-webapp",
+  "service-ux-api-webapp",
+  "service-ux-report-generator"
+]

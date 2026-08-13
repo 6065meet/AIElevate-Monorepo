@@ -1,0 +1,33 @@
+/* Print-only header and footer for every printed page */
+:global(.ClaimDetailsRecommendationPrint__print-footer) {
+  display: block;
+  position: fixed;
+  bottom: 0;
+  height: 40px;
+  left: 0;
+  right: 0;
+  color: #000;
+  z-index: 9999;
+  width: 100%;
+  font-size: 14px;
+  padding: 8px 24px;
+  box-sizing: border-box;
+}
+@media print {
+  :global(.ClaimDetailsRecommendationPrint__print-footer) {
+    display: block;
+  }
+}
+@media screen {
+  :global(.ClaimDetailsRecommendationPrint__print-header) {
+    display: none;
+  }
+}
+@page {
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-size: 14px;
+    color: #000;
+    padding-bottom: 28px;
+  }
+}

@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-ai-feature-flag
+  namespace: ai
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-ai-feature-flag
+  template:
+    metadata:
+      labels:
+        app: service-ai-feature-flag
+        platform: <-platform->
+    spec:
+      nodeSelector:
+        pool: platform
+      containers:
+      - name: service-ai-feature-flag
+        image: ailevate.azurecr.io/service-ai-feature-flag:<-tag->
+        imagePullPolicy: Always
+        env:
+        - name: SERVICE_NAME
+          value: "service-ai-feature-flag"
+        - name: AILEVATE_CUSTOMER_ENVIRONMENT
+          value: <-environment->
+        - name: LAUNCHDARKLY_SDK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: ld-secret
+              key: ld_sdk_key
+        - name: RETRY_ATTEMPTS
+          value: "3"
+        - name: RETRY_BASE_DELAY_MS
+          value: "100"
+        - name: RETRY_MAX_DELAY_MS
+          value: "500"
+        - name: DEFAULT_FLAG_FALLBACKS
+          value: "{}"
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://otel-collector.monitoring.svc.cluster.local:4317
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 15
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ai-feature-flag
+  namespace: ai
+  labels:
+    app: service-ai-feature-flag
+    platform: <-platform->
+spec:
+  selector:
+    app: service-ai-feature-flag
+  ports:
+    - name: service-ai-feature-flag
+      protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP

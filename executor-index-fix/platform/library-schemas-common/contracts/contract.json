@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/contracts/contract.json",
+  "title": "Contract",
+  "description": "Contract Object",
+  "type": "object",
+  "properties": {
+    "contract": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the contract."
+        },
+        "contractName": {
+          "type": "string",
+          "description": "Name of the contract."
+        },
+        "payer": {
+          "type": "string",
+          "description": "Payer associated with the contract."
+        },
+        "organization": {
+          "type": "string",
+          "description": "Organization associated with the contract."
+        },
+        "effectiveDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Effective date of the contract."
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date",
+          "description": "End date of the contract."
+        },
+        "status": {
+          "$ref": "./entities/contract_status.json"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the contract was created."
+        }
+      },
+      "required": ["id", "contractName", "payer", "organization", "effectiveDate", "endDate", "status"],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

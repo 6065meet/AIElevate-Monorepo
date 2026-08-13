@@ -1,0 +1,64 @@
+import { AlertCircleIcon } from 'lucide-react'
+import { observer } from 'mobx-react-lite'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+
+interface ErrorCardProps {
+  error: Error
+  [x: string]: any
+}
+
+/**
+ * ErrorCard component for displaying error states in card-based UI components
+ */
+export const ErrorCard = observer(({ error, ...props }: ErrorCardProps) => {
+  const { t } = useTypedI18n()
+  const copyErrorToClipboard = () => {
+    // Get full error details including stack trace
+    let errorText = `${error.toString()}\r\n stack:\r\n${error.stack}`
+    // add inner error if it exists
+    if (error.cause) errorText += `\r\n cause: ${error.cause}`
+
+    navigator.clipboard
+      .writeText(errorText)
+      .then(() => {
+        console.log('Error details copied to clipboard \r\n', error)
+      })
+      .catch(err => {
+        console.error('Failed to copy error details:', err, error)
+      })
+  }
+  return (
+    <div
+      className="flex flex-col items-center justify-center h-full min-h-[14.375rem] text-[#676767] dark:text-[#A0A0A0]"
+      role="alert"
+      data-testid="error-card"
+      {...props}
+    >
+      <div
+        className="flex flex-col gap-4 justify-center items-center max-w-[19.5rem]"
+        data-testid="error-card-content"
+      >
+        <button
+          type="button"
+          className="flex items-center gap-2 cursor-default"
+          onClick={copyErrorToClipboard}
+          data-testid="error-card-copy-button"
+        >
+          <AlertCircleIcon data-testid="error-card-icon" />
+          <span
+            className="text-[1.125rem] text-[#676767] leading-[150%] font-medium"
+            data-testid="error-card-message"
+          >
+            {t('common.cardError.title')}
+          </span>
+        </button>
+        <div
+          className="text-[0.875rem] leading-[150%] font-medium text-center"
+          data-testid="error-card-message"
+        >
+          {t('common.cardError.message')}
+        </div>
+      </div>
+    </div>
+  )
+})

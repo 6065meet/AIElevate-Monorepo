@@ -1,0 +1,28 @@
+{
+  "$id": "file:///schemas/claims/entities/procedure.json",
+  "title": "Procedure",
+  "description": "Procedure coding details (e.g., CPT/HCPCS) for a service line.",
+  "type": "object",
+  "properties": {
+    "value": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Procedure code value (e.g., CPT/HCPCS); null if not present or removed."
+    },
+    "type": {
+      "type": "string",
+      "description": "Coding system for the procedure (e.g., CPT, HCPCS)."
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of the procedure."
+    }
+  },
+  "required": [
+    "type",
+    "value"
+  ],
+  "additionalProperties": false
+}

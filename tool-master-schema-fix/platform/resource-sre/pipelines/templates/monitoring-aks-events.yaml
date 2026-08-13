@@ -1,0 +1,31 @@
+steps:
+- task: replacetokens@6
+  displayName: Replace tokens in Grafana Alloy
+  inputs:
+    targetFiles: |
+      grafana-alloy-events.yaml
+      grafana-alloy-events-config.yaml
+    tokenPattern: custom
+    tokenPrefix: '<-'
+    tokenSuffix: '->'
+    rootDirectory: resource-sre/monitoring/aks-events
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl apply -f grafana-alloy-events-priority-class.yaml
+    kubectl apply -f grafana-alloy-events-rbac.yaml
+  workingDirectory: resource-sre/monitoring/aks-events
+  displayName: Deploy Alloy events prerequisites
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl apply -f grafana-alloy-events-config.yaml
+  workingDirectory: resource-sre/monitoring/aks-events
+  displayName: Deploy Alloy events config
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl apply -f grafana-alloy-events.yaml
+  workingDirectory: resource-sre/monitoring/aks-events
+  displayName: Deploy Alloy events agent
+  retryCountOnTaskFailure: 3

@@ -1,0 +1,423 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/diagnosis_code.json",
+  "title": "Diagnosis Code",
+  "description": "ICD diagnosis code with description",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_d8841eed": "SELECT pd.description FROM patient_diagnosis pd JOIN claims c ON pd.person_id = c.person_id AND pd.enc_id = c.enc_id AND pd.practice_id = c.practice_id WHERE c.claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "Diagnosis code (ICD-10)",
+      "x-discovery": {
+        "semantic_type": "diagnosis_code_icd10",
+        "alternative_names": [
+          "ICD-10 code",
+          "Diagnosis code",
+          "Dx code",
+          "ICD-10-CM code",
+          "Diagnosis ICD-10",
+          "Clinical diagnosis code",
+          "ICD-10 diagnosis",
+          "Dx ICD-10",
+          "ICD-10-CM diagnosis code",
+          "Diagnosis code ICD-10",
+          "ICD-10 code value",
+          "Diagnosis code value"
+        ],
+        "description_for_llm": "This field represents a standardized diagnosis code following the ICD-10 (International Classification of Diseases, 10th Revision) coding system, which is used globally to classify and code all diagnoses, symptoms, and procedures recorded in connection with healthcare services. The code is typically a 3-7 character alphanumeric value that identifies a specific medical condition or diagnosis according to the World Health Organization's classification. In the context of EDI 837 claims, this code appears in the diagnosis segment (loop 240) with the appropriate qualifier to identify the specific diagnosis being reported. Accurate diagnosis coding is critical for claim processing as it determines the medical necessity of services, affects reimbursement rates, and is used for statistical tracking of diseases and healthcare utilization. This field is distinct from other types of codes such as procedure codes (CPT/HCPCS) or medication codes (NDC/ATC) as it specifically represents a diagnosis rather than a treatment or medication.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bdiagnosis_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcode\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_code_icd10\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(icd-10|dx)_(code|diagnosis)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(icd10|icd_10|icd10cm|icd_10_cm)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(diagnosis|clinical_diagnosis)_(code|value)\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_code_.*icd10.*\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*diagnosis.*code.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*icd.*10.*diagnosis.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*|.*_audit\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*|.*_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprocedure_code|cpt|hcpcs|ndc|atc\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bcode_.*value|.*_code_value\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bcode_.*id|.*_code_id\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "diagnosis_codes",
+            "patient_diagnoses",
+            "claim_diagnoses",
+            "encounter_diagnoses",
+            "icd10_codes",
+            "medical_records",
+            "admission_diagnoses",
+            "procedure_diagnoses"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text"
+          ],
+          "typical_length_range": [
+            3,
+            7
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (code ~ '^[A-Za-z0-9]{3,7}$')",
+            "FOREIGN KEY (code) REFERENCES icd10_codes(code)",
+            "UNIQUE"
+          ],
+          "sample_values": [
+            "I20.0",
+            "F32.9",
+            "M54.5",
+            "Z85.0",
+            "E11.9",
+            "S82.51",
+            "G40.909",
+            "J45.909"
+          ],
+          "not_examples": [
+            "123456789",
+            "ABC123",
+            "99999",
+            "000.00",
+            "CPT1234",
+            "NDC123456"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter for specific diagnoses, such as \"SELECT * FROM patient_diagnoses WHERE code = 'I20.0'\". It's also frequently used in JOIN operations to link to reference tables containing ICD-10 code descriptions, like \"JOIN icd10_codes ON diagnosis_codes.code = icd10_codes.code\". Queries often use this field to analyze disease prevalence, track treatment outcomes, or filter claims based on specific medical conditions."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/diagnoses",
+            "/api/v1/patients"
+          ],
+          "json_paths": [
+            "$.claim.diagnosis.code",
+            "$.diagnosis.icd10Code",
+            "$.patient.encounter.diagnoses[0].code"
+          ],
+          "fhir_mappings": [
+            "Condition.code.coding.code",
+            "DiagnosticReport.code.coding.code",
+            "Claim.diagnosis.code"
+          ],
+          "hl7_segments": [
+            "DG1-3 for diagnosis code"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z0-9]{3}(\\.?[0-9]{1,4})?$",
+          "format_rules": [
+            "Must be 3-7 characters long",
+            "First 3 characters must be letters or digits",
+            "If present, decimal point must be after the first 3 characters",
+            "Characters after decimal point (if any) must be digits"
+          ],
+          "business_rules": [
+            "Must be a valid ICD-10 code from official WHO classification",
+            "Cannot be null for claims with diagnosis information",
+            "Should match the diagnosis description when present",
+            "Must follow proper coding conventions for chapter-specific rules"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "encounter_date",
+            "provider_id",
+            "procedure_code",
+            "medication_code"
+          ],
+          "required_for": [
+            "claims_processing",
+            "clinical_research",
+            "quality_reporting",
+            "public_health_surveillance"
+          ],
+          "depends_on": [
+            "claim_id",
+            "encounter_id",
+            "org_id"
+          ],
+          "privacy_level": "restricted"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [claims.diagnosis_code_id_4, claims.diagnosis_code_id_1, order_.actDiagnosisCode, patient_medication.diagnosis_code_id2, patient_diagnosis.diagnosis_code_id]. Validation: All candidates show ICD-9-CM format codes (e.g., '414.01', '424.0', '786.50') rather than ICD-10 format codes (e.g., 'I20.0', 'F32.9', 'M54.5'). None of the sampled values match the expected ICD-10 format. Decision: None of the top 5 candidates contain ICD-10 diagnosis codes as specified in the requirements."
+      }
+    },
+    "description": {
+      "type": "string",
+      "description": "Diagnosis description",
+      "x-discovery": {
+        "semantic_type": "diagnosis_description",
+        "alternative_names": [
+          "diagnosis_text",
+          "icd_description",
+          "condition_description",
+          "medical_condition",
+          "dx_description",
+          "diagnosis_code_description",
+          "clinical_diagnosis",
+          "problem_description",
+          "diagnosis_term",
+          "icd_term",
+          "diagnosis_narrative",
+          "dx_narrative"
+        ],
+        "description_for_llm": "This field represents the human-readable description of a diagnosis code (such as ICD-10 or ICD-9) used in healthcare documentation and billing. It provides a clear explanation of the medical condition represented by the diagnosis code, making it easier for clinicians, coders, and payers to understand the patient's health issue. The field is typically a free text string that must accurately reflect the code's meaning according to official ICD classification systems. In EDI 837 claims, this information would appear in the DI (Diagnosis) segment, specifically in the DI02 field, which contains the diagnosis description. This field is critical for claim processing as it helps payers understand the medical necessity of services rendered, and for clinical care as it documents the patient's condition in a comprehensible format. It should not be confused with the diagnosis code itself, which is a numeric or alphanumeric identifier, or with procedure descriptions, which relate to treatments rather than conditions.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bdescription\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_description\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_text\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bcondition_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclinical_diagnosis\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bproblem_description\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bdiagnosis_narrative\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_description\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*diagnosis.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*condition.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*description\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*description\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_code\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprocedure_description\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bcode.*description\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "diagnosis_codes",
+            "icd10_descriptions",
+            "icd9_descriptions",
+            "claim_diagnoses",
+            "patient_encounter_diagnoses",
+            "diagnosis_code_mappings",
+            "billing_diagnoses",
+            "clinical_diagnoses"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            10,
+            255
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (description ~ '^[A-Za-z0-9 .,;:()]+$')",
+            "FOREIGN KEY (diagnosis_code) REFERENCES diagnosis_codes(code)",
+            "UNIQUE (diagnosis_code, description)"
+          ],
+          "sample_values": [
+            "Type 2 diabetes mellitus with hyperglycemia",
+            "Acute bronchitis due to respiratory syncytial virus",
+            "Unspecified back pain",
+            "Malignant neoplasm of colon, ascending",
+            "Hypertensive heart disease with heart failure",
+            "Anxiety disorder, unspecified",
+            "Pneumonia, unspecified organism",
+            "Chronic obstructive pulmonary disease with acute exacerbation"
+          ],
+          "not_examples": [
+            "E11",
+            "99213",
+            "2023-04-15",
+            "123456789",
+            "Patient complained of chest pain",
+            "RX: Metformin 500mg daily"
+          ],
+          "query_context": "The \"description\" field is commonly used in queries to search for specific diagnoses by their human-readable names, such as SELECT * FROM claim_diagnoses WHERE description LIKE '%diabetes%'. It's often joined with diagnosis code tables to provide context for the numeric codes, like JOIN diagnosis_codes ON claim_diagnoses.code = diagnosis_codes.code. The field is also used in reporting to group patients by diagnosis type or to filter claims based on specific conditions."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/diagnoses",
+            "/api/v1/patients/{id}/diagnoses",
+            "/api/v1/encounters/{id}/diagnoses"
+          ],
+          "json_paths": [
+            "$.claim.diagnoses[0].description",
+            "$.diagnosis.description",
+            "$.encounter.diagnoses[0].description",
+            "$.patient.diagnoses[0].description"
+          ],
+          "fhir_mappings": [
+            "Condition.resource",
+            "Encounter.diagnosis.condition",
+            "Claim.diagnosis.condition"
+          ],
+          "hl7_segments": [
+            "DG1-3"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9\\s.,;:'\"-]{1,255}\\b",
+          "format_rules": [
+            "Must be alphanumeric with spaces and common punctuation",
+            "Length 1-255 characters",
+            "No HTML or special characters allowed"
+          ],
+          "business_rules": [
+            "Must be associated with a valid diagnosis code",
+            "Should follow standard medical terminology conventions",
+            "Cannot be null for active diagnoses",
+            "Must match clinical context of the encounter or claim"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "diagnosis_code",
+            "patient_id",
+            "encounter_id",
+            "procedure_code",
+            "medication_code"
+          ],
+          "required_for": [
+            "clinical_analysis",
+            "quality_reporting",
+            "claims_processing",
+            "treatment_planning"
+          ],
+          "depends_on": [
+            "diagnosis_code"
+          ],
+          "privacy_level": "restricted"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_d8841eed",
+        "mappings": [
+          {
+            "sql_table": "patient_diagnosis",
+            "sql_column": "description"
+          }
+        ],
+        "sql_query": "SELECT pd.description FROM patient_diagnosis pd JOIN claims c ON pd.person_id = c.person_id AND pd.enc_id = c.enc_id AND pd.practice_id = c.practice_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [patient_diagnosis.description, patient_problems.description, assessment_impression_plan_.txt_description, CARD_DAP_.Description, charges.icd9cm_code_desc]. Validation: The 'patient_diagnosis.description' column contains clear, structured diagnosis descriptions that match the expected format, including values like 'Atrial Fibrillation, Chronic', 'Congestive Heart Failure, Unspec', and 'Diastolic Heart Failure, Acute'. The column has 100% non-null values and consistently contains proper diagnosis descriptions. Decision: 'patient_diagnosis.description' is the best match for 'diagnosis_description' as it contains human-readable descriptions of diagnosis codes used in healthcare documentation and billing."
+      }
+    }
+  }
+}

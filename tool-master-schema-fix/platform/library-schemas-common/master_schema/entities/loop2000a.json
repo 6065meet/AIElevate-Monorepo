@@ -1,0 +1,1420 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/loop2000a.json",
+  "title": "Loop2000A",
+  "description": "Loop2000A",
+  "type": "object",
+  "properties": {
+    "provider": {
+      "description": "Billing provider information from 837 claim (Loop 2000A)",
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "description": "Provider address",
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claims",
+                "sql_column": "facility_lab_address_line_1"
+              },
+              {
+                "sql_table": "claims",
+                "sql_column": "phys_address_line_1"
+              },
+              {
+                "sql_table": "claims",
+                "sql_column": "patient_address_line_1"
+              }
+            ],
+            "sql_query": "SELECT facility_lab_address_line_1, phys_address_line_1, patient_address_line_1 FROM claims WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected claims.facility_lab_address_line_1, claims.phys_address_line_1, and claims.patient_address_line_1 as the most promising candidates based on their column names and data types. Validation: All three columns contain address information in the expected format (street addresses, PO boxes, etc.) as seen in the sample values. The statistics show that these columns have a reasonable number of unique values, indicating they contain meaningful address data. Decision: These three columns together represent different types of addresses (facility/lab, provider, and patient) that could be considered as potential matches for the 'address' field."
+          },
+          "x-discovery": {
+            "semantic_type": "unknown",
+            "alternative_names": [],
+            "description_for_llm": "Field: address",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\baddress\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\baddr\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bresidence\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\blocation\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\b.*street.*",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\b.*city.*",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\b.*zip.*",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\b.*home.*",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit.*",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bhistory.*",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bphone.*",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bemail.*",
+                    "weight": -3.5
+                  },
+                  {
+                    "pattern": "\\bcode.*",
+                    "weight": -2.0
+                  }
+                ]
+              },
+              "table_patterns": [],
+              "data_types": [],
+              "constraints": [],
+              "sample_values": [],
+              "not_examples": [],
+              "query_context": ""
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/providers",
+                "/api/v1/organizations",
+                "/api/v1/billing"
+              ],
+              "json_paths": [
+                "$.claim.provider.address",
+                "$.provider.address",
+                "$.organization.address"
+              ],
+              "fhir_mappings": [
+                "Practitioner.address"
+              ],
+              "hl7_segments": [
+                "PRV"
+              ]
+            },
+            "validation_hints": {
+              "regex": "^[A-Za-z0-9\\s,.-]+$",
+              "format_rules": [
+                "Must be alphanumeric with spaces and common address symbols",
+                "Length between 10-100 characters",
+                "Must include street address, city, state, and ZIP code",
+                "State must be 2 uppercase letters"
+              ],
+              "business_rules": [
+                "Must match the provider's address in the provider directory",
+                "Must be valid for the provider's location of service",
+                "Must include county information if required by jurisdiction",
+                "Cannot be a PO Box address for certain types of claims",
+                "Must be consistent with the NPI number of the provider"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "provider_id",
+                "provider_name",
+                "city",
+                "state",
+                "zip_code"
+              ],
+              "required_for": [
+                "claims_processing",
+                "provider_directory_maintenance",
+                "regulatory_reporting",
+                "quality_assurance"
+              ],
+              "depends_on": [
+                "claim_id",
+                "org_id"
+              ],
+              "privacy_level": "medium"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "medium"
+              ],
+              "confidence_threshold": 0.85,
+              "validation_method": "regex_match"
+            }
+          }
+        },
+        "city": {
+          "type": "string",
+          "description": "Provider city",
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claims",
+                "sql_column": "phys_city"
+              }
+            ],
+            "sql_query": "SELECT phys_city FROM claims WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected [claims.phys_city, claims.facility_lab_city, claim_detail.pur_service_city, claims.patient_address_line_1, claims.phys_address_line_2]. Validation: The 'phys_city' column in the 'claims' table has a data type of 'varchar' with a length of 35, which is within the expected length range of 2-100. It contains city names like 'Waco' in the sample data, which matches the expected format of provider city information. The column has 2,471,188 total rows with 2,471,188 non-null values, and 3 unique city values. This is a strong match for the 'provider_city' field as it specifically represents the city where a healthcare provider's office or practice is located."
+          },
+          "x-discovery": {
+            "semantic_type": "provider_city",
+            "alternative_names": [
+              "provider_city",
+              "provider_location_city",
+              "provider_address_city",
+              "provider_practice_city",
+              "provider_office_city",
+              "provider_facility_city",
+              "provider_mailing_city",
+              "provider_billing_city",
+              "provider_physician_city",
+              "provider_clinic_city",
+              "provider_hospital_city",
+              "provider_address_city_name"
+            ],
+            "description_for_llm": "This field represents the city where a healthcare provider's office or practice is located. It is a critical piece of information for claims processing as it helps identify the provider's location for billing and reimbursement purposes. In the EDI 837 format, this information appears in Loop2000A, which contains provider information. The field is typically stored as free text without a specific format pattern, though some systems may standardize city names according to geographic databases. It's important to distinguish this from the patient's city or the billing address city, as it specifically identifies where the provider is based. This information is essential for proper claims routing, geographic pricing adjustments, and provider credentialing verification.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bprovider_city\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_address_city\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_practice_city\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\b(provider_location|provider_mailing|provider_billing|provider_physician|provider_clinic|provider_hospital)_city\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bprov_city\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bprov_addr_city\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bprov_prac_city\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bprov_.*_city\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\b.*_city_name\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\blocation_city\\b",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit_.*_city\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\b.*_history_.*_city\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bpatient_.*_city\\b",
+                    "weight": -4.5
+                  },
+                  {
+                    "pattern": "\\bbilling_address_city\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bzip_code\\b",
+                    "weight": -2.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "provider_directory",
+                "provider_location",
+                "facility_information",
+                "office_address",
+                "practitioner_profile",
+                "healthcare_provider",
+                "provider_address",
+                "clinical_facility"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "char",
+                "text",
+                "ntext"
+              ],
+              "typical_length_range": [
+                2,
+                100
+              ],
+              "constraints": [
+                "NOT NULL",
+                "CHECK (city IN (SELECT city FROM valid_cities))",
+                "FOREIGN KEY (city) REFERENCES geographic_cities(city_name)",
+                "UNIQUE (provider_id, city)"
+              ],
+              "sample_values": [
+                "New York",
+                "Los Angeles",
+                "Chicago, IL",
+                "Houston",
+                "San Francisco",
+                "Boston, Massachusetts",
+                "Miami",
+                "Seattle, Washington"
+              ],
+              "not_examples": [
+                "123 Main Street",
+                "Patient City",
+                "Billing City",
+                "12345",
+                "John Doe",
+                "1990-01-01"
+              ],
+              "query_context": "This field is commonly used in WHERE clauses to filter providers by location, such as 'SELECT * FROM provider_directory WHERE city = 'New York'. It's often used in JOIN operations to connect provider information with geographic data or pricing tables, like 'JOIN provider_directory pd ON gc.city_name = pd.city'. The field may be used in GROUP BY clauses to analyze claims or services by provider city, for example 'SELECT city, COUNT(*) FROM claims GROUP BY city'."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/providers",
+                "/api/v1/claims/providers",
+                "/api/v1/billing-providers",
+                "/api/v1/claim-submissions"
+              ],
+              "json_paths": [
+                "$.claim.provider.address.city",
+                "$.provider.address.city",
+                "$.claim.billingProvider.address.city",
+                "$.claim.submission.provider.address.city"
+              ],
+              "fhir_mappings": [
+                "Claim.provider.address.city",
+                "Practitioner.address.city",
+                "Organization.address.city"
+              ],
+              "hl7_segments": [
+                "PV1-19 (City of Birth)",
+                "ADR-3 (City in Address)",
+                "PID-25 (City of Birth)",
+                "PRD-10 (City in Provider Address)"
+              ]
+            },
+            "validation_hints": {
+              "regex": "^[A-Za-z\\s\\-]+$",
+              "format_rules": [
+                "Must be alphabetic with spaces and hyphens allowed",
+                "Length 2-50 characters",
+                "No special characters except spaces and hyphens",
+                "Must not contain numbers"
+              ],
+              "business_rules": [
+                "Must match the city in the provider's address information",
+                "Must be consistent with the state field",
+                "Cannot be null for provider information",
+                "Should be validated against a standard city list or geocoding service"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "provider_state",
+                "provider_zip",
+                "provider_address",
+                "provider_name",
+                "npi_number"
+              ],
+              "required_for": [
+                "provider_directory",
+                "claims_processing",
+                "network_management",
+                "referral_routing"
+              ],
+              "depends_on": [
+                "provider_id"
+              ],
+              "privacy_level": "medium"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "high"
+              ],
+              "confidence_threshold": 0.75,
+              "validation_method": "reference_data"
+            }
+          }
+        },
+        "id": {
+          "type": "string",
+          "description": "Provider identifier",
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claims",
+                "sql_column": "rend_phys_npi_nbr"
+              },
+              {
+                "sql_table": "claims",
+                "sql_column": "refer_phys_npi_nbr"
+              },
+              {
+                "sql_table": "claims",
+                "sql_column": "service_fac_npi_nbr"
+              },
+              {
+                "sql_table": "claims",
+                "sql_column": "group_npi_nbr"
+              }
+            ],
+            "sql_query": "SELECT rend_phys_npi_nbr, refer_phys_npi_nbr, service_fac_npi_nbr, group_npi_nbr FROM claims WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected [claims.rend_phys_npi_nbr, claims.refer_phys_npi_nbr, claims.service_fac_npi_nbr, claims.group_npi_nbr]. Validation: All four columns in the claims table contain 10-digit numeric values that match the expected format of a National Provider Identifier (NPI) number. These columns specifically represent different types of NPI numbers: rendering physician NPI, referring physician NPI, service facility NPI, and group NPI. The values were validated using a regular expression pattern that matches exactly 10 digits. The 'phys_tax_id' column was ruled out as it contains 9-digit values, not 10. The 'enterprise_prefs.national_provider_id' column was also ruled out as it appears to be empty in the sample data."
+          },
+          "x-discovery": {
+            "semantic_type": "provider_npi_number",
+            "alternative_names": [
+              "provider_npi",
+              "npi_number",
+              "provider_id",
+              "facility_npi",
+              "provider_national_id",
+              "npi",
+              "provider_national_provider_id",
+              "facility_id",
+              "provider_npi_number",
+              "provider_npi_code",
+              "provider_npi_identifier",
+              "provider_national_identifier"
+            ],
+            "description_for_llm": "This field represents the National Provider Identifier (NPI) number for a healthcare provider. The NPI is a unique 10-digit identification number assigned to healthcare providers in the United States by the National Plan and Provider Enumeration System (NPPES). It is used to identify providers in HIPAA-covered transactions, including claims processing. This field is specifically part of Loop2000A in the EDI 837 claim format, which contains information about the provider. The NPI number is critical for claim processing as it ensures accurate identification of the provider submitting the claim, facilitates proper reimbursement, and supports regulatory compliance. It should not be confused with other provider identifiers like tax ID numbers or facility IDs, as the NPI is specifically designed for use in healthcare transactions.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bprovider_npi_number\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bnpi\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_npi\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bnpi_number\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bprovider_national_id\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bfacility_npi\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bprovider_national_provider_id\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bfacility_id\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bprovider_npi_code\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\bprovider_national_identifier\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\bprovider_id\\b",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit_.*",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bhistory_.*",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\btax_id\\b",
+                    "weight": -4.5
+                  },
+                  {
+                    "pattern": "\\bprovider_taxonomy\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bprovider_name\\b",
+                    "weight": -3.5
+                  }
+                ]
+              },
+              "table_patterns": [
+                "provider_directory",
+                "claims_submission",
+                "loop2000a_provider_info",
+                "healthcare_provider",
+                "npi_lookup",
+                "claim_header",
+                "provider_enumeration",
+                "facility_provider_mapping"
+              ],
+              "data_types": [
+                "varchar(20)",
+                "nvarchar(20)",
+                "char(10)",
+                "nchar(10)",
+                "text"
+              ],
+              "typical_length_range": [
+                10,
+                20
+              ],
+              "constraints": [
+                "NOT NULL",
+                "UNIQUE",
+                "CHECK (provider_npi_number ~ '^[0-9]{10}$')",
+                "PRIMARY KEY"
+              ],
+              "sample_values": [
+                "1234567890",
+                "1234567891",
+                "1234567892",
+                "1234567893",
+                "1234567894",
+                "1234567895",
+                "1234567896",
+                "1234567897"
+              ],
+              "not_examples": [
+                "123-45-6789",
+                "987654321",
+                "ABC1234567",
+                "123456789012",
+                "12345678",
+                "123456789"
+              ],
+              "query_context": "This field is commonly used to join provider information with claims data, such as in \"SELECT * FROM claims_submission c JOIN provider_directory p ON c.provider_npi_number = p.npi_number\". It's frequently used in WHERE clauses to filter claims by a specific provider, like \"WHERE provider_npi_number = '1234567890'\". The NPI number is also used in aggregating claim data by provider for reporting and analysis purposes."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/providers",
+                "/api/v1/billingProviders"
+              ],
+              "json_paths": [
+                "$.claim.provider.id",
+                "$.provider.npiNumber",
+                "$.loop2000A.id"
+              ],
+              "fhir_mappings": [
+                "Claim.provider.identifier.value"
+              ],
+              "hl7_segments": [
+                "PRV-10 for provider NPI number"
+              ]
+            },
+            "validation_hints": {
+              "regex": "\\b\\d{10}\\b",
+              "format_rules": [
+                "Must be exactly 10 digits",
+                "Must be numeric only"
+              ],
+              "business_rules": [
+                "Must match an existing NPI number in the provider database",
+                "Required for all claims with a provider",
+                "Must be unique per provider"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "provider_name",
+                "provider_specialty",
+                "provider_address",
+                "taxonomy_code",
+                "provider_taxonomy"
+              ],
+              "required_for": [
+                "claims_processing",
+                "provider_directory_maintenance",
+                "reimbursement_calculations",
+                "quality_reporting"
+              ],
+              "depends_on": [
+                "claim_id",
+                "org_id"
+              ],
+              "privacy_level": "restricted"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "high"
+              ],
+              "confidence_threshold": 0.85,
+              "validation_method": "reference_data"
+            }
+          }
+        },
+        "name": {
+          "type": "string",
+          "description": "Provider name",
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [],
+            "note": "Triage: Selected [patient_encounter.ordering_provider_name, patient_encounter.consult2_provider_name, patient_encounter.consult1_provider_name, claims.phys_org_name, library_mstr.description]. Validation: All candidate columns either had empty values or values that didn't match the expected format for billing provider names. None of the columns contained the variety of provider names (individual and organizational) that would be expected for a billing provider name field. Decision: No suitable column was found that matches the definition of a billing provider name."
+          },
+          "x-discovery": {
+            "semantic_type": "billing_provider_name",
+            "alternative_names": [
+              "provider_name",
+              "billing_provider_name",
+              "physician_name",
+              "organization_name",
+              "attending_physician_name",
+              "rendering_physician_name",
+              "facility_name",
+              "provider_organization_name",
+              "billing_entity_name",
+              "service_provider_name",
+              "care_provider_name",
+              "claim_provider_name"
+            ],
+            "description_for_llm": "The 'name' field at 'provider.name' represents the legal name of the provider entity submitting or billing for a healthcare claim. In EDI 837 context, this field is part of Loop2000A, which contains information about the billing provider or organization. The field can represent either an individual provider (physician) name or an organization/facility name, depending on the claim type. It's typically structured as free text, often following a Last/First format for individual providers, or as a full organization name for facilities. This field is critical for claim processing as it identifies the provider who is billing for services rendered, which is essential for proper reimbursement, credentialing verification, and tracking of healthcare services. It should be distinguished from other provider-related fields that might contain specific identifiers (like NPI numbers) or different types of provider information (like specialty or taxonomy codes). In clinical care contexts, this field helps identify which provider is responsible for billing and services.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bbilling_provider_name\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_name\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\b(billing_)?provider_name\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\b(physician|organization|attending|rendering|facility|provider_organization|billing_entity|service|care|claim)_name\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bprovider\\.name\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\b.*_provider_name\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\bprovider_.*name\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\bprovider\\b",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit_.*|_audit\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bhistory_.*|_history\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_id|npi|taxonomy|specialty\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bpatient_name|subscriber_name\\b",
+                    "weight": -3.5
+                  },
+                  {
+                    "pattern": "\\baddress|phone|email\\b",
+                    "weight": -2.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "billing_providers",
+                "claim_headers",
+                "provider_entities",
+                "claim_submissions",
+                "facility_billing",
+                "physician_billing",
+                "provider_credentials",
+                "claim_transactions"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "char",
+                "text",
+                "ntext"
+              ],
+              "typical_length_range": [
+                2,
+                100
+              ],
+              "constraints": [
+                "NOT NULL"
+              ],
+              "sample_values": [
+                "SMITH/JOHN",
+                "JOHN SMITH",
+                "SMITH, JOHN",
+                "ACME HOSPITAL",
+                "ST. FRANCIS MEDICAL CENTER",
+                "DR. JANE DOE",
+                "DOE, JANE",
+                "JANE DOE MD"
+              ],
+              "not_examples": [
+                "1234567890",
+                "123456",
+                "CARDIOLOGY",
+                "1980-01-01",
+                "123456789",
+                "123456789012"
+              ],
+              "query_context": "This field is commonly used in WHERE clauses to filter claims by a specific billing provider, such as: `WHERE billing_provider_name = 'ACME HOSPITAL'`. It's often used in JOIN operations to link claims to provider information tables, like: `JOIN provider_entities ON claim_headers.billing_provider_name = provider_entities.name`. The field is frequently used in GROUP BY clauses to aggregate claim data by billing provider, for example: `GROUP BY billing_provider_name`."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/billing_providers",
+                "/api/v1/encounters",
+                "/api/v1/providers"
+              ],
+              "json_paths": [
+                "$.claim.billingProvider.name",
+                "$.provider.billing.name",
+                "$.encounter.billingProvider.name"
+              ],
+              "fhir_mappings": [
+                "Claim.provider.reference",
+                "Practitioner.name",
+                "Organization.name"
+              ],
+              "hl7_segments": [
+                "PV1-8 (Attending Doctor Name)",
+                "PR1-10 (Performing Provider Name)"
+              ]
+            },
+            "validation_hints": {
+              "regex": "\\b[A-Za-z\\s\\.\\-]{2,50}\\b",
+              "format_rules": [
+                "Must be alphanumeric with spaces, periods, and hyphens allowed",
+                "Length 2-50 characters",
+                "Must not contain special characters except spaces, periods, and hyphens"
+              ],
+              "business_rules": [
+                "Must match NPI in provider table if available",
+                "Must be consistent with provider taxonomy",
+                "Cannot be null for claims with billing providers",
+                "Must follow HIPAA format requirements for provider names"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "billing_provider_id",
+                "billing_provider_npi",
+                "billing_provider_address",
+                "billing_provider_taxonomy",
+                "billing_provider_specialty"
+              ],
+              "required_for": [
+                "claims_processing",
+                "provider_directory_maintenance",
+                "billing_reconciliation",
+                "insurance_network_verification"
+              ],
+              "depends_on": [
+                "claim_id",
+                "org_id"
+              ],
+              "privacy_level": "medium"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "medium"
+              ],
+              "confidence_threshold": 0.75,
+              "validation_method": "reference_data"
+            }
+          }
+        },
+        "state": {
+          "type": "string",
+          "description": "Provider state",
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claims",
+                "sql_column": "refer_provider_state"
+              }
+            ],
+            "sql_query": "SELECT refer_provider_state FROM claims WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected [phys_state, refer_provider_state, auto_accd_loc, phys_org_name, editing_state]. Validation: phys_state and refer_provider_state both contain state abbreviations, but refer_provider_state has more diverse state values (including CA, NY, TX, etc.) which better matches the expected pattern for provider_state_of_practice. Decision: refer_provider_state is the best match because it contains state abbreviations for referring providers, which aligns with the definition of provider_state_of_practice."
+          },
+          "x-discovery": {
+            "semantic_type": "provider_state_of_practice",
+            "alternative_names": [
+              "provider_state",
+              "provider_location_state",
+              "provider_licensed_state",
+              "provider_practice_state",
+              "provider_address_state",
+              "provider_state_of_license",
+              "provider_state_of_origin",
+              "provider_state_of_residence",
+              "provider_state_of_service",
+              "provider_state_of_incorporation",
+              "provider_state_of_registration",
+              "provider_physician_state",
+              "provider_physician_state_of_license",
+              "provider_physician_state_of_practice",
+              "provider_physician_state_of_service",
+              "provider_physician_state_of_origin",
+              "provider_physician_state_of_residence"
+            ],
+            "description_for_llm": "This field represents the state where the healthcare provider is licensed to practice or where they primarily provide services. In the context of EDI 837 claims, it's part of Loop2000A which contains provider information. The field is typically represented as a 2-character state abbreviation (e.g., \"CA\" for California) and is critical for claim processing as it helps determine jurisdiction, licensing requirements, and insurance coverage. It should not be confused with the patient's state or the billing address state, as it specifically refers to the provider's location. This information is important for verifying that the provider is licensed to practice in the state where services are rendered and for proper claim adjudication. In EHR systems, this field may be used to determine which state-specific regulations apply to the provider's practice and to ensure compliance with state licensing requirements.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bprovider_state_of_practice\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_state\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_physician_state_of_practice\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bprovider_physician_state\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bprovider_state_of_service\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bprovider_state.*license\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\bprovider_state.*origin\\b",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\bprovider_state.*residence\\b",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit.*provider_state\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_state.*history\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bpatient_state\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bbilling_address_state\\b",
+                    "weight": -3.5
+                  },
+                  {
+                    "pattern": "\\bstate_of_incorporation\\b",
+                    "weight": -3.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "provider_info",
+                "provider_licenses",
+                "provider_practice_locations",
+                "claims_provider",
+                "loop2000a_provider",
+                "healthcare_provider",
+                "provider_directory",
+                "provider_state_mapping"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "char",
+                "text"
+              ],
+              "typical_length_range": [
+                2,
+                50
+              ],
+              "constraints": [
+                "NOT NULL",
+                "CHECK (state IN ('AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY'))",
+                "FOREIGN KEY referencing a states table (if normalized)"
+              ],
+              "sample_values": [
+                "'CA' (California)",
+                "'NY' (New York)",
+                "'TX' (Texas)",
+                "'FL' (Florida)",
+                "'IL' (Illinois)",
+                "'MA' (Massachusetts)",
+                "'WA' (Washington)",
+                "'AZ' (Arizona)"
+              ],
+              "not_examples": [
+                "'CA, NY' (multiple states in one field)",
+                "'California' (full state name instead of abbreviation)",
+                "'CA1' (abbreviation with additional characters)",
+                "'12345' (numeric value)",
+                "'CA-123' (abbreviation with suffix)",
+                "'Cali' (shortened name)"
+              ],
+              "query_context": "This field is commonly used in WHERE clauses to filter claims by provider state, such as \"SELECT * FROM claims WHERE provider_state_of_practice = 'CA'\". It's also frequently used in JOIN operations to connect claims data with state-specific regulatory information, like \"JOIN states s ON p.provider_state_of_practice = s.state_abbreviation\". Additionally, it's used in grouping operations to analyze claim patterns by provider state, such as \"SELECT provider_state_of_practice, COUNT(*) FROM claims GROUP BY provider_state_of_practice\"."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/providers",
+                "/api/v1/claims/{claim_id}/providers",
+                "/api/v1/healthcare-organizations",
+                "/api/v1/claim-submissions"
+              ],
+              "json_paths": [
+                "$.claim.provider.state",
+                "$.provider.stateOfPractice",
+                "$.organization.address.state",
+                "$.claim.billingProvider.address.state"
+              ],
+              "fhir_mappings": [
+                "Claim.provider.reference",
+                "Organization.address.state",
+                "Practitioner.address.state"
+              ],
+              "hl7_segments": [
+                "PV1-8",
+                "PRV-10",
+                "NM1-15"
+              ]
+            },
+            "validation_hints": {
+              "regex": "^(\\b(AK|AL|AR|AZ|CA|CO|CT|DE|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY|American\\s+Samoa|District\\s+of\\s+ Columbia|Guam|Northern\\s+Mariana\\s+Islands|Puerto\\s+Rico|Rhode\\s+Island|Virgin\\s+Islands)\\b)$",
+              "format_rules": [
+                "Must be a valid US state code or name",
+                "If using abbreviation, must be uppercase",
+                "Length should be between 2-25 characters",
+                "No special characters except spaces and hyphens"
+              ],
+              "business_rules": [
+                "Must match the state where the provider is licensed to practice",
+                "Must be consistent with the provider's NPI registry information",
+                "Cannot be null for claims with provider information",
+                "Must be a valid state for the location where services were rendered",
+                "Should match the state in the provider's address information"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "provider_npi",
+                "provider_name",
+                "provider_specialty",
+                "organization_id",
+                "provider_address"
+              ],
+              "required_for": [
+                "claims_processing",
+                "provider_credentialing",
+                "regulatory_reporting",
+                "network_management"
+              ],
+              "depends_on": [
+                "provider_npi",
+                "organization_id"
+              ],
+              "privacy_level": "medium"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "reference_data",
+                "regex_match"
+              ]
+            }
+          }
+        },
+        "taxId": {
+          "type": "string",
+          "description": "Provider tax ID",
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claims",
+                "sql_column": "phys_tax_id"
+              }
+            ],
+            "sql_query": "SELECT phys_tax_id FROM claims WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected 'claims.phys_tax_id' as the most promising candidate. Validation: The column exists in the claims table with a varchar data type, and sample values show a 9-digit numeric pattern (e.g., '741784088'), which matches the expected format for a provider's Tax Identification Number (TIN). The column is non-null for all records and has 5 distinct values, suggesting it contains meaningful provider tax ID information. Decision: This column strongly matches the definition of provider_tax_id as it contains the provider's Tax Identification Number used for tax reporting purposes."
+          },
+          "x-discovery": {
+            "semantic_type": "provider_tax_id",
+            "alternative_names": [
+              "provider_tax_id",
+              "tax_id",
+              "provider_tax_number",
+              "provider_ein",
+              "provider_tin",
+              "provider_tax_identifier",
+              "provider_tax_code",
+              "provider_tax_registration",
+              "provider_tax_id_number",
+              "provider_tax_idn",
+              "physician_tax_id",
+              "practitioner_tax_id"
+            ],
+            "description_for_llm": "The 'taxId' field represents a provider's Tax Identification Number (TIN), which is a unique identifier assigned by the Internal Revenue Service (IRS) for tax reporting purposes. This field is specifically used to identify the provider entity in Loop2000A of the EDI 837 format, which contains information about the provider submitting the claim. The TIN is typically a 9-digit number, though it may be stored as a string in some systems. It's important to distinguish this from other provider identifiers like the National Provider Identifier (NPI), which is used for administrative purposes rather than tax purposes. In EDI 837, the TIN is typically found in the NM1 segment of Loop2000A, specifically in the N4 element. The taxId is critical for claim processing as it helps ensure proper tax reporting and compliance with federal regulations.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bprovider_tax_id\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\btax_id\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_ein\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bprovider_tin\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bprovider_tax_identifier\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bprovider_tax_number\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bprovider_tax_code\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bprovider_tax.*id\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\b.*tax_id_number\\b",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\b.*tax_identifier\\b",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit.*tax_id\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bhistory.*tax_id\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bnpi\\b",
+                    "weight": -4.5
+                  },
+                  {
+                    "pattern": "\\bprovider_id\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\b.*_code\\b",
+                    "weight": -2.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "provider_information",
+                "claim_submitter_details",
+                "loop2000a_provider",
+                "tax_identification",
+                "edi_837_provider",
+                "provider_taxonomy",
+                "provider_credentials",
+                "loop2000a_segments"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "char",
+                "text",
+                "ntext"
+              ],
+              "typical_length_range": [
+                9,
+                11
+              ],
+              "constraints": [
+                "NOT NULL",
+                "UNIQUE",
+                "CHECK (taxId ~ '^[0-9]{9}$')",
+                "CHECK (taxId ~ '^[0-9]{3}-[0-9]{2}-[0-9]{4}$')"
+              ],
+              "sample_values": [
+                "123456789",
+                "123-45-6789",
+                "000000123",
+                "987654321",
+                "987-65-4321",
+                "111223344",
+                "000-00-1234",
+                "555555555"
+              ],
+              "not_examples": [
+                "12345678901",
+                "ABC123456",
+                "123-456-789",
+                "12-3456-789",
+                "123.456.789",
+                "John Doe"
+              ],
+              "query_context": "The 'taxId' field is commonly used in WHERE clauses to filter claims by a specific provider, such as \"SELECT * FROM claims WHERE taxId = '123456789'\". It's also frequently used in JOIN operations to link claims data with provider information tables, like \"JOIN provider_information p ON c.taxId = p.taxId\". Additionally, it may be used in aggregate queries to analyze claim volume or reimbursement by provider, such as \"SELECT taxId, COUNT(*) FROM claims GROUP BY taxId\"."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/providers",
+                "/api/v1/claims/837",
+                "/api/v1/claims/loop2000a"
+              ],
+              "json_paths": [
+                "$.claim.provider.taxId",
+                "$.loop2000a.providerTaxId",
+                "$.claim.billingProvider.taxId",
+                "$.claim.renderingProvider.taxId"
+              ],
+              "fhir_mappings": [
+                "Claim.provider.identifier.value",
+                "Organization.identifier.value"
+              ],
+              "hl7_segments": [
+                "N4-4"
+              ]
+            },
+            "validation_hints": {
+              "regex": "\\b(\\d{9}|[A-Za-z]{2}-\\d{7})\\b",
+              "format_rules": [
+                "Must be numeric (9 digits) or alphanumeric with hyphen (XX-XXXXXXX)",
+                "Length must be 9 or 11 characters",
+                "Must not contain spaces or special characters except hyphen",
+                "Must start with a digit or letter"
+              ],
+              "business_rules": [
+                "Must match the tax ID in the provider directory",
+                "Cannot be null for claims with provider information",
+                "Must be valid according to IRS standards",
+                "Should match the format used in the payer's system",
+                "Must be unique per provider"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "provider_id",
+                "provider_name",
+                "npi_number",
+                "organization_id",
+                "location_id"
+              ],
+              "required_for": [
+                "provider_enrollment",
+                "claims_processing",
+                "tax_reporting",
+                "compliance_checks"
+              ],
+              "depends_on": [
+                "claim_id",
+                "organization_id"
+              ],
+              "privacy_level": "restricted"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "high"
+              ],
+              "confidence_threshold": 0.95,
+              "validation_method": "regex_match_with_reference_data"
+            }
+          }
+        },
+        "zip": {
+          "type": "string",
+          "description": "Provider ZIP code",
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claims",
+                "sql_column": "phys_zip"
+              }
+            ],
+            "sql_query": "SELECT phys_zip FROM claims WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected 'phys_zip' from the claims table as the most promising candidate. Validation: The column contains ZIP code values (e.g., '76710', '767124053'), has a data type of 'char' with length 9, and is consistently populated for all claims. Decision: 'phys_zip' is the correct field for provider_zip_code as it directly corresponds to the provider's ZIP code in the claims data."
+          },
+          "x-discovery": {
+            "semantic_type": "provider_zip_code",
+            "alternative_names": [
+              "provider_zip",
+              "provider_postal_code",
+              "billing_provider_zip",
+              "provider_address_zip",
+              "provider_location_zip",
+              "provider_facility_zip",
+              "provider_mailing_zip",
+              "provider_billing_zip",
+              "provider_physician_zip",
+              "provider_physician_address_zip",
+              "provider_physician_mailing_zip",
+              "provider_physician_location_zip"
+            ],
+            "description_for_llm": "The 'provider_zip_code' field represents the postal code of the healthcare provider's location, billing address, or practice. This is a critical piece of information for identifying where the provider is located, which is essential for determining geographic eligibility, reimbursement rates, and proper routing of claims. In the context of EDI 837 claims, this field is typically found in Loop2000A, which contains provider information. The field is usually stored as a string without a specific format requirement, though it typically follows standard ZIP code patterns (e.g., 5-digit numeric codes in the US). It's important to distinguish this from the patient's ZIP code, which serves a different purpose in claims processing. The provider ZIP code is used to validate provider credentials, determine service area, and ensure proper adjudication of claims by payers. It also plays a role in geographic pricing and determining whether the provider is in-network or out-of-network for a particular insurance plan. In EHR systems, this field may be associated with different provider addresses depending on the context (billing, mailing, or physical location).",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bprovider_zip_code\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_zip\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_postal_code\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bbilling_provider_zip\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bprovider_address_zip\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bprovider_location_zip\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bprovider_.*zip\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\b.*zip_code\\b",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\bpostal_code\\b",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit_.*provider_zip\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bprovider_zip_.*history\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bpatient_zip_code\\b",
+                    "weight": -4.5
+                  },
+                  {
+                    "pattern": "\\bpatient_address_zip\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bzip\\b",
+                    "weight": -2.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "provider_directory",
+                "provider_address",
+                "claims_provider_info",
+                "billing_provider",
+                "facility_location",
+                "network_provider",
+                "provider_credentials",
+                "loop2000a_provider_data"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "char",
+                "int",
+                "bigint"
+              ],
+              "typical_length_range": [
+                5,
+                10
+              ],
+              "constraints": [
+                "NOT NULL",
+                "CHECK (zip_code_pattern)"
+              ],
+              "sample_values": [
+                "90210",
+                "10010-1234",
+                "12345",
+                "60601",
+                "98101",
+                "02139",
+                "75001",
+                "123456789"
+              ],
+              "not_examples": [
+                "123 Main St",
+                "Anytown, USA",
+                "123-45-6789",
+                "1234",
+                "123456",
+                "John Doe"
+              ],
+              "query_context": "This field is commonly used in WHERE clauses to filter providers by geographic location, such as 'SELECT * FROM claims_provider_info WHERE provider_zip_code = '90210';'. It's often used in JOIN operations to link provider information with other tables based on location, like 'JOIN provider_directory pd ON pd.provider_zip_code = p.provider_zip_code;'. The field may be used in aggregate queries to analyze provider distribution or claims volume by ZIP code, for example: 'SELECT provider_zip_code, COUNT(*) as claim_count FROM claims GROUP BY provider_zip_code;'. "
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/providers",
+                "/api/v1/patients",
+                "/api/v1/insurance"
+              ],
+              "json_paths": [
+                "$.claim.provider.address.zip",
+                "$.provider.address.zip",
+                "$.patient.address.zip"
+              ],
+              "fhir_mappings": [
+                "Address.postalCode"
+              ],
+              "hl7_segments": [
+                "PV1-17",
+                "PRD-7"
+              ]
+            },
+            "validation_hints": {
+              "regex": "^\\d{5}(-\\d{4})?$",
+              "format_rules": [
+                "Must be numeric",
+                "Length 5 or 9 characters (or 6 with hyphen)",
+                "If using ZIP+4 format, must follow pattern 5 digits + hyphen + 4 digits"
+              ],
+              "business_rules": [
+                "Must match provider's location",
+                "Must be valid for the country specified",
+                "Cannot be blank for US addresses",
+                "Must be consistent with other address fields"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "provider_id",
+                "provider_name",
+                "provider_address",
+                "provider_city",
+                "provider_state"
+              ],
+              "required_for": [
+                "provider_location_analysis",
+                "geographic_reporting",
+                "claims_routing",
+                "provider_network_management"
+              ],
+              "depends_on": [
+                "provider_id",
+                "organization_id"
+              ],
+              "privacy_level": "low"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "medium"
+              ],
+              "confidence_threshold": 0.7,
+              "validation_method": "regex_match"
+            }
+          }
+        }
+      }
+    }
+  }
+}

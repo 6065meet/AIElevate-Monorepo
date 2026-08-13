@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "properties": {
+    "docs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "code_normalized": {
+            "type": "string"
+          },
+          "short_desc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "long_desc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chapter": {
+            "type": "string"
+          },
+          "chapter_range": {
+            "type": "string"
+          },
+          "category3": {
+            "type": "string"
+          },
+          "parent_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_billable": {
+            "type": "boolean"
+          },
+          "is_header": {
+            "type": "boolean"
+          },
+          "fiscal_year": {
+            "type": "string"
+          },
+          "effective_start": {
+            "type": "string"
+          },
+          "effective_end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

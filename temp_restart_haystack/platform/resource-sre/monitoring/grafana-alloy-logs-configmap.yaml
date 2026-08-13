@@ -1,0 +1,176 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alloy-config
+  namespace: monitoring
+data:
+  config.alloy: |
+    // Discover all Kubernetes pods except those in kube-system.
+    // This reduces noise from system components.
+    discovery.kubernetes "pods" {
+      role = "pod"
+
+      selectors {
+        role  = "pod"
+        field = "metadata.namespace!=kube-system"
+      }
+
+      // You can add more selectors if you want to exclude additional namespaces.
+      // For example:
+      // selectors {
+      //   role = "pod"
+      //   field = "metadata.namespace!=another-namespace"
+      // }
+    }
+
+    // Relabel Kubernetes pod metadata into meaningful log labels.
+    // These labels will be used later in Loki for filtering and querying.
+    discovery.relabel "add_labels" {
+      targets = discovery.kubernetes.pods.targets
+
+      // Extract the value of `platform` pod label.
+      rule {
+        action        = "replace"
+        source_labels = ["__meta_kubernetes_pod_label_platform"]
+        target_label  = "platform"
+      }
+
+      // Extract the value of `app` pod label.
+      rule {
+        action        = "replace"
+        source_labels = ["__meta_kubernetes_pod_label_app"]
+        target_label  = "app"
+      }
+
+      // Extract the namespace the pod belongs to.
+      rule {
+        action        = "replace"
+        source_labels = ["__meta_kubernetes_namespace"]
+        target_label  = "namespace"
+      }
+
+      // Drop service-ux-client-webapp entirely before log collection begins.
+      //
+      // This service is a static React SPA served by nginx. It emits only
+      // nginx CLF access logs (plain text, one line per HTTP request). There
+      // is no Node.js backend process and no structured JSON output.
+      //
+      // These logs have no observability value:
+      //   - No application-level signals (errors, latency, business events).
+      //   - No structured fields to query or alert on.
+      //   - The multiline stage misidentifies them: lines are buffered until
+      //     the 3s timeout fires, then flushed as a single blob. Loki then
+      //     labels the entire blob ERROR because stage.json extracts nothing
+      //     and detected_level defaults to ERROR on unparseable content.
+      //
+      // Dropping at discovery time (before loki.source.kubernetes) means
+      // Alloy never opens the log file — zero CPU, zero memory, zero Loki
+      // volume cost. This is more efficient than a stage.drop in the pipeline.
+      //
+      // If this service ever gains a real backend process emitting structured
+      // logs, this rule should be removed and the pipeline extended accordingly.
+      rule {
+        action        = "drop"
+        source_labels = ["__meta_kubernetes_pod_label_app"]
+        regex         = "service-ux-client-webapp"
+      }
+    }
+
+    // Ingest logs from discovered Kubernetes pods.
+    // The relabeled targets feed into the processing pipeline.
+    loki.source.kubernetes "logs" {
+      targets    = discovery.relabel.add_labels.output
+      forward_to = [loki.process.kubernetes_logs.receiver]
+    }
+
+    // Main log processing pipeline
+    // Each stage here transforms, drops, or enriches log entries.
+    loki.process "kubernetes_logs" {
+      forward_to = [loki.write.grafana_cloud.receiver]
+
+      // Drop logs that are missing the 'platform' label.
+      // This helps filter out noisy or irrelevant logs.
+      stage.drop {
+        expression           = "platform == ''"
+        drop_counter_reason  = "missing_platform"
+      }
+
+      // Drop health check logs from all services.
+      // Kubernetes liveness/readiness probes fire every few seconds and generate
+      // ~25% of total log volume with zero observability value.
+      stage.drop {
+        expression          = `GET /health`
+        drop_counter_reason = "health_check"
+      }
+
+      // Drop all Elasticsearch client logs (plain text format).
+      // The ES client logs every outbound query and client initialization.
+      // Real ES errors from application code come through structlog as JSON
+      // and are not affected by this rule.
+      stage.drop {
+        expression          = `elasticsearch\.ailevate`
+        drop_counter_reason = "es_client_noise"
+      }
+
+      // Treat any line starting with "{" as the start of a new log
+      stage.multiline {
+        firstline     = "^\\{"
+        max_wait_time = "3s"
+      }
+
+      // Parse JSON-formatted log lines.
+      // This extracts structured fields from your log message.
+      stage.json {
+        expressions = {
+          ts        = "timestamp",
+          level     = "level",
+        }
+      }
+
+      // Re-stamp each entry with its original timestamp
+      // This will avoid Alloy from merging two logs entry with very close timestamps.
+      // RFC3339Nano matches 2025-08-06T10:39:18.105Z
+      // Overwrites Loki's ingestion time
+      stage.timestamp {
+        source   = "ts"
+        format   = "RFC3339Nano"
+      }
+
+      // Drop logs that are older than 30 minutes.
+      // We immediately drop logs after re-stamping them to preserve performance
+      // Prevents ingestion of stale logs that may cause 400 errors in Loki.
+      stage.drop {
+        older_than          = "30m"
+        drop_counter_reason = "too_old"
+      }
+
+      // Attach meaningful labels to logs for Loki queries.
+      // These labels come from earlier relabeling or JSON parsing.
+      stage.labels {
+        values = {
+          app       = "app",
+          namespace = "namespace",
+          platform  = "platform",
+          service   = "service",
+          level     = "level",
+        }
+      }
+
+      // Intentionally skipping `stage.timestamp`
+      // Many apps log with inconsistent or stale timestamps.
+      // To avoid Loki 400 errors about "entry too old",
+      // we skip using incoming timestamps altogether.
+      // Loki will assign the timestamp at ingestion time.
+    }
+
+    // Send logs to Grafana Cloud Loki.
+    loki.write "grafana_cloud" {
+      endpoint {
+        url = "<-grafana-cloud-loki-url->"
+
+        basic_auth {
+          username = "<-grafana-cloud-loki-user->"
+          password = "<-grafana-cloud-loki-api-key->"
+        }
+      }
+    }

@@ -1,0 +1,37 @@
+{
+  "$id": "file:///schemas/claims/entities/payer.json",
+  "title": "Payer",
+  "description": "Health plan or payer entity responsible for adjudication and payment of claims.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Payer identifier (plan ID or internal ID)."
+    },
+    "name": {
+      "type": "string",
+      "description": "Payer or health plan name."
+    },
+    "address": {
+      "type": "string",
+      "description": "Payer street address. NOTE: no confirmed source DB column was found in the master schema x-collection analysis (master_schema/entities/loop2000b/payer.json)."
+    },
+    "city": {
+      "type": "string",
+      "description": "Payer city. Source: claim_payers.payer_city (confirmed via master schema x-collection query q_2158030f)."
+    },
+    "state": {
+      "type": "string",
+      "description": "Payer state (2-letter code). Source: payer_mstr.state (confirmed via master schema x-collection query q_a417b510)."
+    },
+    "zip": {
+      "type": "string",
+      "description": "Payer ZIP code. Source: payer_mstr.zip (confirmed via master schema x-collection query q_a417b510)."
+    }
+  },
+  "required": [
+    "id",
+    "name"
+  ],
+  "additionalProperties": false
+}

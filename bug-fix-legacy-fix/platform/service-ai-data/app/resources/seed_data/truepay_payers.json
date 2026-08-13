@@ -1,0 +1,229 @@
+{
+  "docs": [
+    {
+      "id": "3852ae4d-34b1-4d57-8efd-10c7cd9eef36",
+      "external_payer_id": "04412",
+      "payer_name": "Medicare"
+    },
+    {
+      "id": "bd40fa8f-1962-4b86-a20c-f8f2428f52ea",
+      "external_payer_id": "66006",
+      "payer_name": "Blue Cross Blue Shield"
+    },
+    {
+      "id": "d1e99583-fce6-4a81-8406-834e41e6e392",
+      "external_payer_id": "WELM2",
+      "payer_name": "UnitedHealthcare"
+    },
+    {
+      "id": "20f34c50-decc-4813-8494-11a69351ecff",
+      "external_payer_id": "88030",
+      "payer_name": "Baylor Scott & White"
+    },
+    {
+      "id": "59a96d64-b4ee-4db4-b14b-bddb90e30ad6",
+      "external_payer_id": "86916",
+      "payer_name": "Medicaid"
+    },
+    {
+      "id": "7b6d7329-5f2c-412d-9a7e-8e14d428ffb6",
+      "external_payer_id": "60054",
+      "payer_name": "Aetna"
+    },
+    {
+      "id": "fa46aa35-3fe4-4aee-9c51-33951ce4f51f",
+      "external_payer_id": "TDFICC",
+      "payer_name": "Tricare"
+    },
+    {
+      "id": "5873593a-4ebb-48d9-ba8f-2c49ce6b8434",
+      "external_payer_id": "61101",
+      "payer_name": "Humana"
+    },
+    {
+      "id": "4eb6c07e-0c15-497c-853f-ca713ee7a22b",
+      "external_payer_id": "68069",
+      "payer_name": "Superior Health Plan"
+    },
+    {
+      "id": "dbc7009c-9660-43a1-a658-b2b9d61c2541",
+      "external_payer_id": "62308",
+      "payer_name": "Cigna"
+    },
+    {
+      "id": "0f012aa2-fd7f-456e-964e-a339ce5e3384",
+      "external_payer_id": "94999",
+      "payer_name": "FirstCare"
+    },
+    {
+      "id": "d2b20b94-9740-4037-b612-692b31ae4002",
+      "external_payer_id": "71412",
+      "payer_name": "Mutual of Omaha"
+    },
+    {
+      "id": "687e0ce7-2d37-49ab-9750-dfaae9687fb0",
+      "external_payer_id": "12115",
+      "payer_name": "Temple VA Fee"
+    },
+    {
+      "id": "af8c3bd2-c065-451d-9ab4-c9f47ff42d2c",
+      "external_payer_id": "39026",
+      "payer_name": "UMR"
+    },
+    {
+      "id": "88d2568a-22fc-41ea-a624-f6c14c8bfdfb",
+      "external_payer_id": "68069",
+      "payer_name": "Ambetter"
+    },
+    {
+      "id": "64a99c81-4c19-41e7-ad18-3a5f31d64c1d",
+      "external_payer_id": "WLPNT",
+      "payer_name": "Wellpoint (Amerigroup) Com Care MCD MCO"
+    },
+    {
+      "id": "e6348226-8a17-4be7-a4db-a7570b006e9d",
+      "external_payer_id": "TWVACCN",
+      "payer_name": "VA CCN Claims"
+    },
+    {
+      "id": "ef49c4ae-8843-4436-947f-628292fc61fb",
+      "external_payer_id": "76342",
+      "payer_name": "Sierra Health & Life Supplement"
+    },
+    {
+      "id": "86209478-65b5-4c17-96b9-3d87c1f44d88",
+      "external_payer_id": "94999",
+      "payer_name": "First Care Self Funded Plan"
+    },
+    {
+      "id": "b3f90a8e-9ea8-474d-a1ab-81c002d8ae6d",
+      "external_payer_id": "38259",
+      "payer_name": "Ascension Smart Health ABS"
+    },
+    {
+      "id": "6524dd20-e435-41fa-bedf-f9792b07acc6",
+      "external_payer_id": "84146",
+      "payer_name": "CHAMPVA"
+    },
+    {
+      "id": "80e86f9d-2c44-4546-aad9-71d6364953a4",
+      "external_payer_id": "48143",
+      "payer_name": "Group & Pension Administration"
+    },
+    {
+      "id": "ae618ab0-7bcc-487f-8a9c-9ccb517109d1",
+      "external_payer_id": "77082",
+      "payer_name": "Care Improvement Gold Regional Plan"
+    },
+    {
+      "id": "c1dec36d-6809-460e-a5c5-4d6a8deaf5e6",
+      "external_payer_id": "14163",
+      "payer_name": "Wellcare"
+    },
+    {
+      "id": "bbb92411-de67-4a52-918b-4b774dd9e26b",
+      "external_payer_id": "87726",
+      "payer_name": "Horizon BCBS"
+    },
+    {
+      "id": "9e8e30a3-7455-4b2f-8f24-90d5bbe0860c",
+      "external_payer_id": "20554",
+      "payer_name": "Molina Healthcare"
+    },
+    {
+      "id": "0cf976a2-9ad0-4205-b0be-0c4ae1c59200",
+      "external_payer_id": "AFLAC",
+      "payer_name": "Aflac"
+    },
+    {
+      "id": "29d3b284-e912-4186-9ae9-8ad48bd33a7f",
+      "external_payer_id": "61271",
+      "payer_name": "Principal"
+    },
+    {
+      "id": "e3b09092-c2b6-4836-ab83-1ee8b6e6ba79",
+      "external_payer_id": "TRPI6",
+      "payer_name": "Transamerica"
+    },
+    {
+      "id": "c78db4a9-2e66-41cb-8f3e-0417b12fc650",
+      "external_payer_id": "84980",
+      "payer_name": "Anthem"
+    },
+    {
+      "id": "aa9439c6-03a2-48a9-a122-4528b6d61f4c",
+      "external_payer_id": "21313",
+      "payer_name": "Kaiser Permanente"
+    },
+    {
+      "id": "d954f505-c76a-486b-800e-28ab3710344f",
+      "external_payer_id": "73159",
+      "payer_name": "Health Net"
+    },
+    {
+      "id": "cd5346bf-8c9a-49c2-9479-9ab10679eef2",
+      "external_payer_id": "30387",
+      "payer_name": "Allstate"
+    },
+    {
+      "id": "6e63d527-aa06-4843-a91c-f4fa6c06b814",
+      "external_payer_id": "48145",
+      "payer_name": "Community Health Choice"
+    },
+    {
+      "id": "7249153f-e2df-4e02-9cc1-1c4a4b06609d",
+      "external_payer_id": "54763",
+      "payer_name": "AmeriHealth Caritas"
+    },
+    {
+      "id": "60372a11-8e15-4840-9f8c-90749e6dabce",
+      "external_payer_id": "37323",
+      "payer_name": "Highmark"
+    },
+    {
+      "id": "6ece73f7-dad7-4751-8d99-76b3799ce7b3",
+      "external_payer_id": "DEVOT",
+      "payer_name": "Devoted Health"
+    },
+    {
+      "id": "0adfc5a6-367a-4d31-a86d-d1d48f0efdfd",
+      "external_payer_id": "64246",
+      "payer_name": "Guardian"
+    },
+    {
+      "id": "9ff9ab62-4c18-47c8-ad1f-405b9d2b3f7c",
+      "external_payer_id": "23281",
+      "payer_name": "UPMC"
+    },
+    {
+      "id": "1ccc4c54-54f9-4b9d-87c4-8aa65a17c822",
+      "external_payer_id": "87726",
+      "payer_name": "Empire BCBS"
+    },
+    {
+      "id": "fb82fc46-9e04-4b0c-a180-c19e4c7d3437",
+      "external_payer_id": "580",
+      "payer_name": "CareFirst"
+    },
+    {
+      "id": "850cdbb9-b58b-4280-9fbd-1a2d389cde35",
+      "external_payer_id": "66915",
+      "payer_name": "New York Life"
+    },
+    {
+      "id": "c8d9163f-2cf1-4141-a5bc-844acf3cfc99",
+      "external_payer_id": "OSCAR",
+      "payer_name": "Oscar Health"
+    },
+    {
+      "id": "8b8cfbc0-5a8d-4f6a-bd04-e50aeedc407c",
+      "external_payer_id": "BRGHT",
+      "payer_name": "Bright Health"
+    },
+    {
+      "id": "69ed00aa-596a-4526-821b-de1e0262239f",
+      "external_payer_id": "19028",
+      "payer_name": "Prudential"
+    }
+  ]
+}

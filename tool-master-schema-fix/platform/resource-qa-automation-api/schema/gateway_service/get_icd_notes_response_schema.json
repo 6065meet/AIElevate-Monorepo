@@ -1,0 +1,43 @@
+{
+  "type": "object",
+  "properties": {
+    "docs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "note_id": {
+            "type": "string"
+          },
+          "note_type": {
+            "type": "string"
+          },
+          "anchor_code": {
+            "type": "string"
+          },
+          "anchor_code_normalized": {
+            "type": "string"
+          },
+          "applies_to": {
+            "type": "string"
+          },
+          "targets": {
+            "type": "array"
+          },
+          "note_text": {
+            "type": "string"
+          },
+          "fiscal_year": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

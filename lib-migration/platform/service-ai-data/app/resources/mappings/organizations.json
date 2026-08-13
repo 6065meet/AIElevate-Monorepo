@@ -1,0 +1,92 @@
+{
+  "mappings": {
+    "properties": {
+      "id": {
+        "type": "keyword",
+        "meta": {
+          "default": "organization_id"
+        }
+      },
+      "name": {
+        "type": "keyword",
+        "meta": {
+          "default": "organization_name"
+        }
+      },
+      "description": {
+        "type": "keyword",
+        "meta": {
+          "default": ""
+        }
+      },
+      "frequency": {
+        "type": "keyword"
+      },
+      "connection_id": {
+        "type": "keyword",
+        "meta": {
+          "default": "connection_id"
+        }
+      },
+      "ehr_vendor_id": {
+        "type": "keyword",
+        "meta": {
+          "default": "ehr_vendor_id"
+        }
+      },
+      "administrators": {
+        "type": "keyword"
+      },
+      "updated_at": {
+        "type": "date",
+        "format": "strict_date_optional_time",
+        "meta": {
+          "default": "1970-01-01T00:00:00+00:00"
+        }
+      },
+      "created_at": {
+        "type": "date",
+        "format": "strict_date_optional_time",
+        "meta": {
+          "default": "1970-01-01T00:00:00+00:00"
+        }
+      },
+      "status": {
+        "type": "keyword",
+        "meta": {
+          "default": "unknown"
+        }
+      },
+      "notes": {
+        "type": "boolean"
+      },
+      "frequency_start_time": {
+        "type": "keyword",
+        "meta": {
+          "default": "00:00:00"
+        }
+      }
+    },
+    "_source": {
+      "enabled": true
+    },
+    "dynamic": "strict",
+    "_meta": {
+      "defaults": {
+        "id": "organization_id",
+        "name": "organization_name",
+        "description": "",
+        "connection_id": "connection_id",
+        "ehr_vendor_id": "ehr_vendor_id",
+        "administrators": [
+          "admin_id"
+        ],
+        "updated_at": "1970-01-01T00:00:00+00:00",
+        "created_at": "1970-01-01T00:00:00+00:00",
+        "status": "unknown",
+        "notes": false,
+        "frequency_start_time": "00:00:00"
+      }
+    }
+  }
+}

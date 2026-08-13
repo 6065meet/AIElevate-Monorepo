@@ -1,0 +1,932 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/provider.json",
+  "title": "Provider",
+  "description": "Healthcare provider information (rendering, referring, etc.)",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_959f8df1": "SELECT refer_provider_last, refer_provider_mi, rend_phys_npi_nbr FROM claims WHERE claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "firstName": {
+      "type": "string",
+      "description": "Provider first name",
+      "x-discovery": {
+        "semantic_type": "provider_first_name",
+        "alternative_names": [
+          "provider_first_name",
+          "provider_given_name"
+        ],
+        "description_for_llm": "The provider_first_name field represents the first/given name of a healthcare provider who is involved in the delivery of care or services. This is a critical piece of information for identifying the specific provider in clinical documentation, billing, and claims processing. In the context of EDI 837 claims, this information would typically appear in the NM1 segment (Name) of the provider loop, with the appropriate qualifier to indicate it's a first name. The field is typically stored as a string with no specific format requirements, though some systems may enforce name validation rules. It's important to distinguish this from the provider_last_name field, which contains the surname or family name of the provider. This information is essential for accurate claims processing, provider credentialing, and ensuring proper attribution of services rendered.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bprovider_first_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprovider_given_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprov_first_name\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprov_given_name\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_fn\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprovider_given\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bfirst_name.*\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bgiven_name.*\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bprovider_.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bprov_.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bname\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprovider_last_name\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprovider_middle_name\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\blast_name\\b",
+                "weight": -2.0
+              },
+              {
+                "pattern": "\\bmiddle_name\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "provider_directory",
+            "provider_master",
+            "practitioner_info",
+            "clinician_profile",
+            "physician_data",
+            "healthcare_provider",
+            "provider_credentials",
+            "provider_billing_info"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            2,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (length >= 2)",
+            "CHECK (valid_name_characters)"
+          ],
+          "sample_values": [
+            "John",
+            "Mary",
+            "Robert",
+            "Elizabeth",
+            "James",
+            "Amina",
+            "Carlos",
+            "Sophia"
+          ],
+          "not_examples": [
+            "12345",
+            "Dr.",
+            "Smith",
+            "Jr.",
+            "MD",
+            "1980-01-01"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to search for specific providers by their first name, often in combination with provider_last_name for more accurate results. It's frequently used in JOIN operations to link provider information with claims, appointments, or billing records. The field may be used in sorting operations to organize provider lists alphabetically by first name."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/providers",
+            "/api/v1/claims",
+            "/api/v1/practitioners"
+          ],
+          "json_paths": [
+            "$.provider.firstName",
+            "$.claim.billingProvider.name.firstName",
+            "$.practitioner.name.given"
+          ],
+          "fhir_mappings": [
+            "Practitioner.name.given",
+            "Claim.provider.reference"
+          ],
+          "hl7_segments": [
+            "PV1-8 (Attending Doctor Name)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[a-zA-Z\u00c0-\u00ff][a-zA-Z\u00c0-\u00ff' -]{0,49}$",
+          "format_rules": [
+            "Must be alphabetic characters, accented characters, spaces, apostrophes, or hyphens",
+            "Length 1-50 characters",
+            "Must start with a letter",
+            "No leading or trailing spaces"
+          ],
+          "business_rules": [
+            "Must match the first name in the provider's official registration records",
+            "Required field for all provider resources",
+            "Must be consistent with the provider's full name in related resources",
+            "Cannot contain special characters or numbers"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "provider_last_name",
+            "provider_id",
+            "specialty",
+            "organization_id",
+            "provider_npi"
+          ],
+          "required_for": [
+            "provider_directory_maintenance",
+            "patient_care_coordination",
+            "claims_processing",
+            "quality_reporting"
+          ],
+          "depends_on": [],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After examining all candidate columns, I found that none of them contain the provider_first_name field. The closest matches were columns with names like 'provider_first_name' in tables like 'ps_mstr', but these columns were either empty or not accessible due to database errors. None of the other provider-related columns contained just the first name of a provider without additional information or titles."
+      }
+    },
+    "lastName": {
+      "type": "string",
+      "description": "Provider last name",
+      "x-discovery": {
+        "semantic_type": "provider_last_name",
+        "alternative_names": [
+          "provider_surname",
+          "provider_family_name",
+          "provider_lastname",
+          "provider_name_last",
+          "provider_name_family",
+          "provider_name_surname",
+          "provider_name_part_last",
+          "provider_name_part_family",
+          "provider_name_part_surname",
+          "provider_name_part_lastname",
+          "provider_name_last_part"
+        ],
+        "description_for_llm": "The 'lastName' field represents the family name or surname of a healthcare provider who is involved in the care or billing process. This is a critical piece of information for identifying the specific provider who rendered services, referred patients, or is otherwise involved in the healthcare encounter. In the context of claim processing, this field helps ensure that services are properly attributed to the correct provider for billing and reimbursement purposes. The field is typically stored as a string with no specific format requirements, though it should contain only alphabetic characters and standard name-related punctuation. It's important to distinguish this field from similar provider name fields such as 'firstName' or 'fullName' - this field specifically captures only the last name component of the provider's name. In EDI 837 claims, this information would typically appear in the NM1 segment (Name) under the provider information loop, with the appropriate qualifier to indicate it's the provider's last name. Accurate capture of the provider's last name is essential for proper claim adjudication, provider credentialing, and maintaining accurate medical records.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bprovider_last_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprovider_surname\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprovider_family_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprovider_lastname\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_name_last\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_name_family\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_name_surname\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_name_part_last\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprovider_name_part_family\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprovider_name_part_surname\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprovider_name_part_lastname\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprovider_name_last_part\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bprovider_name.*last\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bprovider.*name.*family\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bprovider.*name.*surname\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bprovider.*name.*lastname\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bprovider.*name.*part.*last\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bprovider.*name.*part.*family\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bprovider.*name.*part.*surname\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bprovider.*name.*part.*lastname\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bprovider.*name.*part.*last.*part\\b",
+                "weight": 2.0
+              },
+              {
+                "pattern": "\\bprovider.*name.*part.*family.*part\\b",
+                "weight": 2.0
+              },
+              {
+                "pattern": "\\bprovider.*name.*part.*surname.*part\\b",
+                "weight": 2.0
+              },
+              {
+                "pattern": "\\bprovider.*name.*part.*lastname.*part\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_provider_last_name\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprovider_last_name_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprovider_first_name\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprovider_full_name\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprovider_middle_name\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprovider_given_name\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bpatient_last_name\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bprovider_name\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bprovider_name_part\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bprovider_name_part_given\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "provider_directory",
+            "provider_master",
+            "claim_providers",
+            "referring_providers",
+            "billing_providers",
+            "practitioner_info",
+            "provider_credentials",
+            "provider_encounters"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            2,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (lastName ~ '^[A-Za-z\u00c0-\u00ff-'' ]+$')",
+            "UNIQUE"
+          ],
+          "sample_values": [
+            "Smith",
+            "Johnson",
+            "Van Der Meer",
+            "O'Connor",
+            "Garc\u00eda",
+            "Chen",
+            "Williams",
+            "Doe"
+          ],
+          "not_examples": [
+            "John",
+            "12345",
+            "Smith, John",
+            "Dr. Smith",
+            "Smith-Johnson",
+            "1980-01-01"
+          ],
+          "query_context": "The 'lastName' field is commonly used in queries to identify specific healthcare providers, especially when combined with 'firstName' to form a complete name. It is frequently used in WHERE clauses to filter results by a specific provider, such as \"WHERE lastName = 'Smith'\", and in JOIN operations to link claims data with provider information tables."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/providers",
+            "/api/v1/claims",
+            "/api/v1/patients",
+            "/api/v1/encounters"
+          ],
+          "json_paths": [
+            "$.provider.lastName",
+            "$.claim.billingProvider.name.lastName",
+            "$.patient.provider.name.family",
+            "$.encounter.participant.individual.lastName"
+          ],
+          "fhir_mappings": [
+            "Practitioner.name.family",
+            "Claim.provider.reference",
+            "Encounter.participant.individual.reference"
+          ],
+          "hl7_segments": [
+            "PV1-8",
+            "PV1-9",
+            "PV1-10"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[a-zA-Z'-]{1,50}$",
+          "format_rules": [
+            "Alphabetic characters, apostrophes, and hyphens only",
+            "Length 1-50 characters",
+            "No leading or trailing spaces"
+          ],
+          "business_rules": [
+            "Must match official provider registration records",
+            "Required field for all provider resources",
+            "Must be consistent with other name fields",
+            "Proper capitalization required"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "provider_first_name",
+            "provider_npi",
+            "provider_id",
+            "provider_specialty",
+            "provider_type"
+          ],
+          "required_for": [
+            "provider_directory_maintenance",
+            "patient_care_coordination",
+            "claims_processing",
+            "quality_reporting"
+          ],
+          "depends_on": [
+            "org_id",
+            "facility_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_959f8df1",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "refer_provider_last"
+          }
+        ],
+        "sql_query": "SELECT refer_provider_last FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.refer_provider_last, order_.documented_by]. Validation: The 'claims.refer_provider_last' column contains string values that match the expected format for provider last names (e.g., 'Pitts', 'Shoultz Jr', 'Brown'), with a varchar data type. The 'order_.documented_by' column contains full names rather than just last names. Decision: 'claims.refer_provider_last' is the best match for the provider_last_name field as it specifically captures the last name component of the provider's name."
+      }
+    },
+    "middleInitial": {
+      "type": "string",
+      "description": "Provider middle initial",
+      "x-discovery": {
+        "semantic_type": "provider_middle_initial",
+        "alternative_names": [
+          "provider_middle_initial",
+          "provider_mi",
+          "provider_middle_name",
+          "provider_middle",
+          "provider_middle_name_initial",
+          "provider_mi_initial",
+          "provider_middle_letter",
+          "provider_middle_char",
+          "provider_middle_name_char",
+          "provider_middle_initial_char",
+          "provider_middle_initial_letter"
+        ],
+        "description_for_llm": "The 'middleInitial' field represents the middle initial of a healthcare provider, which is part of their complete name information. This field typically contains a single character (letter) that represents the first letter of the provider's middle name. In EHR systems and claims processing, this field is used to uniquely identify providers and ensure accurate billing and attribution of services.\n\nIn the context of EDI 837 claims, this information would typically appear in the NM1 segment (Name) under the provider information loop, specifically in the middle name position. The field is usually a single character, though some systems may allow for more characters if the provider has a middle name that starts with multiple letters (e.g., 'Mc' or 'Van').\n\nIt's important to distinguish this field from the provider's full middle name, which would be a separate field containing the complete middle name rather than just the initial. The middle initial is a critical component of provider identification, especially when combined with first and last names, as it helps prevent name collisions and ensures accurate matching of providers to claims and clinical records.\n\nThis field is important for claim processing as it helps ensure that services are correctly attributed to the provider who rendered them, which is essential for proper reimbursement. In clinical care, accurate provider information is important for maintaining correct medical records and ensuring continuity of care.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bprovider_middle_initial\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprovider_mi\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprovider_middle_initial_char\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_middle_name_initial\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_middle_letter\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprovider_middle_name_char\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprovider_middle_initial_letter\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bprovider_middle.*initial\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bmi.*provider\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bprovider.*middle.*char\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*provider.*middle\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprovider_middle_name\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprovider_full_name\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprovider_middle_initial_history\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bprovider_middle_initial_audit\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "ProviderMaster",
+            "ProviderDirectory",
+            "HealthcareProviders",
+            "ClinicianInformation",
+            "PractitionerDetails",
+            "PhysicianRegistry",
+            "NPIRegistry",
+            "StaffDirectory"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "nchar"
+          ],
+          "typical_length_range": [
+            1,
+            3
+          ],
+          "constraints": [
+            "NULLABLE",
+            "CHECK (middleInitial ~ '^[A-Za-z]{1,3}$')",
+            "CHECK (LENGTH(middleInitial) <= 3)"
+          ],
+          "sample_values": [
+            "'J'",
+            "'M'",
+            "'Mc'",
+            "'V'",
+            "'A'",
+            "'L'",
+            "'R'",
+            "'D'"
+          ],
+          "not_examples": [
+            "'Johnson'",
+            "'123'",
+            "'John'",
+            "'Mary Ann'",
+            "'Van Der'",
+            "'NULL'"
+          ],
+          "query_context": "The middleInitial field is typically used in queries to uniquely identify healthcare providers by combining it with first and last name fields, especially when there are multiple providers with the same first and last name. It's commonly used in JOIN operations to match provider information across different tables, such as when linking claims data to provider directories. In some cases, it may be used in WHERE clauses to filter providers by their middle initial, especially when combined with other name fields."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/providers",
+            "/api/v1/practitioners",
+            "/api/v1/claims"
+          ],
+          "json_paths": [
+            "$.provider.middleInitial",
+            "$.practitioner.name.middleInitial",
+            "$.claim.provider.middleInitial"
+          ],
+          "fhir_mappings": [
+            "Practitioner.name.given",
+            "Claim.provider.reference"
+          ],
+          "hl7_segments": [
+            "PID-5 (Patient Name)",
+            "PV1-8 (Attending Physician)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z]\\.?|^[A-Za-z]$",
+          "format_rules": [
+            "Must be a single alphabetic character",
+            "May optionally include a period (e.g., \"J.\" or \"J\")",
+            "Length should be 1 or 2 characters"
+          ],
+          "business_rules": [
+            "Must be consistent with the provider's full name",
+            "Should match the format used in official provider records",
+            "May be required for certain types of claims or transactions"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "provider_first_name",
+            "provider_last_name",
+            "provider_npi",
+            "provider_license_number",
+            "provider_specialty"
+          ],
+          "required_for": [
+            "provider_identification",
+            "patient_matching",
+            "claims_processing",
+            "provider_directory_maintenance"
+          ],
+          "depends_on": [
+            "provider_full_name"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "q_959f8df1",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "refer_provider_mi"
+          }
+        ],
+        "sql_query": "SELECT refer_provider_mi FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.refer_provider_mi, claims.supv_phys_mi, patient_encounter.refer_provider_name, claims.supv_phys_first, charges.referring_name]. Validation: The 'claims.refer_provider_mi' column contains single-character middle initials (e.g., 'R', 'A', 'K') which matches the expected format for a provider middle initial. The other candidates either contain full names or don't match the expected single-character format. Decision: 'claims.refer_provider_mi' is the best match for the provider_middle_initial field."
+      }
+    },
+    "providerId": {
+      "type": "string",
+      "description": "Provider identifier (NPI)",
+      "pattern": "^[0-9]{10}$",
+      "x-discovery": {
+        "semantic_type": "provider_national_identifier",
+        "alternative_names": [
+          "NPI",
+          "provider_npi",
+          "npi_number",
+          "provider_id",
+          "provider_national_id",
+          "provider_national_identifier",
+          "provider_national_provider_id",
+          "provider_national_provider_identifier",
+          "provider_national_identifier_number",
+          "provider_national_id_number",
+          "provider_national_provider_number",
+          "provider_national_provider_identifier_number"
+        ],
+        "description_for_llm": "The 'providerId' field represents the National Provider Identifier (NPI) of a healthcare provider, which is a unique 10-digit identification number assigned to healthcare providers in the United States by the National Plan and Provider Enumeration System (NPPES). This identifier is used to standardize the identification of healthcare providers across all healthcare transactions, including claims processing. The NPI is different from other provider identifiers like the Unique Physician Identifier (UPIN) or local provider IDs used by specific healthcare organizations. In the EDI 837 claim format, the NPI is typically found in the NM1 segment (Name) with the entity identifier code '85' for healthcare providers. The NPI is critical for claim processing as it ensures accurate identification of the provider who rendered services, facilitates proper reimbursement, and supports regulatory compliance with HIPAA standards.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bproviderId\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprovider_national_identifier\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bNPI\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_npi\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bnpi_number\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_id\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_national_id\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprovider_national_identifier_number\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprovider_national_id_number\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bprovider_national_provider_identifier\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bprovider_national_provider_id\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bprovider_national_provider_identifier_number\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bprovider_national_identifier.*\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bprovider_id.*\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*providerId\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*providerId\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprovider_upin\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprovider_local_id\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprovider_.*id\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bprovider_.*identifier\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bprovider_.*number\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bprovider_.*code\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "providers",
+            "provider_directory",
+            "claims",
+            "claim_line_items",
+            "provider_enrollments",
+            "provider_credentials",
+            "provider_specialties",
+            "provider_facility_mappings"
+          ],
+          "data_types": [
+            "varchar(20)",
+            "nvarchar(20)",
+            "char(10)",
+            "nchar(10)",
+            "text"
+          ],
+          "typical_length_range": [
+            10,
+            10
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK (providerId ~ '^[0-9]{10}$')",
+            "PRIMARY KEY",
+            "FOREIGN KEY"
+          ],
+          "sample_values": [
+            "1234567890",
+            "1093958472",
+            "2073859461",
+            "8084012345"
+          ],
+          "not_examples": [
+            "UPIN123456",
+            "ABC1234567",
+            "123456789",
+            "12345678901",
+            "1234567890XYZ",
+            "12345678901234"
+          ],
+          "query_context": "The providerId field is commonly used to join claims data with provider information tables to retrieve details about the healthcare provider who rendered services. It is frequently used in WHERE clauses to filter data by specific providers, such as \"SELECT * FROM claims WHERE providerId = '1234567890'\". When analyzing claims data, providerId is often used in GROUP BY clauses to aggregate statistics by provider, and in JOIN conditions to link to provider directories or credentialing information."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/providers",
+            "/api/v1/patients/{id}/careteam"
+          ],
+          "json_paths": [
+            "$.claim.billingProvider.providerId",
+            "$.provider.nationalIdentifier",
+            "$.careTeam.member.providerId"
+          ],
+          "fhir_mappings": [
+            "Claim.provider.identifier.value",
+            "Practitioner.identifier.value"
+          ],
+          "hl7_segments": [
+            "PV1-8 (Attending Physician ID)",
+            "PV1-9 (Primary Physician ID)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[0-9]{10}$",
+          "format_rules": [
+            "Must be numeric",
+            "Must be exactly 10 digits"
+          ],
+          "business_rules": [
+            "Must match a valid NPI (National Provider Identifier) number in the provider table",
+            "Must be unique across all providers in the system",
+            "Cannot be null for claims with a billing provider",
+            "Must be associated with a provider who has the appropriate license for the service"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "providerName",
+            "specialty",
+            "npiNumber",
+            "address",
+            "organizationId"
+          ],
+          "required_for": [
+            "claimsProcessing",
+            "providerDirectoryMaintenance",
+            "qualityReporting",
+            "providerCredentialing"
+          ],
+          "depends_on": [
+            "organizationId"
+          ],
+          "privacy_level": "restricted"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.95,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_959f8df1",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "rend_phys_npi_nbr"
+          }
+        ],
+        "sql_query": "SELECT rend_phys_npi_nbr FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected claims.rend_phys_npi_nbr as the most promising candidate based on its name (contains 'npi') and data type (varchar with length 10). Validation: The sample values show 10-digit numeric values (e.g., '1639174337', '1447256110'), which matches the expected format for National Provider Identifiers (NPIs). Decision: This column contains the provider_national_identifier (NPI) as it has the correct name, data type, and sample values that match the expected NPI format."
+      }
+    }
+  }
+}

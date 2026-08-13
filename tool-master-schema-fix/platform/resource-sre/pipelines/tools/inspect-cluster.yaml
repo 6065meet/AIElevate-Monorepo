@@ -1,0 +1,235 @@
+# inspect-cluster.yaml
+#
+# Read-only diagnostic pipeline.
+# Prints metadata of all deployed services on any customer cluster.
+#
+# Purpose:
+#   Operational visibility tool - answers "what is actually running
+#   on this cluster right now?" without any changes or deployments.
+#
+# Use cases:
+#   - Verify post-deployment state (did all services update correctly?)
+#   - Compare versions across environments (is prod behind staging?)
+#   - Investigate incidents (what version is customer X running?)
+#   - Health check (are all services ready?)
+#
+# Inputs:
+#   customer     - customer identifier
+#   environment  - target environment
+#   callback_url - endpoint to POST structured result when inspection completes
+#                  caller provides their own endpoint - Virgo, super admin, or any system
+#
+# Platform is derived as {customer}-{environment} and used to select
+# the correct ADO agent via AI_PLATFORM demand. No ARM connection
+# needed - agent runs inside AKS and kubectl is already authenticated.
+#
+# Flow:
+#   1. Inspect cluster - read deployments from ai and front namespaces
+#   2. Send response - POST structured JSON result to callback_url
+
+trigger: none
+pr: none
+
+name: inspect-${{ parameters.customer }}-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: customer
+  displayName: Customer
+
+- name: environment
+  displayName: Environment
+  values:
+    - prod
+    - staging
+    - test
+    - dev
+
+- name: callback_url
+  displayName: Callback URL
+  default: none
+
+stages:
+  - stage: Inspect
+    displayName: Inspect ${{ parameters.customer }}-${{ parameters.environment }}
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ parameters.customer }}-${{ parameters.environment }}
+    jobs:
+      - job: Inspect
+        displayName: Cluster Inventory
+        workspace:
+          clean: all
+        steps:
+        - checkout: none
+
+        - pwsh: |
+            Write-Host "=========================================="
+            Write-Host "  CLUSTER INSPECTION"
+            Write-Host "  Customer    : ${{ parameters.customer }}"
+            Write-Host "  Environment : ${{ parameters.environment }}"
+            Write-Host "  Platform    : ${{ parameters.customer }}-${{ parameters.environment }}"
+            Write-Host "=========================================="
+
+            $namespaces    = @("ai", "front")
+            $inventory     = @()
+            $notReadyCount = 0
+            $failed        = $false
+
+            foreach ($ns in $namespaces) {
+              Write-Host ""
+              Write-Host "Namespace: $ns"
+              Write-Host "------------------------------------------"
+
+              $deployments = (kubectl get deployments -n $ns -o json | ConvertFrom-Json).items
+
+              if ($deployments.Count -eq 0) {
+                Write-Host "  No deployments found"
+                continue
+              }
+
+              foreach ($item in $deployments) {
+                $name    = $item.metadata.name
+                $image   = $item.spec.template.spec.containers[0].image
+                $tag     = $image.Split(":")[-1]
+                $gitsha  = $item.metadata.annotations."build/git-sha"
+                $buildid = $item.metadata.annotations."build/build-id"
+                $ready   = "$($item.status.readyReplicas)/$($item.spec.replicas)"
+                $isReady = $item.status.readyReplicas -eq $item.spec.replicas
+
+                if ([string]::IsNullOrEmpty($gitsha)) {
+                  Write-Error "❌ $name is missing annotation build/git-sha"
+                  $failed = $true
+                }
+
+                if ([string]::IsNullOrEmpty($buildid)) {
+                  Write-Error "❌ $name is missing annotation build/build-id"
+                  $failed = $true
+                }
+
+                $readyIcon = if ($isReady) { "✅" } else { "⚠️" }
+                if (-not $isReady) { $notReadyCount++ }
+
+                $inventory += [PSCustomObject]@{
+                  namespace = $ns
+                  service   = $name
+                  tag       = $tag
+                  gitsha    = if ($gitsha) { $gitsha } else { "missing" }
+                  buildid   = if ($buildid) { $buildid } else { "missing" }
+                  ready     = $ready
+                  isReady   = $isReady
+                }
+
+                Write-Host ""
+                Write-Host "  $name"
+                Write-Host "    GitSha  : $(if ($gitsha) { $gitsha } else { 'missing' })"
+                Write-Host "    BuildId : $(if ($buildid) { $buildid } else { 'missing' })"
+                Write-Host "    Tag     : $tag"
+                Write-Host "    Ready   : $readyIcon $ready"
+              }
+            }
+
+            Write-Host ""
+            Write-Host "=========================================="
+            Write-Host "  SUMMARY"
+            Write-Host "=========================================="
+            Write-Host "  Customer    : ${{ parameters.customer }}"
+            Write-Host "  Environment : ${{ parameters.environment }}"
+            Write-Host "  Total       : $($inventory.Count) services"
+            Write-Host "  Healthy     : $($inventory.Count - $notReadyCount)"
+            Write-Host "  Not ready   : $notReadyCount"
+            Write-Host "=========================================="
+
+            if ($notReadyCount -gt 0) {
+              Write-Host ""
+              Write-Host "⚠️  Services not ready:"
+              foreach ($svc in $inventory | Where-Object { -not $_.isReady }) {
+                Write-Host "  - $($svc.service) ($($svc.ready))"
+              }
+            } else {
+              Write-Host ""
+              Write-Host "✅ All services healthy"
+            }
+
+            if ($failed) {
+              Write-Error "One or more services have missing annotations."
+              exit 1
+            }
+
+            # Pass inventory and summary to response step
+            $resultJson = @{
+              customer    = "${{ parameters.customer }}"
+              environment = "${{ parameters.environment }}"
+              platform    = "${{ parameters.customer }}-${{ parameters.environment }}"
+              services    = $inventory
+              summary     = @{
+                total    = $inventory.Count
+                healthy  = ($inventory | Where-Object { $_.isReady }).Count
+                notReady = $notReadyCount
+              }
+            } | ConvertTo-Json -Depth 3 -Compress
+
+            Write-Host "##vso[task.setvariable variable=inspectResult]$resultJson"
+          displayName: Inspect cluster
+
+        - ${{ if ne(parameters.callback_url, 'none') }}:
+          - pwsh: |
+              $callbackUrl = "${{ parameters.callback_url }}"
+              $result      = '$(inspectResult)'
+
+              Write-Host "=========================================="
+              Write-Host "  SENDING RESPONSE"
+              Write-Host "  Callback : $callbackUrl"
+              Write-Host "=========================================="
+
+              try {
+                Invoke-RestMethod `
+                  -Uri $callbackUrl `
+                  -Method POST `
+                  -Body $result `
+                  -ContentType "application/json"
+
+                Write-Host "✅ Response sent successfully"
+              }
+              catch {
+                Write-Error "❌ Failed to send response: $($_.Exception.Message)"
+                exit 1
+              }
+            displayName: Send response
+            condition: succeeded()
+          
+          - pwsh: |
+              $callbackUrl = "${{ parameters.callback_url }}"
+
+              Write-Host "=========================================="
+              Write-Host "  SENDING FAILURE RESPONSE"
+              Write-Host "  Callback : $callbackUrl"
+              Write-Host "=========================================="
+
+              $result = @{
+                customer    = "${{ parameters.customer }}"
+                environment = "${{ parameters.environment }}"
+                platform    = "${{ parameters.customer }}-${{ parameters.environment }}"
+                error       = "Cluster inspection failed. Check ADO pipeline logs for details."
+                services    = @()
+                summary     = @{
+                  total    = 0
+                  healthy  = 0
+                  notReady = 0
+                }
+              } | ConvertTo-Json -Depth 3
+
+              try {
+                Invoke-RestMethod `
+                  -Uri $callbackUrl `
+                  -Method POST `
+                  -Body $result `
+                  -ContentType "application/json"
+
+                Write-Host "✅ Failure response sent"
+              }
+              catch {
+                Write-Error "❌ Failed to send failure response: $($_.Exception.Message)"
+              }
+            displayName: Send failure response
+            condition: failed()

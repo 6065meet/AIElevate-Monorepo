@@ -1,0 +1,109 @@
+trigger: none
+pr: none
+
+name: status-gemma-4-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+  default: global_azdo_dev
+
+- name: location
+  displayName: Azure Region
+  values:
+    - eastus2
+  default: eastus2
+
+variables:
+- name: rg
+  value: gemma-4-31b-playground
+- name: mlw
+  value: mlw-gemma4-play
+- name: endpoint
+  value: ep-gemma4-31b
+- name: deployment
+  value: dep-gemma4-31b-v1
+
+stages:
+  - stage: StatusGemma4
+    pool:
+      vmImage: Ubuntu-22.04
+    jobs:
+    - job: StatusGemma4
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+
+      - task: AzureCLI@2
+        displayName: Install Azure ML CLI extension
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            az extension add --name ml --yes
+
+      - task: AzureCLI@2
+        displayName: Check endpoint status
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            echo "================================================="
+            echo "Gemma 4 31B - Endpoint Status"
+            echo "================================================="
+            echo "Endpoint:   $(endpoint)"
+            echo "Workspace:  $(mlw)"
+            echo "Region:     ${{ parameters.location }}"
+            echo "-------------------------------------------------"
+
+            DEPLOYMENT_COUNT=$(az ml online-deployment list \
+              --endpoint-name $(endpoint) \
+              --workspace-name $(mlw) \
+              --resource-group $(rg) \
+              --query "length([])" -o tsv)
+
+            if [ "$DEPLOYMENT_COUNT" -eq 0 ]; then
+              echo "Status:     STOPPED"
+              echo "No active deployments found."
+              echo "-------------------------------------------------"
+              echo "To start:   Run start-gemma-4 pipeline"
+              echo "Cold start: ~15-20 minutes"
+              echo "================================================="
+            else
+              STATE=$(az ml online-deployment show \
+                --name $(deployment) \
+                --endpoint-name $(endpoint) \
+                --workspace-name $(mlw) \
+                --resource-group $(rg) \
+                --query provisioning_state -o tsv)
+
+              TRAFFIC=$(az ml online-endpoint show \
+                --name $(endpoint) \
+                --workspace-name $(mlw) \
+                --resource-group $(rg) \
+                --query "traffic.\"$(deployment)\"" -o tsv)
+
+              API_URL=$(az ml online-endpoint show \
+                --name $(endpoint) \
+                --workspace-name $(mlw) \
+                --resource-group $(rg) \
+                --query scoring_uri -o tsv)
+
+              if [ "$STATE" = "Succeeded" ] && [ "$TRAFFIC" = "100" ]; then
+                echo "Status:     RUNNING"
+              else
+                echo "Status:     DEGRADED (State: $STATE, Traffic: $TRAFFIC%)"
+              fi
+
+              echo "Deployment: $(deployment)"
+              echo "Traffic:    $TRAFFIC%"
+              echo "API URL:    $API_URL"
+              echo "-------------------------------------------------"
+              echo "To stop:    Run stop-gemma-4 pipeline"
+              echo "================================================="
+            fi

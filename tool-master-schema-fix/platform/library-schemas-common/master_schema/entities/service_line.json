@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/service_line.json",
+  "title": "Service Line",
+  "description": "Complete service line with submission and remittance data",
+  "type": "object",
+  "properties": {
+    "submission": {
+      "$ref": "./service_line/submission.json"
+    },
+    "remittance": {
+      "$ref": "./service_line/remittance.json"
+    }
+  }
+}

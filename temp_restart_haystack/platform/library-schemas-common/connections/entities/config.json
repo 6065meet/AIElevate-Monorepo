@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/config.json",
+  "title": "Connection Config",
+  "description": "Connection-specific configuration parameters that vary by connection type.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["sql", "smb"],
+      "description": "Connection type identifier"
+    },
+    "host": {
+      "type": "string",
+      "default": "",
+      "description": "Database or SMB server hostname or IP address"
+    },
+    "port": {
+      "type": "integer",
+      "default": 445,
+      "description": "Server port number",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "user": {
+      "type": "string",
+      "default": "",
+      "description": "Username for authentication"
+    },
+    "password": {
+      "type": "string",
+      "default": "",
+      "description": "Password for authentication"
+    },
+    "database": {
+      "type": "string",
+      "default": "",
+      "description": "Target database name (used by SQL connections)"
+    },
+    "share": {
+      "type": "string",
+      "default": "",
+      "description": "SMB share name (used by SMB connections)"
+    }
+  },
+  "required": ["type", "host", "port", "user", "password"],
+  "additionalProperties": false
+}

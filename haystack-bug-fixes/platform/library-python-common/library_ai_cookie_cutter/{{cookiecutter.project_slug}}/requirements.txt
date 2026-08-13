@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+requests
+openai
+pydantic>=2.0,<3.0
+pydantic-settings>=2.0,<3.0
+elasticsearch
+pytest-asyncio
+httpx
+mock
+faker
+pytest-mock
+-e ../library-python-common/library_ai_tracing
+-e ../library-python-common/ailevate_logging

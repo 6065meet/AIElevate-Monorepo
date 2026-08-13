@@ -1,0 +1,1064 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TOOLS Service",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/tools": {
+      "post": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Create Tool",
+        "description": "Create a new tool.",
+        "operationId": "create_tool_api_v1_tools_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToolCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tool"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Get All Tools",
+        "description": "Get all tools.",
+        "operationId": "get_all_tools_api_v1_tools_get",
+        "parameters": [
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "exclusiveMinimum": 0,
+              "default": 10,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/export": {
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Export Tools",
+        "description": "Export all tools for MCP server.",
+        "operationId": "export_tools_api_v1_tools_export_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportedToolListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/{doc_id}": {
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Get Tool",
+        "description": "Get a tool by ID.",
+        "operationId": "get_tool_api_v1_tools__doc_id__get",
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tool"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Update Tool",
+        "description": "Update a tool by ID.",
+        "operationId": "update_tool_api_v1_tools__doc_id__put",
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The ID of the tool to update",
+              "title": "Doc Id"
+            },
+            "description": "The ID of the tool to update"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToolCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tool"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Delete Tool",
+        "description": "Delete a tool by ID.",
+        "operationId": "delete_tool_api_v1_tools__doc_id__delete",
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The ID of the tool to delete",
+              "title": "Doc Id"
+            },
+            "description": "The ID of the tool to delete"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "Health check endpoint to verify service availability.",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "APIParams-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "api",
+            "title": "Type",
+            "description": "Type discriminator for API tools.",
+            "default": "api"
+          },
+          "method": {
+            "$ref": "#/components/schemas/Parameter"
+          },
+          "uri": {
+            "$ref": "#/components/schemas/Parameter"
+          },
+          "body": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Parameter"
+            },
+            "type": "object",
+            "title": "Body"
+          },
+          "params": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Parameter"
+            },
+            "type": "object",
+            "title": "Params"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "uri"
+        ],
+        "title": "APIParams",
+        "description": "Parameters required for API (HTTP REST) tool execution."
+      },
+      "APIParams-Output": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/Parameter"
+          },
+          "uri": {
+            "$ref": "#/components/schemas/Parameter"
+          },
+          "body": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Parameter"
+            },
+            "type": "object",
+            "title": "Body"
+          },
+          "params": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Parameter"
+            },
+            "type": "object",
+            "title": "Params"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "uri"
+        ],
+        "title": "APIParams",
+        "description": "Parameters required for API (HTTP REST) tool execution."
+      },
+      "BaseToolMetadata": {
+        "properties": {
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Version of the tool definition.",
+            "default": "1.0.0"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags",
+            "description": "Tags associated with the tool."
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled",
+            "description": "Whether the tool is currently active.",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BaseToolMetadata",
+        "description": "Base metadata fields for tool creation."
+      },
+      "DatabaseJoinConfig": {
+        "properties": {
+          "table": {
+            "$ref": "#/components/schemas/Parameter",
+            "description": "Table to join with."
+          },
+          "on": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "On",
+            "description": "Join condition mapping."
+          },
+          "type": {
+            "$ref": "#/components/schemas/Parameter",
+            "description": "Type of SQL join (e.g., inner, left, right, outer)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "table",
+          "on",
+          "type"
+        ],
+        "title": "DatabaseJoinConfig",
+        "description": "Join configuration for database queries."
+      },
+      "DatabaseParams-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "database",
+            "title": "Type",
+            "description": "Type discriminator for database tools.",
+            "default": "database",
+            "literal": true
+          },
+          "from": {
+            "$ref": "#/components/schemas/Parameter",
+            "description": "Base table to query."
+          },
+          "select": {
+            "$ref": "#/components/schemas/Parameter",
+            "description": "List of columns to select."
+          },
+          "where": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatabaseWhereClause"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional filtering clause."
+          },
+          "order_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Parameter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Field to order results by."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Parameter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maximum number of records to return."
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Parameter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Number of records to skip."
+          },
+          "group_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Parameter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "List of columns to group by."
+          },
+          "join": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatabaseJoinConfig"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Join configuration for related tables."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from",
+          "select"
+        ],
+        "title": "DatabaseParams",
+        "description": "Parameters required for executing a database query."
+      },
+      "DatabaseParams-Output": {
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/Parameter",
+            "description": "Base table to query."
+          },
+          "select": {
+            "$ref": "#/components/schemas/Parameter",
+            "description": "List of columns to select."
+          },
+          "where": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatabaseWhereClause"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional filtering clause."
+          },
+          "order_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Parameter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Field to order results by."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Parameter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maximum number of records to return."
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Parameter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Number of records to skip."
+          },
+          "group_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Parameter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "List of columns to group by."
+          },
+          "join": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatabaseJoinConfig"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Join configuration for related tables."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from",
+          "select"
+        ],
+        "title": "DatabaseParams",
+        "description": "Parameters required for executing a database query."
+      },
+      "DatabaseWhereClause": {
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/Parameter",
+            "description": "Field to apply the condition on."
+          },
+          "condition": {
+            "$ref": "#/components/schemas/Parameter",
+            "description": "Comparison operator (e.g., equals, greater_than)."
+          },
+          "value": {
+            "$ref": "#/components/schemas/Parameter",
+            "description": "Value to compare against."
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "condition",
+          "value"
+        ],
+        "title": "DatabaseWhereClause",
+        "description": "Where clause for filtering database queries."
+      },
+      "DeleteResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "DeleteResponse",
+        "description": "Response model for delete operations."
+      },
+      "ExportedTool": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Unique name of the tool."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Human-readable description of the tool."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "api",
+              "database"
+            ],
+            "title": "Type",
+            "description": "Type of the tool."
+          },
+          "connection_id": {
+            "type": "string",
+            "title": "Connection Id",
+            "description": "ID of the connection configuration."
+          },
+          "params": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/APIParams-Output"
+              },
+              {
+                "$ref": "#/components/schemas/DatabaseParams-Output"
+              }
+            ],
+            "title": "Params",
+            "description": "Execution parameters for the tool.",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "api": "#/components/schemas/APIParams-Output",
+                "database": "#/components/schemas/DatabaseParams-Output"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "type",
+          "connection_id",
+          "params"
+        ],
+        "title": "ExportedTool",
+        "description": "Model for exporting a tool without metadata."
+      },
+      "ExportedToolListResponse": {
+        "properties": {
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedTool"
+            },
+            "type": "array",
+            "title": "Tools",
+            "description": "List of exported tool definitions."
+          }
+        },
+        "type": "object",
+        "title": "ExportedToolListResponse",
+        "description": "Response model for exporting multiple tools."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Parameter": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name of the parameter."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "string",
+              "integer",
+              "boolean",
+              "number",
+              "array",
+              "object"
+            ],
+            "title": "Type",
+            "description": "Type of the parameter (used to construct input schema)."
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Description of the parameter."
+          },
+          "value": {
+            "anyOf": [
+              {
+
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "Static value for the parameter. Leave null if dynamic."
+          },
+          "dynamic": {
+            "type": "boolean",
+            "title": "Dynamic",
+            "description": "Whether the parameter should be provided by the LLM at runtime.",
+            "default": true
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required",
+            "description": "Whether the parameter is required at runtime (ignored if static).",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "title": "Parameter",
+        "description": "Single input or static parameter for a tool."
+      },
+      "Tool": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Unique identifier for the tool."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name",
+            "description": "Unique name of the tool (snake_case recommended)."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Description",
+            "description": "Human-readable description of what the tool does."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "api",
+              "database"
+            ],
+            "title": "Type",
+            "description": "Type of the tool (determines execution semantics)."
+          },
+          "connection_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Connection Id",
+            "description": "ID of the external connection configuration to use."
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional metadata for the tool."
+          },
+          "params": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/APIParams-Output"
+              },
+              {
+                "$ref": "#/components/schemas/DatabaseParams-Output"
+              }
+            ],
+            "title": "Params",
+            "description": "Execution parameters specific to the tool's type.",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "api": "#/components/schemas/APIParams-Output",
+                "database": "#/components/schemas/DatabaseParams-Output"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "type",
+          "connection_id",
+          "params"
+        ],
+        "title": "Tool",
+        "description": "Tool definition that can execute against a configured connection."
+      },
+      "ToolCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name",
+            "description": "Unique name of the tool (snake_case recommended)."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Description",
+            "description": "Human-readable description of what the tool does."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "api",
+              "database"
+            ],
+            "title": "Type",
+            "description": "Type of the tool (determines execution semantics)."
+          },
+          "connection_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Connection Id",
+            "description": "ID of the connection configuration to use."
+          },
+          "params": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/APIParams-Input"
+              },
+              {
+                "$ref": "#/components/schemas/DatabaseParams-Input"
+              }
+            ],
+            "title": "Params",
+            "description": "Execution parameters specific to the tool type.",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "api": "#/components/schemas/APIParams-Input",
+                "database": "#/components/schemas/DatabaseParams-Input"
+              }
+            }
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BaseToolMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional metadata for the tool."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "type",
+          "connection_id",
+          "params"
+        ],
+        "title": "ToolCreateRequest",
+        "description": "Request model for creating a new tool."
+      },
+      "ToolListResponse": {
+        "properties": {
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/Tool"
+            },
+            "type": "array",
+            "title": "Tools",
+            "description": "List of full tool definitions."
+          }
+        },
+        "type": "object",
+        "title": "ToolListResponse",
+        "description": "Response model for listing multiple tools."
+      },
+      "ToolMetadata": {
+        "properties": {
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Version of the tool definition.",
+            "default": "1.0.0"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags",
+            "description": "Tags associated with the tool."
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled",
+            "description": "Whether the tool is currently active.",
+            "default": true
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ToolMetadata",
+        "description": "Extended metadata with timestamps."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

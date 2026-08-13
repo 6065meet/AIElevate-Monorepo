@@ -1,0 +1,23 @@
+# =============================================================================
+# PriorityClass for the Kubernetes events watcher.
+# Cluster-scoped (no namespace).
+#
+# APPLY THIS BEFORE the Deployment that references it. If the priorityClassName
+# does not exist yet, the events pod will fail admission and never schedule.
+#
+# WHY:
+#   The events watcher is a SINGLE replica (see deployment.yaml). A high priority
+#   makes the pod reschedule quickly after a restart/eviction and resist
+#   preemption when the system node pool is under pressure. This shrinks the
+#   window during which no watcher is running. It does NOT eliminate that window
+#   (see README -> "Known limitations: the >1h gap").
+# =============================================================================
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: alloy-events-high
+# High, but deliberately BELOW system-cluster-critical (2000000000) so this
+# never outranks genuine cluster-critical control-plane components.
+value: 1000000000
+globalDefault: false
+description: "Cluster events watcher: reschedule fast, resist preemption."

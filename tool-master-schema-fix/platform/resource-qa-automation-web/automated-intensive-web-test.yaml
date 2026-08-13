@@ -1,0 +1,99 @@
+parameters:
+- name: environment
+  displayName: environment
+- name: isolatedDir
+  displayName: isolatedDir
+
+steps:
+- script: |
+    mkdir -p $(isolatedDir)_intensive/web_tests
+
+    # Copy web_tests of the project
+    cp -R resource-qa-automation-web/* $(isolatedDir)_intensive/web_tests
+
+    # Copy library-common-resources external library, used as a Typescript alias
+    mkdir -p $(isolatedDir)_intensive/library-nodejs-common/library-common-resources
+    cp -R library-nodejs-common/library-common-resources/* $(isolatedDir)_intensive/library-nodejs-common/library-common-resources
+  displayName: "Copy UI automation test project to isolated dir _intensive"
+
+- task: UseNode@1
+  inputs:
+    version: "25.x"
+  displayName: "Set Node.js Version to 25.x"
+
+- script: |
+    export CYPRESS_CACHE_FOLDER="$(isolatedDir)_intensive/web_tests/.cypress_cache"
+    npm ci
+    npx cypress install
+    npx cypress verify
+  workingDirectory: $(isolatedDir)_intensive/web_tests
+  displayName: "Install Npm Dependencies"
+
+- script: |
+    export CYPRESS_CACHE_FOLDER="$(isolatedDir)_intensive/web_tests/.cypress_cache"
+    npm run clean
+    npx cypress run \
+      --expose APP_URL=$(app_url),NAMESPACE=$(namespace),USER_ACCOUNT_DOMAIN=$(user_account_domain),CREATE_ORG_HOST='$(ehr_connection_host)',CREATE_ORG_PORT='$(ehr_connection_port)',CREATE_ORG_DATABASE='$(ehr_connection_database)',CREATE_ORG_USERNAME='$(ehr_connection_username)',CREATE_ORG_PASSWORD='$(ehr_connection_password)',SMB_CONNECTION_HOST='$(smb_connection_host)',SMB_CONNECTION_SHARE='$(smb_connection_share)',SMB_CONNECTION_USER='$(smb_connection_user)',SMB_CONNECTION_PASSWORD='$(smb_connection_password)',SMB_PORT='$(smb_connection_port)',build_id="$(Build.BuildId)" \
+      --env TAGS='@intensive'
+  workingDirectory: $(isolatedDir)_intensive/web_tests
+  displayName: "Run @intensive Cypress Tests"
+
+- script: |
+    node generate-report.js
+  workingDirectory: $(isolatedDir)_intensive/web_tests
+  displayName: "Generate HTML Reports"
+  condition: always()
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: '$(isolatedDir)_intensive/web_tests/cypress/reports'
+    ArtifactName: 'cypress-reports-intensive'
+    publishLocation: 'Container'
+  displayName: "Publish Test Reports as Artifacts"
+  condition: always()
+
+- pwsh: |
+    # Get test results summary from JSON report
+    $reportPath = "$(isolatedDir)_intensive/web_tests/cypress/reports/json/cucumber-report.json"
+    $testStatus = "PASSED"
+    $totalScenarios = 0
+    $passedScenarios = 0
+    $failedScenarios = 0     
+    if (Test-Path $reportPath) {
+      $report = Get-Content $reportPath | ConvertFrom-Json 
+      # Count scenarios
+      foreach ($feature in $report) {
+        foreach ($scenario in $feature.elements) {
+          $totalScenarios++
+          $hasFailed = $false
+          foreach ($step in $scenario.steps) {
+            if ($step.result.status -eq "failed") {
+              $failedScenarios++
+              $hasFailed = $true
+              break
+            }
+          }
+          if (-not $hasFailed) {
+            $passedScenarios++
+          }
+        }
+      }
+      if ($failedScenarios -gt 0) {
+        $testStatus = "FAILED"
+      }
+    } else {
+      $testStatus = "NO RESULTS"
+    }
+    Write-Host "Test Status: $testStatus"
+    Write-Host "Total: $totalScenarios | Passed: $passedScenarios | Failed: $failedScenarios"
+    Write-Host "##vso[task.setvariable variable=TEST_STATUS;isOutput=true]$testStatus"
+    Write-Host "##vso[task.setvariable variable=TOTAL_SCENARIOS;isOutput=true]$totalScenarios"
+    Write-Host "##vso[task.setvariable variable=PASSED_SCENARIOS;isOutput=true]$passedScenarios"
+    Write-Host "##vso[task.setvariable variable=FAILED_SCENARIOS;isOutput=true]$failedScenarios"
+  displayName: "Extract Test Results"
+  name: TestResults
+  condition: always()
+
+- script: rm -rf $(isolatedDir)_intensive
+  condition: always()
+  displayName: "Clean up isolated test directory"

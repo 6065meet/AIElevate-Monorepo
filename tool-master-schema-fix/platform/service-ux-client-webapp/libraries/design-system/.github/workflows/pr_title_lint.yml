@@ -1,0 +1,93 @@
+name: "Check Pull Request Title Naming"
+
+on:
+  pull_request:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read  # Only read access to avoid unnecessary permissions
+  pull-requests: read  # Read PR metadata but avoid write access
+
+jobs:
+  check-pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v3
+
+      - name: Validate PR Title
+        run: |
+          echo "Checking PR Title: ${{ github.event.pull_request.title }}"
+          python - <<EOF
+          import sys
+          import re
+          import os
+
+          PR_TITLE_TAGS = {
+              'jira_required': ['feat', 'fix'],
+              'jira_optional': ['chore', 'test', 'revert', 'refactor']
+          }
+
+          def pr_title_lint(title: str) -> tuple[bool, list[str]]:
+              """
+              Validates if a PR title follows our naming convention.
+              If 'feat' or 'fix' are used, a Jira issue key is required.
+              """
+              result_details = []
+              # Regex for bracketed tags, optional "!" for breaking, and optional "/JIRA-123"
+              title_regex = re.compile(
+                r"(^\\[(?P<tag_name>[a-zA-Z]*)(?P<breaking_flag>(?:!)?)(?P<jira_key>(?:\\/([a-zA-Z]+-[0-9]+))?)\\])(?P<summary>.+$)"
+              )
+              revert_regex_no_quotes = r'^revert\s+(?P<revert_title>[^"]*)'
+              revert_regex_quotes = r'^revert\s+"(?P<revert_title>[^"]*)"'
+
+              title_match = title_regex.match(title)
+              revert_title_match = re.match(revert_regex_no_quotes, title, re.IGNORECASE)
+              revert_title_match_quotes = re.match(revert_regex_quotes, title, re.IGNORECASE)
+
+              if title_match:
+                  groups = title_match.groupdict()
+                  if groups['tag_name'].lower() in PR_TITLE_TAGS['jira_required'] and groups['jira_key']:
+                      result_details.append("✅ Tag and Jira issue key included")
+                      return True, result_details
+                  elif groups['tag_name'].lower() in PR_TITLE_TAGS['jira_optional']:
+                      result_details.append("✅ Tag included")
+                      return True, result_details
+                  else:
+                      result_details.append("❌ PR Tag is invalid and/or missing a Jira issue key")
+                      return False, result_details
+
+              elif revert_title_match:
+                  revert_groups = revert_title_match.groupdict()
+                  reverted_title = revert_groups.get('revert_title', '')
+                  if revert_title_match_quotes:
+                      revert_groups_quotes = revert_title_match_quotes.groupdict()
+                      reverted_title = reverted_title or revert_groups_quotes.get('revert_title', '')
+
+                  title_match = title_regex.match(reverted_title)
+                  if title_match:
+                      groups = title_match.groupdict()
+                      if groups['tag_name'].lower() in PR_TITLE_TAGS['jira_required'] and groups['jira_key']:
+                          result_details.append("✅ Tag and Jira issue key included (Revert case)")
+                          return True, result_details
+                      elif groups['tag_name'].lower() in PR_TITLE_TAGS['jira_optional']:
+                          result_details.append("✅ Tag included (Revert case)")
+                          return True, result_details
+                      else:
+                          result_details.append("❌ PR Tag is invalid and/or missing a Jira issue key (Revert case)")
+                          return False, result_details
+
+              return False, ["❌ PR name doesn't match the correct format"]
+
+          pr_title = """${{ github.event.pull_request.title }}"""
+          lint_result, lint_details = pr_title_lint(pr_title)
+
+          if not lint_result:
+              os.system(f'echo "Your PR title does NOT meet the guidelines."')
+              for detail in lint_details:
+                  os.system(f'echo "::error::{detail}"')
+              os.system(f'echo "Please visit the PR title guidelines page for more information: https://ailevate.atlassian.net/wiki/x/A4AYBQ."')
+              sys.exit(1)
+          else:
+              os.system(f'echo "Your PR title meets the guidelines."')
+          EOF

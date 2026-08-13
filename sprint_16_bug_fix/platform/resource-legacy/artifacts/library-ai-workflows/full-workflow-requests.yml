@@ -1,0 +1,435 @@
+app:
+  description: Full workflow to get all documents from elastic and process them in
+    parallel
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: Full Workflow (Only requests)
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.1.5
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1741814794773-source-1741814886527-target
+      source: '1741814794773'
+      sourceHandle: source
+      target: '1741814886527'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1741899612198'
+        sourceType: iteration-start
+        targetType: http-request
+      id: 1741899612198start-source-1742224032254-target
+      source: 1741899612198start
+      sourceHandle: source
+      target: '1742224032254'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: iteration
+        targetType: code
+      id: 1741899612198-source-1742224918945-target
+      source: '1741899612198'
+      sourceHandle: source
+      target: '1742224918945'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: 1742224918945-source-1742224276462-target
+      source: '1742224918945'
+      sourceHandle: source
+      target: '1742224276462'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1741814886527-source-1741899612198-target
+      source: '1741814886527'
+      sourceHandle: source
+      target: '1741899612198'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1741814781041-source-1741814794773-target
+      source: '1741814781041'
+      sourceHandle: source
+      target: '1741814794773'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables: []
+      height: 53
+      id: '1741814781041'
+      position:
+        x: 30
+        y: 311
+      positionAbsolute:
+        x: 30
+        y: 311
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-136
+            key: ''
+            type: text
+            value: "{\n    \"inputs\": {\n\t\t},\n\t\t\"response_mode\": \"blocking\"\
+              ,\n    \"user\": \"abc-123\"\n}"
+          type: json
+        desc: ''
+        method: POST
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Get Doc ID's from Elastic
+        type: http-request
+        url: http://10.155.5.14:5001/v1/workflows/run
+        variables: []
+      height: 134
+      id: '1741814794773'
+      position:
+        x: 333
+        y: 311
+      positionAbsolute:
+        x: 333
+        y: 311
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        code: "import json\n\ndef extract_text_ids(workflow_response_str):\n    \"\
+          \"\"\n    Extract the list of IDs from the text field in a workflow response\n\
+          \    \n    Args:\n        workflow_response_str (str): The workflow response\
+          \ as a string\n        \n    Returns:\n        list: List of IDs from the\
+          \ text field\n    \"\"\"\n    try:\n        # Parse the JSON string\n  \
+          \      response = json.loads(workflow_response_str)\n        \n        #\
+          \ Navigate to the outputs.text array\n        data = response.get(\"data\"\
+          , {})\n        outputs = data.get(\"outputs\", {})\n        text_ids = outputs.get(\"\
+          text\", [])\n        \n        return text_ids\n    except Exception as\
+          \ e:\n        return f\"Error extracting text IDs: {str(e)}\"\n\ndef main(workflow_response_str):\n\
+          \    \"\"\"\n    Main function to extract text IDs from workflow response\n\
+          \    \n    Args:\n        workflow_response_str (str): The workflow response\
+          \ as a string\n        \n    Returns:\n        dict: Dictionary with the\
+          \ result key containing the list of IDs\n    \"\"\"\n    text_ids = extract_text_ids(workflow_response_str)\n\
+          \    \n    return {\"result\": text_ids}"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: array[string]
+        selected: false
+        title: Format Doc ID's
+        type: code
+        variables:
+        - value_selector:
+          - '1741814794773'
+          - body
+          variable: workflow_response_str
+      height: 53
+      id: '1741814886527'
+      position:
+        x: 636
+        y: 311
+      positionAbsolute:
+        x: 636
+        y: 311
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        desc: Process All Denials
+        error_handle_mode: terminated
+        height: 222
+        is_parallel: true
+        iterator_selector:
+        - '1741814886527'
+        - result
+        output_selector:
+        - '1742224032254'
+        - body
+        output_type: array[string]
+        parallel_nums: 10
+        selected: false
+        start_node_id: 1741899612198start
+        title: Iteration
+        type: iteration
+        width: 388
+      height: 222
+      id: '1741899612198'
+      position:
+        x: 939
+        y: 311
+      positionAbsolute:
+        x: 939
+        y: 311
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 388
+      zIndex: 1
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: 1741899612198start
+      parentId: '1741899612198'
+      position:
+        x: 24
+        y: 68
+      positionAbsolute:
+        x: 963
+        y: 379
+      selectable: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - type: text
+            value: "{\n    \"inputs\": {\n\t\t\t\"elastic_doc_id\": \"zU9qlpUB_uOanPW4-NyG\"\
+              \n\t\t},\n\t\t\"response_mode\": \"blocking\",\n    \"user\": \"abc-123\"\
+              \n}"
+          type: raw-text
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1741899612198'
+        method: POST
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        timeout:
+          connect: 300
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+          read: 300
+          write: 300
+        title: Process Denial Workflow
+        type: http-request
+        url: http://10.155.5.14:5001/v1/workflows/run
+        variables: []
+      height: 134
+      id: '1742224032254'
+      parentId: '1741899612198'
+      position:
+        x: 118.47559395681947
+        y: 65
+      positionAbsolute:
+        x: 1057.4755939568195
+        y: 376
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+      zIndex: 1002
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - '1742224918945'
+          - result
+          variable: output
+        selected: false
+        title: End
+        type: end
+      height: 89
+      id: '1742224276462'
+      position:
+        x: 1690
+        y: 311
+      positionAbsolute:
+        x: 1690
+        y: 311
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    - data:
+        code: "import json\n\ndef extract_resolution_and_analysis(response_array):\n\
+          \    \"\"\"\n    Extract the Resolved 837 and instructions_rationale from\
+          \ each element in the response array\n    and format them into a single\
+          \ string\n    \n    Args:\n        response_array (list): List of JSON strings,\
+          \ each containing response data\n        \n    Returns:\n        str: A\
+          \ formatted string containing all resolutions and analyses\n    \"\"\"\n\
+          \    try:\n        # Initialize the result string\n        result = \"\"\
+          \n        \n        # Process each string in the array\n        for i, response_str\
+          \ in enumerate(response_array):\n            try:\n                # Parse\
+          \ the JSON string to get the response object\n                response_obj\
+          \ = json.loads(response_str)\n                \n                # Extract\
+          \ data and outputs\n                data = response_obj.get(\"data\", {})\n\
+          \                status = data.get(\"status\", \"\")\n                \n\
+          \                # Check if the status is \"failed\"\n                if\
+          \ status == \"failed\":\n                    error = data.get(\"error\"\
+          , \"Unknown error\")\n                    result += f\"\\n\\n{'=' * 80}\\\
+          nFAILED RESPONSE {i+1}\\n{'=' * 80}\\n\\nStatus: Failed\\nError: {error}\"\
+          \n                    continue\n                \n                # Extract\
+          \ outputs\n                outputs = data.get(\"outputs\", {})\n       \
+          \         \n                # Check if outputs is None\n               \
+          \ if outputs is None:\n                    result += f\"\\n\\n{'=' * 80}\\\
+          nRESPONSE {i+1}\\n{'=' * 80}\\n\\nNo outputs available. Status: {status}\"\
+          \n                    continue\n                \n                # Extract\
+          \ Resolved 837 and instructions_rationale\n                resolved_837\
+          \ = outputs.get(\"Resolved 837\", \"\")\n                instructions =\
+          \ outputs.get(\"instructions_rationale\", \"\")\n                \n    \
+          \            # Add the formatted content to the result\n               \
+          \ result += f\"\\n\\n{'=' * 80}\\nRESOLVED 837 {i+1}\\n{'=' * 80}\\n\\n{resolved_837}\"\
+          \n                result += f\"\\n\\n{'=' * 80}\\nRESOLUTION ANALYSIS {i+1}\\\
+          n{'=' * 80}\\n\\n{instructions}\"\n                \n            except\
+          \ Exception as e:\n                result += f\"\\n\\n{'=' * 80}\\nERROR\
+          \ PROCESSING ELEMENT {i+1}\\n{'=' * 80}\\n\\n{str(e)}\\nOriginal content:\
+          \ {response_str[:100]}...\"\n        \n        return result.strip()\n \
+          \   except Exception as e:\n        return f\"Error processing response\
+          \ array: {str(e)}\"\n\ndef main(response_array):\n    \"\"\"\n    Main function\
+          \ to extract and format resolution data\n    \n    Args:\n        response_array:\
+          \ The array of response JSON strings\n        \n    Returns:\n        dict:\
+          \ Dictionary with the result key containing the formatted string\n    \"\
+          \"\"\n    # Handle the case where the input might be a string representation\
+          \ of an array\n    if isinstance(response_array, str):\n        try:\n \
+          \           response_array = json.loads(response_array)\n        except:\n\
+          \            return {\"result\": \"Error: Input must be an array of JSON\
+          \ strings\"}\n    \n    # Process the array\n    formatted_result = extract_resolution_and_analysis(response_array)\n\
+          \    \n    return {\"result\": formatted_result}"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: Format all results
+        type: code
+        variables:
+        - value_selector:
+          - '1741899612198'
+          - output
+          variable: response_array
+      height: 53
+      id: '1742224918945'
+      position:
+        x: 1387
+        y: 311
+      positionAbsolute:
+        x: 1387
+        y: 311
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 243
+    viewport:
+      x: 154.15905356216535
+      y: 111.16688919839808
+      zoom: 0.6999999999999997

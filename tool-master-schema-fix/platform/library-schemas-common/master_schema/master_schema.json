@@ -1,0 +1,3187 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/master_schema.json",
+  "title": "Master Schema",
+  "description": "Schema for master claim and clinical data documents",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "query-specs": {
+      "q_clinical_note_image_exists_by_enc_id": {
+        "select": "1",
+        "from": "dbo.patient_images",
+        "where": [
+          "enc_id = '{ENC_ID}'"
+        ]
+      },
+      "q_clinical_note_image_metadata_by_enc_id": {
+        "select": [
+          "t.enc_id",
+          "t.image_id",
+          "t.create_timestamp",
+          "t.image_file AS image_filepath",
+          "t.person_id",
+          "t.image_desc"
+        ],
+        "from": "dbo.patient_images t",
+        "where": [
+          "t.enc_id = '{ENC_ID}'"
+        ],
+        "order_by": [
+          "t.create_timestamp DESC"
+        ]
+      },
+      "q_encounter_timestamp_by_enc_id": {
+        "select": "TOP 1 create_timestamp",
+        "from": "dbo.patient_encounter",
+        "where": [
+          "enc_id = '{ENC_ID}'"
+        ],
+        "order_by": [
+          "create_timestamp DESC"
+        ]
+      },
+      "q_trans_detail_by_trans_id": {
+        "select": "*",
+        "from": "dbo.trans_detail",
+        "where": [
+          "trans_id = '{TRANS_ID}'"
+        ]
+      }
+    },
+    "sql-statements": {
+      "q_2f7048fe": "SELECT ct.trans_id FROM claims c JOIN claim_charges cc ON c.claim_id = cc.claim_id JOIN claim_trans_adjustments cta ON cc.charge_id = cta.charge_id JOIN claim_transactions ct ON cta.trans_id = ct.trans_id WHERE c.claim_id = '{CLAIM_ID}'",
+      "q_9dd9ec17": "SELECT ed.enc_id FROM encounter_diags ed JOIN claims c ON ed.enc_id = c.enc_id WHERE c.claim_id = '{CLAIM_ID}'",
+      "q_denied_claims_remediation_batch": "WITH DeniedServiceLines AS ( SELECT td.charge_id, td.trans_id, td.create_timestamp FROM trans_detail td WHERE td.paid_amt = 0 AND td.allowed_amt = 0 AND td.create_timestamp > '{RUN_BY_TIMESTAMP}' ), UnresolvedDeniedLines AS ( SELECT dsl.* FROM DeniedServiceLines dsl WHERE NOT EXISTS ( SELECT 1 FROM trans_detail td2 WHERE td2.charge_id = dsl.charge_id AND td2.rebill_ind = 'Y' ) ), LatestDeniedPerCharge AS ( SELECT *, ROW_NUMBER() OVER (PARTITION BY charge_id ORDER BY create_timestamp DESC) AS rn FROM UnresolvedDeniedLines ), LatestUnresolvedDeniedLines AS ( SELECT charge_id, trans_id, create_timestamp FROM LatestDeniedPerCharge WHERE rn = 1 ), DeniedWithClaimTransID AS ( SELECT lud.charge_id, lud.trans_id, ctd.claim_trans_id, lud.create_timestamp AS denial_timestamp FROM LatestUnresolvedDeniedLines lud JOIN claim_trans_detail ctd ON ctd.trans_id = lud.trans_id ), FinalResult AS ( SELECT dwc.claim_trans_id, cc.claim_id, cc.create_timestamp AS claim_create_timestamp, dwc.denial_timestamp, dwc.trans_id FROM DeniedWithClaimTransID dwc CROSS APPLY ( SELECT TOP 1 claim_id, create_timestamp FROM claim_charges WHERE charge_id = dwc.charge_id AND create_timestamp < dwc.denial_timestamp ORDER BY create_timestamp DESC ) cc ), DedupedFinal AS ( SELECT *, ROW_NUMBER() OVER (PARTITION BY claim_id ORDER BY denial_timestamp DESC) AS rn FROM FinalResult ) SELECT claim_id, claim_create_timestamp, denial_timestamp, trans_id FROM DedupedFinal WHERE rn = 1;",
+      "q_encounter_bootstrap_by_claim_id": "SELECT person_id, enc_id FROM dbo.claims WHERE claim_id = '{CLAIM_ID}'",
+      "q_loop2000b_by_claim_id": "SELECT c.claim_id, c.resp_party_entity_type, c.claim_type, c.patient_last_name, c.patient_first_name, c.patient_mi, c.resp_party_address_line_1, c.resp_party_address_line_2, c.resp_party_city, c.resp_party_state, c.resp_party_zip, c.patient_birthdate, c.patient_sex, c.patient_country, c.claim_payer_name, c.payer_alias_name, c.patient_control_nbr, c.create_timestamp, c.modify_timestamp, c.claim_id_nbr, pp.group_nbr, pp.policy_nbr, pm.payer_nbr, pm.address_line_1 as payer_address_line_1, pm.address_line_2 as payer_address_line_2, pm.city as payer_city, pm.state as payer_state, pm.zip as payer_zip FROM dbo.claims c LEFT JOIN dbo.person_payer pp ON pp.person_payer_id = c.person_payer_id AND pp.person_id = c.person_id LEFT JOIN dbo.payer_mstr pm ON pm.payer_id = c.payer_id WHERE c.claim_id = '{CLAIM_ID}'",
+      "q_loop2300_2000a_by_claim_id": "SELECT c.claim_id, c.diagnosis_code_id_1, c.diagnosis_code_id_2, c.diagnosis_code_id_3, c.diagnosis_code_id_4, c.diagnosis_code_id_5, c.diagnosis_code_id_6, c.diagnosis_code_id_7, c.diagnosis_code_id_8, c.diagnosis_code_id_9, c.diagnosis_code_id_10, c.diagnosis_code_id_11, c.diagnosis_code_id_12, c.refer_provider_last, c.refer_provider_first, c.refer_provider_mi, c.refer_phys_npi_nbr, c.phys_last_name, c.phys_first_name, c.phys_mi, c.rend_phys_npi_nbr, c.taxonomy_code, c.phys_tax_id, c.fac_entity_id, c.phys_org_name, c.service_fac_npi_nbr, c.facility_lab_address_line_1, c.facility_lab_city, c.facility_lab_state, c.facility_lab_zip, c.facility_lab_nbr, c.bill_to_name, c.bill_to_address_line_1, c.bill_to_address_line_2, c.bill_to_city, c.bill_to_state, c.bill_to_zip, c.phys_address_line_1, c.phys_address_line_2, c.phys_city, c.phys_state, c.phys_zip, pe.enc_nbr, claim_totals.total_line_charges, claim_totals.extra_narrative_data FROM dbo.claims c LEFT JOIN dbo.patient_encounter pe ON c.enc_id = pe.enc_id LEFT JOIN ( SELECT claim_id, SUM(line_charges) as total_line_charges, CONCAT('[', STRING_AGG(CONCAT('{\"extra_narrative_data\":\"', ISNULL(extra_narrative_data, ''), '\"}'), ',') WITHIN GROUP (ORDER BY sequence_nbr), ']') as extra_narrative_data FROM dbo.claim_detail WHERE claim_id = '{CLAIM_ID}' GROUP BY claim_id ) claim_totals ON c.claim_id = claim_totals.claim_id WHERE c.claim_id = '{CLAIM_ID}'",
+      "q_loop2400_by_claim_id": "SELECT cd.sequence_nbr, cd.hcpcs_procedure_code, cd.hcpcs_modifier_1, sm.description AS hcpcs_procedure_description, cd.line_charges, cd.units_of_service, cd.diag_code_pointer_1, cd.diag_code_pointer_2, cd.diag_code_pointer_3, cd.diag_code_pointer_4, cd.service_from_date, cd.charge_payer_link_id, cd.national_drug_code, cd.national_drug_units, cc.charge_id FROM dbo.claim_detail cd JOIN dbo.claim_charges cc ON cd.charge_payer_link_id = cc.charge_payer_link_id OUTER APPLY ( SELECT TOP 1 description FROM dbo.service_item_mstr sm WHERE sm.service_item_id = cd.hcpcs_procedure_code ORDER BY sm.modify_timestamp DESC ) sm WHERE cd.claim_id = '{CLAIM_ID}' ORDER BY sequence_nbr ASC",
+      "q_remittance_adjustments_by_trans_id": "SELECT cta.*, rcm.description FROM dbo.claim_trans_adjustments cta LEFT JOIN ( SELECT reazon_code, library_id, description, ROW_NUMBER() OVER ( PARTITION BY reazon_code, library_id ORDER BY modify_timestamp DESC ) AS rn FROM dbo.reason_code_mstr ) rcm ON rcm.reazon_code = cta.group_code + CAST(cta.reason_code AS varchar(10)) AND rcm.library_id = '2AAEE60D-DA9F-4A24-8572-7BCEC26D9500' AND rcm.rn = 1 WHERE cta.trans_id = '{TRANS_ID}'"
+    }
+  },
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "description": "Unique identifier for the claim",
+      "x-discovery": {
+        "semantic_type": "claim_identifier",
+        "alternative_names": [
+          "claim_number",
+          "claim_reference_id",
+          "claim_transaction_id",
+          "claim_control_number",
+          "claim_unique_id",
+          "claim_id_number",
+          "claim_tracking_id",
+          "claim_submission_id",
+          "claim_sequence_id",
+          "claim_key",
+          "claim_code"
+        ],
+        "description_for_llm": "The claim_id field represents a unique identifier assigned to a healthcare claim to track and reference it throughout the claims processing lifecycle. This identifier is typically generated by the billing system or EHR when a claim is created and is used to ensure accurate tracking, processing, and reconciliation of the claim. In the EDI 837 format, this information is often found in the CLM (Claim) segment, specifically in the CLM01 position, which contains the claim control number. The claim_id is distinct from other identifiers like patient_id or encounter_id, as it specifically identifies the claim document itself rather than the patient or clinical encounter. This field is critical for claim processing as it allows payers and providers to uniquely identify and reference each claim, facilitating efficient adjudication, payment, and any necessary follow-up actions.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bclaim_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaim_number\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaim_reference_id\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclaim_transaction_id\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclaim_control_number\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclaim_unique_id\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclaim_id_number\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bclaim_tracking_id\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bclaim_submission_id\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bclaim_sequence_id\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bclaim_key\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bclaim_code\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*claim_id\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*claim_id\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpatient_id\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bencounter_id\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bclaim_status\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bclaim_date\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bclaim_amount\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claims",
+            "claim_details",
+            "claim_line_items",
+            "claim_payments",
+            "claim_rejections",
+            "claim_coverages",
+            "claim_attachments",
+            "claim_status"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            10,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK (claim_id ~ '^[A-Za-z0-9]{10,50}$')"
+          ],
+          "sample_values": [
+            "CLM1234567890",
+            "2023CLAIM001234",
+            "ABC123-4567-8901",
+            "9876543210XYZ",
+            "CLAIM-2023-04-05-001",
+            "12345678901234567890",
+            "PAYER1234567890",
+            "20230405-123456"
+          ],
+          "not_examples": [
+            "PAT1234567890",
+            "123456",
+            "2023-04-05",
+            "MRN987654321",
+            "ENC123456789",
+            "123.456.789.012"
+          ],
+          "query_context": "The claim_id field is typically used as a primary key in claims-related tables and is frequently used to join between different claim-related tables such as claim_details, claim_line_items, and claim_payments. It is commonly used in WHERE clauses to filter for specific claims, such as \"SELECT * FROM claims WHERE claim_id = 'CLM1234567890'\". The field is also used in tracking claim status and processing history, for example: \"SELECT c.*, s.status FROM claims c JOIN claim_status s ON c.claim_id = s.claim_id WHERE s.status = 'Processed'\"."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/patients/{patient_id}/claims",
+            "/api/v1/providers/{provider_id}/claims",
+            "/api/v1/insurance/{insurance_id}/claims",
+            "/api/v1/billing/claims"
+          ],
+          "json_paths": [
+            "$.claim_id",
+            "$.claim.identifier",
+            "$.claim.identifier.value",
+            "$.claim.identifier.system"
+          ],
+          "fhir_mappings": [
+            "Claim.identifier"
+          ],
+          "hl7_segments": [
+            "CLP-1 (Claim Number)",
+            "CER (Covered Encounter)",
+            "ROL (Role)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[a-zA-Z0-9_-]{8,20}$",
+          "format_rules": [
+            "Must be alphanumeric with optional hyphens or underscores",
+            "Length between 8 and 20 characters",
+            "Cannot contain spaces or special characters other than hyphens and underscores",
+            "Must be a string (not a number)"
+          ],
+          "business_rules": [
+            "Must be unique for each claim",
+            "Cannot be null or empty",
+            "Must match the format used by the insurance provider",
+            "Should be consistent across related claim transactions",
+            "Must be properly formatted to ensure interoperability with other systems"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "claim_date",
+            "provider_id",
+            "service_date",
+            "claim_type"
+          ],
+          "required_for": [
+            "claims_adjudication",
+            "payment_processing",
+            "audit_trail",
+            "fraud_detection"
+          ],
+          "depends_on": [],
+          "privacy_level": "none"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "claim_id",
+            "claim_identifier",
+            "claim_number",
+            "claim_ref",
+            "claim_ref_num"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After examining all candidate columns, none of them match the expected format for a claim identifier. The claim_id columns in various tables (claim_requests, claims, claim_charges, claim_detail, claim_payer_details) all use the uniqueidentifier data type, which is not in the expected data types (varchar, nvarchar, char, int, bigint). The values are UUIDs, which do not match the expected format of alphanumeric strings with hyphens or other characters. None of the other columns (resubmission_referenc_nbr, facility_lab_id, charge_payer_link_id) match the expected format either."
+      }
+    },
+    "trans_id": {
+      "type": "string",
+      "description": "Transaction identifier",
+      "x-discovery": {
+        "semantic_type": "transaction_identifier",
+        "alternative_names": [
+          "transaction_id",
+          "trans_id",
+          "transaction_number",
+          "claim_transaction_id",
+          "claim_transaction_number",
+          "encounter_transaction_id",
+          "service_transaction_id",
+          "billing_transaction_id",
+          "clinical_transaction_id",
+          "visit_transaction_id",
+          "procedure_transaction_id",
+          "claim_set_id",
+          "interchange_control_number",
+          "transaction_set_control_number",
+          "batch_id"
+        ],
+        "description_for_llm": "The transaction identifier is a unique reference number assigned to a specific healthcare transaction, which could represent a claim, encounter, or service. This field serves as a primary key or unique identifier for tracking and referencing the transaction throughout its lifecycle in healthcare systems. In the context of EDI 837 claims, it would typically appear in the ST (Transaction Set Header) segment as the transaction set control number, ensuring proper identification and processing of the claim. The transaction identifier is crucial for claim processing as it allows for accurate tracking, reconciliation, and error resolution. It is distinct from other identifiers like claim numbers or patient identifiers, as it specifically refers to the transaction itself rather than the claim or the patient. This field is essential for maintaining data integrity and ensuring that transactions can be uniquely identified and referenced across different systems and stakeholders in the healthcare ecosystem. It is typically a string value with no specific format requirements, though some systems may use numeric values or specific patterns for internal tracking purposes.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\btrans_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\btransaction_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(transaction_number|claim_transaction_id|claim_transaction_number)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(encounter_transaction_id|service_transaction_id|billing_transaction_id|clinical_transaction_id)\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b(claim_set_id|interchange_control_number|transaction_set_control_number|batch_id)\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bvisit_.*transaction_.*id\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bprocedure_.*transaction_.*id\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*transaction.*control.*number\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*|_audit\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*|_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\b(patient_id|claim_number|member_id|subscriber_id)\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bvisit_id|encounter_id|procedure_id\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bclinical_.*id\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claims",
+            "transactions",
+            "encounters",
+            "services",
+            "edi_837_headers",
+            "claim_transactions",
+            "billing_transactions",
+            "transaction_logs"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint",
+            "numeric",
+            "decimal"
+          ],
+          "typical_length_range": [
+            8,
+            20
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "PRIMARY KEY",
+            "CHECK (trans_id ~ '^[A-Za-z0-9]{8,20}$')"
+          ],
+          "sample_values": [
+            "ST12345678",
+            "837-2023-045678",
+            "TRX0000001234",
+            "20230415-001",
+            "ABC123456789",
+            "1234567890123456",
+            "X12-837-000001",
+            "CLAIM-2023-045678"
+          ],
+          "not_examples": [
+            "PAT123456789",
+            "CLAIM-12345",
+            "1234567890",
+            "2023-04-15",
+            "12345678901234567890",
+            "0000000000"
+          ],
+          "query_context": "The trans_id field is commonly used in WHERE clauses to filter specific transactions, such as \"SELECT * FROM claims WHERE trans_id = 'ST12345678'\". It is also frequently used in JOIN operations to link related tables, for example: \"JOIN edi_837_headers h ON c.trans_id = h.trans_id\" where c is a claims table. Additionally, it's used in tracking and reconciliation queries to ensure data integrity across different systems."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/payments",
+            "/api/v1/transactions"
+          ],
+          "json_paths": [
+            "$.claim.transactionId",
+            "$.payment.transactionIdentifier",
+            "$.transaction.id"
+          ],
+          "fhir_mappings": [
+            "Claim.identifier.value",
+            "Payment.identifier.value"
+          ],
+          "hl7_segments": [
+            "TRN-1",
+            "FTS-1"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\b[A-Za-z0-9]{8,32}\\b$",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 8-32 characters",
+            "Must be unique per transaction"
+          ],
+          "business_rules": [
+            "Must be unique for each transaction",
+            "Required field for all transactions",
+            "Must match the transaction ID in related resources"
+          ]
+        },
+        "relationships": {},
+        "discovery_process": {}
+      },
+      "x-collection": {
+        "source": "q_2f7048fe",
+        "mappings": [
+          {
+            "sql_table": "claim_transactions",
+            "sql_column": "trans_id"
+          }
+        ],
+        "sql_query": "SELECT ct.trans_id FROM claims c JOIN claim_charges cc ON c.claim_id = cc.claim_id JOIN claim_trans_adjustments cta ON cc.charge_id = cta.charge_id JOIN claim_transactions ct ON cta.trans_id = ct.trans_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claim_transactions.trans_id, claim_transactions.claim_trans_id, era_eob_storage.trans_id, claim_trans_adjustments.trans_id, claim_trans_detail.trans_id]. Validation: All candidates have UUIDs as sample values, which are appropriate for transaction identifiers. All have the same number of unique values as the row count, indicating they are unique for each transaction. The description of claim_transactions.trans_id is most appropriate as it is general and doesn't mention being specific to adjustment records. Decision: claim_transactions.trans_id is the best match for the transaction_identifier as it meets all the requirements: it's a unique identifier for each transaction, system-generated, and used to track and reference each transaction record."
+      }
+    },
+    "encounter_id": {
+      "type": "string",
+      "description": "Encounter identifier",
+      "x-discovery": {
+        "semantic_type": "encounter_identifier",
+        "alternative_names": [
+          "encounter_id",
+          "encounter_number",
+          "visit_id",
+          "visit_number",
+          "encounter_identifier",
+          "visit_identifier",
+          "clinical_encounter_id",
+          "patient_encounter_id",
+          "encounter_code",
+          "visit_code",
+          "encounter_key",
+          "visit_key"
+        ],
+        "description_for_llm": "The encounter_id is a unique identifier assigned to a specific healthcare encounter between a patient and a provider. It represents the clinical visit or interaction during which healthcare services were delivered, and is used to track all related clinical documentation, diagnoses, procedures, and billing information. This field is typically a string value with no specific format requirements, though it may follow system-specific patterns or conventions. It is distinct from other identifiers like patient_id (which identifies the individual patient) or claim_id (which identifies the billing claim), as it specifically identifies the encounter itself. In EDI 837 transactions, this information might be found in the PV1 segment (Patient Visit) or similar segments that identify the specific encounter. The encounter_id is crucial for claim processing as it links all services, diagnoses, and charges to the correct clinical encounter, ensuring accurate billing and proper tracking of patient care.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bencounter_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bencounter_identifier\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bvisit_id\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclinical_encounter_id\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_encounter_id\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bencounter_.*id\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bvisit_.*id\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bencounter_.*code\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*encounter_id\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*encounter_id\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bpatient_id\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bclaim_id\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bvisit_.*date\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "encounters",
+            "clinical_visits",
+            "patient_encounters",
+            "visit_details",
+            "billing_encounters",
+            "claim_lines",
+            "diagnoses",
+            "procedures",
+            "admission_records"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            8,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "PRIMARY KEY",
+            "FOREIGN KEY"
+          ],
+          "sample_values": [
+            "ENC12345678",
+            "20230415-ABC123",
+            "V1234567890",
+            "E20230415001",
+            "1234567890",
+            "P12345-20230415",
+            "VISIT-20230415-001",
+            "202304150001"
+          ],
+          "not_examples": [
+            "PAT12345678",
+            "CLAIM20230415",
+            "12345678901234",
+            "20230415",
+            "DR1234",
+            "RX5678"
+          ],
+          "query_context": "The encounter_id is typically used as a primary key in encounter-related tables and as a foreign key in tables that reference encounters, such as diagnoses, procedures, and billing information. It is commonly used in JOIN operations to link clinical data with billing data, and in WHERE clauses to filter records related to a specific encounter. For example: SELECT * FROM diagnoses d JOIN encounters e ON d.encounter_id = e.encounter_id WHERE e.encounter_id = 'ENC12345678';"
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/patients",
+            "/api/v1/encounters",
+            "/api/v1/visits"
+          ],
+          "json_paths": [
+            "$.claim.encounter.identifier",
+            "$.patient.encounters[0].id",
+            "$.encounter.identifier.value"
+          ],
+          "fhir_mappings": [
+            "Encounter.identifier.value",
+            "Claim.encounter.identifier"
+          ],
+          "hl7_segments": [
+            "PV1-19 (Visit Number)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9]{8,30}\\b",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 8-30 characters",
+            "No special characters allowed"
+          ],
+          "business_rules": [
+            "Must match an existing encounter in the system",
+            "Required for claims with encounter-based billing",
+            "Must be unique per patient per encounter date"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "provider_id",
+            "encounter_date",
+            "diagnosis_code",
+            "procedure_code"
+          ],
+          "required_for": [
+            "clinical documentation",
+            "billing processes",
+            "patient care coordination",
+            "health information exchange"
+          ],
+          "depends_on": [
+            "patient_id",
+            "org_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "encounter_id",
+            "encounter_identifier",
+            "visit_id",
+            "visit_identifier",
+            "clinical_encounter_id"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_9dd9ec17",
+        "mappings": [
+          {
+            "sql_table": "encounter_diags",
+            "sql_column": "enc_id"
+          }
+        ],
+        "sql_query": "SELECT ed.enc_id FROM encounter_diags ed JOIN claims c ON ed.enc_id = c.enc_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [encounter_diags.enc_id, assessment_impression_plan_.enc_id, CARD_DAP_.enc_id, notes.appt_id, encounter_notes.enc_id]. Validation: All candidates have uniqueidentifier data type, which is a common way to store unique encounter identifiers in SQL Server. The sample values for encounter_diags.enc_id show a consistent pattern of UUIDs, which matches the expected format of a unique encounter identifier. The description for this column clearly states it contains unique identifiers for individual healthcare encounters. Decision: The 'encounter_diags.enc_id' column is the best match for the encounter identifier as it meets all the criteria: it has a clear column name, the correct data type, and the sample values match the expected format of a unique encounter identifier."
+      }
+    },
+    "org_id": {
+      "type": "string",
+      "description": "Organization identifier",
+      "x-discovery": {
+        "semantic_type": "unknown",
+        "alternative_names": [],
+        "description_for_llm": "Field: org_id",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\borg_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\borgid\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\borg\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\borganization_id\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\borganizationid\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(organization|org)_(id|identifier)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\borg\\d+\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*org_id.*\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*organization_id.*\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*org\\d+.*\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_org_id\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\borg_id_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpatient_id\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\buser_id\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b.*_id\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "organization",
+            "provider",
+            "facility",
+            "department",
+            "location",
+            "claim",
+            "encounter",
+            "patient_visit"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            5,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "FOREIGN KEY",
+            "CHECK"
+          ],
+          "sample_values": [
+            "HOSP12345",
+            "CLINIC_001",
+            "PHYSICIAN_GROUP_202",
+            "LAB456789",
+            "RADIOLOGY_CENTER_9",
+            "NURSING_HOME_10A",
+            "OUTPATIENT_789",
+            "URGENT_CARE_3B"
+          ],
+          "not_examples": [
+            "123456789012345678901234567890",
+            "ORG123",
+            "000000",
+            "123-45-6789",
+            "2023-04-05",
+            "ABC123XYZ"
+          ],
+          "query_context": "The org_id field is typically used to identify and link records to specific organizations within the healthcare system. It's commonly used in JOIN operations between tables like claim and organization, or provider and organization. In WHERE clauses, it's used to filter data by a specific organization, such as selecting all claims from a particular hospital or clinic."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/organizations",
+            "/api/v1/patients",
+            "/api/v1/claims",
+            "/api/v1/providers",
+            "/api/v1/facilities"
+          ],
+          "json_paths": [
+            "$.organization.id",
+            "$.patient.organization.id",
+            "$.claim.organization.id",
+            "$.provider.organization.id"
+          ],
+          "fhir_mappings": [
+            "Organization.id",
+            "Claim.organization.reference",
+            "Practitioner.organization.reference",
+            "Patient.managingOrganization.reference"
+          ],
+          "hl7_segments": [
+            "ORG-1",
+            "PV1-17",
+            "PV1-19",
+            "PV1-40"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z0-9]{6,20}$",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 6-20 characters",
+            "No special characters allowed",
+            "Must be unique"
+          ],
+          "business_rules": [
+            "Must match existing organization in registry",
+            "Required for claims and patient records",
+            "Cannot be changed once set",
+            "Must be associated with valid NPI for billing",
+            "Must be consistent across related resources"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "provider_id",
+            "location_id",
+            "encounter_id",
+            "claim_id"
+          ],
+          "required_for": [
+            "claims_processing",
+            "provider_credentialing",
+            "quality_reporting",
+            "population_health_analytics"
+          ],
+          "depends_on": [
+            "organization_name",
+            "organization_type",
+            "npi_number"
+          ],
+          "privacy_level": "low"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After reviewing all the candidate columns and running queries to validate them, I found that none of the columns in the database match the definition of 'org_id'. The 'phys_org_name' column in the 'claims' table is the closest match, but it contains organization names rather than organization IDs. None of the other columns in the database appear to contain organization IDs that match the expected format and business rules."
+      }
+    },
+    "status": {
+      "type": "string",
+      "description": "Current status of the claim",
+      "x-discovery": {
+        "semantic_type": "claim_status",
+        "alternative_names": [
+          "claim_status",
+          "claim_processing_status",
+          "claim_current_status",
+          "claim_state",
+          "claim_condition",
+          "claim_stage",
+          "claim_progress",
+          "claim_approval_status",
+          "claim_payment_status",
+          "claim_review_status",
+          "claim_verification_status",
+          "claim_submission_status",
+          "claim_rejection_status",
+          "claim_clearinghouse_status",
+          "claim_adjudication_status",
+          "claim_fulfillment_status"
+        ],
+        "description_for_llm": "The 'claim_status' field represents the current processing state of a healthcare claim within the healthcare billing and reimbursement system. This field indicates where the claim is in its lifecycle, such as whether it has been submitted, is under review, has been approved, denied, or is awaiting payment. In EDI 837 context, this information might be represented in the ST (Transaction Set Header) segment or in specific claim-level status codes. The field is crucial for tracking claim progress, identifying issues that need resolution, and ensuring timely reimbursement. It's important to distinguish this from related fields like 'claim_payment_status' which specifically indicates whether payment has been made, or 'claim_rejection_reason' which provides more detailed information about why a claim was denied. The status field helps stakeholders understand the claim's position in the adjudication process and take appropriate actions based on its current state.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bstatus\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaim_status\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaim_processing_status\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclaim_current_status\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclaim_state\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclaim_condition\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclaim_stage\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bclaim_progress\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bclaim_approval_status\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bclaim_payment_status\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_status\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_status\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bclaim_rejection_reason\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bclaim_clearinghouse_status\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bclaim_adjudication_result\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claims",
+            "claim_transactions",
+            "claim_status_history",
+            "billing_transactions",
+            "claim_submissions",
+            "claim_adjudication",
+            "claim_payments",
+            "claim_rejections"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "string"
+          ],
+          "typical_length_range": [
+            2,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK constraint to ensure values are from a predefined set of claim statuses",
+            "May have a foreign key constraint to a status code table"
+          ],
+          "sample_values": [
+            "Submitted",
+            "Under Review",
+            "Approved",
+            "Denied",
+            "Pending Payment",
+            "Awaiting Documentation",
+            "Reprocessed",
+            "Cancelled"
+          ],
+          "not_examples": [
+            "Paid",
+            "Rejected",
+            "Expired",
+            "Overdue",
+            "In Progress",
+            "Processing"
+          ],
+          "query_context": "The 'status' field is commonly used in WHERE clauses to filter claims based on their processing stage, such as `WHERE status = 'Denied'` to identify claims that were rejected. It's also frequently used in JOIN operations with a status code table to get more detailed descriptions of each status. Analysts often use this field in GROUP BY clauses to analyze claim processing trends, like `GROUP BY status` to see how many claims are in each stage of the adjudication process."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/claim-statuses",
+            "/api/v1/patients/{id}/claims",
+            "/api/v1/providers/{id}/claims",
+            "/api/v1/insurance-claims"
+          ],
+          "json_paths": [
+            "$.claim.status",
+            "$.status",
+            "$.claim.status.code",
+            "$.claim.status.display"
+          ],
+          "fhir_mappings": [
+            "Claim.status"
+          ],
+          "hl7_segments": [
+            "CLP-1"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(active|cancelled|draft|entered-in-error|unknown)\\b",
+          "format_rules": [
+            "Must be one of the allowed status values",
+            "Must not be empty",
+            "Must be a string"
+          ],
+          "business_rules": [
+            "Must match one of the standard claim status codes",
+            "Cannot be changed once a claim has been submitted",
+            "Must be set to 'draft' when a claim is first created",
+            "Must be set to 'active' when a claim is submitted for processing",
+            "Must be set to 'cancelled' if a claim is withdrawn before processing"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "patient_id",
+            "service_date",
+            "total_amount"
+          ],
+          "required_for": [
+            "claim_adjudication",
+            "payment_processing",
+            "claims_management",
+            "reporting_analytics"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "none"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.95,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [claims.responsibility_ind, claims.provider_assign_ind, lab_nor.order_control, lab_nor.ngn_status, lab_nor.completed_ind]. Validation: None of the top 5 candidates match the expected claim_status field definition. The 'claim_status' field should represent the processing state of a healthcare claim (e.g., 'Submitted', 'Under Review', 'Approved', 'Denied'), but none of the candidates contain these values or match the required regex pattern. Decision: No suitable column found that matches the definition of 'claim_status'."
+      }
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "claimIdNumber": {
+          "type": "string",
+          "x-discovery": {
+            "semantic_type": "claim_identifier",
+            "alternative_names": [
+              "claim_id",
+              "claim_number",
+              "claim_identifier",
+              "claim_seq_num",
+              "claim_control_number",
+              "claim_ref_num",
+              "claim_id_num",
+              "claim_id_number",
+              "claim_idn",
+              "claim_id_no",
+              "claim_idnr",
+              "claim_id_number"
+            ],
+            "description_for_llm": "The 'claimIdNumber' field represents a unique identifier assigned to a specific healthcare claim, serving as the primary key for tracking and referencing the claim throughout its lifecycle. This identifier is typically generated by the healthcare provider or billing system and is used to ensure accurate processing, adjudication, and tracking of claims by payers and clearinghouses. In EDI 837 transactions, this field is often found in the CLM (Claim) segment, specifically in the CLM01 position, where it serves as the claim control number. It is distinct from other identifiers such as the patient ID, encounter ID, or billing account number, as it specifically identifies the claim itself rather than the patient or the encounter. The format of this field is usually a string of alphanumeric characters, with specific patterns varying by organization or payer requirements. This field is critical for claim processing as it enables precise matching between claims submitted by providers and those received and processed by payers, ensuring proper reimbursement and audit trails.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bclaimIdNumber\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bclaim_id\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bclaim_number\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\b(claim_id_num|claim_id_number|claim_idn|claim_id_no|claim_idnr)\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\b(claim_seq_num|claim_control_number|claim_ref_num)\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bclaim_identifier\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\b.*claim.*id.*number.*",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\b.*claim.*id.*num.*",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\b.*claim.*number.*",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\b(claim_id_history|claim_number_history|claim_id_audit)\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\b(patient_id|encounter_id|billing_account_number)\\b",
+                    "weight": -4.5
+                  },
+                  {
+                    "pattern": "\\b(claim_status|claim_type|claim_date)\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\b(claim_amount|claim_total|claim_payment)\\b",
+                    "weight": -3.5
+                  },
+                  {
+                    "pattern": "\\b.*claim.*id.*",
+                    "weight": -2.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "claims",
+                "claim_headers",
+                "claim_details",
+                "claim_transactions",
+                "claim_payments",
+                "claim_submissions",
+                "claim_status",
+                "claim_line_items"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "char",
+                "int",
+                "bigint"
+              ],
+              "typical_length_range": [
+                8,
+                20
+              ],
+              "constraints": [
+                "NOT NULL",
+                "UNIQUE",
+                "CHECK"
+              ],
+              "sample_values": [
+                "CLM1234567890",
+                "2023CLAIM001234",
+                "A1B2C3D4E5F6",
+                "9876543210ABCD",
+                "CLAIM-2023-0001234",
+                "1234567890XYZ",
+                "20230901-CLAIM-001",
+                "P123456-20230901"
+              ],
+              "not_examples": [
+                "PAT123456789",
+                "ENC987654321",
+                "1234567890",
+                "20230901",
+                "RX123456789",
+                "123-45-6789"
+              ],
+              "query_context": "The 'claimIdNumber' field is typically used as the primary key in claims-related tables and is frequently used in JOIN operations to link claim data across different tables such as claim_headers, claim_details, and claim_payments. It is commonly used in WHERE clauses to filter for specific claims, track claim status, or retrieve detailed information about a particular claim."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/patients/{id}/claims",
+                "/api/v1/providers/{id}/claims",
+                "/api/v1/payments",
+                "/api/v1/eligibility"
+              ],
+              "json_paths": [
+                "$.claim.id",
+                "$.claim.identifier.value",
+                "$.claimId",
+                "$.claim.identifier.system"
+              ],
+              "fhir_mappings": [
+                "Claim.identifier"
+              ],
+              "hl7_segments": [
+                "CLP-1",
+                "CER-1",
+                "ROL-1"
+              ]
+            },
+            "validation_hints": {
+              "regex": "\\b[A-Za-z0-9-]{8,20}\\b",
+              "format_rules": [
+                "Must be alphanumeric with optional hyphens",
+                "Length 8-20 characters",
+                "Must be a string type"
+              ],
+              "business_rules": [
+                "Must be unique per claim",
+                "Cannot be null for submitted claims",
+                "Must match payer system format requirements",
+                "Should be consistent across related claim records",
+                "Must be associated with valid patient and provider"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "patientIdNumber",
+                "claimDate",
+                "serviceCode",
+                "providerId",
+                "diagnosisCode"
+              ],
+              "required_for": [
+                "claimProcessing",
+                "billingAndReimbursement",
+                "insuranceVerification",
+                "fraudDetection"
+              ],
+              "depends_on": [
+                "claimType",
+                "organizationId",
+                "encounterId"
+              ],
+              "privacy_level": "medium"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "claim_id",
+                "claim_number",
+                "claim_identifier",
+                "claim_ref",
+                "claim_ref_num"
+              ],
+              "confidence_threshold": 0.85,
+              "validation_method": "regex_match"
+            }
+          },
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claims",
+                "sql_column": "claim_id"
+              }
+            ],
+            "sql_query": "SELECT claim_id FROM claims WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected [claims.claim_id, claim_charges.claim_id, claim_payer_details.claim_id, claim_requests.claim_id, claim_detail.claim_id]. Validation: All candidates have uniqueidentifier data type with UUID format values, but only claims.claim_id is in the main claims table and has a description that explicitly states it contains unique identifiers for individual claims. Decision: claims.claim_id is the best match for the claim identifier as it meets all the criteria: it's unique, non-null, and serves as the primary key for tracking claims."
+          }
+        },
+        "claimPaymentAmount": {
+          "type": "number",
+          "x-discovery": {
+            "semantic_type": "claim_payment_amount",
+            "alternative_names": [
+              "claim_payment_amount",
+              "payment_amount",
+              "paid_amount",
+              "claim_paid_amount",
+              "total_payment",
+              "payment_total",
+              "claim_reimbursement",
+              "reimbursement_amount",
+              "claim_settlement",
+              "settlement_amount",
+              "claim_disbursement",
+              "disbursement_amount"
+            ],
+            "description_for_llm": "The 'claimPaymentAmount' field represents the total monetary amount that has been paid or reimbursed for a specific healthcare claim by the payer to the provider. This field is essential for tracking financial transactions related to patient care and insurance claims processing, as it indicates the actual payment made after adjudication. It should not be confused with 'claim_charged_amount' or 'claim_submitted_amount,' which represent the amounts initially billed or requested by the provider. In EDI 837 transactions, this information typically appears in the 'Payment' loop (e.g., loop 2000C in 837P) with specific qualifiers indicating the type of payment. The field is numeric and represents a critical financial metric for both clinical and administrative purposes.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bclaim_payment_amount\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bclaimPaymentAmount\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\b(payment_amount|paid_amount|claim_paid_amount)\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\b(total_payment|payment_total|reimbursement_amount)\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\b(claim.*payment.*amount|payment.*amount|amount.*paid)\\b",
+                    "weight": 3.5
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit_.*\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bhistory_.*\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\b(claim_charged_amount|claim_submitted_amount)\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bamount.*due\\b",
+                    "weight": -2.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "claim_transactions",
+                "claims_reimbursement",
+                "claim_payments",
+                "claim_settlements",
+                "claim_adjustments",
+                "claim_coverage",
+                "claim_financials",
+                "claim_revenue_cycle"
+              ],
+              "data_types": [
+                "decimal",
+                "numeric",
+                "float",
+                "money"
+              ],
+              "typical_length_range": [
+                10,
+                2
+              ],
+              "constraints": [
+                "NOT NULL",
+                "CHECK (claimPaymentAmount >= 0)"
+              ],
+              "sample_values": [
+                "125.43",
+                "0.00",
+                "897.65",
+                "1500.00",
+                "34.99",
+                "25000.50",
+                "750.25",
+                "100000.00"
+              ],
+              "not_examples": [
+                "1500.00 (claim_charged_amount)",
+                "2000.00 (claim_submitted_amount)",
+                "\"PAID\" (status indicator)",
+                "\"FULLY_PAID\" (status code)",
+                "500.00 (copayment amount)",
+                "1000.00 (deductible amount)"
+              ],
+              "query_context": "This field is commonly used in financial reporting queries to calculate total payments made by payers to providers, often grouped by date ranges, provider IDs, or payer IDs. It's frequently joined with claim_id fields from other tables to link payment information with claim details, diagnosis codes, and procedure codes. In WHERE clauses, it's often used to filter claims with specific payment characteristics, such as claims with zero payments or claims above a certain payment threshold."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/billing",
+                "/api/v1/payments",
+                "/api/v1/claim-payments"
+              ],
+              "json_paths": [
+                "$.claim.payment.amount",
+                "$.payment.amount",
+                "$.claim.amount"
+              ],
+              "fhir_mappings": [
+                "Claim.payment.amount"
+              ],
+              "hl7_segments": [
+                "PGM-3"
+              ]
+            },
+            "validation_hints": {
+              "regex": "\\b-?\\d+(\\.\\d{1,2})?\\b",
+              "format_rules": [
+                "Must be numeric value",
+                "Allow up to 2 decimal places",
+                "Negative values allowed for adjustments"
+              ],
+              "business_rules": [
+                "Must be >= 0 for standard payments",
+                "Must match currency specified in claim",
+                "Must be consistent with billed amount and adjustments",
+                "Required for valid claim processing"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "claim_id",
+                "patient_id",
+                "service_date",
+                "diagnosis_code",
+                "provider_id"
+              ],
+              "required_for": [
+                "reimbursement_calculation",
+                "financial_reporting",
+                "fraud_detection",
+                "claims_analysis"
+              ],
+              "depends_on": [
+                "claim_id",
+                "org_id"
+              ],
+              "privacy_level": "high"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "claim_id",
+                "patient_id",
+                "service_date",
+                "diagnosis_code",
+                "provider_id"
+              ],
+              "confidence_threshold": 0.85,
+              "validation_method": "sample_query"
+            }
+          },
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "file_archive_era",
+                "sql_column": "file_total_paid"
+              }
+            ],
+            "sql_query": "SELECT file_total_paid FROM file_archive_era WHERE file_archive_id IN (SELECT file_archive_id FROM file_archive_detail WHERE claim_id = {CLAIM_ID})",
+            "note": "Triage: Selected [file_archive_era.file_total_paid, claim_transactions.payer_paid_pat_amt, charges.cob3_amt, claims.pat_amt_paid, claim_detail.primary_paid_amt]. Validation: file_archive_era.file_total_paid has numeric data type, contains monetary values (e.g., 164.50, 9952.02), and the description states it represents the total amount paid by the payer for claims contained within the file, which matches the definition of claim_payment_amount. Decision: file_archive_era.file_total_paid is the best match for claim_payment_amount as it represents the total monetary amount paid by the payer to the provider for claims."
+          }
+        },
+        "createTimestamp": {
+          "type": "string",
+          "x-discovery": {
+            "semantic_type": "claim_creation_timestamp",
+            "alternative_names": [
+              "claim_creation_date",
+              "claim_date_created",
+              "date_of_claim_creation",
+              "timestamp_of_claim_creation",
+              "claim_initiation_date",
+              "claim_submission_date",
+              "claim_origin_date",
+              "claim_entry_date",
+              "claim_recorded_date",
+              "claim_created_at",
+              "claim_datetime",
+              "claim_creation_time"
+            ],
+            "description_for_llm": "The 'createTimestamp' field represents the exact date and time when a healthcare claim was first created or generated in the system. This timestamp is crucial for tracking the lifecycle of a claim, establishing when it entered the processing pipeline, and for audit purposes. It typically follows a standard datetime format (e.g., YYYY-MM-DD HH:MM:SS) but may vary depending on the system. This field should not be confused with the claim submission date, which is when the claim is sent to the payer for processing. In EDI 837 transactions, this information might be found in the ST (Transaction Set Header) segment or in a similar location that identifies when the claim was originated. The creation timestamp is important for claim processing as it helps determine processing priority, tracks claim aging, and is used in dispute resolution when determining the timeline of events.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bcreateTimestamp\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bclaim_creation_timestamp\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\b(claim_creation_date|claim_date_created)\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\b(date_of_claim_creation|timestamp_of_claim_creation)\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\b(claim_initiation_date|claim_submission_date)\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\b(claim_origin_date|claim_entry_date)\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\b(claim_recorded_date|claim_created_at)\\b",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\b(claim_datetime|claim_creation_time)\\b",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit_.*|.*_audit\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bhistory_.*|.*_history\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bsubmission_.*|.*_submission\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bprocess_.*|.*_process\\b",
+                    "weight": -3.0
+                  },
+                  {
+                    "pattern": "\\bmodified_.*|.*_modified\\b",
+                    "weight": -2.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "claims",
+                "claim_headers",
+                "claim_transactions",
+                "edi_837_transactions",
+                "claim_submissions",
+                "billing_records",
+                "claim_events",
+                "claim_logs"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "char",
+                "datetime",
+                "timestamp",
+                "date",
+                "bigint",
+                "int"
+              ],
+              "typical_length_range": [
+                19,
+                25
+              ],
+              "constraints": [
+                "NOT NULL",
+                "CHECK (valid datetime format) - if stored as string",
+                "DEFAULT CURRENT_TIMESTAMP - if stored as datetime/timestamp"
+              ],
+              "sample_values": [
+                "2023-04-15 10:32:45",
+                "2023-04-15 10:32:45.123",
+                "2023-04-15T10:32:45Z",
+                "2023-04-15 10:32:45-05:00",
+                "15/04/2023 10:32:45 AM",
+                "20230415103245",
+                "2023-04-15 10:32:45.000000",
+                "2023-04-15 10:32:45.123456+00:00"
+              ],
+              "not_examples": [
+                "2023-04-15",
+                "10:32:45",
+                "15/04/2023",
+                "2023-04-15T10:32:45",
+                "2023-04-15 10:32",
+                "15 April 2023 10:32:45"
+              ],
+              "query_context": "This field is commonly used in WHERE clauses to filter claims based on their creation date/time, such as finding all claims created in a specific time period: `WHERE createTimestamp BETWEEN '2023-04-01 00:00:00' AND '2023-04-30 23:59:59'`. It's often used in JOIN operations to link claims with other tables based on temporal relationships, such as matching claims with processing events that occurred after creation. The field is frequently used in sorting operations to determine the order in which claims were created: `ORDER BY createTimestamp DESC`. In some cases, it's used in aggregate functions to analyze claim creation patterns over time: `GROUP BY DATE(createTimestamp)`."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/claim-submissions",
+                "/api/v1/claim-history"
+              ],
+              "json_paths": [
+                "$.claim.createTimestamp",
+                "$.claim_creation_timestamp",
+                "$.metadata.createTimestamp"
+              ],
+              "fhir_mappings": [
+                "Claim.meta.lastUpdated"
+              ],
+              "hl7_segments": [
+                "FHS-7",
+                "MSH-7"
+              ]
+            },
+            "validation_hints": {
+              "regex": "\\b\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|([+-]\\d{2}:\\d{2}))\\b",
+              "format_rules": [
+                "Must be in ISO 8601 format (YYYY-MM-DDTHH:MM:SSZ)",
+                "Must be a string type",
+                "Must not be empty"
+              ],
+              "business_rules": [
+                "Must be set when the claim is initially created",
+                "Must not be modified after initial creation",
+                "Must be used for audit tracking purposes",
+                "Must match the timestamp on the claim submission",
+                "Must be in UTC timezone"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "claim_id",
+                "patient_id",
+                "claim_status",
+                "total_claim_amount"
+              ],
+              "required_for": [
+                "claims_aging_analysis",
+                "fraud_detection",
+                "reporting_analytics",
+                "compliance_monitoring"
+              ],
+              "depends_on": [
+                "claim_id",
+                "org_id"
+              ],
+              "privacy_level": "medium"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "claim_id",
+                "patient_id",
+                "claim_status",
+                "total_claim_amount"
+              ],
+              "confidence_threshold": 0.8,
+              "validation_method": "regex_match"
+            }
+          },
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claim_transactions",
+                "sql_column": "create_timestamp"
+              }
+            ],
+            "sql_query": "SELECT TOP 1 ct.create_timestamp FROM claim_transactions ct JOIN claims c ON ct.practice_id = c.practice_id WHERE c.claim_id = {CLAIM_ID} ORDER BY ct.create_timestamp ASC",
+            "note": "Triage: Selected [claim_transactions.create_timestamp, patient_encounter.billable_timestamp, HOPI_ex_.modify_timestamp, claim_detail.service_from_date, patient_encounter.ud_billing_collections2]. Validation: The 'claim_transactions.create_timestamp' column contains timestamps in the format 'YYYY-MM-DD HH:MM:SS.MICROSECONDS', which matches the expected datetime format. The column description states it represents the exact date and time when a specific claim transaction was created in the system, which aligns with the definition of 'claim_creation_timestamp'. The other candidates either don't match the format (e.g., service_from_date has dates without time) or don't match the semantic meaning (e.g., billable_timestamp indicates when an encounter became billable, not when a claim was created). Decision: 'claim_transactions.create_timestamp' is the best match for the 'claim_creation_timestamp' field."
+          }
+        },
+        "modifyTimestamp": {
+          "type": "string",
+          "x-discovery": {
+            "semantic_type": "claim_modification_timestamp",
+            "alternative_names": [
+              "modified_at",
+              "last_modified",
+              "update_timestamp",
+              "claim_mod_date",
+              "claim_last_update",
+              "claim_mod_ts",
+              "claim_edited_date",
+              "claim_change_date",
+              "claim_timestamp",
+              "claim_update_time"
+            ],
+            "description_for_llm": "The 'modifyTimestamp' field represents the exact date and time when a claim was last modified or updated in the system. This timestamp is crucial for tracking changes to claims, ensuring data integrity, and maintaining an audit trail of modifications. It typically follows a standardized datetime format (like ISO 8601) to ensure interoperability across systems. This field should be distinguished from the 'creation_date' or 'original_date' fields, which indicate when the claim was first submitted or created. In EDI 837 transactions, this information might be represented in the CLM (Claim) segment with a specific qualifier for modification dates. The timestamp helps determine the most current version of a claim and is essential for claim processing workflows, especially when multiple edits or updates occur after initial submission.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bmodifyTimestamp\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bmodified_at\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bupdate_timestamp\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bclaim_mod_date\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bclaim_last_update\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bclaim_mod_ts\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bclaim_edited_date\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bclaim_change_date\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\bclaim_timestamp\\b",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\bclaim_update_time\\b",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit_.*",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bhistory_.*",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bcreation_date\\b",
+                    "weight": -4.5
+                  },
+                  {
+                    "pattern": "\\boriginal_date\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bsubmission_date\\b",
+                    "weight": -3.5
+                  }
+                ]
+              },
+              "table_patterns": [
+                "claims",
+                "claim_transactions",
+                "claim_versions",
+                "claim_modifications",
+                "claim_history",
+                "claim_updates",
+                "claim_audit",
+                "claim_changes"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "char",
+                "datetime",
+                "timestamp",
+                "date",
+                "datetime2",
+                "timestamp with time zone"
+              ],
+              "typical_length_range": [
+                19,
+                30
+              ],
+              "constraints": [
+                "NOT NULL",
+                "CHECK (valid datetime format if stored as string)",
+                "DEFAULT CURRENT_TIMESTAMP (if stored as datetime type)",
+                "ON UPDATE CURRENT_TIMESTAMP (if stored as datetime type in some databases)"
+              ],
+              "sample_values": [
+                "2023-04-15 14:30:45",
+                "2023-04-15T14:30:45Z",
+                "2023-04-15 14:30:45.123",
+                "2023-04-15 14:30:45.123456Z",
+                "2023-04-15 14:30:45-05:00",
+                "2023-04-15 14:30:45 America/New_York",
+                "20230415143045",
+                "15/04/2023 14:30:45"
+              ],
+              "not_examples": [
+                "2023-04-15",
+                "1681563045",
+                "14:30:45",
+                "2023-04-15T14:30",
+                "April 15, 2023",
+                "15 April 2023 14:30"
+              ],
+              "query_context": "This field is commonly used in WHERE clauses to filter claims modified within a specific time period, such as \"SELECT * FROM claims WHERE modifyTimestamp > '2023-04-01 00:00:00'\". It's often used in JOIN operations to match claim modifications with related entities, like \"JOIN claim_versions ON claims.claim_id = claim_versions.claim_id WHERE claim_versions.modifyTimestamp = claims.modifyTimestamp\". The field is frequently used in ORDER BY clauses to sort claims by most recent modification, and in aggregate functions to find the latest modification date across claims."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/claim-modifications",
+                "/api/v1/claim-history"
+              ],
+              "json_paths": [
+                "$.claim.modificationTimestamp",
+                "$.claim.meta.lastUpdated",
+                "$.claim.modifications[0].timestamp"
+              ],
+              "fhir_mappings": [
+                "Claim.meta.lastUpdated"
+              ],
+              "hl7_segments": [
+                "A01-18",
+                "OBR-7",
+                "PV1-44"
+              ]
+            },
+            "validation_hints": {
+              "regex": "\\b\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\\b",
+              "format_rules": [
+                "Must be in ISO 8601 format",
+                "Must be a valid date-time value",
+                "Must not be empty or null",
+                "Must be a string type"
+              ],
+              "business_rules": [
+                "Must be after the claim creation timestamp",
+                "Must be updated whenever claim information changes",
+                "Must be consistent across related claim resources",
+                "Must be used to determine claim versioning",
+                "Must be used for audit trails and tracking changes"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "claim_id",
+                "claim_status",
+                "user_id",
+                "modification_type",
+                "original_timestamp"
+              ],
+              "required_for": [
+                "claims_audit_trail",
+                "claims_version_control",
+                "compliance_reporting",
+                "data_lineage_analysis"
+              ],
+              "depends_on": [
+                "claim_id",
+                "org_id"
+              ],
+              "privacy_level": "medium"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "medium"
+              ],
+              "confidence_threshold": 0.7,
+              "validation_method": "sample_query"
+            }
+          },
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claim_transactions",
+                "sql_column": "modify_timestamp"
+              }
+            ],
+            "sql_query": "SELECT modify_timestamp FROM claims WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected [HOPI_ex_.modify_timestamp, claim_transactions.modify_timestamp, patient_encounter.enc_timestamp, Histories_Master_.create_timestamp_tz, patient_encounter.billable_timestamp]. Validation: Both HOPI_ex_.modify_timestamp and claim_transactions.modify_timestamp have proper datetime values that match the expected format. However, claim_transactions is more directly related to claims, making it the best match for a claim modification timestamp."
+          }
+        },
+        "patientResponsibilityAmount": {
+          "type": "number",
+          "x-discovery": {
+            "semantic_type": "patient_financial_responsibility_amount",
+            "alternative_names": [
+              "patient_responsibility_amount",
+              "patient_liability_amount",
+              "patient_due_amount",
+              "patient_copayment",
+              "patient_coinsurance",
+              "patient_deductible",
+              "patient_out_of_pocket_amount",
+              "patient_share",
+              "patient_obligation",
+              "patient_account_balance",
+              "patient_payment_responsibility",
+              "patient_financial_responsibility"
+            ],
+            "description_for_llm": "The 'patientResponsibilityAmount' field represents the monetary amount that a patient is legally obligated to pay for healthcare services, typically after insurance benefits have been applied. This amount includes various components of patient financial responsibility such as copayments, coinsurance, and deductibles. In the context of claim processing, this field is crucial for determining what portion of the total charge the patient must cover, which affects billing, collections, and financial counseling. In EDI 837 claims, this information is typically found in the claim payment loop (e.g., loop 2400) and may be associated with specific segments like the 'Patient Responsibility' segment (e.g., segment SBR or AMT with appropriate qualifiers). It's important to distinguish this from the 'totalCharge' or 'allowedAmount' fields, which represent different aspects of the financial transaction. This field is typically represented as a numeric value without a specific format constraint, but it should be precise to the cent.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bpatientResponsibilityAmount\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bpatient_financial_responsibility_amount\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\b(patient_responsibility_amount|patient_liability_amount|patient_due_amount)\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\b(patient_copayment|patient_coinsurance|patient_deductible)\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bpatient_out_of_pocket_amount\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bpatient_share\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\bpatient_obligation\\b",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\bpatient_account_balance\\b",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit_.*|.*_history|.*_archive\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\b(totalCharge|allowedAmount|insurancePayment|providerReimbursement)\\b",
+                    "weight": -4.5
+                  },
+                  {
+                    "pattern": "\\b(patientPayment|paymentReceived|refundAmount)\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\b(patientBalance|outstandingBalance|unpaidAmount)\\b",
+                    "weight": -3.5
+                  },
+                  {
+                    "pattern": "\\b(patientCost|patientExpense|patientFee)\\b",
+                    "weight": -3.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "claims",
+                "claim_payments",
+                "patient_financials",
+                "billing_transactions",
+                "insurance_payments",
+                "claim_line_items",
+                "financial_responsibility",
+                "patient_charges"
+              ],
+              "data_types": [
+                "decimal",
+                "numeric",
+                "float",
+                "money"
+              ],
+              "typical_length_range": [
+                10,
+                2
+              ],
+              "constraints": [
+                "NOT NULL",
+                "CHECK (patientResponsibilityAmount >= 0)"
+              ],
+              "sample_values": [
+                "150.00",
+                "25.50",
+                "0.00",
+                "1234.56",
+                "75.00",
+                "300.75",
+                "45.25",
+                "987.65"
+              ],
+              "not_examples": [
+                "\"Copay\"",
+                "\"Patient\"",
+                "\"100\"",
+                "\"Fifteen dollars\"",
+                "\"Insurance paid\"",
+                "\"Deductible\""
+              ],
+              "query_context": "This field is commonly used in queries to calculate what patients owe after insurance coverage, often in conjunction with totalCharge and allowedAmount fields. It's frequently joined with patient tables to analyze individual financial responsibility or with insurance tables to understand how different plans affect patient costs. Queries might filter on this field to identify patients with high out-of-pocket costs or to calculate average patient responsibility across claims."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/claim-financials",
+                "/api/v1/billing-transactions"
+              ],
+              "json_paths": [
+                "$.claim.patientResponsibility.amount",
+                "$.claim.financial.patientResponsibility",
+                "$.billing.patientResponsibility"
+              ],
+              "fhir_mappings": [
+                "Claim.patientResponsibility.amount.value",
+                "ExplanationOfBenefit.patientResponsibility.amount.value"
+              ],
+              "hl7_segments": [
+                "CLP-17 (Charge List - Patient Responsibility)",
+                "BLP-17 (Billing - Patient Responsibility)"
+              ]
+            },
+            "validation_hints": {
+              "regex": "^\\d+(\\.\\d{1,2})?$",
+              "format_rules": [
+                "Must be a numeric value with up to 2 decimal places",
+                "Must be non-negative"
+              ],
+              "business_rules": [
+                "Must be calculated correctly as the patient's financial responsibility after insurance",
+                "Cannot exceed the total charge amount",
+                "Must be included in all claims with financial information",
+                "Should be consistent with the patient's insurance plan details and coverage limits"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "claim_id",
+                "patient_id",
+                "total_charge_amount",
+                "insurance_payment_amount",
+                "service_date"
+              ],
+              "required_for": [
+                "patient_billing",
+                "financial_reporting",
+                "insurance_reconciliation",
+                "outstanding_balance_calculation"
+              ],
+              "depends_on": [
+                "claim_id",
+                "patient_id",
+                "org_id"
+              ],
+              "privacy_level": "high"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "high"
+              ],
+              "confidence_threshold": 0.85,
+              "validation_method": "sample_query"
+            }
+          },
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claim_detail",
+                "sql_column": "pat_paid_amt"
+              }
+            ],
+            "sql_query": "SELECT pat_paid_amt FROM claim_detail WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected [claim_detail.pat_paid_amt, claims.pat_amt_paid, claim_transactions.payer_paid_pat_amt, claim_detail.deductible_amt, patient_medication.formu_data]. Validation: claim_detail.pat_paid_amt has numeric values with decimal precision that match the expected format for patient financial responsibility amounts. The sample values include '0.00' and '50.00', which are consistent with monetary amounts. The statistics show a range from -1000.00 to 3171.06, which is appropriate for financial responsibility amounts. Decision: claim_detail.pat_paid_amt is the best match as it directly represents the amount paid by the patient for a specific service line in a healthcare claim, which aligns with the definition of patient financial responsibility amount."
+          }
+        },
+        "payerClaimControlNumber": {
+          "type": "string",
+          "x-discovery": {
+            "semantic_type": "claim_identifier",
+            "alternative_names": [
+              "payer_claim_id",
+              "claim_control_number",
+              "insurance_claim_number",
+              "payer_reference_number",
+              "claim_tracking_number",
+              "claim_control_id",
+              "payer_claim_number",
+              "claim_identifier",
+              "claim_control_code",
+              "payer_claim_control",
+              "claim_control_reference",
+              "payer_assigned_claim_id"
+            ],
+            "description_for_llm": "The 'payerClaimControlNumber' is a unique identifier assigned by the insurance payer to track and reference a specific claim throughout the processing cycle. This number is typically generated by the payer's system when the claim is received and serves as a reference point for both the payer and the provider to track the status and details of the claim. In EDI 837 transactions, this field is usually found in the CLM (Claim) segment with the qualifier 'CLP' (Claim Payer Control Number). It's important to distinguish this from the 'providerClaimControlNumber' which is assigned by the provider submitting the claim. The payerClaimControlNumber is crucial for claim processing as it allows for accurate tracking, reconciliation, and communication between the payer and provider regarding claim status, adjudication, and payment. It's typically a numeric or alphanumeric string with a specific format determined by the payer's internal systems, often consisting of 8-15 characters.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bpayerClaimControlNumber\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bpayer_claim_id\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bclaim_control_number\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\binsurance_claim_number\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bpayer_reference_number\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bclaim_tracking_number\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\bclaim_control_id\\b",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\bpayer_claim_number\\b",
+                    "weight": 2.0
+                  },
+                  {
+                    "pattern": "\\bclaim_identifier\\b",
+                    "weight": 1.5
+                  },
+                  {
+                    "pattern": "\\bclaim_control_code\\b",
+                    "weight": 1.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit_.*payer_claim\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bhistory_.*claim_control\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bproviderClaimControlNumber\\b",
+                    "weight": -4.5
+                  },
+                  {
+                    "pattern": "\\bclaim_id\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bclaim_number\\b",
+                    "weight": -3.5
+                  }
+                ]
+              },
+              "table_patterns": [
+                "claims",
+                "claim_transactions",
+                "claim_payments",
+                "claim_status",
+                "claim_line_items",
+                "claim_submissions",
+                "claim_rejections",
+                "claim_coverage"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "char",
+                "text"
+              ],
+              "typical_length_range": [
+                8,
+                15
+              ],
+              "constraints": [
+                "NOT NULL",
+                "UNIQUE",
+                "CHECK"
+              ],
+              "sample_values": [
+                "12345678",
+                "A1B2C3D4E5",
+                "9876543210",
+                "PAYER12345",
+                "20230405-1234",
+                "X9Y8Z7W6V5",
+                "1234567890AB",
+                "CLAIM-2023-001"
+              ],
+              "not_examples": [
+                "12345",
+                "2023-04-05",
+                "1234567890123456",
+                "Provider-1234",
+                "ABC123",
+                "123-456-789"
+              ],
+              "query_context": "The 'payerClaimControlNumber' is commonly used in WHERE clauses to filter for specific claims, such as \"SELECT * FROM claims WHERE payerClaimControlNumber = 'A1B2C3D4E5'\". It's also frequently used in JOIN operations to link related tables, like \"JOIN claim_payments ON claims.payerClaimControlNumber = claim_payments.payerClaimControlNumber\". This field is essential for tracking claim status and history across different systems and tables."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/claim-payments",
+                "/api/v1/payers"
+              ],
+              "json_paths": [
+                "$.claim.identifier.value",
+                "$.claim.payerClaimControlNumber",
+                "$.payment.claimIdentifier"
+              ],
+              "fhir_mappings": [
+                "Claim.identifier.value",
+                "ClaimResponse.identifier.value"
+              ],
+              "hl7_segments": [
+                "CLP-1",
+                "CER-1"
+              ]
+            },
+            "validation_hints": {
+              "regex": "^[A-Za-z0-9]{8,20}$",
+              "format_rules": [
+                "Must be alphanumeric (letters and numbers only)",
+                "Length between 8-20 characters",
+                "No special characters allowed",
+                "Must be unique per claim"
+              ],
+              "business_rules": [
+                "Must match the claim control number used by the payer system",
+                "Required for all submitted claims",
+                "Must not be reused for different claims",
+                "Should be consistent across related claim transactions (submission, response, payment)",
+                "Must be validated against the payer's system to ensure correct formatting"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "claim_id",
+                "patient_id",
+                "provider_id",
+                "service_date",
+                "diagnosis_code"
+              ],
+              "required_for": [
+                "claim_adjudication",
+                "payment_processing",
+                "claim_status_tracking",
+                "reimbursement_verification"
+              ],
+              "depends_on": [
+                "claim_id"
+              ],
+              "privacy_level": "restricted"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "claim_id",
+                "patient_id",
+                "provider_id",
+                "service_date",
+                "diagnosis_code"
+              ],
+              "confidence_threshold": 0.95,
+              "validation_method": "regex_match_with_reference_data"
+            }
+          },
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claims",
+                "sql_column": "payer_claim_control_nbr"
+              }
+            ],
+            "sql_query": "SELECT payer_claim_control_nbr FROM claims WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected 'claims.payer_claim_control_nbr' as the most promising candidate based on the column name which directly matches the 'payerClaimControlNumber' definition. Validation: The column exists in the 'claims' table and has a data type of varchar. While most values are empty, there are a few non-empty values that appear to be numeric strings. The column name is a direct match for the 'payerClaimControlNumber' field described in the field definition, which is the unique identifier assigned by the insurance payer to track a specific claim. Decision: 'claims.payer_claim_control_nbr' is the best match for the 'claim_identifier' field."
+          }
+        },
+        "totalClaimChargeAmount": {
+          "type": "number",
+          "x-discovery": {
+            "semantic_type": "claim_total_charge_amount",
+            "alternative_names": [
+              "claim_total_amount",
+              "total_charges",
+              "total_claim_charges",
+              "total_service_charge",
+              "total_billed_amount",
+              "total_patient_charge",
+              "total_procedure_charge",
+              "total_visit_charge",
+              "total_encounter_charge",
+              "total_invoice_amount",
+              "total_claim_value",
+              "total_service_revenue"
+            ],
+            "description_for_llm": "The 'totalClaimChargeAmount' field represents the complete sum of all charges for services rendered on a healthcare claim. This includes the cumulative cost of all procedures, medications, and services provided to the patient during the encounter. In the context of claim processing, this field is crucial as it represents the total amount the provider is seeking reimbursement for from the payer. It is typically formatted as a numeric value with two decimal places to represent currency accurately. This field should not be confused with 'totalClaimPaymentAmount' which represents what the payer will actually pay, or 'patientResponsibilityAmount' which represents what the patient owes. In EDI 837 claims, this information is typically found in the CLP (Claim Payment) segment with the appropriate qualifier to indicate the total charge amount. The field is essential for accurate billing, claim adjudication, and financial tracking in healthcare systems.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\btotalClaimChargeAmount\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bclaim_total_charge_amount\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\b(total_charges|total_claim_charges|total_service_charge)\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\b(total_billed_amount|total_patient_charge|total_procedure_charge)\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\b(total_visit_charge|total_encounter_charge|total_invoice_amount)\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\btotal_claim_value\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\btotal_service_revenue\\b",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\b.*total.*charge.*amount.*",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit.*totalClaimChargeAmount\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bhistory.*totalClaimChargeAmount\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\btotalClaimPaymentAmount\\b",
+                    "weight": -4.5
+                  },
+                  {
+                    "pattern": "\\bpatientResponsibilityAmount\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bpartial_payment.*",
+                    "weight": -2.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "claims",
+                "claim_headers",
+                "claim_charges",
+                "billing_transactions",
+                "claim_submissions",
+                "claim_line_items",
+                "claim_payments",
+                "encounter_billing"
+              ],
+              "data_types": [
+                "decimal(18,2)",
+                "numeric(18,2)",
+                "float",
+                "money",
+                "double precision"
+              ],
+              "typical_length_range": null,
+              "constraints": [
+                "NOT NULL",
+                "CHECK (totalClaimChargeAmount >= 0)",
+                "Default constraint of 0.00",
+                "Precision constraint (e.g., 18,2)"
+              ],
+              "sample_values": [
+                "1250.75",
+                "89.99",
+                "3456.00",
+                "0.00",
+                "23456.78",
+                "1234.56",
+                "9876.34",
+                "456.78"
+              ],
+              "not_examples": [
+                "1250",
+                "-50.00",
+                "\"One thousand dollars\"",
+                "123456",
+                "\"Charged\"",
+                "1234.5"
+              ],
+              "query_context": "This field is commonly used in aggregate queries to calculate total revenue or average claim charges, such as: SELECT SUM(totalClaimChargeAmount) FROM claims WHERE submission_date BETWEEN '2023-01-01' AND '2023-12-31'. It's often joined with claim_line_items to verify that the sum of individual line item charges matches the total claim charge amount: SELECT c.claim_id, c.totalClaimChargeAmount, SUM(li.charge_amount) FROM claims c JOIN claim_line_items li ON c.claim_id = li.claim_id GROUP BY c.claim_id HAVING c.totalClaimChargeAmount <> SUM(li.charge_amount). The field is frequently used in WHERE clauses to filter claims by charge amount range, such as: SELECT * FROM claims WHERE totalClaimChargeAmount > 1000 AND totalClaimChargeAmount < 5000."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/claim-details",
+                "/api/v1/billing-records"
+              ],
+              "json_paths": [
+                "$.claim.totalChargeAmount",
+                "$.billing.totalClaimCharge",
+                "$.financial.total"
+              ],
+              "fhir_mappings": [
+                "Claim.total"
+              ],
+              "hl7_segments": [
+                "BIL-3 for total charges"
+              ]
+            },
+            "validation_hints": {
+              "regex": "\\b\\d+(\\.\\d{1,2})?\\b",
+              "format_rules": [
+                "Must be numeric with optional decimal places",
+                "Decimal precision limited to 2 places",
+                "No currency symbols allowed"
+              ],
+              "business_rules": [
+                "Must represent the sum of all line item charges",
+                "Must be greater than zero for valid claims",
+                "Should match the amount in the corresponding billing record"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "claim_id",
+                "patient_id",
+                "service_date",
+                "diagnosis_code",
+                "claim_status"
+              ],
+              "required_for": [
+                "claim_processing",
+                "billing_and_reimbursement",
+                "financial_reporting",
+                "insurance_pricing_analysis"
+              ],
+              "depends_on": [
+                "claim_id"
+              ],
+              "privacy_level": "high"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "high"
+              ],
+              "confidence_threshold": 0.85,
+              "validation_method": "sample_query"
+            }
+          },
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "file_archive",
+                "sql_column": "claims_total_charges"
+              }
+            ],
+            "sql_query": "SELECT claims_total_charges FROM file_archive WHERE file_archive_id = 'EE87DBBB-9114-411C-BCA1-78137CF86421'",
+            "note": "Triage: Selected [file_archive.claims_total_charges, charges.amt, file_archive_era.total_billed, charges.cob2_amt, charges.unit_price]. Validation: The 'file_archive.claims_total_charges' column has numeric values with two decimal places, matching the expected format for a total charge amount. The sample values (e.g., 331119.00, 221679.00) are large monetary amounts consistent with total claim charges. The statistics show a wide range of values (from 0.00 to 1,353,336.02) which is expected for total claim charges. Decision: This column best matches the definition of 'claim_total_charge_amount' as it represents the complete sum of all charges for services rendered on a healthcare claim."
+          }
+        },
+        "loop2000a": {
+          "$ref": "./entities/loop2000a.json"
+        },
+        "loop2000b": {
+          "$ref": "./entities/loop2000b.json"
+        },
+        "loop2300": {
+          "$ref": "./entities/loop2300.json"
+        },
+        "serviceLines": {
+          "type": "array",
+          "items": {
+            "$ref": "./entities/service_line.json"
+          }
+        }
+      }
+    },
+    "clinical": {
+      "type": "object",
+      "properties": {
+        "historical": {
+          "type": "object",
+          "properties": {
+            "dap": {
+              "type": "array",
+              "x-collection": {
+                "source": "MSSQL",
+                "query": {
+                  "select": [
+                    "enc_id",
+                    "DAP",
+                    "Description",
+                    "diagnosis_code_id",
+                    "PriorityDisplay",
+                    "DiagnosisPriority",
+                    "EncounterDate",
+                    "create_timestamp"
+                  ],
+                  "from": "dbo.[CARD_DAP_]",
+                  "where": [
+                    "person_id = '{PERSON_ID}'",
+                    "create_timestamp <= CAST('{ENCOUNTER_TIMESTAMP}' AS DATETIME2)",
+                    "create_timestamp > CAST('2016-01-01 00:00:00' AS DATETIME2)"
+                  ]
+                }
+              },
+              "items": {
+                "$ref": "./entities/dap.json"
+              }
+            },
+            "hopi": {
+              "type": "array",
+              "x-collection": {
+                "source": "MSSQL",
+                "query": {
+                  "select": [
+                    "create_timestamp",
+                    "txt_chief_complaint AS ChiefComplaint",
+                    "txt_note AS Note"
+                  ],
+                  "from": "dbo.[hopi_ex_]",
+                  "where": [
+                    "person_id = '{PERSON_ID}'",
+                    "create_timestamp <= CAST('{ENCOUNTER_TIMESTAMP}' AS DATETIME2)",
+                    "create_timestamp > CAST('2016-01-01 00:00:00' AS DATETIME2)"
+                  ],
+                  "order_by": [
+                    "create_timestamp DESC"
+                  ]
+                }
+              },
+              "items": {
+                "$ref": "./entities/hopi.json"
+              }
+            },
+            "clinical_notes": {
+              "type": "array",
+              "items": {
+                "$ref": "./entities/clinical_note.json"
+              }
+            },
+            "orders": {
+              "type": "array",
+              "x-collection": {
+                "source": "MSSQL",
+                "query": {
+                  "select": [
+                    "create_timestamp",
+                    "actClass",
+                    "actComments",
+                    "actDescription",
+                    "actDiagnosis",
+                    "actDiagnosisCode",
+                    "actStatus",
+                    "actText",
+                    "actTextDisplay",
+                    "obsValue",
+                    "actSubClass"
+                  ],
+                  "from": "dbo.[order_]",
+                  "where": [
+                    "person_id = '{PERSON_ID}'",
+                    "create_timestamp <= CAST('{ENCOUNTER_TIMESTAMP}' AS DATETIME2)",
+                    "create_timestamp > CAST('2016-01-01 00:00:00' AS DATETIME2)"
+                  ],
+                  "order_by": [
+                    "create_timestamp DESC"
+                  ]
+                }
+              },
+              "items": {
+                "$ref": "./entities/order.json"
+              }
+            },
+            "physical_exam_history": {
+              "type": "array",
+              "x-collection": {
+                "source": "MSSQL",
+                "query": {
+                  "select": [
+                    "create_timestamp",
+                    "ExamFindings",
+                    "ExamResult",
+                    "ExamName"
+                  ],
+                  "from": "dbo.[PhysExamExtPop_]",
+                  "where": [
+                    "person_id = '{PERSON_ID}'",
+                    "create_timestamp <= CAST('{ENCOUNTER_TIMESTAMP}' AS DATETIME2)",
+                    "create_timestamp > CAST('2016-01-01 00:00:00' AS DATETIME2)",
+                    "ExamResult != 'Neg'",
+                    "ExamFindings IS NOT NULL"
+                  ],
+                  "order_by": [
+                    "create_timestamp DESC"
+                  ]
+                }
+              },
+              "items": {
+                "$ref": "./entities/physical_exam.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "misc": {
+      "type": "object",
+      "properties": {
+        "loop2000s": {
+          "type": "string",
+          "x-discovery": {
+            "semantic_type": "billing_provider_name",
+            "alternative_names": [
+              "billing_provider",
+              "provider_name",
+              "billing_facility_name",
+              "facility_name",
+              "provider_organization",
+              "billing_entity_name",
+              "rendering_provider_name",
+              "servicing_facility_name",
+              "provider_id_name",
+              "billing_location_name",
+              "provider_npi_name",
+              "provider_taxonomy_name"
+            ],
+            "description_for_llm": "The 'loop2000s' field represents the name of the billing provider in healthcare claim data. In the context of EDI 837 claim formats, this field is part of Loop 2000, which contains information about the provider who is billing for the services rendered. The field typically contains the legal name of the organization or individual submitting the claim for reimbursement, and may include additional identifying information like NPI number or taxonomy code depending on the implementation. This field is critical for claim processing as it identifies the entity responsible for billing and ensures proper payment routing. It should not be confused with the rendering provider name (who actually provided the service) or the patient's name (who received the service).",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\bloop2000s\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bbilling_provider_name\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\bbilling_provider\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bprovider_name\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bbilling_facility_name\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\bfacility_name\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bprovider_organization\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\bbilling_entity_name\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\brendering_provider_name\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\bserviceing_facility_name\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": ".*provider.*name.*",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": ".*billing.*name.*",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\baudit_loop2000s\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bloop2000s_history\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\bpatient_name\\b",
+                    "weight": -4.5
+                  },
+                  {
+                    "pattern": "\\brendering_provider\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\bprovider_id\\b",
+                    "weight": -3.5
+                  },
+                  {
+                    "pattern": "\\bnpi_number\\b",
+                    "weight": -3.0
+                  },
+                  {
+                    "pattern": ".*provider.*id.*",
+                    "weight": -2.5
+                  }
+                ]
+              },
+              "table_patterns": [
+                "claims",
+                "billing_providers",
+                "claim_headers",
+                "edi_837_transactions",
+                "provider_billing_info",
+                "claim_submissions",
+                "billing_entities",
+                "claim_loop_2000s"
+              ],
+              "data_types": [
+                "varchar",
+                "nvarchar",
+                "char",
+                "text",
+                "ntext"
+              ],
+              "typical_length_range": [
+                2,
+                255
+              ],
+              "constraints": [
+                "NOT NULL",
+                "CHECK (length > 2)",
+                "FOREIGN KEY (if linked to a provider ID in another table)"
+              ],
+              "sample_values": [
+                "Acme Medical Group",
+                "Dr. John Smith, MD",
+                "XYZ Healthcare Services, Inc.",
+                "St. Mary's Hospital - Billing Department",
+                "1234567890 - Dr. Jane Doe, DDS",
+                "ABC Urgent Care Center (NPI: 1234567890)",
+                "The Heart Institute of America",
+                "1234567890 - Acme Medical Group (Taxonomy: 207Q00000X)"
+              ],
+              "not_examples": [
+                "John Smith",
+                "123 Main Street",
+                "1234567890",
+                "Dr. John Smith, MD - 1234567890",
+                "123-45-6789",
+                "Acme Medical Group - 1234567890"
+              ],
+              "query_context": "This field is commonly used in WHERE clauses to filter claims by a specific billing provider, such as: SELECT * FROM claims WHERE loop2000s = 'Acme Medical Group'. It's often used in JOIN operations to link claims to provider information tables, like: JOIN billing_providers bp ON c.loop2000s = bp.provider_name. The field may be used in GROUP BY clauses to analyze claim volume or revenue by billing provider, for example: SELECT loop2000s, COUNT(*) FROM claims GROUP BY loop2000s."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/providers",
+                "/api/v1/billing"
+              ],
+              "json_paths": [
+                "$.claim.billingProvider.name",
+                "$.provider.billing.name",
+                "$.loop2000s.billingProviderName"
+              ],
+              "fhir_mappings": [
+                "Claim.provider.reference",
+                "Practitioner.name"
+              ],
+              "hl7_segments": [
+                "PV1-8 (for attending doctor)",
+                "PR1-10 (for billing provider)"
+              ]
+            },
+            "validation_hints": {
+              "regex": "\\b[A-Za-z\\s\\.\\-]{2,50}\\b",
+              "format_rules": [
+                "Must be alphanumeric with spaces, periods, and hyphens allowed",
+                "Length 2-50 characters",
+                "Must not contain special characters except spaces, periods, and hyphens"
+              ],
+              "business_rules": [
+                "Must match NPI in provider table if available",
+                "Cannot be null for claims with billing providers",
+                "Must be consistent with provider taxonomy code",
+                "Should match the name on the provider's credentials"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "claim_id",
+                "patient_id",
+                "service_date",
+                "procedure_code",
+                "charge_amount"
+              ],
+              "required_for": [
+                "claims_processing",
+                "provider_reimbursement",
+                "billing_audit",
+                "insurance_claims_verification"
+              ],
+              "depends_on": [
+                "claim_id",
+                "org_id"
+              ],
+              "privacy_level": "medium"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "high"
+              ],
+              "confidence_threshold": 0.85,
+              "validation_method": "reference_data"
+            }
+          },
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [
+              {
+                "sql_table": "claims",
+                "sql_column": "local_use_31"
+              }
+            ],
+            "sql_query": "SELECT local_use_31 FROM claims WHERE claim_id = {CLAIM_ID}",
+            "note": "Triage: Selected [claims.local_use_31, claims.phys_last_name, claims.phys_org_name, patient_encounter.ud_billing_collections1, patient_encounter.ud_billing_collections3]. Validation: The 'claims.local_use_31' column contains full provider names with titles (e.g., 'Brown, Rodney A', 'Cross, Donald S'), which matches the expected format for billing provider names. It has 44 unique values and is consistently populated (2,471,188 non-null entries). The 'claims.phys_last_name' column only contains last names, which is insufficient for a complete billing provider name. The 'claims.phys_org_name' column contains only the organization name 'Waco Cardiology Associates' and not individual provider names. The 'ud_billing_collections1' and 'ud_billing_collections3' columns in 'patient_encounter' are mostly empty. Decision: 'claims.local_use_31' is the best match for the billing provider name as it contains complete names with titles, which is consistent with the expected format for billing provider names in healthcare claims."
+          }
+        },
+        "original_837": {
+          "type": "string",
+          "x-discovery": {
+            "semantic_type": "edi_837_document",
+            "alternative_names": [
+              "edi_837_file",
+              "original_claim_file",
+              "claim_submission_document",
+              "837p_document",
+              "837i_document",
+              "837d_document",
+              "original_edi_file",
+              "claim_transaction_set",
+              "original_claim_submission",
+              "837_claim_data",
+              "claim_837_file",
+              "original_837_submission"
+            ],
+            "description_for_llm": "The 'original_837' field represents the complete, unmodified EDI 837 claim document that was submitted to a payer for reimbursement. This field contains the raw EDI data in its original format, preserving all the information exactly as it was sent, including all loops, segments, and qualifiers that define the claim structure. In EDI 837 terminology, this would typically include the entire transaction set with all necessary components such as the header, patient information, provider details, diagnosis codes, procedure codes, and billing information. This field is distinct from other fields that might contain specific data elements extracted from the 837 document, as it maintains the full structure and content of the original submission. The field is important for claim processing as it serves as the authoritative source document for the claim, allowing for verification, auditing, and troubleshooting of claim issues. It's also valuable for clinical care as it provides a complete record of the services rendered and billed, and for compliance purposes as it maintains an exact copy of what was submitted to payers.",
+            "sql_hints": {
+              "column_patterns": {
+                "positive": [
+                  {
+                    "pattern": "\\boriginal_837\\b",
+                    "weight": 5.0
+                  },
+                  {
+                    "pattern": "\\b(edi_837_file|original_claim_file)\\b",
+                    "weight": 4.5
+                  },
+                  {
+                    "pattern": "\\b(837p_document|837i_document|837d_document)\\b",
+                    "weight": 4.0
+                  },
+                  {
+                    "pattern": "\\b(original_edi_file)\\b",
+                    "weight": 3.5
+                  },
+                  {
+                    "pattern": "\\b(claim_transaction_set|original_claim_submission)\\b",
+                    "weight": 3.0
+                  },
+                  {
+                    "pattern": "\\b(837_claim_data|claim_837_file)\\b",
+                    "weight": 2.5
+                  },
+                  {
+                    "pattern": "\\b(original_837_submission)\\b",
+                    "weight": 2.0
+                  },
+                  {
+                    "pattern": "\\b(edi_837_document)\\b",
+                    "weight": 2.0
+                  }
+                ],
+                "negative": [
+                  {
+                    "pattern": "\\b(audit|history)\\b",
+                    "weight": -5.0
+                  },
+                  {
+                    "pattern": "\\b(claim_status|claim_amount|claim_date)\\b",
+                    "weight": -4.0
+                  },
+                  {
+                    "pattern": "\\b(claim_processed)\\b",
+                    "weight": -2.0
+                  }
+                ]
+              },
+              "table_patterns": [
+                "claims",
+                "claim_submissions",
+                "edi_documents",
+                "claim_transactions",
+                "claim_batches",
+                "claim_files",
+                "claim_submissions_837",
+                "claim_submissions_raw"
+              ],
+              "data_types": [
+                "varchar(max)",
+                "nvarchar(max)",
+                "text",
+                "ntext",
+                "clob",
+                "longtext"
+              ],
+              "typical_length_range": [
+                1000,
+                100000
+              ],
+              "constraints": [
+                "NOT NULL"
+              ],
+              "sample_values": [
+                "ISA*00*          *00*          *ZZ*SENDERID     *ZZ*RECEIVERID   *200501*1234*^*00501*123456789*1*T*:~GS*HC*SENDERID*RECEIVERID*20200501*1234*1*X*09423~ST*837*1234567~BHT*0010*00*123456789*20200501*1234*CH~...",
+                "ISA*00*          *00*          *ZZ*SENDERID     *ZZ*RECEIVERID   *200501*1234*^*00501*123456789*1*T*:~GS*HC*SENDERID*RECEIVERID*20200501*1234*1*X*09423~ST*837*1234568~BHT*0020*00*123456790*20200501*1234*FA~...",
+                "ISA*00*          *00*          *ZZ*SENDERID     *ZZ*RECEIVERID   *200501*1234*^*00501*123456789*1*T*:~GS*HC*SENDERID*RECEIVERID*20200501*1234*1*X*09423~ST*837*1234569~BHT*0030*00*123456791*20200501*1234*RA~...",
+                "ISA*00*          *00*          *ZZ*SENDERID     *ZZ*RECEIVERID   *200501*1234*^*00501*123456789*1*T*:~GS*HC*SENDERID*RECEIVERID*20200501*1234*1*X*09423~ST*837*1234570~BHT*0040*00*123456792*20200501*1234*IB~...",
+                "ISA*00*          *00*          *ZZ*SENDERID     *ZZ*RECEIVERID   *200501*1234*^*00501*123456789*1*T*:~GS*HC*SENDERID*RECEIVERID*20200501*1234*1*X*09423~ST*837*1234571~BHT*0050*00*123456793*20200501*1234*OB~...",
+                "ISA*00*          *00*          *ZZ*SENDERID     *ZZ*RECEIVERID   *200501*1234*^*00501*123456789*1*T*:~GS*HC*SENDERID*RECEIVERID*20200501*1234*1*X*09423~ST*837*1234572~BHT*0060*00*123456794*20200501*1234*UB~...",
+                "ISA*00*          *00*          *ZZ*SENDERID     *ZZ*RECEIVERID   *200501*1234*^*00501*123456789*1*T*:~GS*HC*SENDERID*RECEIVERID*20200501*1234*1*X*09423~ST*837*1234573~BHT*0070*00*123456795*20200501*1234*PR~...",
+                "ISA*00*          *00*          *ZZ*SENDERID     *ZZ*RECEIVERID   *200501*1234*^*00501*123456789*1*T*:~GS*HC*SENDERID*RECEIVERID*20200501*1234*1*X*09423~ST*837*1234574~BHT*0080*00*123456796*20200501*1234*RA~..."
+              ],
+              "not_examples": [
+                "Patient Name: John Doe",
+                "Claim ID: 123456789",
+                "Diagnosis Code: I10",
+                "Procedure Code: 99213",
+                "Date of Service: 20200501",
+                "Provider NPI: 1234567890"
+              ],
+              "query_context": "The 'original_837' field is typically used in queries to retrieve the complete EDI document for auditing, troubleshooting, or validation purposes. It's often selected in its entirety without filtering specific values. In WHERE clauses, it might be used to search for specific patterns or segments within the EDI document, such as: `WHERE original_837 LIKE '%BHT*0010*00*123456789%'` to find a specific claim transaction."
+            },
+            "rest_hints": {
+              "common_endpoints": [
+                "/api/v1/claims",
+                "/api/v1/documents",
+                "/api/v1/edi",
+                "/api/v1/patients/{id}/claims",
+                "/api/v1/providers/{id}/claims"
+              ],
+              "json_paths": [
+                "$.claim.original_837",
+                "$.document.original_837",
+                "$.edi.original_837",
+                "$.claim.edi.original_837"
+              ],
+              "fhir_mappings": [
+                "Claim.attachment.reference"
+              ],
+              "hl7_segments": [
+                "FT1",
+                "DG1",
+                "RXE"
+              ]
+            },
+            "validation_hints": {
+              "regex": "\\^H~.*\\^Z~",
+              "format_rules": [
+                "Must be in valid EDI 837 format",
+                "Must contain start (^H~) and end (^Z~) markers",
+                "Length must be between 100 and 10,000 characters"
+              ],
+              "business_rules": [
+                "Must be properly formatted to be processed by EDI systems",
+                "Must contain all required segments for the specific type of claim",
+                "Must match the associated claim's information",
+                "Must not be null or empty if required for claim submission",
+                "Must be associated with the correct patient and provider"
+              ]
+            },
+            "relationships": {
+              "commonly_with": [
+                "claim_id",
+                "patient_id",
+                "submission_date",
+                "provider_id",
+                "payer_id"
+              ],
+              "required_for": [
+                "claims_processing",
+                "audit_compliance",
+                "revenue_cycle_management",
+                "data_analytics"
+              ],
+              "depends_on": [
+                "claim_id",
+                "org_id"
+              ],
+              "privacy_level": "restricted"
+            },
+            "discovery_process": {
+              "search_priority": [
+                "high"
+              ],
+              "confidence_threshold": 0.9,
+              "validation_method": "regex_match_with_reference_data"
+            }
+          },
+          "x-collection": {
+            "source": "MSSQL",
+            "mappings": [],
+            "note": "After examining all potential candidates with large text data types and searching for EDI 837 patterns (ISA, GS, ST, BHT), I found no columns that contain the complete EDI 837 claim document. None of the tables and columns I checked had data that matched the expected EDI 837 format."
+          }
+        },
+        "patient_encounter": {
+          "type": "array",
+          "x-collection": {
+            "source": "MSSQL",
+            "query": {
+              "select": [
+                "checkin_datetime",
+                "checkout_datetime",
+                "enc_nbr",
+                "practice_id",
+                "person_id"
+              ],
+              "from": "dbo.patient_encounter",
+              "where": [
+                "enc_id = '{ENC_ID}'"
+              ]
+            }
+          },
+          "items": {
+            "$ref": "./entities/patient_encounter.json"
+          }
+        },
+        "encounter_timestamp": {
+          "type": "string",
+          "x-collection": {
+            "source": "MSSQL",
+            "query": {
+              "select": "TOP 1 create_timestamp",
+              "from": "dbo.patient_encounter",
+              "where": [
+                "enc_id = '{ENC_ID}'"
+              ],
+              "order_by": [
+                "create_timestamp DESC"
+              ]
+            }
+          }
+        },
+        "encounter_bootstrap": {
+          "type": "array",
+          "x-collection": {
+            "source": "MSSQL",
+            "sql": "SELECT person_id, enc_id FROM dbo.claims WHERE claim_id = '{CLAIM_ID}'"
+          },
+          "items": {
+            "type": "object"
+          }
+        },
+        "trans_detail": {
+          "type": "array",
+          "x-collection": {
+            "source": "MSSQL",
+            "query": {
+              "select": "*",
+              "from": "dbo.trans_detail",
+              "where": [
+                "trans_id = '{TRANS_ID}'"
+              ]
+            }
+          },
+          "items": {
+            "type": "object"
+          }
+        },
+        "adjustments": {
+          "type": "array",
+          "x-collection": {
+            "source": "MSSQL",
+            "sql": "SELECT cta.*, rcm.description FROM dbo.claim_trans_adjustments cta LEFT JOIN ( SELECT reazon_code, library_id, description, ROW_NUMBER() OVER ( PARTITION BY reazon_code, library_id ORDER BY modify_timestamp DESC ) AS rn FROM dbo.reason_code_mstr ) rcm ON rcm.reazon_code = cta.group_code + CAST(cta.reason_code AS varchar(10)) AND rcm.library_id = '2AAEE60D-DA9F-4A24-8572-7BCEC26D9500' AND rcm.rn = 1 WHERE cta.trans_id = '{TRANS_ID}'"
+          },
+          "items": {
+            "type": "object"
+          }
+        },
+        "denied_claims": {
+          "type": "array",
+          "x-collection": {
+            "source": "MSSQL",
+            "sql": "WITH DeniedServiceLines AS ( SELECT td.charge_id, td.trans_id, td.create_timestamp FROM trans_detail td WHERE td.paid_amt = 0 AND td.allowed_amt = 0 AND td.create_timestamp > '{RUN_BY_TIMESTAMP}' ), UnresolvedDeniedLines AS ( SELECT dsl.* FROM DeniedServiceLines dsl WHERE NOT EXISTS ( SELECT 1 FROM trans_detail td2 WHERE td2.charge_id = dsl.charge_id AND td2.rebill_ind = 'Y' ) ), LatestDeniedPerCharge AS ( SELECT *, ROW_NUMBER() OVER (PARTITION BY charge_id ORDER BY create_timestamp DESC) AS rn FROM UnresolvedDeniedLines ), LatestUnresolvedDeniedLines AS ( SELECT charge_id, trans_id, create_timestamp FROM LatestDeniedPerCharge WHERE rn = 1 ), DeniedWithClaimTransID AS ( SELECT lud.charge_id, lud.trans_id, ctd.claim_trans_id, lud.create_timestamp AS denial_timestamp FROM LatestUnresolvedDeniedLines lud JOIN claim_trans_detail ctd ON ctd.trans_id = lud.trans_id ), FinalResult AS ( SELECT dwc.claim_trans_id, cc.claim_id, cc.create_timestamp AS claim_create_timestamp, dwc.denial_timestamp, dwc.trans_id FROM DeniedWithClaimTransID dwc CROSS APPLY ( SELECT TOP 1 claim_id, create_timestamp FROM claim_charges WHERE charge_id = dwc.charge_id AND create_timestamp < dwc.denial_timestamp ORDER BY create_timestamp DESC ) cc ), DedupedFinal AS ( SELECT *, ROW_NUMBER() OVER (PARTITION BY claim_id ORDER BY denial_timestamp DESC) AS rn FROM FinalResult ) SELECT claim_id, claim_create_timestamp, denial_timestamp, trans_id FROM DedupedFinal WHERE rn = 1;"
+          },
+          "items": {
+            "type": "object"
+          }
+        },
+        "loop_2300_2000a": {
+          "type": "array",
+          "x-collection": {
+            "source": "MSSQL",
+            "sql": "SELECT c.claim_id, c.diagnosis_code_id_1, c.diagnosis_code_id_2, c.diagnosis_code_id_3, c.diagnosis_code_id_4, c.diagnosis_code_id_5, c.diagnosis_code_id_6, c.diagnosis_code_id_7, c.diagnosis_code_id_8, c.diagnosis_code_id_9, c.diagnosis_code_id_10, c.diagnosis_code_id_11, c.diagnosis_code_id_12, c.refer_provider_last, c.refer_provider_first, c.refer_provider_mi, c.refer_phys_npi_nbr, c.phys_last_name, c.phys_first_name, c.phys_mi, c.rend_phys_npi_nbr, c.taxonomy_code, c.phys_tax_id, c.fac_entity_id, c.phys_org_name, c.service_fac_npi_nbr, c.facility_lab_address_line_1, c.facility_lab_city, c.facility_lab_state, c.facility_lab_zip, c.facility_lab_nbr, c.bill_to_name, c.bill_to_address_line_1, c.bill_to_address_line_2, c.bill_to_city, c.bill_to_state, c.bill_to_zip, c.phys_address_line_1, c.phys_address_line_2, c.phys_city, c.phys_state, c.phys_zip, pe.enc_nbr, claim_totals.total_line_charges, claim_totals.extra_narrative_data FROM dbo.claims c LEFT JOIN dbo.patient_encounter pe ON c.enc_id = pe.enc_id LEFT JOIN ( SELECT claim_id, SUM(line_charges) as total_line_charges, CONCAT('[', STRING_AGG(CONCAT('{\"extra_narrative_data\":\"', ISNULL(extra_narrative_data, ''), '\"}'), ',') WITHIN GROUP (ORDER BY sequence_nbr), ']') as extra_narrative_data FROM dbo.claim_detail WHERE claim_id = '{CLAIM_ID}' GROUP BY claim_id ) claim_totals ON c.claim_id = claim_totals.claim_id WHERE c.claim_id = '{CLAIM_ID}'"
+          },
+          "items": {
+            "type": "object"
+          }
+        },
+        "loop_2000b": {
+          "type": "array",
+          "x-collection": {
+            "source": "MSSQL",
+            "sql": "SELECT c.claim_id, c.resp_party_entity_type, c.claim_type, c.patient_last_name, c.patient_first_name, c.patient_mi, c.resp_party_address_line_1, c.resp_party_address_line_2, c.resp_party_city, c.resp_party_state, c.resp_party_zip, c.patient_birthdate, c.patient_sex, c.patient_country, c.claim_payer_name, c.payer_alias_name, c.patient_control_nbr, c.create_timestamp, c.modify_timestamp, c.claim_id_nbr, pp.group_nbr, pp.policy_nbr, pm.payer_nbr, pm.address_line_1 as payer_address_line_1, pm.address_line_2 as payer_address_line_2, pm.city as payer_city, pm.state as payer_state, pm.zip as payer_zip FROM dbo.claims c LEFT JOIN dbo.person_payer pp ON pp.person_payer_id = c.person_payer_id AND pp.person_id = c.person_id LEFT JOIN dbo.payer_mstr pm ON pm.payer_id = c.payer_id WHERE c.claim_id = '{CLAIM_ID}'"
+          },
+          "items": {
+            "type": "object"
+          }
+        },
+        "loop_2400": {
+          "type": "array",
+          "x-collection": {
+            "source": "MSSQL",
+            "sql": "SELECT cd.sequence_nbr, cd.hcpcs_procedure_code, cd.hcpcs_modifier_1, sm.description AS hcpcs_procedure_description, cd.line_charges, cd.units_of_service, cd.diag_code_pointer_1, cd.diag_code_pointer_2, cd.diag_code_pointer_3, cd.diag_code_pointer_4, cd.service_from_date, cd.charge_payer_link_id, cd.national_drug_code, cd.national_drug_units, cc.charge_id FROM dbo.claim_detail cd JOIN dbo.claim_charges cc ON cd.charge_payer_link_id = cc.charge_payer_link_id OUTER APPLY ( SELECT TOP 1 description FROM dbo.service_item_mstr sm WHERE sm.service_item_id = cd.hcpcs_procedure_code ORDER BY sm.modify_timestamp DESC ) sm WHERE cd.claim_id = '{CLAIM_ID}' ORDER BY sequence_nbr ASC"
+          },
+          "items": {
+            "type": "object"
+          }
+        },
+        "clinical_note_exists": {
+          "type": "array",
+          "x-collection": {
+            "source": "MSSQL",
+            "sql": "SELECT 1 FROM dbo.patient_encounter WHERE enc_id = '{ENC_ID}'"
+          },
+          "items": {
+            "type": "object"
+          }
+        },
+        "clinical_note_metadata": {
+          "type": "array",
+          "x-collection": {
+            "source": "MSSQL",
+            "sql": "SELECT enc_id, image_id, create_timestamp, image_file AS image_filepath, person_id, image_desc FROM dbo.patient_images WHERE enc_id = '{ENC_ID}' ORDER BY create_timestamp DESC"
+          },
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "policy_bot_enrichment": {
+      "type": "array",
+      "description": "Policy enrichment data per service line from PolicyBot.",
+      "items": {
+        "$ref": "./entities/policy_bot_enrichment.json"
+      }
+    },
+    "policy_bot_enrichment_timestamp": {
+      "type": "string",
+      "description": "ISO timestamp of when policy enrichment was performed."
+    }
+  }
+}

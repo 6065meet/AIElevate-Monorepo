@@ -1,0 +1,3 @@
+id,contract_id,description,code_type,code,setting,drug_unit_of_measurement,drug_type_of_measurement,minimum_charge,maximum_charge,gross_charge,discounted_cash,additional_generic_notes,payer_id,payer_name,plan_type,methodology,standard_charge_dollar,standard_charge_algorithm,standard_charge_percentage,estimated_amount,additional_payer_notes,modifiers
+1,CTR-001,Office Visit - Level 3,CPT,99213,inpatient,,,100,150,200,180,Standard office visit,PAY-001,Blue Cross Blue Shield,HMO,fee schedule,125,,,,Follow-up required,"95210, 95250"
+2,CTR-001,Office Visit - Level 3,CPT,99215,inpatient,,,95,140,200,180,,PAY-002,Aetna,HMO,fee schedule,115,,,,,"95210, 95250"

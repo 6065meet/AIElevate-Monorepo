@@ -1,0 +1,169 @@
+import { observer } from 'mobx-react-lite'
+import { useCallback, useMemo } from 'react'
+import {
+  NumericFilter,
+  type NumericOperator,
+  type NumericOperatorConfig
+} from '@/service-design-system'
+import type { BaseDataGridStore } from '@/src/stores/GridStore'
+import type { BaseUrlState } from '@/src/stores/GridStore/BaseDataGridStore'
+
+/**
+ * Props for DataGridNumericFilter component
+ */
+export interface DataGridNumericFilterProps<
+  TEntity extends object,
+  TColumnId extends string = string,
+  TSortableColumnId extends TColumnId = TColumnId,
+  TFilterKey extends string = string,
+  TUrlState extends
+    BaseUrlState<TSortableColumnId> = BaseUrlState<TSortableColumnId>
+> {
+  /**
+   * The store managing filter state
+   */
+  store: BaseDataGridStore<
+    TEntity,
+    TColumnId,
+    TSortableColumnId,
+    TFilterKey,
+    TUrlState
+  >
+  /**
+   * The filter key this numeric filter controls
+   */
+  filterKey: TFilterKey
+  /**
+   * Label for the filter (shown in trigger button when active)
+   */
+  label: string
+  /**
+   * Placeholder for the input
+   */
+  placeholder?: string
+  /**
+   * Available comparison operators
+   */
+  operators?: NumericOperatorConfig[]
+  /**
+   * Default operator when none is selected
+   */
+  defaultOperator?: NumericOperator
+  /**
+   * Optional formatter for the numeric value (e.g., to add currency symbols, decimals)
+   */
+  valueFormatter?: (value: string) => string
+}
+
+/**
+ * DataGridNumericFilter Component
+ *
+ * A data grid-specific wrapper around NumericFilter that integrates with BaseDataGridStore.
+ * Handles serialization of filter values in "operator:value" format for the grid's filter system.
+ *
+ * @example
+ * ```tsx
+ * <DataGridNumericFilter
+ *   store={contractChargesStore}
+ *   filterKey="contractedRate"
+ *   label="Contracted Rate"
+ *   placeholder="Enter amount"
+ *   valueFormatter={(value) => `$${parseFloat(value).toFixed(2)}`}
+ * />
+ * ```
+ */
+export const DataGridNumericFilter = observer(
+  <
+    TEntity extends object,
+    TColumnId extends string = string,
+    TSortableColumnId extends TColumnId = TColumnId,
+    TFilterKey extends string = string,
+    TUrlState extends
+      BaseUrlState<TSortableColumnId> = BaseUrlState<TSortableColumnId>
+  >({
+    store,
+    filterKey,
+    label,
+    placeholder = 'Enter value...',
+    operators,
+    defaultOperator = 'eq',
+    valueFormatter
+  }: DataGridNumericFilterProps<
+    TEntity,
+    TColumnId,
+    TSortableColumnId,
+    TFilterKey,
+    TUrlState
+  >) => {
+    // Parse current filter value from store
+    // Format: ["operator:value"] or []
+    const currentFilterValues = store.selectedFilters[filterKey] ?? []
+    const currentFilterString = currentFilterValues[0] || ''
+
+    // Extract operator and value from the filter string
+    const { operator, value } = useMemo(() => {
+      if (!currentFilterString) {
+        return { operator: defaultOperator, value: '' }
+      }
+      const parts = currentFilterString.split(':')
+      if (parts.length === 2) {
+        return { operator: parts[0] as NumericOperator, value: parts[1] }
+      }
+      return { operator: defaultOperator, value: currentFilterString }
+    }, [currentFilterString, defaultOperator])
+
+    // Handle changes from NumericFilter
+    const handleChange = useCallback(
+      (params: { operator: NumericOperator; value: string } | null) => {
+        if (params?.value.trim()) {
+          // Store in "operator:value" format
+          store.setSelectedFilterValues(filterKey, [
+            `${params.operator}:${params.value}`
+          ])
+        } else {
+          // Clear filter
+          store.setSelectedFilterValues(filterKey, [])
+        }
+      },
+      [store, filterKey]
+    )
+
+    // Format trigger label to show "Label > $value" format when active, or just label when not
+    const triggerLabelFormatter = useCallback(
+      ({
+        operatorLabel,
+        value
+      }: {
+        operatorLabel: string
+        value: string
+      }): string => {
+        // Always return a string - when no value, return the label (placeholder text)
+        // This prevents the default muted styling from being applied
+        if (!value || !value.trim()) {
+          return label
+        }
+        const formattedValue = valueFormatter ? valueFormatter(value) : value
+        return `${label} ${operatorLabel} ${formattedValue}`
+      },
+      [label, valueFormatter]
+    )
+
+    return (
+      <NumericFilter
+        placeholder={placeholder}
+        operator={operator}
+        value={value}
+        onChange={handleChange}
+        operators={operators}
+        defaultOperator={defaultOperator}
+        triggerLabelFormatter={triggerLabelFormatter}
+        isHighlighted={!!value && value.trim() !== ''}
+        isDisabled={store.gridLoader.isLoading}
+        size="sm"
+        aria-label={label}
+      />
+    )
+  }
+)
+
+DataGridNumericFilter.displayName = 'DataGridNumericFilter'

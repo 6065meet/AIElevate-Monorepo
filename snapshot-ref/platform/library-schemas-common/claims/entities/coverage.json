@@ -1,0 +1,73 @@
+{
+  "$id": "file:///schemas/claims/entities/coverage.json",
+  "title": "Coverage",
+  "description": "Medical policy coverage analysis for a service line, including code support and coverage outcome.",
+  "type": "object",
+  "properties": {
+    "coverage_outcome": {
+      "type": "string",
+      "enum": [
+        "meets_medical_policy",
+        "not_covered_by_medical_policy",
+        "dx_not_supported_by_policy",
+        "uncertain"
+      ],
+      "description": "Overall coverage determination: meets_medical_policy, not_covered_by_medical_policy, dx_not_supported_by_policy, or uncertain."
+    },
+    "coverage_reason": {
+      "type": "string",
+      "description": "Human-readable explanation of the coverage outcome."
+    },
+    "policy_plan_id": {
+      "type": ["string", "null"],
+      "description": "Identifier of the medical policy plan used for this evaluation."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Confidence level (0-1) of the coverage determination."
+    },
+    "code_support": {
+      "type": "object",
+      "description": "Details about which codes are supported by the policy.",
+      "properties": {
+        "cpt_supported": {
+          "type": "boolean",
+          "description": "Whether the CPT/HCPCS code is supported by the policy."
+        },
+        "dx_supported_any": {
+          "type": "boolean",
+          "description": "Whether at least one diagnosis code is supported by the policy."
+        },
+        "matched_dx_codes": {
+          "type": "array",
+          "description": "Diagnosis codes from the service line that match the policy.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "policy_icd10_count": {
+          "type": "integer",
+          "description": "Total number of ICD-10 codes in the policy."
+        },
+        "dx_suggestions": {
+          "type": "array",
+          "description": "Suggested diagnosis codes from the policy when current ones don't match.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["cpt_supported", "dx_supported_any", "matched_dx_codes", "policy_icd10_count"],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "coverage_outcome",
+    "coverage_reason",
+    "confidence",
+    "code_support"
+  ],
+  "additionalProperties": false
+}

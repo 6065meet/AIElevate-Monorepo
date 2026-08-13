@@ -1,0 +1,174 @@
+import { Button, TextField } from '@ailevate/design-system'
+import { useState } from 'react'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+import { convertErrorToTranslationKey } from '@/src/libs/helpers/strings'
+import { isValidEmail } from '@/src/libs/helpers/validateEmail'
+import { usePostMagicLinkEmailMutation } from '@/src/queries/usePostMagicLinkEmailQuery'
+
+export interface InputFormProps {
+  onBack: () => void
+  onSubmit?: (payload: string) => void
+  onLoadingChange?: (isLoading: boolean) => void
+  onExpiredToken?: () => void
+  email?: string
+}
+
+export default function MagicLinkEmailInputForm({
+  onBack,
+  onSubmit,
+  onLoadingChange,
+  onExpiredToken
+}: InputFormProps) {
+  const { t, tUnsafe, i18n } = useTypedI18n()
+  const [email, setEmail] = useState('')
+  const [validationError, setValidationError] = useState('')
+  const [serverError, setServerError] = useState('')
+  const magicLinkMutation = usePostMagicLinkEmailMutation()
+
+  const displayError = serverError || validationError
+
+  const validateEmail = (email: string): boolean => {
+    if (!isValidEmail(email)) {
+      setValidationError(
+        t('routes.login.form.magicLinkEmail.emailInputForm.validationError')
+      )
+      return false
+    }
+    setValidationError('')
+    return true
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setServerError('')
+
+    if (!validateEmail(email)) {
+      return
+    }
+    const serverErrorKey =
+      'routes.login.form.magicLinkEmail.emailInputForm.serverError' as const
+    const serverErrorGenericKey = `${serverErrorKey}.unknown` as const
+
+    onLoadingChange?.(true)
+
+    try {
+      const result = await magicLinkMutation.mutateAsync({ email })
+
+      if (!result?.success) {
+        const errorOrMessage = result?.error || result?.message
+        const sanitizedErrorOrMessage =
+          convertErrorToTranslationKey(errorOrMessage)
+        const errorMessage =
+          errorOrMessage &&
+          i18n.exists(`${serverErrorKey}.${sanitizedErrorOrMessage}`)
+            ? tUnsafe(`${serverErrorKey}.${sanitizedErrorOrMessage}`)
+            : t(serverErrorGenericKey)
+        setServerError(errorMessage)
+        return
+      }
+
+      sessionStorage.setItem('loginEmail', email) // persist email in case there are login errors after redirect
+      onSubmit?.(email)
+    } catch (error: unknown) {
+      console.error('Form submission failed:', error)
+      // Check for status field first (for specific error statuses like onboarding_in_progress)
+      const errorResponse =
+        error && typeof error === 'object' && 'response' in error
+          ? (error.response as {
+              data?: {
+                status?: string
+                meta?: Record<string, string | number>
+                error?: string
+                message?: string
+              }
+            })
+          : undefined
+      const errorStatus = errorResponse?.data?.status
+      const errorMeta = errorResponse?.data?.meta || {}
+      const errorOrMessage =
+        errorStatus ||
+        errorResponse?.data?.error ||
+        errorResponse?.data?.message
+
+      const sanitizedErrorOrMessage = errorOrMessage
+        ? convertErrorToTranslationKey(errorOrMessage)
+        : undefined
+      const errorMessage =
+        errorOrMessage &&
+        sanitizedErrorOrMessage &&
+        i18n.exists(`${serverErrorKey}.${sanitizedErrorOrMessage}`)
+          ? tUnsafe(`${serverErrorKey}.${sanitizedErrorOrMessage}`, errorMeta)
+          : t(serverErrorGenericKey)
+      setServerError(errorMessage)
+    } finally {
+      onLoadingChange?.(false)
+    }
+  }
+
+  const handleEmailChange = (value: string) => {
+    setEmail(value)
+    setServerError('') // Clear server error when user types
+    if (validationError && isValidEmail(value)) {
+      setValidationError('')
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <p className="text-center">
+        {t('routes.login.form.magicLinkEmail.emailInputForm.description')}
+      </p>
+
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-4 -mt-2"
+        noValidate
+      >
+        <div className="group flex flex-col gap-2">
+          <TextField
+            type="text"
+            value={email}
+            onChange={handleEmailChange}
+            placeholder={t(
+              'routes.login.form.magicLinkEmail.emailInputForm.input'
+            )}
+            isRequired
+            isInvalid={!!displayError}
+            aria-label={t(
+              'routes.login.form.magicLinkEmail.emailInputForm.input'
+            )}
+            autoFocus
+          />
+          {displayError && (
+            <span
+              className="dark:text-[#f47590] text-[#e50042]"
+              aria-live="polite"
+            >
+              {displayError}
+            </span>
+          )}
+        </div>
+
+        <Button
+          type="submit"
+          isDisabled={!email || !!validationError}
+          aria-label={t('routes.login.form.submit.email.ariaLabel')}
+        >
+          {t('routes.login.form.magicLinkEmail.emailInputForm.button')}
+        </Button>
+
+        <Button
+          type="button"
+          variant="ghost"
+          className="mt-5"
+          onClick={onBack}
+          aria-label={t(
+            'routes.login.form.magicLinkEmail.emailInputForm.return'
+          )}
+        >
+          {t('routes.login.form.magicLinkEmail.emailInputForm.return')}
+        </Button>
+      </form>
+    </div>
+  )
+}

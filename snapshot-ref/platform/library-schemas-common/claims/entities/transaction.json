@@ -1,0 +1,32 @@
+{
+  "$id": "file:///schemas/claims/entities/transaction.json",
+  "title": "Transaction",
+  "description": "Financial transaction record such as charges, payments, or adjustments.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique transaction identifier (e.g., charge, payment, or adjustment record)."
+    },
+    "type": {
+      "type": "string",
+      "description": "Transaction type (e.g., charge, payment, adjustment)."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the transaction was recorded (ISO 8601)."
+    },
+    "payment": {
+      "$ref": "./payment_breakdown.json",
+      "description": "Payment breakdown associated with this transaction."
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "created_at",
+    "payment"
+  ],
+  "additionalProperties": false
+}

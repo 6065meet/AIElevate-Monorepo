@@ -1,0 +1,14 @@
+### Get Swagger UI
+GET http://localhost:4000/api-docs
+
+### Get OpenAPI Specification
+GET http://localhost:4000/swagger.json
+
+### Test PDF Generation
+POST http://localhost:4000/generate-pdf
+Content-Type: application/json
+Cookie: your_auth_cookie_here
+
+{
+  "url": "https://ailevate.com"
+}

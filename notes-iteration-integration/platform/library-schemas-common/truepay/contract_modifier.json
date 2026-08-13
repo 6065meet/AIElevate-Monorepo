@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/truepay/contract_modifier.json",
+  "title": "Contract Modifier",
+  "description": "Modifier configuration and payer-specific description for a contract.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Internal identifier for this record."
+    },
+    "contract_id": {
+      "type": "string",
+      "description": "Reference to the contract this modifier belongs to."
+    },
+
+    "modifier_code": {
+      "type": "string",
+      "description": "CMS: Modifier code (e.g., '50', '62', '50|62')."
+    },
+    "modifier_description": {
+      "type": "string",
+      "description": "CMS: Base description of the modifier combination."
+    },
+
+    "license_number": {
+      "type": "string",
+      "description": "Optional license number associated with the modifier row (for state-specific licensing)."
+    },
+
+    "payer_id": {
+      "type": "string",
+      "description": "CMS: Payer associated with this modifier configuration."
+    },
+    "plan_type": {
+      "type": "string",
+      "enum": ["PPO", "HMO", "EPO", "POS"],
+      "description": "CMS: Plan associated with this modifier configuration."
+    },
+
+    "payer_modifier_description": {
+      "type": "string",
+      "description": "CMS: Payer-specific descriptive text for the modifier combination."
+    }
+  },
+  "required": [
+    "contract_id",
+    "modifier_code",
+    "modifier_description",
+    "payer_id",
+    "plan_type",
+    "payer_modifier_description"
+  ],
+  "additionalProperties": false
+}

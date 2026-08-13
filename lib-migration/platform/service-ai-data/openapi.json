@@ -1,0 +1,938 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Data Service",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/data/indices/{index}/search": {
+      "post": {
+        "tags": [
+          "Index and Doc Retrieval"
+        ],
+        "summary": "Search Raw Query",
+        "description": "Submit a raw Elasticsearch query against the specified index.",
+        "operationId": "search_raw_query_api_v1_data_indices__index__search_post",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ElasticsearchQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElasticsearchSearchResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data/indices": {
+      "get": {
+        "tags": [
+          "Index and Doc Retrieval"
+        ],
+        "summary": "Get All Indices",
+        "description": "Get all indices from Elasticsearch.",
+        "operationId": "get_all_indices_api_v1_data_indices_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndexResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data/indices/{index}/docs": {
+      "get": {
+        "tags": [
+          "Index and Doc Retrieval"
+        ],
+        "summary": "Get All Docs",
+        "description": "Get all documents for a given index.",
+        "operationId": "get_all_docs_api_v1_data_indices__index__docs_get",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "exclusiveMinimum": 0,
+              "default": 10,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data/indices/{index}/docs/{doc_id}": {
+      "get": {
+        "tags": [
+          "Index and Doc Retrieval"
+        ],
+        "summary": "Get Doc Properties",
+        "description": "Get properties for a specific document.",
+        "operationId": "get_doc_properties_api_v1_data_indices__index__docs__doc_id__get",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocPropertiesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data/indices/{index}": {
+      "post": {
+        "tags": [
+          "Index and Doc Retrieval"
+        ],
+        "summary": "Create Document",
+        "description": "Create a new document in the specified index. Creates the index if the index does not exist.",
+        "operationId": "create_document_api_v1_data_indices__index__post",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDocumentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data/indices/{index}/{doc_id}": {
+      "put": {
+        "tags": [
+          "Index and Doc Retrieval"
+        ],
+        "summary": "Update Document",
+        "description": "Update an existing document.",
+        "operationId": "update_document_api_v1_data_indices__index___doc_id__put",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "title": "Update Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentUpdateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Index and Doc Retrieval"
+        ],
+        "summary": "Delete Document",
+        "description": "Remove a document.",
+        "operationId": "delete_document_api_v1_data_indices__index___doc_id__delete",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data/indices/{index}/docs/bulk": {
+      "put": {
+        "tags": [
+          "Index and Doc Retrieval"
+        ],
+        "summary": "Bulk Update Documents",
+        "description": "Bulk update or upsert documents using Elasticsearch's bulk API.",
+        "operationId": "bulk_update_documents_api_v1_data_indices__index__docs_bulk_put",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BulkDocumentUpdateItem"
+                },
+                "description": "List of documents with '_id'",
+                "title": "Documents"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDocumentUpdateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Index and Doc Retrieval"
+        ],
+        "summary": "Bulk Delete Documents",
+        "description": "Bulk delete documents using Elasticsearch's bulk API.",
+        "operationId": "bulk_delete_documents_api_v1_data_indices__index__docs_bulk_delete",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteRequest",
+                "description": "List of document IDs to delete"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BulkDeleteRequest": {
+        "properties": {
+          "doc_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Doc Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_ids"
+        ],
+        "title": "BulkDeleteRequest"
+      },
+      "BulkDeleteResponse": {
+        "properties": {
+          "success": {
+            "type": "integer",
+            "title": "Success"
+          },
+          "deleted": {
+            "type": "integer",
+            "title": "Deleted"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "errors": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "deleted",
+          "failed",
+          "errors"
+        ],
+        "title": "BulkDeleteResponse"
+      },
+      "BulkDocumentError": {
+        "properties": {
+          "_id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_id"
+        ],
+        "title": "BulkDocumentError",
+        "example": {
+          "doc_id": "doc_123",
+          "error": "version_conflict",
+          "message": "Document version conflict"
+        }
+      },
+      "BulkDocumentUpdateItem": {
+        "properties": {
+          "_id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "body": {
+            "type": "object",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_id",
+          "body"
+        ],
+        "title": "BulkDocumentUpdateItem",
+        "example": {
+          "_id": "doc_123",
+          "body": {
+            "content": "Updated text",
+            "status": "active",
+            "title": "New Title"
+          }
+        }
+      },
+      "BulkDocumentUpdateResponse": {
+        "properties": {
+          "success": {
+            "type": "integer",
+            "title": "Success"
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "updated": {
+            "type": "integer",
+            "title": "Updated"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/BulkDocumentError"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "created",
+          "updated",
+          "failed",
+          "errors"
+        ],
+        "title": "BulkDocumentUpdateResponse",
+        "example": {
+          "created": 1,
+          "errors": [
+            {
+              "doc_id": "doc_123",
+              "error": "version_conflict",
+              "message": "Document version conflict"
+            }
+          ],
+          "failed": 1,
+          "success": 2,
+          "updated": 1
+        }
+      },
+      "CreateDocumentRequest": {
+        "properties": {
+          "document_body": {
+            "type": "object",
+            "title": "Document Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_body"
+        ],
+        "title": "CreateDocumentRequest"
+      },
+      "DocListResponse": {
+        "properties": {
+          "docs": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Docs",
+            "description": "List of documents in the index."
+          }
+        },
+        "type": "object",
+        "required": [
+          "docs"
+        ],
+        "title": "DocListResponse",
+        "description": "Schema for the response of getting all documents in an index."
+      },
+      "DocPropertiesResponse": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "title": "Properties",
+            "description": "Key-value pairs of document properties."
+          }
+        },
+        "type": "object",
+        "required": [
+          "properties"
+        ],
+        "title": "DocPropertiesResponse",
+        "description": "Schema for the response of getting properties of a specific document."
+      },
+      "DocumentCreateResponse": {
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id"
+          },
+          "index": {
+            "type": "string",
+            "title": "Index"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_id",
+          "index",
+          "version",
+          "result"
+        ],
+        "title": "DocumentCreateResponse"
+      },
+      "DocumentDeleteResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Document deleted successfully"
+          }
+        },
+        "type": "object",
+        "title": "DocumentDeleteResponse"
+      },
+      "DocumentUpdateResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Document updated successfully"
+          }
+        },
+        "type": "object",
+        "title": "DocumentUpdateResponse"
+      },
+      "ElasticsearchQuery": {
+        "type": "object",
+        "title": "ElasticsearchQuery",
+        "description": "Generic wrapper for raw Elasticsearch query.",
+        "example": {
+          "query": {
+            "match": {
+              "title": "example"
+            }
+          },
+          "size": 10
+        }
+      },
+      "ElasticsearchSearchResponse": {
+        "properties": {
+          "hits": {
+            "$ref": "#/components/schemas/HitsMetadata"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "hits"
+        ],
+        "title": "ElasticsearchSearchResponse",
+        "example": {
+          "hits": {
+            "hits": [
+              {
+                "_id": "abc123",
+                "_index": "my-index",
+                "_score": 1,
+                "_source": {
+                  "content": "Some content",
+                  "title": "Example doc"
+                }
+              }
+            ],
+            "max_score": 1,
+            "total": {
+              "relation": "eq",
+              "value": 100
+            }
+          }
+        }
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Hit": {
+        "properties": {
+          "_index": {
+            "type": "string",
+            "title": "Index"
+          },
+          "_id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "_source": {
+            "type": "object",
+            "title": "Source"
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "items": {
+
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_index",
+          "_id",
+          "_source"
+        ],
+        "title": "Hit"
+      },
+      "HitsMetadata": {
+        "properties": {
+          "total": {
+            "type": "object",
+            "title": "Total"
+          },
+          "max_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Score"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/Hit"
+            },
+            "type": "array",
+            "title": "Hits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "max_score",
+          "hits"
+        ],
+        "title": "HitsMetadata"
+      },
+      "IndexResponse": {
+        "properties": {
+          "indices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Indices",
+            "description": "List of Elasticsearch indices."
+          }
+        },
+        "type": "object",
+        "required": [
+          "indices"
+        ],
+        "title": "IndexResponse",
+        "description": "Schema for the response of getting all indices."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

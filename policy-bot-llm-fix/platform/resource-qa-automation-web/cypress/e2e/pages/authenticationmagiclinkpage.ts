@@ -1,0 +1,169 @@
+import { TestSelectors } from '@/library-common-resources/testing'
+import { stat } from 'fs'
+
+class MagicLinkPage {
+  clickOnMagicLink() {
+    cy.getFromSelectors([
+      [TestSelectors.components.LinkSelectors.container, 'magiclink-link']
+    ]).click()
+  }
+
+  selectRoleFromDropdown(role: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.SelectSelectors.trigger, 'magic-link-route--default-role-select']
+    ]).click()
+    const roleOption = 'role_' + role.replaceAll(' ', '_').toLowerCase()
+    cy.getFromSelectors([[TestSelectors.components.ListBoxSelectors.item, roleOption]]).click()
+  }
+
+  verifySelectedRole(role: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.SelectSelectors.trigger, 'magic-link-route--default-role-select']
+    ]).should('have.text', role)
+  }
+
+  verifyDefaultRoleTitle(title: string) {
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.TypographySelectors.heading.root,
+        'magic-link-route--default-role-title'
+      ]
+    ]).should('be.visible')
+  }
+
+  verifyDefaultRoleDesc(desc: string) {
+    cy.getFromSelectors([
+      [
+        TestSelectors.webapp.SectionSubtitleSelectors.container,
+        'magic-link-route--default-role-description'
+      ]
+    ]).should('be.visible')
+  }
+
+  removeEmailSubjectText() {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.input, 'magic-link-route--email-text-field']
+    ]).clear()
+  }
+
+  enterEmailSubject(emailSubject: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.input, 'magic-link-route--email-text-field']
+    ])
+      .clear()
+      .type(emailSubject)
+  }
+
+  verifyErrorMessage(message: string) {
+    cy.getFromSelectors([TestSelectors.components.InputSelectors.errorMessage])
+      .should('be.visible')
+      .and('have.text', message)
+  }
+
+  clickOnXIcon() {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.input, 'magic-link-route--email-text-field']
+    ]).click()
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.clearButton, 'magic-link-route--email-text-field']
+    ]).click()
+  }
+
+  verifyCardText(cardText: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.TypographySelectors.heading.root, 'magic-link-route--email-title']
+    ])
+      .should('be.visible')
+      .and('have.text', cardText)
+  }
+
+  verifyDesc(desc: string) {
+    cy.getFromSelectors([
+      [
+        TestSelectors.webapp.SectionSubtitleSelectors.container,
+        'magic-link-route--email-description'
+      ]
+    ])
+      .should('be.visible')
+      .and('have.text', desc)
+  }
+
+  verifyDefaultText(defaultText: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.input, 'magic-link-route--email-text-field']
+    ]).should('have.value', defaultText)
+  }
+
+  dragSilder() {
+    const thumb =
+      '[data-testid="slider--thumb"][data-testid-key="magic-link-route--expiry-time-slider"]'
+
+    const stepsRight = 5
+
+    cy.get(thumb).scrollIntoView().click({ force: true }).type('{rightarrow}'.repeat(stepsRight))
+  }
+
+  verifyExpireTime(time: string) {
+    cy.get('[data-testid-key="magic-link-route--expiry-time-box-label"] div').should(
+      'have.text',
+      time
+    )
+  }
+
+  verifyExpiryCardText(card: string) {
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.TypographySelectors.heading.root,
+        'magic-link-route--expiry-time-title'
+      ]
+    ])
+      .should('be.visible')
+      .and('have.text', card)
+  }
+
+  verifyMinimumTimeLabel() {
+    cy.get('[data-testid="slider--left-label"] div').should('have.text', '5 mins')
+  }
+
+  verifyMaximumTimeLabel() {
+    cy.get('[data-testid="slider--right-label"] div').should('have.text', '24 hours')
+  }
+
+  verifyDescForExpiryTime(desc: string) {
+    cy.getFromSelectors([
+      [
+        TestSelectors.webapp.SectionSubtitleSelectors.container,
+        'magic-link-route--expiry-time-description'
+      ]
+    ]).should('have.text', desc)
+  }
+
+  verifyHeader(header: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.TypographySelectors.pageTitle.root, 'magic-link-route--page-header']
+    ]).should('have.text', header)
+  }
+
+  verifyPageDesc(desc: string) {
+    cy.getFromSelectors([
+      [TestSelectors.webapp.PageInstructionsSelectors.container, 'magic-link-route--page-header']
+    ]).should('have.text', desc)
+  }
+
+  verifyProtocol() {
+    cy.getFromSelectors([
+      [
+        TestSelectors.webapp.StatusAndProtocolSelectors.protocol.value,
+        'magic-link-route--page-header'
+      ]
+    ]).should('have.text', 'Ailevate')
+  }
+
+  verifyStatus(status: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.MiscSelectors.status.label, 'magic-link-route--page-header']
+    ]).should('have.text', status)
+  }
+}
+
+export default MagicLinkPage

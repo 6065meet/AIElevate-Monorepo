@@ -1,0 +1,596 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+      "title": "Claims Analytics Service",
+      "version": "1.0.0"
+    },
+    "paths": {
+      "/api/v1/notifications/daily-digest": {
+        "get": {
+          "tags": [
+            "Notifications"
+          ],
+          "summary": "Get Digest",
+          "description": "Get digest of revenue KPIs, claim statistics, and platform performance.",
+          "operationId": "get_digest_api_v1_notifications_daily_digest_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/DailyDigestResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/common-mistakes/": {
+        "get": {
+          "tags": [
+            "Common Mistakes"
+          ],
+          "summary": "Get Common Mistakes",
+          "description": "Retrieve common mistakes based on provided filters.\n\n**Query Parameters (All Optional):**\n- `limit` (1-100): Number of results to return.\n- `offset`: Number of results to skip before returning data.\n- `order_by`: Field to sort by.\n- `order`: Sort order (`asc` or `desc`).\n- `mistake_category`: Filter by mistake category.\n- `mistake_description`: Filter by mistake description.\n- `occurrence_count`: Filter by exact occurrence count.\n- `example_claim_id`: Filter by example claim ID.\n\n**Returns:**\n- List of common mistakes with a timestamp of the last update.",
+          "operationId": "get_common_mistakes_api_v1_common_mistakes__get",
+          "parameters": [
+            {
+              "name": "limit",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "maximum": 100,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Number of results to return (1-100).",
+                "default": 10,
+                "title": "Limit"
+              },
+              "description": "Number of results to return (1-100)."
+            },
+            {
+              "name": "offset",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Number of results to skip before returning data.",
+                "default": 0,
+                "title": "Offset"
+              },
+              "description": "Number of results to skip before returning data."
+            },
+            {
+              "name": "order_by",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Field to sort by.",
+                "default": "occurrence_count",
+                "title": "Order By"
+              },
+              "description": "Field to sort by."
+            },
+            {
+              "name": "order",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(asc|desc)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Sort order: 'asc' or 'desc'.",
+                "default": "desc",
+                "title": "Order"
+              },
+              "description": "Sort order: 'asc' or 'desc'."
+            },
+            {
+              "name": "mistake_category",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Filter by mistake category.",
+                "title": "Mistake Category"
+              },
+              "description": "Filter by mistake category."
+            },
+            {
+              "name": "mistake_description",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Filter by mistake description.",
+                "title": "Mistake Description"
+              },
+              "description": "Filter by mistake description."
+            },
+            {
+              "name": "occurrence_count",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Filter by exact occurrence count.",
+                "title": "Occurrence Count"
+              },
+              "description": "Filter by exact occurrence count."
+            },
+            {
+              "name": "example_claim_id",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Filter by example claim ID.",
+                "title": "Example Claim Id"
+              },
+              "description": "Filter by example claim ID."
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/CommonMistakesResponse"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/statistics/": {
+        "get": {
+          "tags": [
+            "Processing Statistics"
+          ],
+          "summary": "Get Statistics",
+          "description": "Get report of claims processing statistics for the last 24 hours.",
+          "operationId": "get_statistics_api_v1_statistics__get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/StatisticsResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/denied-claims/": {
+        "get": {
+          "tags": [
+            "Denied Claims Stats"
+          ],
+          "summary": "Get Denied Claims",
+          "description": "Get report of denied claims statsistics for the last 24 hours.",
+          "operationId": "get_denied_claims_api_v1_denied_claims__get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/DeniedClaimsResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/metrics/": {
+        "get": {
+          "tags": [
+            "Metrics"
+          ],
+          "summary": "Metrics",
+          "description": "Endpoint for Prometheus metrics.",
+          "operationId": "metrics_api_v1_metrics__get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+  
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/": {
+        "get": {
+          "summary": "Health Check",
+          "description": "Health check endpoint to verify the API is running.",
+          "operationId": "health_check__get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+  
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "ClaimStatistics": {
+          "properties": {
+            "denied_claims": {
+              "type": "integer",
+              "title": "Denied Claims",
+              "description": "Total number of denied claims."
+            },
+            "denied_claims_fixed": {
+              "type": "integer",
+              "title": "Denied Claims Fixed",
+              "description": "Total number of denied claims that were fixed."
+            },
+            "denied_claims_resubmitted": {
+              "type": "integer",
+              "title": "Denied Claims Resubmitted",
+              "description": "Total number of denied claims that were resubmitted."
+            }
+          },
+          "type": "object",
+          "required": [
+            "denied_claims",
+            "denied_claims_fixed",
+            "denied_claims_resubmitted"
+          ],
+          "title": "ClaimStatistics",
+          "description": "Represents claim statistics including denied, fixed, and resubmitted claims."
+        },
+        "CommonMistakesResponse": {
+          "properties": {
+            "common_mistakes": {
+              "items": {
+                "$ref": "#/components/schemas/Mistake"
+              },
+              "type": "array",
+              "title": "Common Mistakes",
+              "description": "List of common mistakes."
+            },
+            "last_updated": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Last Updated",
+              "description": "Timestamp indicating the last update of the digest."
+            }
+          },
+          "type": "object",
+          "required": [
+            "common_mistakes",
+            "last_updated"
+          ],
+          "title": "CommonMistakesResponse",
+          "description": "Schema for the response of the common mistakes notifications."
+        },
+        "DailyDigestResponse": {
+          "properties": {
+            "revenue_kpis": {
+              "$ref": "#/components/schemas/RevenueKPIs",
+              "description": "Key performance indicators related to revenue."
+            },
+            "claim_statistics": {
+              "$ref": "#/components/schemas/ClaimStatistics",
+              "description": "Statistics on claim processing and denials."
+            },
+            "platform_performance": {
+              "$ref": "#/components/schemas/PlatformPerformance",
+              "description": "Performance metrics for AI-powered platform features."
+            },
+            "last_updated": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Last Updated",
+              "description": "Timestamp indicating the last update of the digest."
+            }
+          },
+          "type": "object",
+          "required": [
+            "revenue_kpis",
+            "claim_statistics",
+            "platform_performance",
+            "last_updated"
+          ],
+          "title": "DailyDigestResponse",
+          "description": "Schema for the response of the daily digest notifications."
+        },
+        "DeniedClaimsResponse": {
+          "properties": {
+            "cost_to_collection": {
+              "type": "number",
+              "title": "Cost To Collection",
+              "description": "The cost associated with revenue collection."
+            },
+            "revenue_collection_rate": {
+              "type": "number",
+              "title": "Revenue Collection Rate",
+              "description": "The percentage of revenue successfully collected."
+            },
+            "accounts_receivable": {
+              "type": "integer",
+              "title": "Accounts Receivable",
+              "description": "Total outstanding accounts receivable."
+            },
+            "last_updated": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Last Updated",
+              "description": "Timestamp indicating the last update of the digest."
+            }
+          },
+          "type": "object",
+          "required": [
+            "cost_to_collection",
+            "revenue_collection_rate",
+            "accounts_receivable",
+            "last_updated"
+          ],
+          "title": "DeniedClaimsResponse",
+          "description": "Schema for the response of the denied claims."
+        },
+        "HTTPValidationError": {
+          "properties": {
+            "detail": {
+              "items": {
+                "$ref": "#/components/schemas/ValidationError"
+              },
+              "type": "array",
+              "title": "Detail"
+            }
+          },
+          "type": "object",
+          "title": "HTTPValidationError"
+        },
+        "Mistake": {
+          "properties": {
+            "mistake_category": {
+              "type": "string",
+              "title": "Mistake Category",
+              "description": "Category of the mistake."
+            },
+            "mistake_description": {
+              "type": "string",
+              "title": "Mistake Description",
+              "description": "Description of the mistake."
+            },
+            "occurrence_count": {
+              "type": "integer",
+              "title": "Occurrence Count",
+              "description": "Number of occurrences."
+            },
+            "example_claim_id": {
+              "type": "string",
+              "title": "Example Claim Id",
+              "description": "ID of an example claim."
+            }
+          },
+          "type": "object",
+          "required": [
+            "mistake_category",
+            "mistake_description",
+            "occurrence_count",
+            "example_claim_id"
+          ],
+          "title": "Mistake",
+          "description": "Represents information given a single common mistake type."
+        },
+        "PlatformPerformance": {
+          "properties": {
+            "ai_predictions": {
+              "type": "integer",
+              "title": "Ai Predictions",
+              "description": "Number of AI-driven predictions made."
+            },
+            "common_mistakes_detected": {
+              "type": "integer",
+              "title": "Common Mistakes Detected",
+              "description": "Number of common mistakes detected by AI."
+            }
+          },
+          "type": "object",
+          "required": [
+            "ai_predictions",
+            "common_mistakes_detected"
+          ],
+          "title": "PlatformPerformance",
+          "description": "Represents platform performance metrics related to AI-driven analysis."
+        },
+        "RevenueKPIs": {
+          "properties": {
+            "cost_to_collection": {
+              "type": "number",
+              "title": "Cost To Collection",
+              "description": "The cost associated with revenue collection."
+            },
+            "revenue_collection_rate": {
+              "type": "number",
+              "title": "Revenue Collection Rate",
+              "description": "The percentage of revenue successfully collected."
+            },
+            "accounts_receivable": {
+              "type": "integer",
+              "title": "Accounts Receivable",
+              "description": "Total outstanding accounts receivable."
+            }
+          },
+          "type": "object",
+          "required": [
+            "cost_to_collection",
+            "revenue_collection_rate",
+            "accounts_receivable"
+          ],
+          "title": "RevenueKPIs",
+          "description": "Represents key performance indicators (KPIs) related to revenue collection."
+        },
+        "StatisticsResponse": {
+          "properties": {
+            "denied_claims": {
+              "type": "integer",
+              "title": "Denied Claims",
+              "description": "Total number of denied claims."
+            },
+            "coding_denied_claims": {
+              "type": "integer",
+              "title": "Coding Denied Claims",
+              "description": "Total number of denied claims that were from coding errors."
+            },
+            "denied_claims_fixed": {
+              "type": "integer",
+              "title": "Denied Claims Fixed",
+              "description": "Total number of denied claims that were fixed."
+            },
+            "denied_claims_resubmitted": {
+              "type": "integer",
+              "title": "Denied Claims Resubmitted",
+              "description": "Total number of denied claims that were resubmitted."
+            },
+            "ai_predictions": {
+              "type": "integer",
+              "title": "Ai Predictions",
+              "description": "Number of AI-driven predictions made."
+            },
+            "last_updated": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Last Updated",
+              "description": "Timestamp indicating the last update of the digest."
+            }
+          },
+          "type": "object",
+          "required": [
+            "denied_claims",
+            "coding_denied_claims",
+            "denied_claims_fixed",
+            "denied_claims_resubmitted",
+            "ai_predictions",
+            "last_updated"
+          ],
+          "title": "StatisticsResponse",
+          "description": "Schema for the response of the statistics."
+        },
+        "ValidationError": {
+          "properties": {
+            "loc": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "type": "array",
+              "title": "Location"
+            },
+            "msg": {
+              "type": "string",
+              "title": "Message"
+            },
+            "type": {
+              "type": "string",
+              "title": "Error Type"
+            }
+          },
+          "type": "object",
+          "required": [
+            "loc",
+            "msg",
+            "type"
+          ],
+          "title": "ValidationError"
+        }
+      }
+    }
+  }

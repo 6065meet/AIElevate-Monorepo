@@ -1,0 +1,373 @@
+trigger: none
+pr: none
+
+name: e2e-${{ parameters.service }}-${{ parameters.commit }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: service
+  displayName: Service
+
+- name: commit
+  displayName: Commit
+
+- name: build_id
+  displayName: CI Build ID
+
+- name: reason
+  displayName: Why E2E tests are running
+  values:
+    - progressive-cd
+    - i-am-developing
+  default: progressive-cd
+
+variables:
+- group: ailevate-test-config
+- name: customer
+  value: ailevate
+- name: environment
+  value: test
+- name: platform
+  value: ailevate-test
+- name: location
+  value: eastus2
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-web-$(Build.BuildId)'
+
+stages:
+  - stage: PreliminaryTests
+    displayName: Preliminary tests
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ variables.platform }}
+    jobs:
+    - job: TestPodsStatus
+      displayName: Test Pods status
+      steps:
+      - checkout: none
+      
+      - pwsh: |
+          <# 
+            Azure Pipelines: Kubernetes pod health gate with fast "kubectl wait" and detailed JSON diagnostics.
+
+            WHAT THIS DOES (high level):
+            1) For each namespace:
+              a) FAST PATH: Use `kubectl wait --for=condition=Ready` on all pods (excluding service-ai-executor-*, *-operator* and force-initial-claim-collection-*).
+                  - This quickly gates most happy-path deployments.
+                  - (Tweak) Build the wait list from JSON and also exclude terminal pods (Succeeded/Failed) that never become Ready.
+              b) JSON VALIDATION: Regardless of wait result, fetch pod JSON and double-check health:
+                  - Accept Running pods only when ALL containers are Ready.
+                  - Accept Succeeded pods (e.g., finished Jobs) even if not "Ready" (they've completed).
+                  - Enforce Test 3: total restarts across init + regular containers must be 0.
+                  - Hard-fail immediately on known bad states (CrashLoopBackOff, ImagePullBackOff, etc.)
+              c) If anything isn't yet healthy, drop into a bounded RETRY LOOP (using JSON) with sleeps between tries.
+
+            WHY THIS APPROACH:
+            - `kubectl wait` is fast and stable for the common case.
+            - JSON avoids brittle text parsing and correctly handles multi-container pods.
+            - Counting restarts over both initContainers and containers catches subtle flaps.
+            - Allowing `Succeeded` prevents failing on completed Job pods that are healthy by design.
+          #>
+
+          # -----------------------------
+          # Settings
+          # -----------------------------
+          $namespaces = @("ai", "front")  # Namespaces to check
+          $maxRetries = 10                # Max JSON-based retry attempts per namespace
+          $retryDelay = 10                # Delay (seconds) between retries
+
+          foreach ($ns in $namespaces) {
+            Write-Host "==> Testing namespace: $ns"
+
+            # Compute a wait timeout that mirrors the retry window
+            $timeoutSec = $maxRetries * $retryDelay
+
+            # --------------------------------------------------------
+            # (1) FAST PATH: kubectl wait for condition=Ready
+            #     - Excludes service-ai-executor-* pods, *-operator* pods and force-initial-claim-collection-* pods
+            #     - (Tweak) Also excludes terminal pods (Succeeded/Failed) since they will never become Ready.
+            #     - This is a best-effort quick gate; we still validate via JSON right after.
+            # --------------------------------------------------------
+            $podListJson = kubectl get pods -n $ns -o json 2>$null
+            $podList = if ($podListJson) { $podListJson | ConvertFrom-Json } else { $null }
+
+            $podRefs = @()
+            if ($podList) {
+              $podRefs = $podList.items `
+                | Where-Object {
+                    $_.metadata.name -and
+                    ($_.metadata.name -notlike 'service-ai-executor-*') -and
+                    ($_.metadata.name -notlike '*-operator*') -and
+                    ($_.metadata.name -notlike 'force-initial-claim-collection-*') -and
+                    ($_.status.phase -ne 'Succeeded') -and
+                    ($_.status.phase -ne 'Failed')
+                  } `
+                | ForEach-Object { "pod/$($_.metadata.name)" }
+            }
+
+            if ($podRefs.Count -eq 0) {
+              Write-Host "  (No pods to wait on in $ns after exclusions and terminal phases)"
+            } else {
+              Write-Host "  Waiting up to $timeoutSec s for pods to become Ready in $ns..."
+              & kubectl -n $ns wait --for=condition=Ready --timeout="${timeoutSec}s" $podRefs | Write-Host
+              $waitSucceeded = ($LASTEXITCODE -eq 0)
+            }
+
+            # --------------------------------------------------------
+            # (2) JSON VALIDATION PASS (always runs)
+            #     - Confirms readiness, restarts, and failure reasons using real fields
+            #     - Accepts Succeeded pods (commonly Job pods)
+            # --------------------------------------------------------
+            function Test-NamespaceOnce {
+              param([string]$Namespace, [switch]$DiagnosticMode)
+
+              $allPodsHealthy = $true
+              $podsNeedingRetry = @()
+
+              $podListJson = kubectl get pods -n $Namespace -o json 2>$null
+              if (-not $podListJson) { 
+                Write-Error "Failed to list pods in $Namespace"
+                exit 1 
+              }
+              $podList = $podListJson | ConvertFrom-Json
+
+              foreach ($pod in $podList.items) {
+                $podName = $pod.metadata.name
+
+                # Skip excluded pods (executor + operators)
+                if ($podName -like "service-ai-executor-*" -or $podName -like "*-operator*" -or $podName -like "force-initial-claim-collection-*") {
+                  Write-Host "  Skipping pod: $podName (excluded)"
+                  continue
+                }
+
+                # Gather status & counters
+                $phase = $pod.status.phase
+
+                # Regular containers
+                $cs = @($pod.status.containerStatuses)
+                $totalContainers = if ($cs) { $cs.Count } else { 0 }
+                $readyCount      = if ($cs) { ($cs | Where-Object { $_.ready -eq $true }).Count } else { 0 }
+                $restartTotal    = if ($cs) { ($cs | Measure-Object -Property restartCount -Sum).Sum } else { 0 }
+
+                # Init containers (to count restarts too)
+                $ics = @($pod.status.initContainerStatuses)
+                if ($ics) {
+                  $restartTotal += ($ics | Measure-Object -Property restartCount -Sum).Sum
+                }
+
+                # Collect reasons for fast fail diagnostics
+                $waitingReasons    = @($cs  | Where-Object { $_.state.waiting     } | ForEach-Object { $_.state.waiting.reason }) -join ', '
+                $terminatedReasons = @($cs  | Where-Object { $_.state.terminated  } | ForEach-Object { $_.state.terminated.reason }) -join ', '
+                $initWaiting       = @($ics | Where-Object { $_.state.waiting     } | ForEach-Object { $_.state.waiting.reason }) -join ', '
+                $initTerminated    = @($ics | Where-Object { $_.state.terminated  } | ForEach-Object { $_.state.terminated.reason }) -join ', '
+
+                Write-Host "  Checking pod: $podName"
+                Write-Host "    Phase: $phase, Ready: $readyCount/$totalContainers, Restarts (containers+init): $restartTotal"
+
+                # ---- Known bad states => hard fail immediately
+                $badWaitRegex = 'CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerConfigError|InvalidImageName'
+                if ($waitingReasons -match $badWaitRegex -or $initWaiting -match $badWaitRegex) {
+                  Write-Error "    Pod $podName waiting state: $waitingReasons $initWaiting"
+                  exit 1
+                }
+                if ($terminatedReasons -or $initTerminated) {
+                  Write-Error "    Pod $podName terminated: $terminatedReasons $initTerminated"
+                  exit 1
+                }
+
+                # ---- Phase handling
+                # Accept Succeeded (finished Job pods) as healthy by design.
+                if ($phase -eq 'Succeeded') {
+                  Write-Host "    ✅ Pod $podName is healthy (Succeeded)"
+                }
+                elseif ($phase -eq 'Running') {
+                  # Must be fully ready (all containers Ready)
+                  if ($totalContainers -eq 0 -or $readyCount -lt $totalContainers) {
+                    $allPodsHealthy = $false
+                    $podsNeedingRetry += $podName
+                    Write-Warning "    Pod $podName not fully ready yet: $readyCount/$totalContainers"
+                    continue
+                  }
+                }
+                elseif ($phase -eq 'Pending') {
+                  # Not failed yet, just not ready—retry
+                  $allPodsHealthy = $false
+                  $podsNeedingRetry += $podName
+                  Write-Warning "    Pod $podName is in $phase (will retry)"
+                  continue
+                }
+                else {
+                  # Failed / Unknown / etc. => hard fail
+                  Write-Error "    Pod $podName has failed status: $phase"
+                  exit 1
+                }
+
+                # ---- Test 3: Enforce zero restarts across both init + regular containers
+                if ([int]$restartTotal -gt 0) {
+                  Write-Error "    Pod $podName has restarts: $restartTotal"
+                  exit 1
+                }
+
+                Write-Host "    ✅ Pod $podName is healthy"
+              }
+
+              return [PSCustomObject]@{
+                AllHealthy      = $allPodsHealthy
+                PendingPods     = $podsNeedingRetry
+              }
+            }
+
+            # Run the JSON check once after the wait attempt
+            $once = Test-NamespaceOnce -Namespace $ns
+            if ($once.AllHealthy) {
+              Write-Host "✅ All pods in namespace $ns are healthy (after wait + verify)"
+              continue  # Done with this namespace
+            }
+
+            # --------------------------------------------------------
+            # (3) RETRY LOOP (JSON diagnostics)
+            #     - Bounded retries with sleeps
+            #     - Same rules as the single validation pass
+            # --------------------------------------------------------
+            Write-Host "  Entering retry loop for namespace $ns ..."
+            for ($attempt = 1; $attempt -le $maxRetries; $attempt++) {
+              Write-Host "Attempt $attempt/$maxRetries for namespace $ns"
+
+              $res = Test-NamespaceOnce -Namespace $ns -DiagnosticMode
+              if ($res.AllHealthy) {
+                Write-Host "✅ All pods in namespace $ns are healthy"
+                break
+              }
+
+              if ($attempt -eq $maxRetries) {
+                Write-Error "❌ Pods in namespace $ns failed health check after $maxRetries attempts. Failing pods: $($res.PendingPods -join ', ')"
+                exit 1
+              }
+
+              Write-Host "⏳ Waiting $retryDelay seconds before retry... Pods pending: $($res.PendingPods -join ', ')"
+              Start-Sleep -Seconds $retryDelay
+            }
+          }
+
+          Write-Host "🎉 All pod health checks completed successfully!"
+          # Clear result code that may be non-zero because of kubectl noise
+          exit 0
+        displayName: Check pods health across all namespaces
+        
+  - stage: RunStableWebTests
+    displayName: Run Stable Web Tests
+    pool:
+      name: global-aks
+      demands:
+        - AI_PLATFORM -equals global-ci
+    dependsOn: PreliminaryTests
+    jobs:
+    - template: ../resource-qa-automation-web/automated-stable-web-test.yaml
+      parameters:
+        environment: ${environment}
+        isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+  - stage: RunStableAPITests
+    dependsOn: PreliminaryTests
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ailevate-test
+    displayName: Run Stable API Tests
+    jobs:
+      - template: ../resource-qa-automation-api/automated-stable-api-test.yaml
+        parameters:
+          environment: ${environment}
+          isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'            
+
+  - stage: PromoteBuildOnStaging 
+    pool:
+      vmImage: ubuntu-latest
+    dependsOn:
+      - RunStableWebTests
+      - RunStableAPITests
+    condition: always()
+    jobs: 
+      - job: PromoteBuildOnStaging
+        variables:
+          - name: cyStableTests
+            value: $[ stageDependencies.RunStableWebTests.RunStableUITests.result ]
+          - name: pyStableTests
+            value: $[ stageDependencies.RunStableAPITests.RunStableAPITests.result ]
+        steps:
+        - pwsh: |
+            $web = "$(cyStableTests)"
+            $api = "$(pyStableTests)"
+            if ($web -eq 'Canceled' -or $api -eq 'Canceled') {
+              $final = 'Canceled'
+            } elseif ($web -eq 'Succeeded' -and $api -eq 'Succeeded') {
+              $final = 'Succeeded'
+            } else {
+              $final = 'Failed'
+            }
+            Write-Host "##vso[task.setvariable variable=status;]$final"
+          displayName: Get Build Status
+          name: GetBuildStatus
+          condition: always()
+
+        - script: |
+            echo "Overall Build status: $(status)"
+          displayName: 'Display Build Status'
+          condition: always()
+
+        - ${{ if eq(parameters.reason, 'progressive-cd') }}:
+          - task: AzureKeyVault@2
+            displayName: Fetch LA endpoint
+            continueOnError: true
+            inputs:
+              azureSubscription: global_azdo_sre
+              KeyVaultName: ailevate-integrations
+              SecretsFilter: https-la-cd-trigger-staging-production
+            condition: always()
+            retryCountOnTaskFailure: 3
+
+          - task: AzureCLI@2
+            inputs: 
+              azureSubscription: global_azdo_sre
+              scriptType: pscore
+              scriptLocation: inlineScript
+              inlineScript: |
+                if ("$(status)" -eq "Succeeded") {
+                  az acr import `
+                    --name ailevate `
+                    --source ailevate.azurecr.io/${{ parameters.service }}:${{ parameters.commit }} `
+                    --image ${{ parameters.service }}:staging `
+                    --force
+                  Write-Host "✅ Promoted ${{ parameters.service }}:${{ parameters.commit }} → :staging"
+                } else { Write-Warning "Promotion criteria has not been met, skipping promotion." }
+            displayName: Promote tag
+            condition: always()
+            retryCountOnTaskFailure: 3
+
+          - pwsh: |
+              $endpoint = $env:HTTPS_LA_CD_TRIGGER_STAGING_PRODUCTION
+              if (![string]::IsNullOrEmpty($endpoint)) {
+                try {
+                  $payload = @{
+                    ciBuildId = "${{ parameters.build_id }}"
+                    testBuildId = "$(Build.BuildId)"
+                    service = "${{ parameters.service }}"
+                    commit = "${{ parameters.commit }}"
+                    status = "$(status)"
+                  } | ConvertTo-Json -Depth 2
+                  $response = Invoke-RestMethod -Uri $endpoint `
+                                                -Method POST `
+                                                -Body $payload `
+                                                -ContentType "application/json"
+                  Write-Host "Logic App called successfully."
+                }
+                catch {
+                  Write-Warning "Non-blocking: Failed to notify Logic App. Error: $($_.Exception.Message)"
+                }
+              } else {
+                Write-Warning "Skipping Logic App call: secret not available"
+              }
+            displayName: Trigger Staging-Prod Approval
+            condition: always()
+            env:
+              HTTPS_LA_CD_TRIGGER_STAGING_PRODUCTION: $(https-la-cd-trigger-staging-production)

@@ -1,0 +1,446 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/subscriber.json",
+  "title": "Subscriber",
+  "description": "Insurance subscriber information",
+  "type": "object",
+  "properties": {
+    "payerResponsibility": {
+      "type": "string",
+      "description": "Payer responsibility level",
+      "x-discovery": {
+        "semantic_type": "payer_responsibility_level",
+        "alternative_names": [
+          "payer_responsibility",
+          "insurance_coverage_level",
+          "subscriber_responsibility",
+          "payer_coverage_level",
+          "insurance_responsibility",
+          "subscriber_coverage",
+          "payer_tier",
+          "insurance_tier",
+          "coverage_responsibility",
+          "subscriber_responsibility_level",
+          "payer_contribution",
+          "insurance_contribution",
+          "primary_payer",
+          "secondary_payer",
+          "non_responsible_payer"
+        ],
+        "description_for_llm": "This field represents the level of financial responsibility that the insurance payer has for covering healthcare costs associated with a subscriber. It typically indicates whether the payer covers 100% of the costs (primary payer), shares costs with another payer (secondary payer), or has no responsibility (non-responsible). In EDI 837 claims, this information is often found in the NM1 segment with a qualifier indicating the payer's responsibility level. This field is crucial for claim processing as it determines which payer is responsible for payment and helps in coordinating benefits when multiple insurance coverages exist. It's important to distinguish this from the 'subscriber_relationship' field, which indicates the relationship between the insured and the subscriber (e.g., self, spouse, child), and from the 'payer_type' field, which might indicate the type of insurance (e.g., commercial, Medicare, Medicaid).",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpayer_responsibility\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpayerResponsibility\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\binsurance_coverage_level\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bsubscriber_responsibility\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpayer_coverage_level\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bcoverage_responsibility\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpayer_tier\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\binsurance_tier\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bsubscriber_coverage\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpayer_contribution\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*payer.*responsibility.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*coverage.*level.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*payer.*responsibility\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*payer.*responsibility\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bsubscriber_relationship\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bpayer_type\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b.*payer.*code\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "subscriber_info",
+            "insurance_coverage",
+            "claim_subscriber",
+            "subscriber_payer",
+            "enrollment_details",
+            "benefit_plan",
+            "subscriber_policy",
+            "claim_payment"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "string"
+          ],
+          "typical_length_range": [
+            2,
+            20
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK",
+            "DEFAULT"
+          ],
+          "sample_values": [
+            "Primary",
+            "Secondary",
+            "Non-Responsible",
+            "Tertiary",
+            "Coordination of Benefits",
+            "COB",
+            "100% Coverage",
+            "Shared Responsibility"
+          ],
+          "not_examples": [
+            "Self",
+            "Spouse",
+            "Medicare",
+            "Commercial",
+            "Active",
+            "Dependent"
+          ],
+          "query_context": "This field is commonly used in queries to determine which payer is responsible for payment in claims processing. It's often used in WHERE clauses to filter claims by responsibility level, such as \"WHERE payerResponsibility = 'Primary'\". When joining subscriber information with claim data, this field helps identify the correct payer for benefit coordination, especially when multiple insurance coverages exist for a subscriber."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/subscribers",
+            "/api/v1/claims",
+            "/api/v1/benefits",
+            "/api/v1/eligibility"
+          ],
+          "json_paths": [
+            "$.subscriber.payerResponsibility",
+            "$.claim.subscriber.payerResponsibility",
+            "$.benefit.subscriber.payerResponsibility"
+          ],
+          "fhir_mappings": [
+            "Claim.payment.responsibility",
+            "Claim.insurance.payer.reference"
+          ],
+          "hl7_segments": [
+            "INS-2 (Insurance Plan ID)",
+            "PV1-19 (Payer Name)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(Primary|Secondary|Tertiary|Coordination of Benefits|Not Applicable|Unknown)\\b",
+          "format_rules": [
+            "Must be one of the allowed values: Primary, Secondary, Tertiary, Coordination of Benefits, Not Applicable, Unknown",
+            "Must be a string value",
+            "Length between 5-30 characters"
+          ],
+          "business_rules": [
+            "Must be provided for all claims",
+            "Cannot be 'Not Applicable' for active claims",
+            "Must match the payer hierarchy in insurance information",
+            "Cannot be 'Unknown' for processed claims",
+            "Must be consistent with claim type (e.g., 'Coordination of Benefits' only for multi-payer claims)"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "subscriber_id",
+            "plan_type",
+            "coverage_start_date",
+            "relationship_to_insured",
+            "policy_number"
+          ],
+          "required_for": [
+            "claims_processing",
+            "billing_and_payment",
+            "insurance_verification",
+            "financial_responsibility_determination"
+          ],
+          "depends_on": [
+            "subscriber_id",
+            "plan_id",
+            "relationship_to_insured"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.75,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [claims.cob, claims.other_ins_ind, patient_encounter.cob1_payer_id, charges.proc_claim_cob1_ind, charges.proc_claim_cob2_ind]. Validation: None of these columns contain the expected values for 'payer_responsibility_level' (e.g., 'Primary', 'Secondary', 'Non-Responsible'). The columns either contain numeric values or binary flags (Y/N), which do not match the expected string values. Decision: No column in the top 5 candidates matches the 'payer_responsibility_level' field definition."
+      }
+    },
+    "policyGroupNumber": {
+      "type": "string",
+      "description": "Policy group number",
+      "x-discovery": {
+        "semantic_type": "insurance_group_policy_identifier",
+        "alternative_names": [
+          "Group Policy Number",
+          "Insurance Group Number",
+          "Policy Group ID",
+          "Group ID",
+          "Group Policy ID",
+          "Subscriber Group Number",
+          "Group Number",
+          "Policy Group Code",
+          "Group Code",
+          "Employer Group Number",
+          "Group Plan Number",
+          "Group Policy Code"
+        ],
+        "description_for_llm": "The 'policyGroupNumber' field represents the unique identifier for a group insurance policy that covers multiple subscribers, typically employees of an organization or members of a specific plan. It distinguishes the broader insurance plan or group from the individual policy number, which identifies specific coverage for a single subscriber. This field is typically a string of alphanumeric characters without a fixed format, though it may follow specific patterns based on the insurer's requirements. In EDI 837 claims, this information is usually found in the subscriber information loop (Loop 2010BA) and helps ensure claims are processed under the correct group plan. The policy group number is critical for claim processing as it helps determine the appropriate insurance plan, coverage rules, and reimbursement rates.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bPolicyGroupNumber\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bGroupPolicyNumber\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bInsuranceGroupNumber\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bPolicyGroupID\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bGroupID\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bGroupPolicyID\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bSubscriberGroupNumber\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bGroupNumber\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bPolicyGroupCode\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bEmployerGroupNumber\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bGroupPlanNumber\\b",
+                "weight": 2.0
+              },
+              {
+                "pattern": "\\bGroupPolicyCode\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\bAuditPolicyGroupNumber\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bPolicyGroupNumberHistory\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bIndividualPolicyNumber\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bSubscriberID\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bMemberID\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bClaimNumber\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bPolicyNumber\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bGroupCode\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "subscriber_info",
+            "insurance_policy",
+            "group_policy",
+            "claim_subscriber",
+            "policy_coverage",
+            "subscriber_policy_mapping",
+            "insurance_plan",
+            "group_insurance"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text"
+          ],
+          "typical_length_range": [
+            5,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK"
+          ],
+          "sample_values": [
+            "GRP123456",
+            "9876543210",
+            "ABC-12345-XYZ",
+            "1234567890-01",
+            "GROUP-2023-001",
+            "G123456789",
+            "1234567890123456",
+            "X-9876543210-X"
+          ],
+          "not_examples": [
+            "John Doe",
+            "123 Main St",
+            "123-45-6789",
+            "2023-04-05",
+            "123.45",
+            "A"
+          ],
+          "query_context": "The policyGroupNumber is commonly used in WHERE clauses to filter claims or subscriber information by a specific group plan, such as: SELECT * FROM claims WHERE policyGroupNumber = 'GRP123456'. It's often used in JOIN operations to link subscriber data with policy details, for example: JOIN insurance_policy ON subscriber.policyGroupNumber = insurance_policy.group_number. The field is also used in aggregate queries to analyze utilization patterns across different group plans, like: SELECT policyGroupNumber, COUNT(*) AS claim_count FROM claims GROUP BY policyGroupNumber."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/subscribers",
+            "/api/v1/insurance-plans",
+            "/api/v1/claims",
+            "/api/v1/policies",
+            "/api/v1/enrollments"
+          ],
+          "json_paths": [
+            "$.subscriber.policyGroupNumber",
+            "$.insurancePlan.groupPolicyIdentifier",
+            "$.claim.subscriber.policyGroupNumber",
+            "$.policy.groupNumber"
+          ],
+          "fhir_mappings": [
+            "Coverage.group"
+          ],
+          "hl7_segments": [
+            "DG1-1"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9-]{5,50}\\b",
+          "format_rules": [
+            "Must be alphanumeric with optional hyphens",
+            "Length 5-50 characters",
+            "No spaces allowed",
+            "Must be unique per subscriber"
+          ],
+          "business_rules": [
+            "Must match group policy number in insurance plan",
+            "Required for claim processing",
+            "Must be consistent across all related records",
+            "Cannot be changed once set for a subscriber",
+            "Must be validated against carrier database"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "subscriber_id",
+            "policyNumber",
+            "effectiveDate",
+            "expirationDate",
+            "planType"
+          ],
+          "required_for": [
+            "claims_processing",
+            "premium_calculation",
+            "eligibility_verification",
+            "policy_administration"
+          ],
+          "depends_on": [
+            "subscriber_id",
+            "org_id"
+          ],
+          "privacy_level": "restricted"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.9,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After examining all potential candidates, none of the columns in the database match the definition of an insurance group policy identifier. The 'claim_trans_adjustments.group_code' column was the most promising candidate, but its values are short codes like 'CO' that don't match the expected format of an insurance group policy identifier. None of the other columns with 'group', 'policy', or 'insurance' in their names contained data that matched the expected format of an alphanumeric string with a length between 5 and 50 characters."
+      }
+    }
+  }
+}

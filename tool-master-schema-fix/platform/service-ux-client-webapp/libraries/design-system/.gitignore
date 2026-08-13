@@ -1,0 +1,39 @@
+# Logs
+service-design-system/logs
+service-design-system/*.log
+service-design-system/npm-debug.log*
+service-design-system/yarn-debug.log*
+service-design-system/yarn-error.log*
+service-design-system/pnpm-debug.log*
+service-design-system/lerna-debug.log*
+
+node_modules
+service-design-system/node_modules
+service-design-system/dist
+service-design-system/dist-ssr
+service-design-system/*.local
+service-design-system/.env
+service-design-system/icons-lucide.figma.tsx
+
+.ci-docker-logs
+
+# Editor directories and files
+**/.vscode/*
+**/!.vscode/extensions.json
+**/.idea
+**/.DS_Store
+**/*.suo
+**/*.ntvs*
+**/*.njsproj
+**/*.sln
+**/*.sw?
+
+service-design-system/*storybook.log
+service-design-system/storybook-static
+service-design-system/coverage
+
+# Static build (served as Github pages from the "docs" branch)
+docs
+
+# design tokens build intermediates
+service-design-system/tokens/.build

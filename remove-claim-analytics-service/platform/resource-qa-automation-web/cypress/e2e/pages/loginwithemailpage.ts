@@ -1,0 +1,174 @@
+import { TestSelectors } from '@/library-common-resources/testing'
+
+class LoginWithEmailPage {
+  private url = Cypress.env('baseUrl')
+  private invalidEmail = 'aabb2233'
+
+  visit() {
+    cy.visit(this.url)
+  }
+
+  getInvalidEmail() {
+    return this.invalidEmail
+  }
+
+  verifyEnterEmailTextVisible(message: string) {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkEmailInputFormSelectors.container,
+      TestSelectors.webapp.MagicLinkEmailInputFormSelectors.description
+    ])
+      .should('be.visible')
+      .and('have.text', message)
+  }
+
+  clickGoBackButton() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkEmailInputFormSelectors.container,
+      [TestSelectors.components.ButtonSelectors.container, 'magic-link-back']
+    ])
+      .should('be.visible')
+      .click()
+  }
+
+  verifyContinueWithEmailButtonDisabled() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkEmailInputFormSelectors.container,
+      [TestSelectors.components.ButtonSelectors.container, 'magic-link-submit']
+    ]).should('be.disabled')
+  }
+
+  verifyContineWithEmailButtonShouldNotBePresent() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkEmailInputFormSelectors.container,
+      [TestSelectors.components.ButtonSelectors.container, 'magic-link-submit']
+    ]).should('not.exist')
+  }
+
+  verifyContineWithEmailButtonShouldBePresent() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkEmailInputFormSelectors.container,
+      [TestSelectors.components.ButtonSelectors.container, 'magic-link-submit']
+    ]).should('not.exist')
+  }
+
+  enterEmail(email: string) {
+    cy.getFromSelectors([
+      TestSelectors.components.FieldSelectors.group,
+      [TestSelectors.components.InputSelectors.input, 'magic-link-email']
+    ])
+      .should('be.visible')
+      .clear()
+      .type(email)
+  }
+
+  clickOnContinueWithEmailButton() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkEmailInputFormSelectors.container,
+      [TestSelectors.components.ButtonSelectors.container, 'magic-link-submit']
+    ]).click()
+  }
+
+  clickContinueWithEmailFromLoginPage() {
+    cy.getFromSelectors([
+      TestSelectors.pages.LoginRouteSelectors.loginMethods.list,
+      [TestSelectors.components.ButtonSelectors.container, 'login-method-button-email']
+    ])
+      .should('be.visible')
+      .click()
+  }
+
+  verifyInvalidEmailErrorVisible() {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.container, 'magic-link-email'],
+      TestSelectors.components.InputSelectors.errorMessage
+    ]).should('be.visible')
+  }
+
+  verifyDisabledContinueButtonVisible() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkCodeInputFormSelectors.container,
+      [TestSelectors.components.ButtonSelectors.container, 'magic-link-code-input-form-submit']
+    ]).should('be.visible')
+  }
+
+  verifyEmailIconVisible() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.container,
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.icon
+    ]).should('be.visible')
+  }
+
+  verifyCheckYourEmailHeaderVisible(header: string) {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.container,
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.title
+    ])
+      .should('be.visible')
+      .and('have.text', header)
+  }
+
+  verifyLinkSentTextVisible() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.container,
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.descriptionAbove
+    ]).should('be.visible')
+  }
+
+  verifyEmailBoldVisible() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.container,
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.emailDisplay
+    ]).should('be.visible')
+  }
+
+  verifyClickLinkInstructionVisible() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.container,
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.descriptionBelow
+    ]).should('be.visible')
+  }
+
+  clickEnterCodeManually() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.container,
+      [TestSelectors.components.ButtonSelectors.container, 'magic-link-check-email-manual-button']
+    ])
+      .should('be.visible')
+      .click()
+  }
+
+  clickBackToLogin() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.container,
+      [TestSelectors.components.ButtonSelectors.container, 'magic-link-check-email-back-button']
+    ])
+      .should('be.visible')
+      .click()
+  }
+
+  verifyInputYourCodeTextVisible() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkCodeInputFormSelectors.container,
+      TestSelectors.webapp.MagicLinkCodeInputFormSelectors.descriptionBelow
+    ]).should('be.visible')
+  }
+
+  verifyInputCodeBoxVisible() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkCheckEmailSelectors.container,
+      TestSelectors.webapp.MagicLinkCodeInputFormSelectors.container,
+      TestSelectors.webapp.MagicLinkCodeInputFormSelectors.codeInputWrapper
+    ]).should('be.visible')
+  }
+
+  clickContinueButton() {
+    cy.getFromSelectors([
+      TestSelectors.webapp.MagicLinkCodeInputFormSelectors.container,
+      [TestSelectors.components.ButtonSelectors.container, 'magic-link-code-input-form-submit']
+    ])
+      .should('be.visible')
+      .click()
+  }
+}
+
+export default LoginWithEmailPage

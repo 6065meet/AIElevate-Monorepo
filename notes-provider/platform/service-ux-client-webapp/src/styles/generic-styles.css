@@ -1,0 +1,19 @@
+/* Generic styles so we can render markup via TypedTrans or markdown and have it render basic HTML */
+.generic-styles {
+  color: var(--tokens-nav-text-sub, #505050);
+  /* body/b3 */
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 150%; /* 1.3125rem */
+  ul {
+    list-style-type: disc;
+    padding-left: 1.5em;
+  }
+  ol {
+    padding-left: 1.5em;
+  }
+  li {
+    margin-bottom: 0.25em;
+  }
+}

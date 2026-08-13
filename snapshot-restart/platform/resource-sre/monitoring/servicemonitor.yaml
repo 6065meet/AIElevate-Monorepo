@@ -1,0 +1,207 @@
+# ------------------------------------------------------------------------------
+# ServiceMonitors for application workloads scraped by the single Prometheus
+# instance in the `monitoring` namespace.
+#
+# Selection model:
+# - These ServiceMonitors are discovered by Prometheus via:
+#     spec.serviceMonitorSelector.matchExpressions (k8s-app label)
+# - Namespaces must also match:
+#     spec.serviceMonitorNamespaceSelector (monitor: enabled)
+#
+# Purpose:
+# - Ensure only explicitly approved application /metrics endpoints are scraped.
+# - Provide controlled metric ingestion for remote_write to Grafana Cloud.
+# - Act as a guardrail against metric cardinality explosions and cost spikes.
+#
+# Cardinality protection strategy:
+# - Drop known high-cardinality labels (e.g., exported_endpoint).
+# - Drop unnecessary histogram buckets where acceptable.
+# - Remove noisy runtime metrics (nodejs_*, process_*, client_http_* where applicable).
+# - Keep only meaningful labels (app, platform) via targetLabels.
+#
+# Design principles:
+# - Explicit opt-in via k8s-app label (no wildcard discovery).
+# - Defensive relabeling to protect Prometheus memory and remote_write billing.
+# - Safer-by-default configuration in case future code changes reintroduce
+#   high-cardinality labels.
+#
+# IMPORTANT:
+# Any new ServiceMonitor must:
+# - Be added to Prometheus serviceMonitorSelector (k8s-app list).
+# - Justify all exposed labels.
+# - Avoid unbounded labels (URLs, user IDs, request IDs... any IDs in general, etc.).
+# - Consider cost impact on remote_write before enabling new metrics.
+# ------------------------------------------------------------------------------
+
+# ==============================================================================
+# service-ai-gateway (namespace: ai)
+# Python service.
+#
+# Defensive relabeling:
+# - exported_endpoint label dropped (defensive guard against reintroduction).
+#
+# Histogram buckets are intentionally kept - cardinality is acceptable and SRE requirements are confusing.
+# and percentile calculations (p95, p99) are available as a result.
+# ==============================================================================
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    k8s-app: service-ai-gateway
+  name: service-ai-gateway-metrics
+  namespace: ai
+spec:
+  selector:
+    matchLabels:
+      app: service-ai-gateway
+  namespaceSelector:
+    matchNames:
+    - ai
+  endpoints:
+  - port: service-ai-gateway
+    interval: 1m
+    metricRelabelings:
+      - action: labeldrop
+        regex: exported_endpoint
+  targetLabels:
+    - app
+    - platform
+
+# ==============================================================================
+# service-ai-data (namespace: ai)
+# Python service.
+#
+# Relabeling rules:
+# - exported_endpoint label dropped (defensive guard against reintroduction).
+# - http_request_duration_seconds_bucket dropped.
+# - http_request_duration_seconds_created dropped (Python client auto-generated
+#   timestamp, no monitoring value).
+# - http_requests_created dropped (same reason as above).
+#
+# Histogram buckets are intentionally excluded to reduce series volume.
+# Average latency remains available via _sum / _count.
+# Percentile calculations (p95, p99) are not available as a result.
+# ==============================================================================
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    k8s-app: service-ai-data
+  name: service-ai-data-metrics
+  namespace: ai
+spec:
+  selector:
+    matchLabels:
+      app: service-ai-data
+  namespaceSelector:
+    matchNames:
+    - ai
+  endpoints:
+  - port: service-ai-data
+    interval: 1m
+    metricRelabelings:
+      - action: labeldrop
+        regex: "exported_endpoint"
+      - sourceLabels: [__name__]
+        regex: "http_request_duration_seconds_bucket|http_request_duration_seconds_created|http_requests_created"
+        action: drop
+  targetLabels:
+    - app
+    - platform
+
+# ==============================================================================
+# service-ai-llm (namespace: ai)
+# Python service.
+#
+# Relabeling rules:
+# - http_request_duration_seconds_bucket dropped (was 58 of 131 total series).
+# - http_request_duration_seconds_created dropped (Python client auto-generated
+#   timestamp, no monitoring value).
+# - http_requests_created dropped (same reason as above).
+#
+# Average latency remains available via _sum / _count.
+# Percentile calculations (p95, p99) are not available as a result.
+# ==============================================================================
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    k8s-app: service-ai-llm
+  name: service-ai-llm-metrics
+  namespace: ai
+spec:
+  selector:
+    matchLabels:
+      app: service-ai-llm
+  namespaceSelector:
+    matchNames:
+    - ai
+  endpoints:
+  - port: service-ai-llm
+    interval: 1m
+    metricRelabelings:
+      - sourceLabels: [__name__]
+        regex: "http_request_duration_seconds_bucket|http_request_duration_seconds_created|http_requests_created"
+        action: drop
+  targetLabels:
+    - app
+    - platform
+
+# ==============================================================================
+# service-ux-api-webapp (namespace: front)
+# Node.js service.
+#
+# Relabeling rules:
+# - exported_endpoint label dropped (defensive guard against reintroduction).
+# - nodejs_* dropped (Node.js runtime internals, not relevant for application
+#   monitoring).
+# - process_* dropped (OS process metrics, covered by infrastructure monitoring).
+# - client_http_* dropped (outbound HTTP client metrics, high cardinality risk
+#   due to unbounded URL labels).
+# ==============================================================================
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    k8s-app: service-ux-api-webapp
+  name: service-ux-api-webapp-metrics
+  namespace: front
+spec:
+  selector:
+    matchLabels:
+      app: service-ux-api-webapp
+  namespaceSelector:
+    matchNames:
+    - front
+  endpoints:
+  - port: service-ux-api-webapp
+    interval: 1m
+    metricRelabelings:
+      # Tombstone: exported_endpoint caused a cardinality incident.
+      # Devs removed it from source code but keeping this as a guard
+      # in case it reappears after a dependency update or regression.
+      - action: labeldrop
+        regex: "exported_endpoint"
+      - sourceLabels: [__name__]
+        regex: "nodejs_.*|process_.*|client_http_.*"
+        action: drop
+  targetLabels:
+    - app
+    - platform
+
+# ==============================================================================
+# service-ux-client-webapp (namespace: front)
+# Node.js service.
+#
+# NOTE: /metrics endpoint is not instrumented.
+# The endpoint returns the React SPA HTML instead of Prometheus metrics.
+# Only Prometheus scrape internals are collected (scrape_*, up) — 5 series total.
+#
+# ServiceMonitor is kept intentionally to track availability (up metric)
+# and to be ready when instrumentation is added.
+# Revisit when /metrics is properly implemented.
+# ==============================================================================

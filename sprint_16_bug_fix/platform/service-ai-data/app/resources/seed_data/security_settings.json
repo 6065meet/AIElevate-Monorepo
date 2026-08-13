@@ -1,0 +1,15 @@
+{
+  "docs": [
+    {
+      "domainSettings": {
+        "active": false,
+        "domains": []
+      },
+      "ipSettings": {
+        "active": false,
+        "ips": []
+      },
+      "id": "configuration"
+    }
+  ]
+}

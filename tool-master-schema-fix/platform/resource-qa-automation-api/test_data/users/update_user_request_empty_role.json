@@ -1,0 +1,9 @@
+{
+  "user": {
+    "email": "<email>",
+    "active": true,
+    "roles": [
+      ""
+    ]
+  }
+}

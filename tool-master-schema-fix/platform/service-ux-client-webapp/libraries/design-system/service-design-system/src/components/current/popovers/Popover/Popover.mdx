@@ -1,0 +1,31 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import { Popover } from "./Popover";
+import * as Stories from "./Popover.stories";
+
+<Meta of={Stories} />
+
+# Popover
+Popover is a component that can be used to display additional information when the user clicks on an element. It is often used to provide context or additional details about a specific item or action.
+There is no built in way to create popovers in HTML. Popover helps achieve accessible popovers that can be styled as needed
+## Usage
+
+<ArgTypes of={Stories} />
+### Stories
+#### Default
+<Canvas of={Stories.Default}/>
+#### No Offset
+<Canvas of={Stories.NoOffset}/>
+#### Offset
+<Canvas of={Stories.Offset}/>
+#### Cross Offset
+<Canvas of={Stories.CrossOffset}/>
+#### Top
+<Canvas of={Stories.Top}/>
+#### Bottom
+<Canvas of={Stories.Bottom}/>
+#### Start
+<Canvas of={Stories.Start}/>
+#### End
+<Canvas of={Stories.End}/>
+#### Do Not Flip
+<Canvas of={Stories.DoNotFlip}/>

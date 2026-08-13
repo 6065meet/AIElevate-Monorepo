@@ -1,0 +1,932 @@
+description,code,code type,Amount,payer_name
+"QFR, Intraproc. FFR WInterp",0523T,CPT,534.0,AARP MCR Advantage HMO-POS
+"QFR, Intraproc. FFR WInterp",0523T,CPT,534.0,UHC Community Plan
+"QFR, Intraproc. FFR WInterp",0523T,CPT,534.0,UMR
+"Insert PM-DL, Complete System",0795T,CPT,2464.8,UHC Dual Complete TX-S001 (Regional PPO)
+LDL-C <100 Mg/dL,3048Fmfy,CPT,0.01,Medicare Part B
+BP Systolic >= 140 Mm Hg,3077Fmfy,CPT,0.01,Medicare Part B
+BP Diastolic 80-89 Mm Hg,3079Fmfy,CPT,0.01,Medicare Part B
+"Insert/Replace Perm. PM, Atrial & Ventri",33208,CPT,3873.6,BSW SeniorCare Adv HMO-POS
+"Insert/Replace Perm. PM, Atrial & Ventri",33208,CPT,3873.6,Medicare Part B
+Repos Of Impl Transvern Elec,33215,CPT,1653.6,Medicare Part B
+Repos Of Impl Transvern Elec,33215,CPT,1653.6,UHC Dual Complete TX-S001 (Regional PPO)
+"Insert Transv.Electrode; Single, PM Or A",33216,CPT,2289.6,Humana Choice PPO Medicare
+Ins. LV Pacing Electr.; During Impl. of,33225,CPT,2420.4,Blue Cross
+Ins. LV Pacing Electr.; During Impl. of,33225,CPT,2420.4,Medicare Part B
+PM-D Pulse Gen Remove And Replace,33228,CPT,1782.0,UHC Choice Plus
+PM-M Pulse Gen Remove And Replace,33229,CPT,1855.2,Blue Cross
+PM-M Pulse Gen Remove And Replace,33229,CPT,1855.2,Humana Choice PPO Medicare
+PM-M Pulse Gen Remove And Replace,33229,CPT,1855.2,Medicare Part B
+"Remove Transv. PM Electr., Dual",33235,CPT,2065.2,Wellcare Complete No Premium (HMO)
+Ins/Rep. AICD Leads & Pulse Gen.,33249,CPT,5773.2,Blue Advantage HMO
+ICD-M Pulse Gen Remove And Replace,33264,CPT,2109.6,"Aetna Mcr Dual Complete HMO D-SNP  ""00N"""
+"Insert/Replace PPM, Leadless, Rt Vent",33274,CPT,3428.4,Aetna Medicare Choice PPO
+Insert ILR/Subcut. Monitor,33285,CPT,1567.2,Blue Cross
+Left Atrial Appendage Closure,33340,CPT,3718.8,Humana Choice PPO Medicare
+Left Atrial Appendage Closure,33340,CPT,3718.8,Humana Honor PPO
+"TMVR, Initial Prosthesis",33418,CPT,9476.4,AARP MCR Advantage Walgreens PPO
+"TMVR, Initial Prosthesis",33418,CPT,9476.4,Medicare Part B
+"TMVR, Addl Prosthesis, Same Session",33419,CPT,2451.6,AARP MCR Advantage Walgreens PPO
+"Sel. Cath, Venous, 2nd Order",36012,CPT,1465.2,AARP MCR Advantage Walgreens PPO
+"Sel. Cath, Venous, 2nd Order",36012,CPT,1465.2,Aetna
+"Sel. Cath, Venous, 2nd Order",36012,CPT,1465.2,Aetna Medicare Plan PPO
+"Sel. Cath, Venous, 2nd Order",36012,CPT,1465.2,Blue Advantage HMO
+"Sel. Cath, Venous, 2nd Order",36012,CPT,1465.2,Medicare Part B
+"Sel. Cath, Pulm. Art., Rt. or Lft.",36014,CPT,1018.8,Medicare Part B
+"Cath. Place., Art., Abd/Pelv/Low, ea 1st",36245,CPT,1087.2,Blue Cross
+"Cath. Place., Art., Abd/Pelv/Low, Init.",36246,CPT,1197.6,UHC HealthSelect MCR Advantage
+"Renal Angio, Bil, Ist Order, Cath RSI",36252,CPT,2335.2,AARP MCR Advantage HMO
+"Renal Angio, Bil, Ist Order, Cath RSI",36252,CPT,2335.2,Blue Cross
+"Renal Angio, Bil, Ist Order, Cath RSI",36252,CPT,2335.2,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"Ablation Therapy, 1st Vein, Extrem.",36475,CPT,5394.0,BSW Premier HMO
+"Ablation Therapy, 1st Vein, Extrem.",36475,CPT,5394.0,Humana Choice PPO
+"Noncoronary Thrombectomy, Primary",37184,CPT,10048.8,Ascension Smart Health ABS
+"Noncoronary Thrombectomy, Primary",37184,CPT,10048.8,BSW Premier HMO
+"Noncoronary Thrombectomy, Primary",37184,CPT,10048.8,Medicare Part B
+"Noncoronary Thrombectomy, Primary",37184,CPT,10048.8,UMR
+"Noncoronary Thrombectomy, Primary",37184,CPT,10048.8,United Healthcare Medicare
+Prim Art M-Thrombect Add-On,37185,CPT,13152.0,Medicare Part B
+Prim Art M-Thrombect Add-On,37185,CPT,13152.0,UMR
+Prim Art M-Thrombect Add-On,37185,CPT,13152.0,United Healthcare Medicare
+"Venous Mech Thrombectomy, Initial",37187,CPT,2322.0,AARP MCR Advantage Walgreens PPO
+"Venous Mech Thrombectomy, Initial",37187,CPT,2322.0,Aetna
+"Venous Mech Thrombectomy, Initial",37187,CPT,2322.0,Medicare Part B
+"Venous Mech Thrombectomy, Initial",37187,CPT,2322.0,Superior Health Plan MCD HMO
+"Venous Mech Thrombectomy, Initial",37187,CPT,2322.0,UMR
+Insert IVC Filter,37191,CPT,1382.4,Superior Health Plan MCD HMO
+"Thromb., NonCor., Art., Initial Day",37211,CPT,1881.6,UMR
+"Thromb., NonCor., Subsq., Art/Ven.",37213,CPT,1401.6,Ascension Smart Health ABS
+"Thromb., NonCor., Cessation, Art/Ven.",37214,CPT,826.8,UMR
+"Iliac Stent(s), Initial",37221,CPT,4376.4,UHC Community Plan
+"Iliac PTA, Ea. Add. Ipsilateral",37222,CPT,3844.8,UHC Community Plan
+Femoral- Popliteal PTA,37224,CPT,4360.8,UMR
+Femoral- Popliteal Atherectomy,37225,CPT,4786.8,BSW Premier HMO
+Femoral- Popliteal Atherectomy,37225,CPT,4786.8,Medicare Part B
+Femoral- Popliteal Atherectomy,37225,CPT,4786.8,UHC Dual Complete TX-S001 (Regional PPO)
+"Tibial- Peroneal PTA, Initial",37228,CPT,5106.0,Medicare Part B
+"Tibial- Peroneal PTA, Initial",37228,CPT,5106.0,UMR
+"Tibial- Peroneal Atherectomy, Initial",37229,CPT,5025.6,BSW Premier HMO
+"Tibial- Peroneal PTA, Ea. Add.",37232,CPT,4070.4,UMR
+"Stent Place, Initial Artery (except Coro",37236,CPT,2908.8,AARP MCR Advantage HMO
+"Stent Place, Initial Vein",37238,CPT,2908.8,Aetna
+"Stent Place, Initial Vein",37238,CPT,2908.8,Aetna Medicare Plan PPO
+"PTA Vein, Initial, RSI Incl",37248,CPT,3526.8,AARP MCR Advantage Walgreens PPO
+"PTA Vein, Initial, RSI Incl",37248,CPT,3526.8,Superior Health Plan MCD HMO
+"IVUS, Initial Vessel, NonCor, Add-on",37252,CPT,429.6,AARP MCR Advantage Walgreens PPO
+"IVUS, Initial Vessel, NonCor, Add-on",37252,CPT,429.6,Aetna
+"IVUS, Initial Vessel, NonCor, Add-on",37252,CPT,429.6,Aetna Medicare Plan PPO
+"IVUS, Initial Vessel, NonCor, Add-on",37252,CPT,429.6,Blue Advantage HMO
+"IVUS, Initial Vessel, NonCor, Add-on",37252,CPT,429.6,Medicare Part B
+"IVUS, Initial Vessel, NonCor, Add-on",37252,CPT,429.6,UMR
+"XRay Aorta, Abdom, By Serialography",7562526,LOCAL,336.0,UHC Community Plan
+"X Ray Aorta, Abdom & Leg Arteries",7563026,LOCAL,493.2,UHC HealthSelect MCR Advantage
+"Angiography, Extremity, Unilateral",7571026,LOCAL,396.0,Medicare Part B
+"Angiography, Extremity, Unilateral",7571026,LOCAL,396.0,UHC Dual Complete TX-S001 (Regional PPO)
+"Angiography, Extremity, Unilateral",7571026,LOCAL,396.0,UMR
+"Angiography, Extremity, Bilateral",7571626,LOCAL,475.2,BSW Premier HMO
+"Angiography, Extremity, Bilateral",7571626,LOCAL,475.2,Medicare Part B
+"Angiography, Extremity, Bilateral",7571626,LOCAL,475.2,UHC Community Plan
+"Angiography, Visceral, Selective Or Supr",7572626,LOCAL,303.6,Blue Cross
+"Venography, Extremity, Unilat. SI",7582026,LOCAL,206.4,AARP MCR Advantage Walgreens PPO
+"Venography, Extremity, Unilat. SI",7582026,LOCAL,206.4,Aetna
+"Venography, Extremity, Unilat. SI",7582026,LOCAL,206.4,Aetna Medicare Plan PPO
+"Venography, Extremity, Unilat. SI",7582026,LOCAL,206.4,Medicare Part B
+"Venography, Extremities, RSI",7582226,LOCAL,313.2,Blue Advantage HMO
+"Venography, Extremities, RSI",7582226,LOCAL,313.2,Medicare Part B
+"Venography, Extremities, RSI",7582226,LOCAL,313.2,Superior Health Plan MCD HMO
+"Venography, Extremities, RSI",7582226,LOCAL,313.2,UMR
+"Venography, Caval, Inferior, W/ Serial",7582526,LOCAL,291.6,Blue Advantage HMO
+"Venography, Caval, Inferior, W/ Serial",7582526,LOCAL,291.6,Medicare Part B
+"Venography, Caval, Inferior, W/ Serial",7582526,LOCAL,291.6,UMR
+"MPI, PET CT, Multi Study, Global",78431,CPT,8269.2,AARP MCR Advantage HMO
+"MPI, PET CT, Multi Study, Global",78431,CPT,8269.2,AARP MCR Advantage Walgreens PPO
+"MPI, PET CT, Multi Study, Global",78431,CPT,8269.2,Aetna Choice POS II
+"MPI, PET CT, Multi Study, Global",78431,CPT,8269.2,BSW Premier HMO
+"MPI, PET CT, Multi Study, Global",78431,CPT,8269.2,BSW SeniorCare Adv HMO-POS
+"MPI, PET CT, Multi Study, Global",78431,CPT,8269.2,Blue Cross Blue Shield Medicare PPO
+"MPI, PET CT, Multi Study, Global",78431,CPT,8269.2,Blue Cross Mcr Adv Choice PPO 66006 PI
+"MPI, PET CT, Multi Study, Global",78431,CPT,8269.2,Humana Choice PPO Medicare
+"MPI, PET CT, Multi Study, Global",78431,CPT,8269.2,Medicare Part B
+"MPI, PET CT, Multi Study, Global",78431,CPT,8269.2,TriWest VA CCN Claims
+"MPI, PET CT, Multi Study, Global",78431,CPT,8269.2,UHC HealthSelect MCR Advantage
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,AARP MCR Advantage HMO
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,AARP MCR Advantage Walgreens PPO
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,Aetna Choice POS II
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,BSW Premier HMO
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,BSW SeniorCare Adv HMO-POS
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,Blue Cross Blue Shield Medicare PPO
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,Blue Cross Mcr Adv Choice PPO 66006 PI
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,Humana Choice PPO Medicare
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,Medicare Part B
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,TriWest VA CCN Claims
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,UHC HealthSelect MCR Advantage
+"AQMBF, PET CT Add-on",78434,CPT,1034.4,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"MPI, SPECT, Exer/Pharm, Single, Global",78451,CPT,2125.2,UMR
+"MPI, SPECT, Exer/Pharm, Single, Hosp Int",7845126,LOCAL,770.4,Medicare Part B
+"MPI, SPECT, Exer/Pharm, Single, Hosp Int",7845126,LOCAL,770.4,Right Care From Scott & White Healthplan
+"MPI, SPECT, Exer/Pharm, Multi, Global",78452,CPT,3570.0,BSW Employee Medical Plan
+"MPI, SPECT, Exer/Pharm, Multi, Global",78452,CPT,3570.0,BSW Plus HMO(Formerly Firstcare)
+"MPI, SPECT, Exer/Pharm, Multi, Global",78452,CPT,3570.0,BSW Premier HMO
+"MPI, SPECT, Exer/Pharm, Multi, Global",78452,CPT,3570.0,BSW SeniorCare Adv PPO
+"MPI, SPECT, Exer/Pharm, Multi, Global",78452,CPT,3570.0,Blue Advantage HMO
+"MPI, SPECT, Exer/Pharm, Multi, Global",78452,CPT,3570.0,Blue Cross
+"MPI, SPECT, Exer/Pharm, Multi, Global",78452,CPT,3570.0,Freedom Blue Mcr Advantage PA - PPO84890
+"MPI, SPECT, Exer/Pharm, Multi, Global",78452,CPT,3570.0,Golden Rule
+"MPI, SPECT, Exer/Pharm, Multi, Global",78452,CPT,3570.0,MyBlue Health
+"MPI, SPECT, Exer/Pharm, Multi, Global",78452,CPT,3570.0,UHC Complete Care (Regional PPO)
+"MPI, SPECT, Exer/Pharm, Multi, Global",78452,CPT,3570.0,UMR
+"MUGA Rest/Stress, Global",78472,CPT,1058.4,AARP MCR Advantage HMO
+"MUGA Rest/Stress, Global",78472,CPT,1058.4,BSW SeniorCare Adv HMO-POS
+"MUGA Rest/Stress, Global",78472,CPT,1058.4,Medicare Part B
+"MPI, PET Exer/Pharm, Multi, Global",78492,CPT,3261.6,AARP MCR Advantage HMO
+"MPI, PET Exer/Pharm, Multi, Global",78492,CPT,3261.6,Medicare Part B
+"PTCA, Single Major Artery Or Branch",92920,CPT,4360.8,Aetna MCR Freedom Preferred Plan (PPO)
+"Cor. Stent(s), Single Major Artery Or Br",92928,CPT,5522.4,AARP MCR Advantage HMO
+"Cor. Stent(s), Single Major Artery Or Br",92928,CPT,5522.4,Ambetter Superior Healthplan
+"Cor. Stent(s), Single Major Artery Or Br",92928,CPT,5522.4,BCBS TRS - Active Care
+"Cor. Stent(s), Single Major Artery Or Br",92928,CPT,5522.4,BSW SeniorCare Adv HMO-POS
+"Cor. Stent(s), Single Major Artery Or Br",92928,CPT,5522.4,Medicare Part B
+"Cor. Stent(s), Single Major Artery Or Br",92928,CPT,5522.4,Railroad Medicare
+"Cor. Stent(s), Single Major Artery Or Br",92928,CPT,5522.4,UHC Community Plan
+"Cor. Stent(s), Single Major Artery Or Br",92928,CPT,5522.4,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"Cor. Stent(s), Single Major Artery Or Br",92928,CPT,5522.4,UMR
+"Cor. Stent(s), Single Major Artery Or Br",92928,CPT,5522.4,United Healthcare
+"AMI Revasc., Single Vessel",92941,CPT,5908.8,MyBlue Health
+"CTO Revasc., Single Vessel",92943,CPT,5908.8,Blue Advantage HMO
+"Cardioversion, External",92960,CPT,584.4,Medicare Part B
+"Cardioversion, External",92960,CPT,584.4,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"Lithotripsy, Perc Trans, Add On",92972,CPT,756.0,Aetna MCR Freedom Preferred Plan (PPO)
+"Lithotripsy, Perc Trans, Add On",92972,CPT,756.0,BCBS TRS - Active Care
+"Lithotripsy, Perc Trans, Add On",92972,CPT,756.0,Blue Advantage HMO
+"Lithotripsy, Perc Trans, Add On",92972,CPT,756.0,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+EKG Global,93000,CPT,168.0,Aetna HMO
+EKG Global,93000,CPT,168.0,Aetna Medicare Plan PPO
+EKG Global,93000,CPT,168.0,Ascension Smart Health ABS
+EKG Global,93000,CPT,168.0,BSW SeniorCare Adv HMO-POS
+EKG Global,93000,CPT,168.0,Blue Advantage HMO
+EKG Global,93000,CPT,168.0,Blue Cross
+EKG Global,93000,CPT,168.0,Blue Cross Federal
+EKG Global,93000,CPT,168.0,"Fringe Benefit Group, Inc. LIMITED PLAN"
+EKG Global,93000,CPT,168.0,Humana Choice PPO
+EKG Global,93000,CPT,168.0,Humana Choice PPO Medicare
+EKG Global,93000,CPT,168.0,Humana Full Access (PPO)
+EKG Global,93000,CPT,168.0,Humana Gold
+EKG Global,93000,CPT,168.0,Humana Gold  Medicare
+EKG Global,93000,CPT,168.0,Medicare Part B
+EKG Global,93000,CPT,168.0,MyBlue Health
+EKG Global,93000,CPT,168.0,Right Care From Scott & White Healthplan
+EKG Global,93000,CPT,168.0,Tricare East Region
+EKG Global,93000,CPT,168.0,UHC Community Plan
+EKG Global,93000,CPT,168.0,UHC Complete Care (Regional PPO)
+EKG Global,93000,CPT,168.0,UHC Dual Comp TX-D004 (HMO-POS D SNP)
+EKG Global,93000,CPT,168.0,UHC Dual Complete TX-S001 (Regional PPO)
+EKG Global,93000,CPT,168.0,UHC Dual Complete TX-V010 (HMO-POS D-SNP
+EKG Global,93000,CPT,168.0,UHC HealthSelect MCR Advantage
+EKG Global,93000,CPT,168.0,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+EKG Global,93000,CPT,168.0,UHC TRS-Care Medicare Advantage
+EKG Global,93000,CPT,168.0,Wellcare Dual Access (HMO)
+"EKG, OTC, Global Used Our Equip And Staf",93000otc,LOCAL,168.0,Medicare Part B
+EKG Hospital Interp,93010hosp,LOCAL,62.4,AARP MCR Advantage PPO
+EKG Hospital Interp,93010hosp,LOCAL,62.4,Aetna Choice POS II
+EKG Hospital Interp,93010hosp,LOCAL,62.4,Ascension Personalized Care
+EKG Hospital Interp,93010hosp,LOCAL,62.4,Blue Cross Federal
+EKG Hospital Interp,93010hosp,LOCAL,62.4,Cigna
+EKG Hospital Interp,93010hosp,LOCAL,62.4,Humana Choice PPO
+EKG Hospital Interp,93010hosp,LOCAL,62.4,Humana Choice PPO Medicare
+EKG Hospital Interp,93010hosp,LOCAL,62.4,Medicare Part B
+EKG Hospital Interp,93010hosp,LOCAL,62.4,Molina Health Care Of Texas
+EKG Hospital Interp,93010hosp,LOCAL,62.4,Sedgwick CMS-Workers Comp
+EKG Hospital Interp,93010hosp,LOCAL,62.4,Superior Health Plan MCD HMO
+EKG Hospital Interp,93010hosp,LOCAL,62.4,TriWest VA CCN Claims
+EKG Hospital Interp,93010hosp,LOCAL,62.4,UHC TRS-Care Medicare Advantage
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,AARP MCR Advantage HMO
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,AARP MCR Advantage Walgreens PPO
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,Aetna Choice POS II
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,BSW Employee Medical Plan
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,BSW Premier HMO
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,BSW SeniorCare Adv HMO-POS
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,Blue Advantage HMO
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,Blue Cross
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,Blue Cross Blue Shield Medicare PPO
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,Blue Cross Mcr Adv Choice PPO 66006 PI
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,Freedom Blue Mcr Advantage PA - PPO84890
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,Humana Choice PPO Medicare
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,Medicare Part B
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,MyBlue Health
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,TriWest VA CCN Claims
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,UHC Complete Care (Regional PPO)
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,UHC HealthSelect MCR Advantage
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"CV Stress/IV, Global",93015IV,LOCAL,711.6,UMR
+"CV Stress/TM, Global",93015TM,CPT,711.6,AARP MCR Advantage
+"CV Stress/TM, Global",93015TM,CPT,711.6,BSW Plus HMO(Formerly Firstcare)
+"CV Stress/TM, Global",93015TM,CPT,711.6,BSW SeniorCare Adv HMO-POS
+"CV Stress/TM, Global",93015TM,CPT,711.6,BSW SeniorCare Adv PPO
+"CV Stress/TM, Global",93015TM,CPT,711.6,Blue Cross
+"CV Stress/TM, Global",93015TM,CPT,711.6,Curative
+"CV Stress/TM, Global",93015TM,CPT,711.6,Golden Rule
+"CV Stress/TM, Global",93015TM,CPT,711.6,UHC HealthSelect MCR Advantage
+"CV Stress/TM, Global",93015TM,CPT,711.6,UMR
+"Holter Monitor, Global, Up To 48 Hrs",93224,CPT,644.4,AARP MCR Advantage HMO
+"Holter Monitor, Global, Up To 48 Hrs",93224,CPT,644.4,BSW PLUS PPO
+"Holter Monitor, Global, Up To 48 Hrs",93224,CPT,644.4,BSW SeniorCare Adv HMO-POS
+"Holter Monitor, Global, Up To 48 Hrs",93224,CPT,644.4,Blue Advantage HMO
+"Holter Monitor, Global, Up To 48 Hrs",93224,CPT,644.4,Blue Cross
+"Holter Monitor, Global, Up To 48 Hrs",93224,CPT,644.4,Medicare Part B
+"Holter Monitor, Global, Up To 48 Hrs",93224,CPT,644.4,MyBlue Health
+"Holter Monitor, Global, Up To 48 Hrs",93224,CPT,644.4,Superior Health Plan MCD HMO
+"Holter Monitor, Global, Up To 48 Hrs",93224,CPT,644.4,Surest
+"Holter Monitor, Global, Up To 48 Hrs",93224,CPT,644.4,Trustmark Insurance
+"Holter Monitor, Global, Up To 48 Hrs",93224,CPT,644.4,UHC Dual Complete HMO D-SNP
+"Holter Monitor, Hosp Interp Only, Up To",93227hosp,LOCAL,282.0,AARP MCR Advantage HMO
+"Holter Monitor, Hosp Interp Only, Up To",93227hosp,LOCAL,282.0,Medicare Part B
+"Mobile CV Telemetry, Interp Portion",93228,CPT,244.8,BCBS HealthSelect HMO
+"Mobile CV Telemetry, Interp Portion",93228,CPT,244.8,BCBS TRS - Care Standard
+"Mobile CV Telemetry, Interp Portion",93228,CPT,244.8,Blue Advantage HMO
+"Mobile CV Telemetry, Interp Portion",93228,CPT,244.8,Blue Cross
+"Mobile CV Telemetry, Interp Portion",93228,CPT,244.8,Curative
+"Mobile CV Telemetry, Interp Portion",93228,CPT,244.8,Humana Choice PPO Medicare
+"Mobile CV Telemetry, Interp Portion",93228,CPT,244.8,Humana Full Access (PPO)
+"Mobile CV Telemetry, Interp Portion",93228,CPT,244.8,Medicare Part B
+"Mobile CV Telemetry, Interp Portion",93228,CPT,244.8,MyBlue Health
+"Mobile CV Telemetry, Interp Portion",93228,CPT,244.8,UHC HealthSelect MCR Advantage
+"Mobile CV Telemetry, Tech Portion",93229,CPT,3056.4,BCBS HealthSelect HMO
+"Mobile CV Telemetry, Tech Portion",93229,CPT,3056.4,BCBS TRS - Care Standard
+"Mobile CV Telemetry, Tech Portion",93229,CPT,3056.4,Blue Advantage HMO
+"Mobile CV Telemetry, Tech Portion",93229,CPT,3056.4,Blue Cross
+"Mobile CV Telemetry, Tech Portion",93229,CPT,3056.4,Curative
+"Mobile CV Telemetry, Tech Portion",93229,CPT,3056.4,Humana Choice PPO Medicare
+"Mobile CV Telemetry, Tech Portion",93229,CPT,3056.4,Humana Full Access (PPO)
+"Mobile CV Telemetry, Tech Portion",93229,CPT,3056.4,Medicare Part B
+"Mobile CV Telemetry, Tech Portion",93229,CPT,3056.4,MyBlue Health
+"Mobile CV Telemetry, Tech Portion",93229,CPT,3056.4,UHC HealthSelect MCR Advantage
+"CV Monitor (Solo), 49hr To 7 Days, Globa",93241,CPT,1094.4,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"CV Monitor 8-15 Days, Connection",93246,CPT,88.8,Blue Cross
+"CV Monitor 8-15 Days, Connection",93246,CPT,88.8,Cigna
+"CV Monitor, 8-15 Days, Interp",93248,CPT,282.0,Blue Cross
+"CV Monitor, 8-15 Days, Interp",93248,CPT,282.0,Cigna
+"Event Monitor, Global",93268,CPT,816.0,Aetna Choice POS II
+"Event Monitor, Global",93268,CPT,816.0,Medicare Part B
+"PM-S/L Eval/ Prog, Office, Global",93279,CPT,180.0,Aetna Choice POS II
+"PM-S/L Eval/ Prog, Office, Global",93279,CPT,180.0,BSW SeniorCare Adv HMO-POS
+"PM-S/L Eval/ Prog, Office, Global",93279,CPT,180.0,Blue Cross
+"PM-S/L Eval/ Prog, Office, Global",93279,CPT,180.0,Medicare Part B
+"PM-S/L Eval/ Prog, Office, Global",93279,CPT,180.0,UHC HealthSelect MCR Advantage
+"PM-S/L Eval/ Prog, Office, Global",93279,CPT,180.0,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"PM-S/L Eval/ Prog, Office- Rep Or SNF, I",93279rep,LOCAL,133.2,Medicare Part B
+"PM-D Eval/ Prog., Office, Global",93280,CPT,218.4,AARP MCR Advantage HMO
+"PM-D Eval/ Prog., Office, Global",93280,CPT,218.4,BSW SeniorCare Adv HMO-POS
+"PM-D Eval/ Prog., Office, Global",93280,CPT,218.4,Humana Choice PPO Medicare
+"PM-D Eval/ Prog., Office, Global",93280,CPT,218.4,Medicare Part B
+"PM-D Eval/ Prog., Office, Global",93280,CPT,218.4,Railroad Medicare
+"PM-D Eval/ Prog., Office, Global",93280,CPT,218.4,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"PM-D Eval/ Prog., Office- Rep Or SNF, In",93280rep,LOCAL,163.2,"McLennan Area Clinical Services, Inc."
+"PM-M Eval/ Prog., Office, Global",93281,CPT,258.0,BSW SeniorCare Adv HMO-POS
+"PM-M Eval/ Prog., Office, Global",93281,CPT,258.0,Humana Choice PPO Medicare
+"PM-M Eval/ Prog., Office, Global",93281,CPT,258.0,Humana Honor PPO
+"ICD-D Eval/ Prog., Office, Global",93283,CPT,290.4,AARP MCR Advantage Walgreens PPO
+"ICD-D Eval/ Prog., Office, Global",93283,CPT,290.4,Curative
+"ICD-D Eval/ Prog., Office, Global",93283,CPT,290.4,Humana Full Access (PPO)
+"ICD-D Eval/ Prog., Office, Global",93283,CPT,290.4,Medicare Part B
+"ICD-M Eval/ Prog. Office, Global",93284,CPT,340.8,AARP MCR Advantage HMO-POS
+"ICD-M Eval/ Prog. Office, Global",93284,CPT,340.8,Medicare Part B
+"ILR Eval/ Prog., Office, Global",93285,CPT,159.6,UHC Dual Comp. TX-D007 (HMO-POS D-SNP)
+"PM Prog/eval, Peri-procedural, Prof Only",9328626,LOCAL,124.8,Wellcare Complete No Premium (HMO)
+"PM Eval, Office- Rep Or SNF Interp Only,",93288rep,LOCAL,114.0,Aetna Medicare Plan PPO
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,AARP MCR Advantage
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,AT&T Group Medicare Adv PPO (UHC)
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,BSW SeniorCare Adv HMO-POS
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,Blue Cross
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,Blue Cross Blue Shield Medicare PPO
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,Blue Cross Federal
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,Humana Choice PPO Medicare
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,Humana Honor PPO
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,Medicare Part B
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,Superior Health Plan MCD HMO
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,UHC Choice Plus
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,UHC Complete Care (Regional PPO)
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,UHC HealthSelect MCR Advantage
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,UHC TRS-Care Medicare Advantage
+"PM Eval Remote, Interp Portion",93294,CPT,126.0,United Healthcare Medicare
+"ICD Eval, Remote From Office, Interp Por",93295,CPT,241.2,AARP MCR Advantage
+"ICD Eval, Remote From Office, Interp Por",93295,CPT,241.2,AARP MCR Advantage HMO
+"ICD Eval, Remote From Office, Interp Por",93295,CPT,241.2,AARP MCR Advantage HMO-POS
+"ICD Eval, Remote From Office, Interp Por",93295,CPT,241.2,"Aetna Mcr Dual Complete HMO D-SNP  ""00N"""
+"ICD Eval, Remote From Office, Interp Por",93295,CPT,241.2,BSW SeniorCare Adv HMO-POS
+"ICD Eval, Remote From Office, Interp Por",93295,CPT,241.2,Humana Choice PPO Medicare
+"ICD Eval, Remote From Office, Interp Por",93295,CPT,241.2,Humana Full Access (PPO)
+"ICD Eval, Remote From Office, Interp Por",93295,CPT,241.2,Humana HMO Medicare
+"ICD Eval, Remote From Office, Interp Por",93295,CPT,241.2,Medicaid NHIC
+"ICD Eval, Remote From Office, Interp Por",93295,CPT,241.2,Medicare Part B
+"ICD Eval, Remote From Office, Interp Por",93295,CPT,241.2,UHC Dual Complete TX-V010 (HMO-POS D-SNP
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,AARP MCR Advantage
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,AARP MCR Advantage HMO
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,AARP MCR Advantage HMO-POS
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,AT&T Group Medicare Adv PPO (UHC)
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,"Aetna Mcr Dual Complete HMO D-SNP  ""00N"""
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,BSW SeniorCare Adv HMO-POS
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,Blue Cross
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,Blue Cross Blue Shield Medicare PPO
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,Blue Cross Federal
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,Humana Choice PPO Medicare
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,Humana Full Access (PPO)
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,Humana HMO Medicare
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,Humana Honor PPO
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,Medicaid NHIC
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,Medicare Part B
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,Superior Health Plan MCD HMO
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,UHC Choice Plus
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,UHC Complete Care (Regional PPO)
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,UHC Dual Complete TX-V010 (HMO-POS D-SNP
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,UHC HealthSelect MCR Advantage
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,UHC TRS-Care Medicare Advantage
+"PM/ICD Remote From Office, Tech Portion",93296,CPT,121.2,United Healthcare Medicare
+ILR Remote Global 2024,93298,CPT,236.4,AARP MCR Advantage HMO
+ILR Remote Global 2024,93298,CPT,236.4,Medicare Part B
+ILR Remote Global 2024,93298,CPT,236.4,UHC Complete Care (Regional PPO)
+"ILR Remote, Interp Portion",9329826,LOCAL,110.4,Medicare Part B
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,AARP MCR Advantage
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,AARP MCR Advantage HMO
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,Allwell Medicare HMO-Superior Health
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,Ascension Smart Health ABS
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,BSW SeniorCare Adv HMO-POS
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,Blue Advantage HMO
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,Blue Cross
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,Medicare Part B
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,MyBlue Health
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,Railroad Medicare
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,Superior Health Plan MCD HMO
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,Trustmark Insurance
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,UHC Choice Plus
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,UHC Dual Comp TX-D004 (HMO-POS D SNP)
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,UHC Dual Comp. HMO-POS D-SNP
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,UHC Dual Comp. TX-D007 (HMO-POS D-SNP)
+"Echo W/Doppler Colorflow, Office Global",93306,CPT,1869.6,UMR
+"Echo W/Dopp Color, Hosp Interp Only",9330626hosp,LOCAL,724.8,AARP MCR Advantage HMO-POS
+"Echo W/Dopp Color, Hosp Interp Only",9330626hosp,LOCAL,724.8,BCBS TRS - Active Care
+"Echo W/Dopp Color, Hosp Interp Only",9330626hosp,LOCAL,724.8,BSW SeniorCare Adv HMO-POS
+"Echo W/Dopp Color, Hosp Interp Only",9330626hosp,LOCAL,724.8,Concierge Administrative Services
+"Echo W/Dopp Color, Hosp Interp Only",9330626hosp,LOCAL,724.8,Medicare Part B
+"Echo W/Dopp Color, Hosp Interp Only",9330626hosp,LOCAL,724.8,Railroad Medicare
+"Echo W/Dopp Color, Hosp Interp Only",9330626hosp,LOCAL,724.8,Right Care From Scott & White Healthplan
+"Echo W/Dopp Color, Hosp Interp Only",9330626hosp,LOCAL,724.8,Superior Health Plan MCD HMO
+"Echo W/Dopp Color, Hosp Interp Only",9330626hosp,LOCAL,724.8,TriWest VA CCN Claims
+"Echo W/Dopp Color, Hosp Interp Only",9330626hosp,LOCAL,724.8,UHC Choice Plus
+"Echo W/Dopp Color, Hosp Interp Only",9330626hosp,LOCAL,724.8,UHC Dual Comp. HMO-POS D-SNP
+TEE Intervention Guidance,93355,CPT,920.4,BSW SeniorCare Adv HMO-POS
+Right Heart Cath,9345126,LOCAL,879.6,United Healthcare Medicare
+Coronary Artery Angiography,9345426,LOCAL,2719.2,UHC Community Plan
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,AARP MCR Advantage HMO-POS
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,AARP MCR Advantage Patriot HMO-POS
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,Aetna MCR Freedom Preferred Plan (PPO)
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,BCBS TRS - Active Care
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,BSW SeniorCare Adv HMO-POS
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,Boon (Aetna)
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,Concierge Administrative Services
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,Medicare Part B
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,Railroad Medicare
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,UHC Choice
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,UHC Community Plan
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,UMR
+Left Heart Cath And Coronaries,9345826,LOCAL,5122.8,United Healthcare
+"Left Heart Cath, Cors. And BPG",9345926,LOCAL,5972.4,AARP MCR Advantage
+"Left Heart Cath, Cors. And BPG",9345926,LOCAL,5972.4,AARP MCR Advantage HMO
+"Left Heart Cath, Cors. And BPG",9345926,LOCAL,5972.4,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+Rt And Lt Ht Cath And Coronaries,9346026,LOCAL,6133.2,AARP MCR Advantage HMO-POS
+Rt And Lt Ht Cath And Coronaries,9346026,LOCAL,6133.2,Ambetter Superior Healthplan
+"Lt Ht Cath By Transseptal Punct., Add.On",93462,CPT,1246.8,UMR
+"Flow Wire (Dopp.Cor.Res.Meas), Initial",9357126,LOCAL,333.6,Railroad Medicare
+"Pulm Angio Inj Art, Selective,Bil S&I, A",93573,CPT,697.2,Medicare Part B
+"Pulm Angio Inj Art, Selective,Bil S&I, A",93573,CPT,697.2,United Healthcare Medicare
+"Stim And Pace After IV Drug, Addon, Prof",9362326,LOCAL,994.8,AARP MCR Advantage HMO-POS
+"Stim And Pace After IV Drug, Addon, Prof",9362326,LOCAL,994.8,UMR
+Ablate AV Node Function,93650,CPT,3902.4,Medicare Part B
+"Ablation, SVT, Incl. EP Study",93653,CPT,4568.4,CENTIVO
+"Ablation, VT, Incl. EP Study",93654,CPT,5922.0,UMR
+"Ablation, VT, Discrete Mech Add-on",93655,CPT,6775.2,Medicare Part B
+"Ablation, AFib., Incl. EP Study",93656,CPT,5965.2,AARP MCR Advantage HMO-POS
+"Ablation, AFib., Incl. EP Study",93656,CPT,5965.2,Humana Honor PPO
+"Ablation, AFib, Addtl Linear/ Focal Add-",93657,CPT,2247.6,Humana Honor PPO
+Cardiovascular Tilt Table,9366026,LOCAL,423.6,Blue Cross
+Intracardiac Echo During Intervention,9366226,LOCAL,835.2,UMR
+"US, Extracranial, Bilat, Global",93880,CPT,669.6,Aetna Medicare Plan PPO
+"US, Extracranial, Bilat, Global",93880,CPT,669.6,BSW SeniorCare Adv HMO-POS
+"US, Extracranial, Bilat, Global",93880,CPT,669.6,Medicare Part B
+"PVR, Up/Lo Extrem, Single Level, Global",93922,CPT,480.0,Aetna Choice POS II
+"PVR, Up/Lo Extrem, Single Level, Global",93922,CPT,480.0,Ascension Smart Health ABS
+"PVR, Up/Lo Extrem, Single Level, Global",93922,CPT,480.0,BSW SeniorCare Adv HMO-POS
+"PVR, Up/Lo Extrem, Single Level, Global",93922,CPT,480.0,Humana Choice PPO Medicare
+"PVR, Up/Lo Extrem, Single Level, Global",93922,CPT,480.0,Medicare Part B
+"PVR, Up/Lo Extrem, Single Level, Global",93922,CPT,480.0,Superior Health Plan MCD HMO
+"PVR, Up/Lo Extrem, Single Level, Global",93922,CPT,480.0,UMR
+"US, Lower Extremity Artery/ ABG, Bilat,",93925,CPT,663.6,Aetna Choice POS II
+"US, Lower Extremity Artery/ ABG, Bilat,",93925,CPT,663.6,Medicare Part B
+"US, Lower Extremity Artery/ ABG, Bilat,",93925,CPT,663.6,UHC Community Plan
+"US, Lower Extremity/ ABG, Unilat., Globa",93926,CPT,447.6,Ascension Smart Health ABS
+"US, Lower Extremity/ ABG, Unilat., Globa",93926,CPT,447.6,UMR
+"US, Extrem, Venous, Bilat, Global",93970,CPT,676.8,Ascension Smart Health ABS
+"US, Extrem, Venous, Bilat, Global",93970,CPT,676.8,BSW SeniorCare Adv HMO-POS
+"US, Extrem, Venous, Bilat, Global",93970,CPT,676.8,Humana Choice PPO Medicare
+"US, Extrem, Venous, Bilat, Global",93970,CPT,676.8,Medicare Part B
+"US, Extrem, Venous, Bilat, Global",93970,CPT,676.8,UMR
+"US, Extrem, Venous, Unilat, Global",93971,CPT,418.8,Blue Cross Blue Shield Medicare PPO
+"US, Extrem, Venous, Unilat, Global",93971,CPT,418.8,Medicare Part B
+"US, Extrem, Venous, Unilat, Global",93971,CPT,418.8,Superior Health Plan MCD HMO
+"US, A/V Of Abd/ Pel, Complete, Global",93975,CPT,789.6,Ascension Smart Health ABS
+"US, A/V Of Abd/ Pel, Complete, Global",93975,CPT,789.6,TriWest VA CCN Claims
+"US, Aortic/IVC/Iliac/BPG, Global",93978,CPT,595.2,Ascension Smart Health ABS
+"US, Aortic/IVC/Iliac/BPG, Global",93978,CPT,595.2,Blue Cross
+"US, Aortic/IVC/Iliac/BPG, Global",93978,CPT,595.2,Medicare Part B
+"Psych Testing Data Eval, 1st Hr",96130mds,LOCAL,358.8,BSW SeniorCare Adv HMO-POS
+"Psych Testing Data Eval, 1st Hr",96130mds,LOCAL,358.8,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,AARP MCR Advantage
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,AARP MCR Advantage HMO
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,AARP MCR Advantage HMO-POS
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,Aetna Medicare Choice PPO
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,BSW SeniorCare Adv HMO-POS
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,BSW SeniorCare Adv PPO
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,Blue Cross Blue Shield Medicare PPO
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,Humana Choice PPO Medicare
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,Medicare Part B
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,UHC Choice
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,UHC Choice - HSA
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,UHC Choice Plus
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,UHC Dual Comp. TX-D007 (HMO-POS D-SNP)
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,UHC Dual Complete HMO D-SNP
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,UHC Dual Complete TX-S001 (Regional PPO)
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,UHC TRS-Care Medicare Advantage
+"Risk Assess Score And Doc, Per Stdz Inst",96160mds,LOCAL,10.8,United Healthcare
+"Risk Assess Score And Doc, Per Stdz Inst",96160mfy,LOCAL,10.8,Medicare Part B
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,AARP MCR Advantage
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,AARP MCR Advantage HMO
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,AARP MCR Advantage HMO-POS
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,AARP MCR Advantage Patriot HMO-POS
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,Aetna MCR Freedom Preferred Plan (PPO)
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,"Aetna Mcr Dual Complete HMO D-SNP  ""00N"""
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,Aetna Medicare Choice PPO
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,Ambetter Superior Healthplan
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,Ascension Smart Health ABS
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,BSW Premier HMO
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,BSW SeniorCare Adv HMO-POS
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,Blue Advantage HMO
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,Blue Cross
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,Boon (Aetna)
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,Humana Choice PPO Medicare
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,Medicare Part B
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,Railroad Medicare
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,UHC Choice
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,UHC Choice Plus
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,UHC Community Plan
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,UHC Dual Complete TX-S001 (Regional PPO)
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,UMR
+"Moderate Sedation, Init.15 Min. Same Phy",99152,CPT,91.2,United Healthcare Medicare
+"New Patient Visit, Office, Low",99203,CPT,194.4,AARP MCR Advantage
+"New Patient Visit, Office, Low",99203,CPT,194.4,AARP MCR Advantage HMO
+"New Patient Visit, Office, Low",99203,CPT,194.4,AARP MCR Advantage HMO-POS
+"New Patient Visit, Office, Low",99203,CPT,194.4,BSW PLUS PPO
+"New Patient Visit, Office, Low",99203,CPT,194.4,BSW SeniorCare Adv HMO-POS
+"New Patient Visit, Office, Low",99203,CPT,194.4,Humana Choice PPO Medicare
+"New Patient Visit, Office, Low",99203,CPT,194.4,Medicare Part B
+"New Patient Visit, Office, Low",99203,CPT,194.4,UHC Dual Comp. TX-D007 (HMO-POS D-SNP)
+"New Patient Visit, Office, Low",99203,CPT,194.4,UHC Dual Complete HMO D-SNP
+"New Patient Visit, Office, Low",99203,CPT,194.4,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,AARP MCR Advantage PPO
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,Allwell Medicare HMO-Superior Health
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,BSW SeniorCare Adv HMO-POS
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,Humana Gold  Medicare
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,Humana Honor PPO
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,Medicare Part B
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,MyBlue Health
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,Tricare East Region
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,UHC Dual Comp. TX-D007 (HMO-POS D-SNP)
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,UHC Dual Complete HMO D-SNP
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,UHC HealthSelect MCR Advantage
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,UHC TRS-Care Medicare Advantage
+"New Patient Visit, Office, Mod.",99204,CPT,270.0,Wellcare Dual Access (HMO)
+Telehealth Visit,99211mds,LOCAL,48.0,AARP MCR Advantage
+Telehealth Visit,99211mds,LOCAL,48.0,AARP MCR Advantage HMO
+Telehealth Visit,99211mds,LOCAL,48.0,AARP MCR Advantage HMO-POS
+Telehealth Visit,99211mds,LOCAL,48.0,Blue Cross Blue Shield Medicare PPO
+Telehealth Visit,99211mds,LOCAL,48.0,Medicare Part B
+Established Office/OP Televisit,99212mds,LOCAL,96.0,AARP MCR Advantage
+Established Office/OP Televisit,99212mds,LOCAL,96.0,AARP MCR Advantage HMO-POS
+Established Office/OP Televisit,99212mds,LOCAL,96.0,AARP MCR Advantage Walgreens PPO
+Established Office/OP Televisit,99212mds,LOCAL,96.0,BSW Plus HMO(Formerly Firstcare)
+Established Office/OP Televisit,99212mds,LOCAL,96.0,BSW SeniorCare Adv HMO-POS
+Established Office/OP Televisit,99212mds,LOCAL,96.0,BSW SeniorCare Adv PPO
+Established Office/OP Televisit,99212mds,LOCAL,96.0,Blue Cross Federal
+Established Office/OP Televisit,99212mds,LOCAL,96.0,Humana Choice PPO Medicare
+Established Office/OP Televisit,99212mds,LOCAL,96.0,Medicare Part B
+Established Office/OP Televisit,99212mds,LOCAL,96.0,UHC Choice
+Established Office/OP Televisit,99212mds,LOCAL,96.0,UHC Choice - HSA
+Established Office/OP Televisit,99212mds,LOCAL,96.0,UHC Choice Plus
+Established Office/OP Televisit,99212mds,LOCAL,96.0,UHC Dual Complete HMO D-SNP
+Established Office/OP Televisit,99212mds,LOCAL,96.0,UHC Dual Complete TX-S001 (Regional PPO)
+Established Office/OP Televisit,99212mds,LOCAL,96.0,United Healthcare
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,AARP MCR Advantage
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,AARP MCR Advantage HMO
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,AARP MCR Advantage HMO-POS
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Aetna Medicare Plan PPO
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Ambetter Superior Healthplan
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Ascension Smart Health ABS
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,BSW Premier HMO
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,BSW SeniorCare Adv HMO-POS
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Blue Advantage HMO
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Blue Cross
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Blue Cross Blue Shield Medicare PPO
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Blue Cross Federal
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,CHAMPVA
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Concierge Administrative Services
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Humana Choice PPO
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Humana Choice PPO Medicare
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Humana Full Access (PPO)
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Humana Gold
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Humana Gold  Medicare
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Imagine 360
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Medicare Part B
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,MyBlue Health
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Smart Health PPO
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,UHC Choice Plus
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,UHC Community Plan
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,UHC Complete Care (Regional PPO)
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,UHC Dual Complete TX-S001 (Regional PPO)
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,UHC HealthSelect MCR Advantage
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,UHC TRS-Care Medicare Advantage
+"Est Pt Visit, Office, Mod.",99214,CPT,168.0,Wellcare Dual Access Harmony (HMO)
+"Admit/ IP/Obs Hosp Care, High",99223,CPT,355.2,Aetna Medicare Choice PPO
+"Admit/ IP/Obs Hosp Care, High",99223,CPT,355.2,BSW SeniorCare Adv HMO-POS
+"Admit/ IP/Obs Hosp Care, High",99223,CPT,355.2,Blue Cross Mcr Adv Choice PPO 66006 PI
+"Admit/ IP/Obs Hosp Care, High",99223,CPT,355.2,Humana Choice PPO Medicare
+"Admit/ IP/Obs Hosp Care, High",99223,CPT,355.2,UHC HealthSelect MCR Advantage
+"Subsequent IP/Obs Hosp Care, Mod.",99232,CPT,170.4,AARP MCR Advantage Walgreens PPO
+"Subsequent IP/Obs Hosp Care, Mod.",99232,CPT,170.4,Aetna Medicare Choice PPO
+"Subsequent IP/Obs Hosp Care, Mod.",99232,CPT,170.4,BCBS TRS - Active Care HD
+"Subsequent IP/Obs Hosp Care, Mod.",99232,CPT,170.4,BSW Premier HMO
+"Subsequent IP/Obs Hosp Care, Mod.",99232,CPT,170.4,BSW SeniorCare Adv HMO-POS
+"Subsequent IP/Obs Hosp Care, Mod.",99232,CPT,170.4,Blue Cross
+"Subsequent IP/Obs Hosp Care, Mod.",99232,CPT,170.4,Blue Cross Mcr Adv Choice PPO 66006 PI
+"Subsequent IP/Obs Hosp Care, Mod.",99232,CPT,170.4,Humana Choice PPO Medicare
+"Subsequent IP/Obs Hosp Care, Mod.",99232,CPT,170.4,Medicare Part B
+"Subsequent IP/Obs Hosp Care, Mod.",99232,CPT,170.4,UHC Dual Complete TX-V010 (HMO-POS D-SNP
+"Subsequent IP/Obs Hosp Care, Mod.",99232,CPT,170.4,UHC HealthSelect MCR Advantage
+"Discharge, IP/Obs Hosp",99238,CPT,198.0,Medicare Part B
+"Consult, New, Office, Mod.  Mcr99204",99244,CPT,337.2,Blue Cross
+IP/Obs Consult    Mcr99222,99254,CPT,346.8,Blue Advantage Plus
+IP/Obs Consult    Mcr99223,99255,CPT,426.0,Aetna Medicare Choice PPO
+IP/Obs Consult    Mcr99223,99255,CPT,426.0,BSW SeniorCare Adv HMO-POS
+IP/Obs Consult    Mcr99223,99255,CPT,426.0,Blue Advantage HMO
+IP/Obs Consult    Mcr99223,99255,CPT,426.0,Blue Cross
+IP/Obs Consult    Mcr99223,99255,CPT,426.0,Blue Cross Mcr Adv Choice PPO 66006 PI
+IP/Obs Consult    Mcr99223,99255,CPT,426.0,Cigna Medical HMO
+IP/Obs Consult    Mcr99223,99255,CPT,426.0,Concierge Administrative Services
+"Smoking Cess, Intensive",99407mds,LOCAL,87.6,AARP MCR Advantage HMO
+"Smoking Cess, Intensive",99407mds,LOCAL,87.6,BSW SeniorCare Adv HMO-POS
+"Smoking Cess, Intensive",99407mds,LOCAL,87.6,UHC Dual Complete HMO D-SNP
+"CCM, Staff, Ea.add. 20min, Cal. Mo.",99439,CPT,242.4,AARP MCR Advantage HMO
+"CCM, Staff, Ea.add. 20min, Cal. Mo.",99439,CPT,242.4,AARP MCR Advantage HMO-POS
+"CCM, Staff, Ea.add. 20min, Cal. Mo.",99439,CPT,242.4,Blue Cross
+"CCM, Staff, Ea.add. 20min, Cal. Mo.",99439,CPT,242.4,Cigna
+"CCM, Staff, Ea.add. 20min, Cal. Mo.",99439,CPT,242.4,Humana Choice PPO
+"CCM, Staff, Ea.add. 20min, Cal. Mo.",99439,CPT,242.4,Humana Choice PPO Medicare
+"CCM, Staff, Ea.add. 20min, Cal. Mo.",99439,CPT,242.4,Medicare Part B
+"CCM, Staff, Ea.add. 20min, Cal. Mo.",99439,CPT,242.4,UHC Complete Care (Regional PPO)
+"CCM, Staff, Ea.add. 20min, Cal. Mo.",99439,CPT,242.4,United Healthcare NexusACO R - Tiered
+"Eval, QHCP By Phone, 5-10 min",99441mfy,LOCAL,178.8,Medicare Part B
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,AARP MCR Advantage
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,AARP MCR Advantage Choice (PPO)
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,AARP MCR Advantage HMO
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,AARP MCR Advantage HMO-POS
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,AARP MCR Advantage PPO
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,AARP MCR Advantage Walgreens PPO
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,AARP Mcr Adv UHC TX-0012 (HMO-POS)
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,Humana Choice PPO Medicare
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,Tricare East Region
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,UHC Complete Care (Regional PPO)
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,UHC Complete Care TX-3P (HMO-POS C-SNP)
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,UHC Dual Comp. HMO-POS D-SNP
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,UHC Dual Comp. TX-S003 (HMO-POS D-SNP)
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,UHC Dual Complete HMO D-SNP
+"RPM, Initial, Equip Setup Educ",99453mds,LOCAL,60.0,UHC Dual Complete TX-S001 (Regional PPO)
+"RPM, Initial, Device Transm., Ea. 30 Day",99454,CPT,219.6,AARP MCR Advantage HMO-POS
+"RPM, Initial, Device Transm., Ea. 30 Day",99454,CPT,219.6,Curative
+"RPM, Initial, Device Transm., Ea. 30 Day",99454,CPT,219.6,Humana Honor PPO
+"RPM, Initial, Device Transm., Ea. 30 Day",99454,CPT,219.6,Medicare Part B
+"RPM, Initial, Device Transm., Ea. 30 Day",99454,CPT,219.6,Tricare East Region
+"RPM, Initial, Device Transm., Ea. 30 Day",99454,CPT,219.6,UHC Dual Comp. TX-D007 (HMO-POS D-SNP)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP MCR Adv Secure Horizon Plan 1 (HMO)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP MCR Advantage
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP MCR Advantage Choice (PPO)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP MCR Advantage HMO
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP MCR Advantage HMO-POS
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP MCR Advantage PPO
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP MCR Advantage Patriot HMO-POS
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP MCR Advantage Walgreens PPO
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP Mcr Adv (HMO-POS) WEST
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP Mcr Adv Giveback UHC TX-32 (PPO)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP Mcr Adv Patriot (PPO)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP Mcr Adv UHC TX-0012 (HMO-POS)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP Mcr Adv UHC TX-0042 (HMO-POS)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AARP Mcr Adv UHC TX-2 (PPO)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,AT&T Group Medicare Adv PPO (UHC)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,Humana Choice PPO Medicare
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,Humana Full Access (PPO)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,Humana Honor PPO
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,Medicaid NHIC
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,Medicare Part B
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,Sedgwick
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Complete Care (Regional PPO)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Complete Care TX-3P (HMO-POS C-SNP)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Dual Comp TX-D004 (HMO-POS D SNP)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Dual Comp. HMO-POS D-SNP
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Dual Comp. TX-D007 (HMO-POS D-SNP)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Dual Comp. TX-S003 (HMO-POS D-SNP)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Dual Complete Choice
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Dual Complete HMO
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Dual Complete HMO D-SNP
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Dual Complete TX-S001 (Regional PPO)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Dual Complete TX-V010 (HMO-POS D-SNP
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC HealthSelect MCR Advantage
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC MCR Advantage Choice
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,UHC Mcr Adv (Regional PPO)
+"RPM, Initial, Device Transm., Ea. 30",99454mds,LOCAL,195.6,United Healthcare
+"RPM Mngmt, Staff, Initial 20 Min In Cal",99457,CPT,184.8,AARP MCR Advantage HMO-POS
+"RPM Mngmt, Staff, Initial 20 Min In Cal",99457,CPT,184.8,Tricare West (Formerly East)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP MCR Adv Secure Horizon Plan 1 (HMO)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP MCR Advantage
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP MCR Advantage Choice (PPO)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP MCR Advantage HMO
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP MCR Advantage HMO-POS
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP MCR Advantage PPO
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP MCR Advantage Patriot HMO-POS
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP MCR Advantage Walgreens PPO
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP Mcr Adv (HMO-POS) WEST
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP Mcr Adv CareFlex TX-47/44 (HMO-POS)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP Mcr Adv CareFlex UHC TX-47(HMO-POS)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP Mcr Adv Giveback UHC TX-32 (PPO)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP Mcr Adv Patriot (PPO)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP Mcr Adv UHC TX-0012 (HMO-POS)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AARP Mcr Adv UHC TX-2 (PPO)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,AT&T Group Medicare Adv PPO (UHC)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,Aetna Medicare Choice PPO
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,Aetna Medicare Plan PPO
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,BSW SeniorCare Adv HMO-POS
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,Curative
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,Humana Choice PPO Medicare
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,Humana Full Access (PPO)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,Humana Gold Choice Medicare
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,Humana Honor PPO
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,Humana Medicare Health Plan
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,Medicare Part B
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,Sedgwick
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,Tricare East Region
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Comp Care Support TX-1A (PPO C-SNP)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Complete Care (Regional PPO)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Complete Care TX-3P (HMO-POS C-SNP)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Dual Comp TX-D004 (HMO-POS D SNP)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Dual Comp TX-D007 (HMO-POS D-SNP)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Dual Comp. HMO-POS D-SNP
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Dual Comp. TX-D007 (HMO-POS D-SNP)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Dual Comp. TX-S003 (HMO-POS D-SNP)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Dual Complete Choice
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Dual Complete HMO
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Dual Complete HMO D-SNP
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Dual Complete TX-S001 (Regional PPO)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Dual Complete TX-V010 (HMO-POS D-SNP
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC HealthSelect MCR Advantage
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC MCR Advantage Choice
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC Mcr Adv (Regional PPO)
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,UHC TRS-Care Medicare Advantage
+"RPM Mngmt, Staff, Initial 20 Min",99457mds,LOCAL,468.0,United Healthcare
+"RPM Mngmt, Staff, Adtl 20 Min In Cal Mo.",99458,CPT,297.6,AARP MCR Advantage HMO-POS
+"RPM Mngmt, Staff, Adtl 20 Min In Cal Mo.",99458,CPT,297.6,UHC Dual Comp. HMO-POS D-SNP
+"RPM Mngmt, Staff, Adtl 20 Min In Cal Mo.",99458,CPT,297.6,United Healthcare
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,AARP MCR Advantage
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,AARP MCR Advantage HMO
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,AARP MCR Advantage HMO-POS
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,AARP MCR Advantage PPO
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,AARP MCR Advantage Patriot HMO-POS
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,AARP MCR Advantage Walgreens PPO
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,AARP Mcr Adv UHC TX-0012 (HMO-POS)
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,AARP Mcr Adv UHC TX-2 (PPO)
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,AT&T Group Medicare Adv PPO (UHC)
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,Aetna Medicare Choice PPO
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,BSW SeniorCare Adv HMO-POS
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,BSW SeniorCare Adv PPO
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,Blue Cross Blue Shield Medicare PPO
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,Blue Cross Mcr Adv Choice PPO 66006 PI
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,Humana Choice PPO Medicare
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,Humana Full Access (PPO)
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,Humana Honor PPO
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,UHC Complete Care (Regional PPO)
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,UHC Complete Care TX-3P (HMO-POS C-SNP)
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,UHC Dual Comp TX-D004 (HMO-POS D SNP)
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,UHC Dual Comp. HMO-POS D-SNP
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,UHC Dual Comp. TX-D007 (HMO-POS D-SNP)
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,UHC Dual Complete HMO D-SNP
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,UHC Dual Complete TX-S001 (Regional PPO)
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,UHC Dual Complete TX-V010 (HMO-POS D-SNP
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,UHC HealthSelect MCR Advantage
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,UHC Mcr Adv (Regional PPO)
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,UHC TRS-Care Medicare Advantage
+"RPM Mngmt, Staff, Adtl 20 Min",99458mds,LOCAL,450.0,United Healthcare
+"CCCM, Staff, First 60min, Cal Mo",99487,CPT,247.2,Medicare Part B
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP MCR Adv Secure Horizon Plan 1 (HMO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP MCR Advantage
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP MCR Advantage Choice (PPO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP MCR Advantage HMO
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP MCR Advantage HMO-POS
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP MCR Advantage PPO
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP MCR Advantage Patriot HMO-POS
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP MCR Advantage Walgreens PPO
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP Mcr Adv (HMO-POS) WEST
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP Mcr Adv CareFlex TX-47/44 (HMO-POS)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP Mcr Adv Extras UHC TX-27 (HMO-POS)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP Mcr Adv Giveback UHC TX-32 (PPO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP Mcr Adv Patriot (PPO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP Mcr Adv UHC TX-0005 (PPO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP Mcr Adv UHC TX-0012 (HMO-POS)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP Mcr Adv UHC TX-0033 (PPO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP Mcr Adv UHC TX-2 (PPO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,AARP Mcr Adv UHC TX-46 (HMO-POS)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Aetna MCR Freedom Preferred Plan (PPO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,"Aetna Mcr Dual Complete HMO D-SNP  ""00N"""
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Aetna Medicare Choice PPO
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Aetna Medicare Plan PPO
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,BSW SeniorCare Adv HMO-POS
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,BSW SeniorCare Adv PPO
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Blue Advantage HMO
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Cigna
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Cigna Healthcare
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Humana Choice PPO Medicare
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Humana Full Access (PPO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Humana Gold Plus HMO
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Humana Honor PPO
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Medicaid NHIC
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Medicare Part B
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,MyBlue Health
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Sedgwick
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Tricare East Region
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,Tricare West (Formerly East)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Comp Care Support TX-1A (PPO C-SNP)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Complete Care (Regional PPO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Complete Care TX-3P (HMO-POS C-SNP)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Dual Comp TX-D004 (HMO-POS D SNP)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Dual Comp TX-D007 (HMO-POS D-SNP)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Dual Comp. HMO-POS D-SNP
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Dual Comp. TX-D007 (HMO-POS D-SNP)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Dual Comp. TX-S003 (HMO-POS D-SNP)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Dual Complete Choice
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Dual Complete HMO
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Dual Complete HMO D-SNP
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Dual Complete TX-S001 (Regional PPO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Dual Complete TX-V010 (HMO-POS D-SNP
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC HealthSelect MCR Advantage
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,"UHC MCR Adv PPO, TRS, Choice, GEHA"
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC MCR Advantage Choice
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC Mcr Adv (Regional PPO)
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,UHC TRS-Care Medicare Advantage
+"CCCM, Staff, First 60min, Cal Mo",99487mds,LOCAL,282.0,United Healthcare
+"CCCM, Staff, First 60min, Cal Mo",99487mfy,LOCAL,282.0,Medicare Part B
+"CCCM, Staff, Ea Add 30 Min, Cal Mo",99489mds,LOCAL,283.2,Aetna MCR Freedom Preferred Plan (PPO)
+"CCCM, Staff, Ea Add 30 Min, Cal Mo",99489mds,LOCAL,283.2,BSW SeniorCare Adv HMO-POS
+"CCCM, Staff, Ea Add 30 Min, Cal Mo",99489mds,LOCAL,283.2,UHC Dual Complete HMO D-SNP
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,AARP MCR Advantage
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,AARP MCR Advantage HMO
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,AARP MCR Advantage HMO-POS
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,AARP MCR Advantage Walgreens PPO
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,"Aetna Mcr Dual Complete HMO D-SNP  ""00N"""
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,Allegiance/Cigna
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,BSW SeniorCare Adv HMO-POS
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,Blue Cross
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,Cigna
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,Humana Choice PPO
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,Humana Choice PPO Medicare
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,Humana Full Access (PPO)
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,Humana Honor PPO
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,Medicare Part B
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,MyBlue Health
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,Providence Administrative Services Inc
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,TriWest VA CCN Claims
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,UHC Complete Care (Regional PPO)
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,UHC Dual Comp. TX-D007 (HMO-POS D-SNP)
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,UHC Dual Complete HMO D-SNP
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,UHC HealthSelect MCR Advantage
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,UHC TRS-Care Medicare Advantage
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,United Healthcare NexusACO R - Tiered
+"CCM, Staff, First 20min, Cal. Mo.",99490,CPT,136.8,Wellcare Complete No Premium (HMO)
+"CCM, Staff, First 20min, Cal. Mo.",99490mds,LOCAL,127.2,BSW SeniorCare Adv HMO-POS
+"CoCM, QHCP Dir BHI, Subsq 60min/subsq ca",99493mds,LOCAL,391.2,BSW SeniorCare Adv HMO-POS
+"CoCM, QHCP Dir BHI, Subsq 60min/subsq ca",99493mds,LOCAL,391.2,BSW SeniorCare Adv PPO
+"Cardiolite, Per Study Dose, Tc99 Sestami",A9500,LOCAL,477.6,BSW Employee Medical Plan
+"Cardiolite, Per Study Dose, Tc99 Sestami",A9500,LOCAL,477.6,BSW Plus HMO(Formerly Firstcare)
+"Cardiolite, Per Study Dose, Tc99 Sestami",A9500,LOCAL,477.6,BSW Premier HMO
+"Cardiolite, Per Study Dose, Tc99 Sestami",A9500,LOCAL,477.6,Blue Advantage HMO
+"Cardiolite, Per Study Dose, Tc99 Sestami",A9500,LOCAL,477.6,Blue Cross
+"Cardiolite, Per Study Dose, Tc99 Sestami",A9500,LOCAL,477.6,Freedom Blue Mcr Advantage PA - PPO84890
+"Cardiolite, Per Study Dose, Tc99 Sestami",A9500,LOCAL,477.6,Golden Rule
+"Cardiolite, Per Study Dose, Tc99 Sestami",A9500,LOCAL,477.6,MyBlue Health
+"Cardiolite, Per Study Dose, Tc99 Sestami",A9500,LOCAL,477.6,UMR
+"Cardiolite, Per Study Dose, Inv Tc99 Ses",A9500M,LOCAL,87.77,BSW SeniorCare Adv HMO-POS
+"Cardiolite, Per Study Dose, Inv Tc99 Ses",A9500M,LOCAL,87.77,BSW SeniorCare Adv PPO
+"Cardiolite, Per Study Dose, Inv Tc99 Ses",A9500M,LOCAL,87.77,UHC Complete Care (Regional PPO)
+"Rubidium Chloride 82, Per Study Dose, Up",A9555,LOCAL,568.54,AARP MCR Advantage HMO
+"Rubidium Chloride 82, Per Study Dose, Up",A9555,LOCAL,568.54,AARP MCR Advantage Walgreens PPO
+"Rubidium Chloride 82, Per Study Dose, Up",A9555,LOCAL,568.54,Aetna Choice POS II
+"Rubidium Chloride 82, Per Study Dose, Up",A9555,LOCAL,568.54,BSW Premier HMO
+"Rubidium Chloride 82, Per Study Dose, Up",A9555,LOCAL,568.54,BSW SeniorCare Adv HMO-POS
+"Rubidium Chloride 82, Per Study Dose, Up",A9555,LOCAL,568.54,Blue Cross Blue Shield Medicare PPO
+"Rubidium Chloride 82, Per Study Dose, Up",A9555,LOCAL,568.54,Blue Cross Mcr Adv Choice PPO 66006 PI
+"Rubidium Chloride 82, Per Study Dose, Up",A9555,LOCAL,568.54,Humana Choice PPO Medicare
+"Rubidium Chloride 82, Per Study Dose, Up",A9555,LOCAL,568.54,Medicare Part B
+"Rubidium Chloride 82, Per Study Dose, Up",A9555,LOCAL,568.54,TriWest VA CCN Claims
+"Rubidium Chloride 82, Per Study Dose, Up",A9555,LOCAL,568.54,UHC HealthSelect MCR Advantage
+"Tc99m labeled rbc, Per Dose, Upto 30 Mci",A9560,LOCAL,240.0,AARP MCR Advantage HMO
+"Tc99m labeled rbc, Per Dose, Upto 30 Mci",A9560,LOCAL,240.0,BSW SeniorCare Adv HMO-POS
+"Tc99m labeled rbc, Per Dose, Up To 30 Mc",A9560M,LOCAL,228.96,Medicare Part B
+"CHI Services, Ea Add 30 Min/ Cal Mo, Add",G0022mds,HCPCS,72.0,BSW SeniorCare Adv HMO-POS
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,AARP MCR Advantage
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,AARP MCR Advantage HMO
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,AARP MCR Advantage HMO-POS
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,BSW SeniorCare Adv HMO-POS
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,BSW SeniorCare Adv PPO
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,Humana Choice PPO Medicare
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,Medicare Part B
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,UHC Choice
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,UHC Choice - HSA
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,UHC Choice Plus
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,UHC Dual Complete HMO D-SNP
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,UHC Dual Complete TX-S001 (Regional PPO)
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,UHC TRS-Care Medicare Advantage
+SDoH Risk Assess Tool,G0136mds,HCPCS,48.0,United Healthcare
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,AARP MCR Advantage
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,AARP MCR Advantage HMO
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,AARP MCR Advantage HMO-POS
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,Aetna Medicare Choice PPO
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,BSW SeniorCare Adv HMO-POS
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,BSW SeniorCare Adv PPO
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,Blue Cross Blue Shield Medicare PPO
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,Humana Choice PPO Medicare
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,Medicare Part B
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,UHC Choice
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,UHC Choice - HSA
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,UHC Choice Plus
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,UHC Dual Complete HMO D-SNP
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,UHC Dual Complete TX-S001 (Regional PPO)
+"SBIRT Screen/interv, 15-30min",G0396mds,HCPCS,90.0,United Healthcare
+"SBIRT Screen/interv, 15-30min",G0396mfy,HCPCS,90.01,Medicare Part B
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,AARP MCR Advantage
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,AARP MCR Advantage HMO
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,AARP MCR Advantage HMO-POS
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,Aetna Medicare Choice PPO
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,BSW SeniorCare Adv HMO-POS
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,BSW SeniorCare Adv PPO
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,Humana Choice PPO Medicare
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,Medicare Part B
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,UHC Choice
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,UHC Choice - HSA
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,UHC Choice Plus
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,UHC Dual Complete HMO D-SNP
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,UHC Dual Complete TX-S001 (Regional PPO)
+"Annual Depression Screening, 5-15 Min",G0444mds,HCPCS,56.4,United Healthcare
+"Annual Depression Screening, 5-15 Min",G0444mfy,HCPCS,56.4,Medicare Part B
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,AARP MCR Advantage
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,AARP MCR Advantage HMO
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,AARP MCR Advantage HMO-POS
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,BSW SeniorCare Adv HMO-POS
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,BSW SeniorCare Adv PPO
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,Humana Choice PPO Medicare
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,Medicare Part B
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,UHC Choice
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,UHC Choice - HSA
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,UHC Choice Plus
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,UHC Dual Complete HMO D-SNP
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,UHC Dual Complete TX-S001 (Regional PPO)
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,UHC TRS-Care Medicare Advantage
+Comprehensive Care Plan,G0506mds,HCPCS,144.0,United Healthcare
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,AARP MCR Advantage HMO
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,AARP MCR Advantage Walgreens PPO
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,Aetna Choice POS II
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,BSW Employee Medical Plan
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,BSW Premier HMO
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,BSW SeniorCare Adv HMO-POS
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,Blue Advantage HMO
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,Blue Cross
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,Blue Cross Blue Shield Medicare PPO
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,Blue Cross Mcr Adv Choice PPO 66006 PI
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,Freedom Blue Mcr Advantage PA - PPO84890
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,Humana Choice PPO Medicare
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,Medicare Part B
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,MyBlue Health
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,TriWest VA CCN Claims
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,UHC Complete Care (Regional PPO)
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,UHC HealthSelect MCR Advantage
+"Lexiscan (regadenoson), .1mg (1/4 Dose)",J2785,HCPCS,336.0,UMR
+"Inj Definity, Per 1 ml",Q9957,HCPCS,391.2,BSW SeniorCare Adv HMO-POS
+"Inj Definity, Per 1 ml",Q9957,HCPCS,391.2,Humana Choice PPO Medicare

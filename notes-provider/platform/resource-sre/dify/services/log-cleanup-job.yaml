@@ -1,0 +1,90 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: dify-log-cleanup
+  namespace: dify
+spec:
+  schedule: "0 */12 * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels:
+            app: dify-log-cleanup
+            platform: <-platform->
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: dify-log-cleanup
+            image: langgenius/dify-api:1.8.1
+            imagePullPolicy: IfNotPresent
+            command: ["/bin/sh", "-c"]
+            args:
+              - |
+                set -eu
+                mkdir -p /tmp/dify-storage
+
+                echo "Collecting tenant ID..."
+                TENANT_ID=$(
+                  echo 'from models import Tenant; db.session.query(Tenant.id, Tenant.name).all(); quit()' \
+                    | flask shell 2>/dev/null \
+                    | grep -oE '[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}' \
+                    | head -1
+                )
+
+                if [ -z "$TENANT_ID" ]; then
+                  echo "No tenant found; nothing to clean."
+                  exit 0
+                fi
+                echo "Tenant: $TENANT_ID"
+
+                echo "Cleaning up expired logs older than 24 hours..."
+                flask clear-free-plan-tenant-expired-logs --days 1 --batch 100 --tenant_ids "$TENANT_ID"
+                
+                echo "Running VACUUM FULL on workflow_runs table..."
+                echo 'from extensions.ext_database import db; conn = db.engine.raw_connection(); conn.set_isolation_level(0); cursor = conn.cursor(); cursor.execute("VACUUM FULL workflow_runs"); cursor.close(); conn.close(); quit()' | flask shell 2>/dev/null
+                
+                echo "Running VACUUM FULL on workflow_node_executions table..."
+                echo 'from extensions.ext_database import db; conn = db.engine.raw_connection(); conn.set_isolation_level(0); cursor = conn.cursor(); cursor.execute("VACUUM FULL workflow_node_executions"); cursor.close(); conn.close(); quit()' | flask shell 2>/dev/null
+                
+                echo "Done."
+            env:
+              - name: DB_USERNAME
+                valueFrom:
+                  configMapKeyRef:
+                    name: dify-config
+                    key: pg-username
+              - name: DB_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: dify-credentials
+                    key: pg-password
+              - name: DB_HOST
+                valueFrom:
+                  configMapKeyRef:
+                    name: dify-config
+                    key: pg-host
+              - name: DB_PORT
+                valueFrom:
+                  configMapKeyRef:
+                    name: dify-config
+                    key: pg-port
+              - name: DB_DATABASE
+                value: dify
+              - name: OPENDAL_SCHEME
+                value: fs
+              - name: OPENDAL_FS_ROOT
+                value: /tmp/dify-storage
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                cpu: 500m
+                memory: 1024Mi

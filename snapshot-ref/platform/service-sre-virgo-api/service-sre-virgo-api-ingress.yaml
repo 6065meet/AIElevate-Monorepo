@@ -1,0 +1,57 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: service-sre-virgo-api-ingress
+  namespace: <-namespace->
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    nginx.ingress.kubernetes.io/enable-opentelemetry: "true"
+    nginx.ingress.kubernetes.io/opentelemetry-trust-incoming-span: "true"
+    nginx.ingress.kubernetes.io/opentelemetry-sampler: "always_on"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - <-virgo_url->
+      secretName: wildcard-app-cert
+  rules:
+    - host: <-virgo_url->
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: service-sre-virgo-api
+                port:
+                  number: 80
+          - path: /auth/login
+            pathType: Prefix
+            backend:
+              service:
+                name: service-sre-virgo-api
+                port:
+                  number: 80
+          - path: /auth/callback
+            pathType: Prefix
+            backend:
+              service:
+                name: service-sre-virgo-api
+                port:
+                  number: 80
+          - path: /auth/me
+            pathType: Prefix
+            backend:
+              service:
+                name: service-sre-virgo-api
+                port:
+                  number: 80
+          - path: /auth/logout
+            pathType: Prefix
+            backend:
+              service:
+                name: service-sre-virgo-api
+                port:
+                  number: 80

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/executions/execution.json",
+  "title": "Execution",
+  "description": "Top-level document tracking a pipeline execution, updated as it progresses.",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Identifier of the organization running the pipeline."
+    },
+    "claim_id": {
+      "type": ["string", "null"],
+      "description": "Optional identifier of the claim being processed in this execution."
+    },
+    "pipeline_name": {
+      "type": "string",
+      "description": "Name of the pipeline being executed."
+    },
+    "last_step_id": {
+      "type": "string",
+      "description": "UUID of the last executed step."
+    },
+    "nodes_passed": {
+      "type": "integer",
+      "description": "Number of pipeline nodes that have successfully completed.",
+      "minimum": 0
+    },
+    "last_step_name": {
+      "type": "string",
+      "description": "Name of the last executed step."
+    },
+    "last_component_name": {
+      "type": ["string", "null"],
+      "description": "Name of the last executed component."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["started", "success", "failed", "skipped", "dispatched"],
+      "description": "Current status of the pipeline execution."
+    },
+    "start_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the execution started."
+    },
+    "end_time": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the execution ended, null if still running."
+    },
+    "error": {
+      "type": ["object", "null"],
+      "description": "Error information if execution failed.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Exception type or error code."
+        },
+        "message": {
+          "type": "string",
+          "description": "Error message."
+        }
+      },
+      "required": ["type", "message"]
+    }
+  },
+  "required": [
+    "organization_id",
+    "pipeline_name",
+    "last_step_id",
+    "nodes_passed",
+    "last_step_name",
+    "status",
+    "start_time"
+  ]
+}

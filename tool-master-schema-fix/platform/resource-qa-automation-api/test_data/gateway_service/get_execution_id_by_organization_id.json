@@ -1,0 +1,8 @@
+{
+  "query": {
+    "term": {
+      "organization_id.keyword": "<organization_id>"
+    }
+  },
+  "size": 10
+}

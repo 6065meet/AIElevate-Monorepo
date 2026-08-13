@@ -1,0 +1,118 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string"
+    },
+    "org_id": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "results": {
+      "type": "object",
+      "properties": {
+        "organizations": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "deleted": {
+              "type": "integer"
+            }
+          }
+        },
+        "claim_processing": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "deleted": {
+              "type": "integer"
+            }
+          }
+        },
+        "master_schema": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "deleted": {
+              "type": "integer"
+            }
+          }
+        },
+        "claims": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "deleted": {
+              "type": "integer"
+            }
+          }
+        },
+        "claim_services": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "deleted": {
+              "type": "integer"
+            }
+          }
+        },
+        "claim_encounters": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "deleted": {
+              "type": "integer"
+            }
+          }
+        },
+        "executions": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "deleted": {
+              "type": "integer"
+            }
+          }
+        },
+        "execution_steps": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "deleted": {
+              "type": "integer"
+            }
+          }
+        },
+        "execution_snapshots": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "deleted": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    }
+  }
+}

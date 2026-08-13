@@ -1,0 +1,31 @@
+[tool.poetry]
+name = "library-ai-akv_client"
+version = "0.1.0"
+description = "Ailevate AKV Service Client"
+authors = ["Matthew DeGenaro <matthew.degenaro@ailevate.com>"]
+readme = "README.md"
+
+packages = [
+  { include = "library_ai_akv_client" }
+]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+httpx = "^0.28.1"
+library-ai-api-client = { path = "../library_ai_api_client", develop = true }
+library-ai-logging = { path = "../library_ai_logging", develop = true }
+black = "^25.9.0"
+ruff = "^0.14.3"
+pydantic-settings = "^2.11.0"
+azure-keyvault-secrets = "^4.10.0"
+azure-identity = "^1.25.0"
+cryptography = ">=44.0.1"
+urllib3 = ">=2.6.3"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.5"
+pytest-asyncio = "^0.26.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

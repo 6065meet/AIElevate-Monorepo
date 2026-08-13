@@ -1,0 +1,458 @@
+# update-prod-trigger.yaml
+#
+# Phase 1 of the production promotion pipeline.
+# Runs on the staging agent - staging cluster is the source of truth.
+#
+# Purpose:
+#   Validates that staging cluster and ACR are aligned, then compares
+#   staging cluster state against ACR :stable tags using sha256 digest
+#   as the comparison mechanism. For every service where staging is ahead
+#   of stable, promotes :staging → :stable in ACR, then triggers
+#   cd-dispatcher Logic App to roll out to production.
+#
+# Modes:
+#   action        - full pipeline: inventory + validation + comparison + promotion + dispatch
+#   dry-inventory - inventory + validation + comparison only, no ACR promotion, no dispatch
+#                   use this to preview what would be promoted before pulling the trigger
+#   dispatch-only - inventory + validation + dispatch only, no comparison, no promotion
+#                   use this to recover from a broken action run where :stable was already
+#                   promoted in ACR but dispatch to production failed. dispatches all services
+#                   from staging inventory directly to production without re-promoting anything.
+#                   validation still runs to ensure staging is healthy before dispatching.
+#
+# Output per service shows:
+#   GitSha and BuildId from staging cluster annotations (source of truth)
+#   sha256 digests from ACR (complementary, used as comparison mechanism)
+#
+# Flow:
+#   1. Build inventory from staging cluster (both ai and front namespaces)
+#   2. Validate cluster ↔ ACR alignment per service (all modes)
+#      - fetch digest of :${gitsha} tag from ACR
+#      - compare against :staging digest
+#      - mismatch or missing tag → fail loudly before touching anything
+#   3. [action + dry-inventory] Compare staging vs stable sha256 digests in ACR per service
+#      - no stable tag     → first promotion → PROMOTE
+#      - digests match     → already up to date → SKIP
+#      - digests differ    → new version available → PROMOTE
+#   4. [action only] Promote :staging → :stable in ACR for services marked PROMOTE
+#   5. [action + dispatch-only] Dispatch to cd-dispatcher LA with full service context
+#
+# The dispatch payload carries name, gitsha and buildid per service so
+# phase 2 (update-prod-execute) never needs to re-fetch anything from ACR.
+
+trigger: none
+pr: none
+
+name: update-prod-trigger-${{ parameters.mode }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: who
+  displayName: Requester
+  type: string
+
+- name: mode
+  displayName: Mode
+  type: string
+  values:
+    - action
+    - dry-inventory
+    - dispatch-only
+  default: action
+
+stages:            
+  - stage: StablePromotion
+    displayName: Stable Promotion
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ailevate-staging
+    jobs:
+      - job: StablePromotion
+        workspace:
+          clean: all
+        steps:
+        - checkout: none
+
+        - pwsh: |
+            Write-Host "=========================================="
+            Write-Host "  STABLE PROMOTION"
+            Write-Host "  Initiated by : ${{ parameters.who }}"
+            Write-Host "  Mode         : ${{ parameters.mode }}"
+            Write-Host "=========================================="
+          displayName: Display run info
+
+        - pwsh: |
+            Write-Host "=========================================="
+            Write-Host "  STAGING CLUSTER - SERVICE INVENTORY"
+            Write-Host "=========================================="
+
+            $namespaces = @("ai", "front")
+            $inventory  = @()
+            $failed     = $false
+
+            foreach ($ns in $namespaces) {
+              Write-Host ""
+              Write-Host "Namespace: $ns"
+              Write-Host "------------------------------------------"
+
+              $deployments = (kubectl get deployments -n $ns -o json | ConvertFrom-Json).items
+
+              foreach ($item in $deployments) {
+                $name    = $item.metadata.name
+                $image   = $item.spec.template.spec.containers[0].image
+                $tag     = $image.Split(":")[-1]
+                $gitsha  = $item.metadata.annotations."build/git-sha"
+                $buildid = $item.metadata.annotations."build/build-id"
+                $ready   = "$($item.status.readyReplicas)/$($item.spec.replicas)"
+
+                if ([string]::IsNullOrEmpty($gitsha)) {
+                  Write-Error "❌ $name in namespace $ns is missing annotation build/git-sha"
+                  $failed = $true
+                }
+
+                if ([string]::IsNullOrEmpty($buildid)) {
+                  Write-Error "❌ $name in namespace $ns is missing annotation build/build-id"
+                  $failed = $true
+                }
+
+                if (-not $failed) {
+                  $inventory += [PSCustomObject]@{
+                    Namespace = $ns
+                    Service   = $name
+                    Tag       = $tag
+                    GitSha    = $gitsha
+                    BuildId   = $buildid
+                    Ready     = $ready
+                  }
+
+                  Write-Host ""
+                  Write-Host "  $name"
+                  Write-Host "    GitSha  : $($gitsha.Substring(0, 8))"
+                  Write-Host "    BuildId : $buildid"
+                  Write-Host "    Tag     : $tag"
+                  Write-Host "    Ready   : $ready"
+                }
+              }
+            }
+
+            if ($failed) {
+              Write-Error "One or more services are missing required annotations. Failing the pipeline."
+              exit 1
+            }
+
+            Write-Host ""
+            Write-Host "=========================================="
+            Write-Host "  SUMMARY: $($inventory.Count) services on staging"
+            Write-Host "=========================================="
+
+            $inventoryJson = $inventory | ConvertTo-Json -Compress
+            Write-Host "##vso[task.setvariable variable=serviceInventory]$inventoryJson"
+          displayName: Service inventory
+
+        - task: AzureCLI@2
+          displayName: Cluster to ACR alignment validation
+          retryCountOnTaskFailure: 3
+          inputs:
+            azureSubscription: global_azdo_sre
+            scriptType: pscore
+            scriptLocation: inlineScript
+            inlineScript: |
+              $inventory = '$(serviceInventory)' | ConvertFrom-Json
+
+              Write-Host "=========================================="
+              Write-Host "  CLUSTER ↔ ACR ALIGNMENT VALIDATION"
+              Write-Host "=========================================="
+
+              $failed         = $false
+              $stagingDigests = @{}
+
+              foreach ($svc in $inventory) {
+                $service = $svc.Service
+                $gitsha  = $svc.GitSha
+
+                Write-Host ""
+                Write-Host "  $service"
+                Write-Host "    GitSha  : $($gitsha.Substring(0, 8))"
+
+                # Get digest of the gitsha tag in ACR
+                $gitshaDigest = az acr repository show `
+                  --name ailevate `
+                  --image "${service}:${gitsha}" `
+                  --query "digest" -o tsv 2>$null
+
+                if ([string]::IsNullOrEmpty($gitshaDigest)) {
+                  Write-Error "    ❌ Tag :${gitsha} not found in ACR - cluster and ACR are not aligned"
+                  $failed = $true
+                  continue
+                }
+
+                # Get digest of the staging tag in ACR
+                $stagingDigest = az acr repository show `
+                  --name ailevate `
+                  --image "${service}:staging" `
+                  --query "digest" -o tsv 2>$null
+
+                if ([string]::IsNullOrEmpty($stagingDigest)) {
+                  Write-Error "    ❌ Tag :staging not found in ACR for $service"
+                  $failed = $true
+                  continue
+                }
+
+                if ($gitshaDigest -eq $stagingDigest) {
+                  Write-Host "    GitSha digest  : $gitshaDigest"
+                  Write-Host "    Staging digest : $stagingDigest"
+                  Write-Host "    Status         : ✅ Aligned"
+                  $stagingDigests[$service] = $stagingDigest
+                } else {
+                  Write-Host "    GitSha digest  : $gitshaDigest"
+                  Write-Host "    Staging digest : $stagingDigest"
+                  Write-Error "    ❌ Digest mismatch - cluster annotation does not match :staging tag in ACR"
+                  $failed = $true
+                }
+              }
+
+              Write-Host ""
+              Write-Host "=========================================="
+
+              if ($failed) {
+                Write-Error "Cluster ↔ ACR alignment validation failed. Stopping pipeline."
+                exit 1
+              }
+
+              Write-Host "✅ All services aligned. Proceeding."
+              Write-Host "=========================================="
+
+              $stagingDigestsJson = $stagingDigests | ConvertTo-Json -Compress
+              Write-Host "##vso[task.setvariable variable=stagingDigests]$stagingDigestsJson"
+
+        - task: AzureCLI@2
+          displayName: Comparison and promotion
+          condition: not(eq('${{ parameters.mode }}', 'dispatch-only'))
+          retryCountOnTaskFailure: 3
+          inputs:
+            azureSubscription: global_azdo_sre
+            scriptType: pscore
+            scriptLocation: inlineScript
+            inlineScript: |
+              $inventory      = '$(serviceInventory)' | ConvertFrom-Json
+              $stagingDigests = '$(stagingDigests)' | ConvertFrom-Json
+              $mode           = "${{ parameters.mode }}"
+
+              Write-Host "=========================================="
+              Write-Host "  ACR DIGEST COMPARISON"
+              Write-Host "=========================================="
+
+              $toPromote = @()
+              $toSkip    = @()
+
+              foreach ($svc in $inventory) {
+                $service       = $svc.Service
+                $stagingDigest = $stagingDigests.$service
+
+                # Get stable digest
+                $stableDigest = az acr repository show `
+                  --name ailevate `
+                  --image "${service}:stable" `
+                  --query "digest" -o tsv 2>$null
+
+                Write-Host ""
+                Write-Host "  $service"
+                Write-Host ""
+                Write-Host "    [ Staging Cluster ]"
+                Write-Host "    GitSha  : $($svc.GitSha.Substring(0, 8))"
+                Write-Host "    BuildId : $($svc.BuildId)"
+                Write-Host ""
+                Write-Host "    [ ACR Comparison ]"
+                Write-Host "    Staging : $stagingDigest"
+
+                if ([string]::IsNullOrEmpty($stableDigest)) {
+                  Write-Host "    Stable  : (no stable tag)"
+                  Write-Host ""
+                  Write-Host "    Status  : 🆕 First promotion"
+                  Write-Host "    Action  : PROMOTE"
+                  $toPromote += $svc
+                }
+                elseif ($stagingDigest -eq $stableDigest) {
+                  Write-Host "    Stable  : $stableDigest"
+                  Write-Host ""
+                  Write-Host "    Status  : ✅ Already up to date"
+                  Write-Host "    Action  : SKIP"
+                  $toSkip += $svc
+                }
+                else {
+                  Write-Host "    Stable  : $stableDigest"
+                  Write-Host ""
+                  Write-Host "    Status  : 🔄 New version available"
+                  Write-Host "    Action  : PROMOTE"
+                  $toPromote += $svc
+                }
+              }
+
+              Write-Host ""
+              Write-Host "=========================================="
+              Write-Host "  COMPARISON SUMMARY"
+              Write-Host "=========================================="
+              Write-Host "  To promote : $($toPromote.Count)"
+              Write-Host "  To skip    : $($toSkip.Count)"
+              Write-Host ""
+
+              if ($toPromote.Count -eq 0) {
+                Write-Host "✅ All services already up to date. Nothing to promote."
+                Write-Host "##vso[task.setvariable variable=hasPromotions]false"
+                exit 0
+              }
+
+              Write-Host "  Services to promote:"
+              foreach ($svc in $toPromote) {
+                Write-Host "    - $($svc.Service) (GitSha: $($svc.GitSha.Substring(0, 8)), BuildId: $($svc.BuildId))"
+              }
+
+              # Pass full context to next steps regardless of mode
+              $toPromoteJson = $toPromote | ConvertTo-Json -Compress -Depth 3
+              $promotedNames = ($toPromote | Select-Object -ExpandProperty Service) -join ','
+              Write-Host "##vso[task.setvariable variable=toPromoteJson]$toPromoteJson"
+              Write-Host "##vso[task.setvariable variable=servicesToPromote]$promotedNames"
+              Write-Host "##vso[task.setvariable variable=hasPromotions]true"
+
+              # Dry-inventory mode stops here
+              if ($mode -eq "dry-inventory") {
+                Write-Host ""
+                Write-Host "=========================================="
+                Write-Host "  DRY-INVENTORY MODE - NO CHANGES MADE"
+                Write-Host "  Run with mode: action to execute promotion"
+                Write-Host "=========================================="
+                exit 0
+              }
+
+              Write-Host ""
+              Write-Host "=========================================="
+              Write-Host "  PROMOTING TO :stable"
+              Write-Host "=========================================="
+
+              $successCount = 0
+              $failCount    = 0
+
+              foreach ($svc in $toPromote) {
+                $service = $svc.Service
+                Write-Host ""
+                Write-Host "  Promoting $service`:staging → :stable"
+
+                try {
+                  az acr import `
+                    --name ailevate `
+                    --source ailevate.azurecr.io/${service}:staging `
+                    --image ${service}:stable `
+                    --force
+
+                  if ($LASTEXITCODE -eq 0) {
+                    Write-Host "  ✅ $service promoted successfully"
+                    $successCount++
+                  } else {
+                    Write-Error "  ❌ $service failed (exit code: $LASTEXITCODE)"
+                    $failCount++
+                  }
+                }
+                catch {
+                  Write-Error "  ❌ $service exception: $($_.Exception.Message)"
+                  $failCount++
+                }
+              }
+
+              Write-Host ""
+              Write-Host "=========================================="
+              Write-Host "  PROMOTION SUMMARY"
+              Write-Host "=========================================="
+              Write-Host "  Promoted : $successCount"
+              Write-Host "  Skipped  : $($toSkip.Count)"
+              Write-Host "  Failed   : $failCount"
+              Write-Host "=========================================="
+
+              if ($failCount -gt 0) {
+                Write-Error "One or more services failed to promote. Failing the pipeline."
+                exit 1
+              }
+
+        - ${{ if ne(parameters.mode, 'dry-inventory') }}:
+          - task: AzureKeyVault@2
+            displayName: Fetch LA endpoint
+            condition: |
+              or(
+                eq('${{ parameters.mode }}', 'dispatch-only'),
+                eq(variables['hasPromotions'], 'true')
+              )
+            inputs:
+              azureSubscription: global_azdo_sre
+              KeyVaultName: ailevate-integrations
+              SecretsFilter: https-la-cd-dispatcher
+            retryCountOnTaskFailure: 3
+
+          - pwsh: |
+              $endpoint  = $env:HTTPS_LA_CD_DISPATCHER
+              $inventory = '$(serviceInventory)' | ConvertFrom-Json
+              $mode      = "${{ parameters.mode }}"
+
+              if ([string]::IsNullOrEmpty($endpoint)) {
+                Write-Error "Skipping Logic App call: secret not available"
+                exit 1
+              }
+
+              # dispatch-only uses full inventory, action uses promoted services only
+              if ($mode -eq "dispatch-only") {
+                $toDispatch = $inventory
+                Write-Host "  Mode: dispatch-only - dispatching all $($inventory.Count) services"
+              } else {
+                $toDispatch = '$(toPromoteJson)' | ConvertFrom-Json
+                Write-Host "  Mode: action - dispatching $($toDispatch.Count) promoted services"
+              }
+
+              $servicesPayload = $toDispatch | ForEach-Object {
+                @{
+                  name    = $_.Service
+                  gitsha  = $_.GitSha
+                  buildid = $_.BuildId
+                }
+              }
+
+              $payload = @{
+                reason   = "prod"
+                who      = "${{ parameters.who }}"
+                services = $servicesPayload
+              } | ConvertTo-Json -Depth 3
+
+              Write-Host ""
+              Write-Host "=========================================="
+              Write-Host "  DISPATCHING TO PRODUCTION"
+              Write-Host "=========================================="
+              Write-Host "  Requester : ${{ parameters.who }}"
+              Write-Host "  Mode      : $mode"
+              Write-Host "  Services  : $($toDispatch.Count)"
+              foreach ($svc in $toDispatch) {
+                Write-Host ""
+                Write-Host "    $($svc.Service)"
+                Write-Host "      GitSha  : $($svc.GitSha.Substring(0, 8))"
+                Write-Host "      BuildId : $($svc.BuildId)"
+              }
+              Write-Host ""
+              Write-Host "=========================================="
+
+              try {
+                $response = Invoke-RestMethod `
+                  -Uri $endpoint `
+                  -Method POST `
+                  -Body $payload `
+                  -ContentType "application/json"
+
+                Write-Host "✅ Production dispatch triggered successfully"
+              }
+              catch {
+                Write-Error "❌ Failed to dispatch to production: $($_.Exception.Message)"
+                exit 1
+              }
+            displayName: Dispatch to production
+            condition: |
+              or(
+                eq('${{ parameters.mode }}', 'dispatch-only'),
+                eq(variables['hasPromotions'], 'true')
+              )
+            env:
+              HTTPS_LA_CD_DISPATCHER: $(https-la-cd-dispatcher)

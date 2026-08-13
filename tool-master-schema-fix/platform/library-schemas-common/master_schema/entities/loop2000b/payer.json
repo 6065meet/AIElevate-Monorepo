@@ -1,0 +1,1485 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/payer.json",
+  "title": "Payer",
+  "description": "Insurance payer information",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_b66e4503": "SELECT payer_alias_name, claim_payer_name FROM claims WHERE claim_id = {CLAIM_ID}",
+      "q_2158030f": "SELECT p.city AS payer_city FROM claims c JOIN payer_mstr p ON c.payer_id = p.payer_id WHERE c.claim_id = {CLAIM_ID}",
+      "q_a417b510": "SELECT p.state, p.zip FROM payer_mstr p JOIN claims c ON p.payer_id = c.payer_id WHERE c.claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "address": {
+      "type": "string",
+      "description": "Payer address",
+      "x-discovery": {
+        "semantic_type": "payer_address",
+        "alternative_names": [
+          "payer_address",
+          "insurance_payer_address",
+          "payer_address_line",
+          "insurance_company_address",
+          "billing_address",
+          "payer_location",
+          "payer_mailing_address",
+          "insurance_address",
+          "payer_physical_address",
+          "payer_contact_address",
+          "insurance_mailing_address",
+          "payer_billing_address"
+        ],
+        "description_for_llm": "The 'address' field represents the physical or mailing address of the insurance payer, which is the entity responsible for processing claims and providing insurance coverage. This information typically includes street address, city, state, and ZIP code details in a free-text format. It is distinct from the patient's address or the provider's address, as it specifically identifies where the insurance company is located or where they should receive correspondence. In EDI 837 claims, this information would appear in the NM1 segment with the appropriate address qualifier. The payer address is important for claim processing as it helps ensure claims are sent to the correct location and facilitates communication with the insurance company.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpayer_address\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\binsurance_payer_address\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpayer_address_line\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(payer|insurance)_addr\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(payer|insurance)_mailing_addr\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(payer|insurance)_contact_addr\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(payer|insurance)_location\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b.*payer.*address.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*insurance.*address.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*mailing.*address.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*billing.*address.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*physical.*address.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_payer_address\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpayer_address_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpatient_address\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprovider_address\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bmailing_list_address\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\baddress_type\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\baddress_line_\\d+",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\baddress_city\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\baddress_state\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\baddress_zip\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "payer_address",
+            "insurance_payer",
+            "payer_information",
+            "claims_processing_address",
+            "payer_contact_details",
+            "insurance_company",
+            "payer_directory",
+            "billing_payer"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            10,
+            255
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (address LIKE '%[0-9]%')",
+            "CHECK (CHAR_LENGTH(address) >= 10)"
+          ],
+          "sample_values": [
+            "123 Main Street, Springfield, IL 62704",
+            "456 Oak Avenue, Suite 200, Riverside, CA 92507",
+            "789 Pine Rd, Apt 5B, Lakeside, TX 75001",
+            "PO Box 5432, Cedar Hill, MN 55012",
+            "1010 Insurance Blvd, Building 3, Floor 5, Claims Department, Metro City, NY 10001",
+            "555 Corporate Drive, Insurance Tower, Room 456, Business Park, FL 32801",
+            "1234 Health Way, Suite 200, Medical District, OH 43210",
+            "7890 Claims Street, Insurance Center, 12th Floor, Claim Processing Dept, DC 20005"
+          ],
+          "not_examples": [
+            "1234 Patient Lane, Patient City, PA 12345",
+            "4567 Provider Road, Provider Town, MI 54321",
+            "John Doe",
+            "123",
+            "Claim #12345",
+            "Health Insurance Claim Form"
+          ],
+          "query_context": "The 'address' field is commonly used in queries to filter claims by specific insurance payers or to verify that claims are being sent to the correct location. It is often included in SELECT statements when generating reports about payer information. In JOIN operations, it may be used to match claims with payer details from other tables, especially when working with EDI 837 claim data where the address information is critical for proper claim routing and processing."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/payers",
+            "/api/v1/claims",
+            "/api/v1/insurance-plans",
+            "/api/v1/beneficiaries",
+            "/api/v1/policy-holders"
+          ],
+          "json_paths": [
+            "$.payer.address",
+            "$.claim.payer.address",
+            "$.insurancePlan.payer.address",
+            "$.beneficiary.payer.address"
+          ],
+          "fhir_mappings": [
+            "Organization.address"
+          ],
+          "hl7_segments": [
+            "NM1-4 (payer name)",
+            "N3-1 (address line 1)",
+            "N4-1 (city), N4-2 (state), N4-3 (ZIP)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b\\d+\\s+[A-Za-z]+\\s+[A-Za-z]+.*\\s+[A-Za-z]+\\s+[A-Z]{2}\\s+\\d{5}(?:-\\d{4})?\\b",
+          "format_rules": [
+            "Must be alphanumeric with spaces and common address characters",
+            "Must include street number, street name, city, state, and ZIP code",
+            "Length 10-100 characters"
+          ],
+          "business_rules": [
+            "Must match the payer's address in the payer database",
+            "Cannot be null for valid claims",
+            "Must be consistent with the address used in insurance policies",
+            "Should follow standard postal address formatting rules",
+            "Must be a valid US or Canadian address format depending on the system's jurisdiction"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "payer_name",
+            "payer_contact",
+            "payment_method",
+            "payer_id"
+          ],
+          "required_for": [
+            "claim_processing",
+            "payment_routing",
+            "payer_correspondence",
+            "insurance_verification"
+          ],
+          "depends_on": [
+            "org_id",
+            "claim_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "claim_id",
+            "org_id"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [
+          {
+            "sql_table": "payer_mstr",
+            "sql_column": "payer_address_line_1"
+          }
+        ],
+        "note": "Triage: Selected [payer_mstr.payer_address_line_1] from the q_loop2000b_by_claim_id query."
+      }
+    },
+    "aliasName": {
+      "type": "string",
+      "description": "Payer alias name",
+      "x-discovery": {
+        "semantic_type": "payer_alias_name",
+        "alternative_names": [
+          "PayerAliasName",
+          "InsurancePayerAlias",
+          "PayerAlternateName",
+          "PayerNickName",
+          "PayerShortName",
+          "PayerTradingPartnerName",
+          "PayerDBAName",
+          "PayerLegalEntityName",
+          "PayerPreferredName",
+          "PayerDisplayName",
+          "PayerBusinessName",
+          "PayerCommonName"
+        ],
+        "description_for_llm": "The 'aliasName' field represents an alternative or secondary name used to identify an insurance payer. This is typically used when a payer has multiple names, operates under a different brand, or when a shorter version of the official name is needed for processing. The field contains a string value that may follow specific naming conventions depending on the system, but it's generally a free text field. This is distinct from the official legal name of the payer, which would be represented in a separate field. In EDI 837, this might appear in the NM1 segment (Name) with a specific qualifier indicating it's an alias, typically in Loop 2000C (Payer Information) or Loop 2010AA (Payer Name). This field is important for claim processing as it helps match claims to the correct payer, especially when different systems use different naming conventions for the same payer.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpayer_alias_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\baliasName\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bPayerAliasName\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bInsurancePayerAlias\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bPayerAlternateName\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bPayerNickName\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bPayerShortName\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bPayerTradingPartnerName\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bPayerDBAName\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bPayerPreferredName\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_payer_alias\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpayer_alias_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpayer_legal_name\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bpayer_official_name\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bclaim_payer_name\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "PayerAlias",
+            "PayerInformation",
+            "InsurancePayer",
+            "PayerName",
+            "ClaimPayer",
+            "PayerMaster",
+            "PayerDetails",
+            "PayerMapping"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            2,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK",
+            "FOREIGN KEY"
+          ],
+          "sample_values": [
+            "Blue Cross Blue Shield of California",
+            "BCBS CA",
+            "Anthem Health Plans",
+            "Aetna Life Insurance",
+            "UnitedHealthcare",
+            "UHC",
+            "Cigna Healthcare",
+            "Kaiser Permanente"
+          ],
+          "not_examples": [
+            "123456789",
+            "2023-04-05",
+            "John Doe",
+            "123 Main Street",
+            "9876543210",
+            "ABC123"
+          ],
+          "query_context": "The 'aliasName' field is commonly used in queries to match claims to the correct payer when different systems use different naming conventions. It is often used in JOIN operations with claim tables to link claims to payer information, especially when the claim contains an alias rather than the official payer name. In WHERE clauses, it's frequently used to filter or search for specific payers by their alternative names."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/payers",
+            "/api/v1/claims",
+            "/api/v1/beneficiaries",
+            "/api/v1/insurance-plans",
+            "/api/v1/coverage"
+          ],
+          "json_paths": [
+            "$.payer.aliasName",
+            "$.claim.payer.aliasName",
+            "$.coverage.payer.aliasName",
+            "$.beneficiary.insurance.payer.aliasName"
+          ],
+          "fhir_mappings": [
+            "Claim.payer.reference",
+            "Coverage.payor.reference",
+            "Organization.alias"
+          ],
+          "hl7_segments": [
+            "INS-1",
+            "PV1-19"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[a-zA-Z0-9\\s\\-\\']+$",
+          "format_rules": [
+            "Must be alphanumeric with spaces, hyphens, and apostrophes allowed",
+            "Length 1-50 characters",
+            "No special characters except spaces, hyphens, and apostrophes",
+            "Case-insensitive"
+          ],
+          "business_rules": [
+            "Must match the official name of the payer in the system",
+            "Cannot be null or empty",
+            "Must be unique within the payer's organization",
+            "Should not contain sensitive information",
+            "Must be consistent across all related claims and coverage records"
+          ]
+        },
+        "relationships": {},
+        "discovery_process": {}
+      },
+      "x-collection": {
+        "source": "q_b66e4503",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "payer_alias_name"
+          }
+        ],
+        "sql_query": "SELECT payer_alias_name FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected 'claims.payer_alias_name' as the most promising candidate based on the column name matching the field definition exactly. Validation: The sample values show typical payer names like 'Medicare Part B', 'IHC', 'AARP', which match the expected format of alternative names for insurance payers. The data type is varchar(60), which is appropriate for string values. The column is populated with non-null values, and the values are consistent with what would be expected for an alias name field. Decision: This is a strong match for the 'payer_alias_name' field as defined."
+      }
+    },
+    "city": {
+      "type": "string",
+      "description": "Payer city",
+      "x-discovery": {
+        "semantic_type": "payer_city",
+        "alternative_names": [
+          "payer_city",
+          "city_of_payer",
+          "payer_location_city",
+          "insurance_payer_city",
+          "payer_mailing_city",
+          "payer_address_city",
+          "payer_city_name",
+          "city_for_payer",
+          "payer_city_location",
+          "payer_city_address",
+          "payer_city_information",
+          "payer_city_details"
+        ],
+        "description_for_llm": "The 'city' field represents the city where the insurance payer is located or where they conduct business. This information is crucial for claim processing as it helps identify the correct payer and ensures proper routing of claims. In the context of EDI 837, this field would typically appear in the N4 segment (Geographic Information) of the Payer Information loop (Loop 2000C), specifically with the city qualifier. It's important to distinguish this from the patient's city or the provider's city, as it specifically identifies the location of the insurance company. The field is typically formatted as free text containing the name of a city, without specific ID patterns or structured formats. This information is also important for determining jurisdictional requirements and ensuring compliance with local regulations.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpayer_city\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcity_of_payer\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpayer_location_city\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\binsurance_payer_city\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpayer_mailing_city\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpayer_address_city\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpayer_city_name\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bcity_for_payer\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpayer_city_location\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bpayer_city_address\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bpayer_city_information\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bpayer_city_details\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_city\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_city\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpatient_city\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprovider_city\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bcity_code\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bcity_id\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bcity_name\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bclaim_city\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\blocation_city\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [],
+          "data_types": [],
+          "constraints": [],
+          "sample_values": [],
+          "not_examples": [],
+          "query_context": ""
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/payers",
+            "/api/v1/payer-addresses",
+            "/api/v1/claims",
+            "/api/v1/beneficiaries",
+            "/api/v1/policyholders"
+          ],
+          "json_paths": [
+            "$.payer.address.city",
+            "$.claim.payer.address.city",
+            "$.beneficiary.payer.city",
+            "$.policyholder.address.city"
+          ],
+          "fhir_mappings": [
+            "Organization.address.city",
+            "Claim.payer.reference"
+          ],
+          "hl7_segments": [
+            "NCP-12",
+            "NM1-4",
+            "ADR-3"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z][A-Za-z\\s\\.\\-]{1,50}$",
+          "format_rules": [
+            "Must be alphanumeric with spaces, periods, and hyphens allowed",
+            "Length 2-50 characters",
+            "Must start with a letter",
+            "No leading or trailing spaces"
+          ],
+          "business_rules": [
+            "Must match a valid city name in the address database",
+            "Must be consistent with the state and ZIP code fields",
+            "Cannot be null for active payer records",
+            "Must follow standard city naming conventions (no abbreviations)",
+            "Must be in the correct language (e.g., English for US-based systems)"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "payer_state",
+            "payer_zip",
+            "payer_name",
+            "billing_address"
+          ],
+          "required_for": [
+            "claims_processing",
+            "billing_and_payment",
+            "geographic_reporting",
+            "provider_network_management"
+          ],
+          "depends_on": [
+            "payer_id",
+            "org_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_2158030f",
+        "mappings": [
+          {
+            "sql_table": "payer_mstr",
+            "sql_column": "payer_city"
+          }
+        ],
+        "sql_query": "SELECT p.city AS payer_city FROM claims c JOIN payer_mstr p ON c.payer_id = p.payer_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected 'payer_mstr.payer_city' to match the alias in q_loop2000b_by_claim_id."
+      }
+    },
+    "id": {
+      "type": "string",
+      "description": "Payer identifier",
+      "x-discovery": {
+        "semantic_type": "insurance_payer_identifier",
+        "alternative_names": [
+          "Payer ID",
+          "Insurance company ID",
+          "Payer organization ID",
+          "Payer code",
+          "Payer number",
+          "Payer identifier",
+          "Payer account number",
+          "Payer reference ID",
+          "Payer system ID",
+          "Payer unique ID"
+        ],
+        "description_for_llm": "The 'Payer identifier' field represents a unique code or number assigned to an insurance payer organization to identify it in healthcare transactions. This identifier is crucial for accurately routing claims and ensuring proper reimbursement, as it helps distinguish between different insurance companies and their specific processing requirements. The field typically contains a numeric or alphanumeric value assigned by the payer or by a clearinghouse, and it must match exactly what the payer expects to receive claims correctly. In EDI 837 claims, this identifier is often found in the NM1 segment (Payer Name) with the entity identifier code 'PR' to specify it's an insurance company. It's important to note that this is different from the subscriber ID or member ID, which identifies the insured individual rather than the insurance company itself. This field is also distinct from the National Provider Identifier (NPI) used for healthcare providers.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\binsurance_payer_identifier\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bPayerID\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bPayerID\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bPayerID\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bInsuranceCompanyID\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bPayerCode\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bPayerNumber\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bPayerAccountNumber\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bPayerReferenceID\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bPayerSystemID\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bPayerUniqueID\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bPayer\\.ID\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\bAudit\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bHistory\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bSubscriberID\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bMemberID\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bNPI\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bClaimID\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bPatientID\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "payer_organization",
+            "insurance_payer",
+            "claims_header",
+            "claim_submission",
+            "edi_837_payer",
+            "insurance_plan",
+            "billing_payer",
+            "payer_directory"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            2,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK"
+          ],
+          "sample_values": [
+            "1234567890",
+            "A1B2C3D4E5",
+            "987654321012",
+            "PR-123456",
+            "PAYER12345",
+            "0987654321",
+            "X9Y8Z7W6V5",
+            "1000000001"
+          ],
+          "not_examples": [
+            "123-45-6789",
+            "450-40-1234",
+            "ABC123",
+            "12345678901234567890123456789012",
+            "JohnDoe",
+            "123 Main St"
+          ],
+          "query_context": "This field is commonly used in JOIN operations between claims tables and payer information tables to link claims to the correct insurance company. For example: JOIN claims_header ch ON ch.payer_id = po.id. It's frequently used in WHERE clauses to filter claims by a specific payer, such as: WHERE id = '1234567890'. The field may also be used in aggregate queries to analyze claim volume or reimbursement patterns by payer, like: SELECT id, COUNT(*) FROM claims GROUP BY id."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/insurance/payers",
+            "/api/v1/patients"
+          ],
+          "json_paths": [
+            "$.claim.insurance.payer.identifier",
+            "$.payer.id",
+            "$.financial.insurance.payer"
+          ],
+          "fhir_mappings": [
+            "Claim.insurance.payer.identifier"
+          ],
+          "hl7_segments": [
+            "FT1-17 (Payer ID)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Z]{2,4}-[0-9]{6,12}\\b",
+          "format_rules": [
+            "Must be alphanumeric with hyphen",
+            "Length 8-16 characters",
+            "Must start with 2-4 uppercase letters followed by hyphen"
+          ],
+          "business_rules": [
+            "Must match known insurance payer identifiers in the system",
+            "Required for all claims with insurance coverage",
+            "Must be unique per payer",
+            "Format must match the payer's specific identifier format"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "member_id",
+            "policy_number",
+            "payer_name",
+            "coverage_type"
+          ],
+          "required_for": [
+            "claim_processing",
+            "insurance_verification",
+            "billing",
+            "payer_reporting"
+          ],
+          "depends_on": [
+            "org_id",
+            "claim_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "claim_id",
+            "member_id",
+            "policy_number",
+            "payer_name",
+            "coverage_type"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [enterprise_prefs.ext_edit_payer_id_nbr, claims.payer_id, patient_encounter.cob1_payer_id, claim_detail.charge_payer_link_id, claim_charges.charge_payer_link_id]. Validation: None of the candidates match the expected format for an insurance_payer_identifier. The enterprise_prefs.ext_edit_payer_id_nbr has only one value, claims.payer_id and patient_encounter.cob1_payer_id use UUIDs which don't match the expected format, and the charge_payer_link_id columns use system-generated codes that don't match the expected payer identifier format. Decision: None of the candidates are a strong match for the insurance_payer_identifier field."
+      }
+    },
+    "name": {
+      "type": "string",
+      "description": "Payer name",
+      "x-discovery": {
+        "semantic_type": "insurance_payer_name",
+        "alternative_names": [
+          "insurance_company_name",
+          "payer_organization_name",
+          "insurer_name",
+          "health_plan_name",
+          "coverage_provider_name",
+          "third_party_payer_name",
+          "insurance_plan_name",
+          "payer_name_full",
+          "insurance_carrier_name",
+          "medical_insurance_name",
+          "health_insurance_name",
+          "payer_entity_name"
+        ],
+        "description_for_llm": "The insurance_payer_name field represents the legal name of the organization that provides insurance coverage and is responsible for paying claims. This is typically a health insurance company, HMO, or other third-party payer entity. The field is usually stored as free text but should follow standard naming conventions for organizations. It is distinct from subscriber names, provider names, and patient names, as it specifically identifies the insurance carrier. In EDI 837 claims, this information appears in the NM1 segment of the 2000 loop, with a qualifier indicating it's an organization name. Accurate identification of the payer is critical for claim submission, payment processing, and ensuring patients receive appropriate coverage benefits.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\binsurance_payer_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\binsurance_company_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpayer_organization_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(payer|insurer|health_plan|coverage_provider|third_party_payer|insurance_plan|payer_name_full|insurance_carrier|medical_insurance|health_insurance|payer_entity)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(payer|insurer|carrier|health|insurance|plan|coverage)_(name|org|organization|entity)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b.*payer.*name.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*insurance.*name.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*carrier.*name.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*health.*plan.*name.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*coverage.*provider.*name.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*third.*party.*name.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*insurance.*name\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*insurance.*name\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bsubscriber.*name\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprovider.*name\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bpatient.*name\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\b.*claim.*name\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\b.*policy.*name\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\b.*benefit.*name\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claims",
+            "claim_headers",
+            "payer_information",
+            "insurance_coverage",
+            "billing_transactions",
+            "enrollment_data",
+            "provider_networks",
+            "payment_reconciliation"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            2,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "FOREIGN KEY",
+            "CHECK (length between 2 and 100 characters)"
+          ],
+          "sample_values": [
+            "Blue Cross Blue Shield of California",
+            "UnitedHealthcare Insurance Company",
+            "Aetna Life Insurance Company",
+            "Cigna Health Insurance",
+            "Kaiser Permanente",
+            "Health Maintenance Organization (HMO) of Florida",
+            "Medicare Advantage Plan",
+            "Tricare Prime"
+          ],
+          "not_examples": [
+            "John Smith",
+            "Dr. Jane Doe",
+            "123456789",
+            "ABC Medical Group",
+            "XYZ Hospital",
+            "123 Main Street"
+          ],
+          "query_context": "The insurance_payer_name field is commonly used in WHERE clauses to filter claims by specific insurance carriers, such as 'WHERE insurance_payer_name = \"Blue Cross Blue Shield of California\"'. It's also frequently used in JOIN operations to connect claims data with payer-specific information tables, like 'JOIN payer_information ON claims.payer_id = payer_information.payer_id'. Additionally, this field is often included in GROUP BY clauses to analyze claim volume or payment patterns by insurance carrier."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/payers",
+            "/api/v1/insurance-plans",
+            "/api/v1/patient-insurance",
+            "/api/v1/coverage"
+          ],
+          "json_paths": [
+            "$.claim.insurance.payer.name",
+            "$.payer.name",
+            "$.insurancePlan.payer.name",
+            "$.coverage.payer.name"
+          ],
+          "fhir_mappings": [
+            "Coverage.payor.name"
+          ],
+          "hl7_segments": [
+            "IN1-4 (Insurance Company Name)",
+            "IN1-3 (Insurance Plan ID)",
+            "IN1-1 (Set ID - Insurance)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\b[A-Za-z\\s\\.\\-']{2,50}\\b$",
+          "format_rules": [
+            "Must be alphanumeric with spaces, periods, hyphens, and apostrophes allowed",
+            "Length between 2 and 50 characters",
+            "Cannot contain special characters like @, #, &, etc.",
+            "Must not be empty or just whitespace"
+          ],
+          "business_rules": [
+            "Must match a known payer in the system's payer database",
+            "Must be consistent with the insurance plan name",
+            "Cannot be null for claims with insurance coverage",
+            "Must be properly capitalized (e.g., \"Blue Cross\" not \"blue cross\")",
+            "Should not contain personal information or sensitive data"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "insurance_payer_id",
+            "insurance_policy_number",
+            "claim_id",
+            "member_id",
+            "insurance_type"
+          ],
+          "required_for": [
+            "claims_processing",
+            "insurance_verification",
+            "billing_reimbursement",
+            "payer_reporting"
+          ],
+          "depends_on": [
+            "insurance_payer_id",
+            "org_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_b66e4503",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "claim_payer_name"
+          }
+        ],
+        "sql_query": "SELECT claim_payer_name FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "The 'claim_payer_name' column in the 'claims' table contains the legal names of insurance payers, including values like 'Medicare Part B' and 'AARP Health Care Options'. It is of type varchar, which matches our expected data types. This column directly represents the insurance payer name as defined in the requirements."
+      }
+    },
+    "state": {
+      "type": "string",
+      "description": "Payer state",
+      "x-discovery": {
+        "semantic_type": "payer_state",
+        "alternative_names": [
+          "payer_state",
+          "payer_state_code",
+          "payer_state_abbr",
+          "insurance_payer_state",
+          "payer_location_state",
+          "payer_address_state",
+          "payer_state_of_operation",
+          "payer_state_of_incorporation",
+          "payer_state_of_license",
+          "payer_state_of_registration",
+          "payer_state_of_service",
+          "payer_state_of_coverage"
+        ],
+        "description_for_llm": "The 'state' field in the insurance payer context represents the official state where the insurance company is registered, licensed, or operates its primary business. This information is typically formatted as a 2-letter state abbreviation (e.g., 'CA' for California) following standard postal codes, though some systems may use the full state name. It is distinct from the patient's state of residence or the provider's state of practice, as it specifically identifies the jurisdiction of the insurance company itself. In EDI 837 claims, this information is typically found in the NM1 segment of the 2010AA loop, which contains the payer's name and address information. This field is crucial for claim processing as it helps determine the appropriate regulatory framework, tax requirements, and insurance laws that apply to the claim, ensuring proper adjudication and compliance with state-specific regulations.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpayer_state\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpayer_state_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpayer_state_abbr\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\binsurance_payer_state\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpayer_location_state\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpayer_address_state\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpayer_state_of_operation\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpayer_state_of_incorporation\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpayer_state_of_license\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpayer_state_of_service\\b",
+                "weight": 3.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_payer_state\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpayer_state_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpatient_state\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprovider_state\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bstate_of_residence\\b",
+                "weight": -4.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "payer_info",
+            "insurance_payers",
+            "payer_address",
+            "claims_payer",
+            "payer_organization",
+            "payer_location",
+            "payer_details",
+            "payer_states"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text"
+          ],
+          "typical_length_range": [
+            2,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (state IN ('AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY') OR state IN ('Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'))",
+            "UNIQUE (if the state is part of a unique constraint for a specific payer)"
+          ],
+          "sample_values": [
+            "'CA'",
+            "'California'",
+            "'NY'",
+            "'New York'",
+            "'TX'",
+            "'Texas'",
+            "'FL'",
+            "'Florida'"
+          ],
+          "not_examples": [
+            "'CA, NY, TX' (multiple states in one field)",
+            "'12345' (zip code instead of state)",
+            "'United States' (country instead of state)",
+            "'Los Angeles' (city instead of state)",
+            "'US' (country code instead of state)",
+            "'Calif' (abbreviation that's not standard)"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter claims or payer information by specific states, such as \"WHERE state = 'CA' OR state = 'California'\". It's often used in JOIN operations to connect payer information with state-specific regulatory data or claims processing rules, like \"JOIN state_regulations ON payer.state = state_regulations.state_code\". The field may be used in GROUP BY clauses to analyze claims or payer activity by state, for example \"GROUP BY state\" to get statistics for each state."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/payers",
+            "/api/v1/claims",
+            "/api/v1/policyholders",
+            "/api/v1/benefits"
+          ],
+          "json_paths": [
+            "$.payer.state",
+            "$.claim.payer.state",
+            "$.policyholder.address.state"
+          ],
+          "fhir_mappings": [
+            "Address.state in FHIR resources like Organization or Location"
+          ],
+          "hl7_segments": [
+            "ADT-19 for payer address",
+            "PV1-17 for visit address"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(AK|AL|AR|AZ|CA|CO|CT|DE|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming)\\b",
+          "format_rules": [
+            "Must be a valid US state abbreviation (2 uppercase letters) or full state name",
+            "Length 2-50 characters",
+            "Alphanumeric with spaces and hyphens allowed for full state names"
+          ],
+          "business_rules": [
+            "Must match a valid state in the US state lookup table",
+            "Required field for payer information",
+            "Must be consistent with other address fields",
+            "Should match the state in the corresponding FHIR resource if used in FHIR context",
+            "Cannot be empty or null"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "payer_name",
+            "payer_id",
+            "zip_code",
+            "city",
+            "country"
+          ],
+          "required_for": [
+            "geographic_analysis",
+            "regulatory_reporting",
+            "claims_processing",
+            "network_management"
+          ],
+          "depends_on": [
+            "payer_id",
+            "organization_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_a417b510",
+        "mappings": [
+          {
+            "sql_table": "payer_mstr",
+            "sql_column": "payer_state"
+          }
+        ],
+        "sql_query": "SELECT p.state FROM payer_mstr p JOIN claims c ON p.payer_id = c.payer_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [payer_mstr.payer_state] to match the alias in q_loop2000b_by_claim_id."
+      }
+    },
+    "zip": {
+      "type": "string",
+      "description": "Payer ZIP code",
+      "x-discovery": {
+        "semantic_type": "payer_zip_code",
+        "alternative_names": [
+          "payer_zip",
+          "payer_postal_code",
+          "insurance_zip",
+          "insurance_postal_code",
+          "carrier_zip",
+          "carrier_postal_code",
+          "zip_code_payer",
+          "payer_address_zip",
+          "insurance_company_zip",
+          "payer_location_zip"
+        ],
+        "description_for_llm": "This field represents the ZIP code (postal code) of the insurance payer (carrier) in a healthcare claim. It's typically a 5-digit numeric code in the United States, though it's represented as a string to accommodate different formats and potential extensions. This field is distinct from the patient's ZIP code, which is used for different purposes in claims processing. In EDI 837 claims, this information would typically appear in the N4 segment of the NM1 loop for the payer entity. The payer ZIP code is important for claim processing as it helps identify the correct insurance company, facilitates proper routing of claims, and is used in determining geographic factors for reimbursement.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpayer_zip_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bzip_code_payer\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpayer_zip\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\binsurance_zip\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bcarrier_zip\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\binsurance_postal_code\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bcarrier_postal_code\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpayer_address_zip\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_zip_.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*_postal_.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\blocation_zip\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpatient_.*zip.*",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bsubscriber_.*zip.*",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bclaim_.*zip.*",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bprovider_.*zip.*",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bzipcode.*",
+                "weight": -2.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "payer_information",
+            "insurance_carrier",
+            "claims_payer",
+            "payer_address",
+            "carrier_details",
+            "billing_payer",
+            "payer_profile",
+            "payer_location"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "string"
+          ],
+          "typical_length_range": [
+            5,
+            10
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (zip ~ '^[0-9]{5}(-[0-9]{4})?$')"
+          ],
+          "sample_values": [
+            "90210",
+            "10001",
+            "60601-1234",
+            "02139",
+            "98101",
+            "75001-5678",
+            "11215",
+            "07001"
+          ],
+          "not_examples": [
+            "1234",
+            "123456",
+            "ABC12",
+            "12-345",
+            "90210-123",
+            "902A0"
+          ],
+          "query_context": "This field is commonly used in queries to filter claims by payer location, such as 'SELECT * FROM claims WHERE payer_zip_code = '90210''. It's also frequently used in JOIN operations to connect claims data with payer information tables, like 'JOIN payer_information p ON c.payer_zip_code = p.zip_code'. Additionally, it may be used in geographic analysis queries to group claims by payer ZIP code regions."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/payers",
+            "/api/v1/claims",
+            "/api/v1/patient-insurance"
+          ],
+          "json_paths": [
+            "$.payer.address.zip",
+            "$.insurance.payer.zipCode",
+            "$.claim.payer.zip"
+          ],
+          "fhir_mappings": [
+            "Organization.address.postalCode"
+          ],
+          "hl7_segments": [
+            "PV1-17 (Payer's ZIP Code)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(\\d{5}(?:-\\d{4})?|\\d{5}|[A-Za-z]\\d[A-Za-z] \\d[A-Za-z]\\d|\\d[A-Za-z]\\d [A-Za-z]\\d[A-Za-z])\\b",
+          "format_rules": [
+            "Must be a valid zip/postal code format",
+            "Can be 5-digit US ZIP, 9-digit ZIP+4, or Canadian/UK postal code",
+            "No leading or trailing spaces allowed",
+            "Length between 5-10 characters"
+          ],
+          "business_rules": [
+            "Must match the zip code in the payer's address information",
+            "Required for all payer records",
+            "Must be consistent with the country code if provided",
+            "Cannot be a future date or invalid code",
+            "Should be validated against a postal code database if available"
+          ]
+        },
+        "relationships": {},
+        "discovery_process": {}
+      },
+      "x-collection": {
+        "source": "q_a417b510",
+        "mappings": [
+          {
+            "sql_table": "payer_mstr",
+            "sql_column": "payer_zip"
+          }
+        ],
+        "sql_query": "SELECT p.zip FROM payer_mstr p JOIN claims c ON p.payer_id = c.payer_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [payer_mstr.payer_zip] to match the alias in q_loop2000b_by_claim_id."
+      }
+    }
+  }
+}

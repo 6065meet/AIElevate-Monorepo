@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake API Server - Test Scenarios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f9fa;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .card h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+        
+        .card h3 {
+            color: #4a5568;
+            margin: 20px 0 10px 0;
+            font-size: 1.1em;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status.active {
+            background: #e6fffa;
+            color: #065f46;
+        }
+        
+        .status.default {
+            background: #fef3e2;
+            color: #92400e;
+        }
+        
+        .scenarios-list {
+            margin-top: 15px;
+        }
+        
+        .scenario {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .scenario.current {
+            border-color: #667eea;
+            background: #eef2ff;
+        }
+        
+        .scenario-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .scenario-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .scenario-description {
+            color: #4a5568;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .scenario-usecase {
+            color: #718096;
+            font-size: 0.85em;
+            font-style: italic;
+        }
+        
+        .api-endpoints {
+            background: #2d3748;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9em;
+        }
+        
+        .endpoint {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            width: 100%;
+        }
+
+        .endpoint:last-child {
+            margin-bottom: 0;
+        }        .method {
+            color: #68d391;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .url {
+            color: #90cdf4;
+        }
+        
+        .description {
+            color: #cbd5e0;
+            font-size: 0.85em;
+            margin-top: 4px;
+        }
+
+        .clickable-endpoint {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            border: none;
+            text-align: left;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9em;
+            color: inherit;
+            background: rgba(255, 255, 255, 0.1);
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .clickable-endpoint:last-child {
+            margin-bottom: 0;
+        }
+
+        .clickable-endpoint:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(4px);
+        }
+
+        .clickable-endpoint:focus {
+            outline: 2px solid #68d391;
+            outline-offset: 2px;
+        }
+
+        .clickable-endpoint:active {
+            transform: translateX(2px);
+        }
+
+        .test-results {
+            background: #1a202c;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid #38a169;
+        }
+
+        .test-results h4 {
+            color: #68d391;
+            margin-bottom: 10px;
+        }
+
+        .test-results pre {
+            background: #2d3748;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .endpoint-container {
+            margin-bottom: 10px;
+        }
+
+        .endpoint-wrapper {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .endpoint-test-results {
+            background: #1a202c;
+            color: #e2e8f0;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 8px;
+            border-left: 3px solid #38a169;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .endpoint-test-results.show {
+            display: block;
+        }
+
+        .endpoint-test-results pre {
+            background: #2d3748;
+            padding: 8px;
+            border-radius: 4px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.8em;
+            margin: 0;
+        }
+
+        .toggle-results-btn {
+            background: rgba(56, 161, 105, 0.2);
+            color: #68d391;
+            border: 1px solid rgba(56, 161, 105, 0.3);
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 0.75em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            white-space: nowrap;
+            min-width: 80px;
+            display: none;
+        }
+
+        .toggle-results-btn:hover {
+            background: rgba(56, 161, 105, 0.3);
+            border-color: rgba(56, 161, 105, 0.5);
+        }
+
+        .toggle-results-btn:focus {
+            outline: 2px solid #68d391;
+            outline-offset: 1px;
+        }
+
+        .toggle-results-btn.visible {
+            display: block;
+        }
+
+        .clickable-endpoint {
+            flex: 1;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .btn-destructive {
+            background: #f56565;
+            color: white;
+        }
+        .btn-destructive:hover {
+            background: #c53030;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .readme-section {
+            margin-top: 30px;
+        }
+        
+        .readme-toggle-btn {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);
+            margin-bottom: 20px;
+        }
+        
+        .readme-toggle-btn:hover {
+            background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+            box-shadow: 0 6px 16px rgba(66, 153, 225, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .readme-toggle-btn .icon {
+            font-size: 1.2em;
+            transition: transform 0.3s ease;
+        }
+        
+        .readme-toggle-btn.collapsed .icon {
+            transform: rotate(-90deg);
+        }
+        
+        .readme-content {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.3s ease;
+            max-height: none;
+            overflow: visible;
+        }
+        
+        .readme-content.collapsed {
+            max-height: 0;
+            opacity: 0;
+            transform: translateY(-20px);
+            padding: 0 25px;
+            margin-top: 0;
+            overflow: hidden;
+        }
+        
+        .readme-content h1, .readme-content h2, .readme-content h3 {
+            color: #2d3748;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .readme-content h1 {
+            font-size: 1.8em;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        
+        .readme-content pre {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 15px;
+            overflow-x: auto;
+            font-size: 0.9em;
+        }
+        
+        .readme-content code {
+            background: #f7fafc;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        
+        .readme-content pre code {
+            background: none;
+            padding: 0;
+        }
+        
+        .create-scenario-form {
+            background: #f8f9fa;
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            transition: all 0.2s;
+        }
+        
+        .create-scenario-form:hover {
+            border-color: #667eea;
+            background: #eef2ff;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1em;
+            background: white;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-help {
+            color: #718096;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #38a169;
+        }
+        
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c53030;
+        }
+        
+        .btn-create {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            font-size: 1em;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 50px;
+            box-shadow: 0 8px 24px rgba(72, 187, 120, 0.4);
+            transform: translateY(0);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            white-space: nowrap;
+            min-width: 60px;
+            height: 60px;
+            justify-content: center;
+        }
+        
+        .btn-create:hover {
+            background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+            box-shadow: 0 12px 32px rgba(72, 187, 120, 0.5);
+            transform: translateY(-4px) scale(1.05);
+        }
+        
+        .btn-create.active {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            box-shadow: 0 8px 24px rgba(229, 62, 62, 0.4);
+        }
+        
+        .btn-create.active:hover {
+            background: linear-gradient(135deg, #c53030 0%, #9c2626 100%);
+            box-shadow: 0 12px 32px rgba(229, 62, 62, 0.5);
+        }
+        
+        .btn-create-text {
+            opacity: 0;
+            max-width: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-create:hover .btn-create-text {
+            opacity: 1;
+            max-width: 200px;
+            margin-left: 8px;
+        }
+        
+        .btn-create.active .btn-create-text {
+            opacity: 1;
+            max-width: 200px;
+            margin-left: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .btn-create {
+                bottom: 20px;
+                right: 20px;
+                padding: 14px 18px;
+                font-size: 0.9em;
+            }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Fake API Server</h1>
+            <p>Test Scenarios & Configuration Dashboard</p>
+        </div>
+        
+        <div class="grid">
+            <div class="card">
+                <h2>📊 Current Status</h2>
+                <div id="server-status">
+                    <p><strong>Server:</strong> <span class="status active">Running</span></p>
+                    <p><strong>Port:</strong> 3030</p>
+                    <p><strong>Current Scenario:</strong> <span id="current-scenario">Loading...</span></p>
+                    <p><strong>Environment Override:</strong> <span id="env-override">None</span></p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>⚙️ Configuration</h2>
+                <div id="config-info">
+                    <p><strong>Config File:</strong> <code>fake/config.json</code></p>
+                    <p><strong>Default Scenario:</strong> <span id="config-default">Loading...</span></p>
+                    <p><strong>Total Scenarios:</strong> <span id="scenario-count">Loading...</span></p>
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="refreshData()">🔄 Refresh</button>
+                    <a href="/scenarios" class="btn btn-secondary">📋 API Data</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- README Documentation Section -->
+        <div class="readme-section">
+            <button id="readme-toggle-btn" class="readme-toggle-btn collapsed" onclick="toggleReadme()">
+                <span class="icon">📖</span>
+                <span class="text">Show Documentation</span>
+                <span class="icon">▼</span>
+            </button>
+            <div class="readme-content collapsed" id="readme-content">
+                <h1>📖 Loading Documentation...</h1>
+            </div>
+        </div>
+        
+        <div class="card full-width">
+            <h2>🎬 Available Scenarios</h2>
+            <div id="scenarios-list" class="scenarios-list">
+                Loading scenarios...
+            </div>
+            
+            <!-- Floating Action Button for Create Scenario -->
+            <button id="create-btn" class="btn btn-create" onclick="toggleCreateForm()" title="Create New Scenario">
+                <span id="create-btn-icon">✨</span>
+                <span id="create-btn-text" class="btn-create-text">Create New Scenario</span>
+            </button>
+            
+            <div style="margin-top: 30px; padding: 25px 0; border-top: 1px solid #e2e8f0;">
+                <div id="create-scenario-form" class="create-scenario-form hidden">
+                    <h3 style="margin-bottom: 15px; color: #2d3748;">Create New Scenario</h3>
+                    <form onsubmit="createScenario(event)">
+                        <div class="form-group">
+                            <label for="scenario-name">Scenario Name *</label>
+                            <input type="text" id="scenario-name" required placeholder="e.g., My Custom Test Scenario">
+                            <div class="form-help">A descriptive name for your scenario</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="template-source">Template Source</label>
+                            <select id="template-source">
+                                <option value="">Use Current Database (db.json)</option>
+                            </select>
+                            <div class="form-help">Choose an existing scenario as template, or use the current active data</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="scenario-description">Description (Optional)</label>
+                            <input type="text" id="scenario-description" placeholder="Custom description for this scenario">
+                            <div class="form-help">Leave blank to auto-generate based on template source</div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-success">✨ Create Scenario</button>
+                            <button type="button" class="btn btn-secondary" onclick="toggleCreateForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <h3>🚀 Quick Test Links</h3>
+            <div class="api-endpoints">
+                <!-- Health & Basic -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/health', null, 'health-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/health</span>
+                            <div class="description">Health check endpoint</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('health-results')" id="toggle-health-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="health-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                
+                <!-- Authentication -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/login_methods', null, 'login-methods-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/login_methods</span>
+                            <div class="description">Get available login methods</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('login-methods-results')" id="toggle-login-methods-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="login-methods-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/auth/request-magic-link', {email: 'test@example.com'}, 'magic-link-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/auth/request-magic-link</span>
+                            <div class="description">Request magic link for email login</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('magic-link-results')" id="toggle-magic-link-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="magic-link-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/auth/openid', null, 'openid-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/auth/openid</span>
+                            <div class="description">Microsoft OAuth login redirect</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('openid-results')" id="toggle-openid-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="openid-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/auth/logout', null, 'logout-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/auth/logout</span>
+                            <div class="description">User logout</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('logout-results')" id="toggle-logout-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="logout-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/auth/verify-magic-link?code=123456', null, 'verify-magic-link-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/auth/verify-magic-link</span>
+                            <div class="description">Verify magic link token</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('verify-magic-link-results')" id="toggle-verify-magic-link-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="verify-magic-link-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/auth/microsoft', null, 'auth-microsoft-get-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/auth/microsoft</span>
+                            <div class="description">Get Microsoft auth configuration</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('auth-microsoft-get-results')" id="toggle-auth-microsoft-get-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="auth-microsoft-get-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('PUT', '/auth/microsoft', {clientId: 'test', tenantId: 'test'}, 'auth-microsoft-put-results')">
+                            <span class="method">PUT</span>
+                            <span class="url">/auth/microsoft</span>
+                            <div class="description">Update Microsoft auth config</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('auth-microsoft-put-results')" id="toggle-auth-microsoft-put-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="auth-microsoft-put-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/auth/email', null, 'auth-email-get-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/auth/email</span>
+                            <div class="description">Get email auth configuration</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('auth-email-get-results')" id="toggle-auth-email-get-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="auth-email-get-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('PUT', '/auth/email', {enabled: true}, 'auth-email-put-results')">
+                            <span class="method">PUT</span>
+                            <span class="url">/auth/email</span>
+                            <div class="description">Update email auth config</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('auth-email-put-results')" id="toggle-auth-email-put-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="auth-email-put-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                
+                <!-- Users & Profile -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/users/profile', null, 'users-profile-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/users/profile</span>
+                            <div class="description">Get authenticated user profile</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('users-profile-results')" id="toggle-users-profile-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="users-profile-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/users/accounts', null, 'users-accounts-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/users/accounts</span>
+                            <div class="description">Get user accounts list</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('users-accounts-results')" id="toggle-users-accounts-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="users-accounts-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/users/test@example.com', {user: {roles: ['admin'], active: true}}, 'users-create-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/users/:email</span>
+                            <div class="description">Create/update user by email</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('users-create-results')" id="toggle-users-create-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="users-create-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('DELETE', '/users/test@example.com', null, 'users-delete-results')">
+                            <span class="method">DELETE</span>
+                            <span class="url">/users/:email</span>
+                            <div class="description">Delete user by email</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('users-delete-results')" id="toggle-users-delete-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="users-delete-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                
+                <!-- Organizations -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/organizations/status-check', null, 'org-status-check-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/organizations/status-check</span>
+                            <div class="description">Check organization count status</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('org-status-check-results')" id="toggle-org-status-check-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="org-status-check-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/organizations/all', null, 'org-all-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/organizations/all</span>
+                            <div class="description">Get all organizations</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('org-all-results')" id="toggle-org-all-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="org-all-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/organizations/ehr-vendors', null, 'org-ehr-vendors-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/organizations/ehr-vendors</span>
+                            <div class="description">Get EHR vendors</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('org-ehr-vendors-results')" id="toggle-org-ehr-vendors-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="org-ehr-vendors-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                
+                <!-- KPI Endpoints -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/kpi/welcome', {}, 'kpi-welcome-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/kpi/welcome</span>
+                            <div class="description">Get welcome KPI message</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('kpi-welcome-results')" id="toggle-kpi-welcome-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="kpi-welcome-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/kpi/total_revenue', {dateRange: {start: '2024-01-01', end: '2024-12-31'}}, 'kpi-total-revenue-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/kpi/total_revenue</span>
+                            <div class="description">Get total revenue KPI</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('kpi-total-revenue-results')" id="toggle-kpi-total-revenue-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="kpi-total-revenue-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/kpi/potential_revenue', {dateRange: {start: '2024-01-01', end: '2024-12-31'}}, 'kpi-potential-revenue-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/kpi/potential_revenue</span>
+                            <div class="description">Get potential revenue KPI</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('kpi-potential-revenue-results')" id="toggle-kpi-potential-revenue-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="kpi-potential-revenue-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/kpi/denied_claims', {dateRange: {start: '2024-01-01', end: '2024-12-31'}}, 'kpi-denied-claims-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/kpi/denied_claims</span>
+                            <div class="description">Get denied claims KPI</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('kpi-denied-claims-results')" id="toggle-kpi-denied-claims-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="kpi-denied-claims-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/kpi/claim_value', {dateRange: {start: '2024-01-01', end: '2024-12-31'}}, 'kpi-claim-value-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/kpi/claim_value</span>
+                            <div class="description">Get claim value KPI</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('kpi-claim-value-results')" id="toggle-kpi-claim-value-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="kpi-claim-value-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/kpi/revenue_recollection_rate', {dateRange: {start: '2024-01-01', end: '2024-12-31'}}, 'kpi-revenue-recollection-rate-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/kpi/revenue_recollection_rate</span>
+                            <div class="description">Get revenue recollection rate KPI</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('kpi-revenue-recollection-rate-results')" id="toggle-kpi-revenue-recollection-rate-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="kpi-revenue-recollection-rate-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/kpi/accounts_receivable', {dateRange: {start: '2024-01-01', end: '2024-12-31'}}, 'kpi-accounts-receivable-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/kpi/accounts_receivable</span>
+                            <div class="description">Get accounts receivable KPI</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('kpi-accounts-receivable-results')" id="toggle-kpi-accounts-receivable-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="kpi-accounts-receivable-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/kpi/write_off_ratio', {dateRange: {start: '2024-01-01', end: '2024-12-31'}}, 'kpi-write-off-ratio-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/kpi/write_off_ratio</span>
+                            <div class="description">Get write-off ratio KPI</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('kpi-write-off-ratio-results')" id="toggle-kpi-write-off-ratio-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="kpi-write-off-ratio-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                
+                <!-- Claims -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/claims', {pageSize: 10, search: ''}, 'claims-list-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/claims</span>
+                            <div class="description">Get claims list with pagination</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('claims-list-results')" id="toggle-claims-list-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="claims-list-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/claims/CLM123456', null, 'claims-detail-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/claims/:id</span>
+                            <div class="description">Get specific claim details</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('claims-detail-results')" id="toggle-claims-detail-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="claims-detail-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/claims/logs/CLM123456', null, 'claims-logs-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/claims/logs/:id</span>
+                            <div class="description">Get claim processing logs</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('claims-logs-results')" id="toggle-claims-logs-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="claims-logs-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/claims/filter-options', {field: 'payer', search: '', limit: 50}, 'claims-filter-options-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/claims/filter-options</span>
+                            <div class="description">Get claim filter options</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('claims-filter-options-results')" id="toggle-claims-filter-options-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="claims-filter-options-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                
+                <!-- User Management -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/user_management/roles', null, 'user-mgmt-roles-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/user_management/roles</span>
+                            <div class="description">Get available user roles</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('user-mgmt-roles-results')" id="toggle-user-mgmt-roles-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="user-mgmt-roles-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/user_management/bulk/update', {emails: ['test1@example.com'], properties: {active: true}}, 'user-mgmt-bulk-update-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/user_management/bulk/update</span>
+                            <div class="description">Bulk update users</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('user-mgmt-bulk-update-results')" id="toggle-user-mgmt-bulk-update-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="user-mgmt-bulk-update-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/user_management/bulk/delete', {emails: ['test1@example.com']}, 'user-mgmt-bulk-delete-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/user_management/bulk/delete</span>
+                            <div class="description">Bulk delete users</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('user-mgmt-bulk-delete-results')" id="toggle-user-mgmt-bulk-delete-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="user-mgmt-bulk-delete-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/user_management/roles/users', {roleId: 'admin', bookmark: null}, 'user-mgmt-roles-users-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/user_management/roles/users</span>
+                            <div class="description">Get users by role</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('user-mgmt-roles-users-results')" id="toggle-user-mgmt-roles-users-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="user-mgmt-roles-users-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                
+                <!-- Configuration -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/configuration_sub_menu', null, 'config-sub-menu-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/configuration_sub_menu</span>
+                            <div class="description">Get configuration submenu</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('config-sub-menu-results')" id="toggle-config-sub-menu-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="config-sub-menu-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                
+                <!-- Security -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/security/config', null, 'security-config-get-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/security/config</span>
+                            <div class="description">Get security configuration</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('security-config-get-results')" id="toggle-security-config-get-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="security-config-get-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('POST', '/security/config', {config: {passwordPolicy: 'strong'}}, 'security-config-post-results')">
+                            <span class="method">POST</span>
+                            <span class="url">/security/config</span>
+                            <div class="description">Update security configuration</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('security-config-post-results')" id="toggle-security-config-post-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="security-config-post-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                
+                <!-- Entra/Microsoft -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/entra/grant-access', null, 'entra-grant-access-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/entra/grant-access</span>
+                            <div class="description">Get Microsoft Entra grant access URL</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('entra-grant-access-results')" id="toggle-entra-grant-access-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="entra-grant-access-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                
+                <!-- Onboarding -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/onboarding/onboarding-steps', null, 'onboarding-steps-get-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/onboarding/onboarding-steps</span>
+                            <div class="description">Get onboarding steps status</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('onboarding-steps-get-results')" id="toggle-onboarding-steps-get-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="onboarding-steps-get-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('PUT', '/onboarding/onboarding-steps', {steps: [{step: 'magiclink', completed: true}]}, 'onboarding-steps-put-results')">
+                            <span class="method">PUT</span>
+                            <span class="url">/onboarding/onboarding-steps</span>
+                            <div class="description">Update onboarding steps</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('onboarding-steps-put-results')" id="toggle-onboarding-steps-put-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="onboarding-steps-put-results">
+                        <pre></pre>
+                    </div>
+                </div>
+                
+                <!-- Error Testing -->
+                <div class="endpoint-container">
+                    <div class="endpoint-wrapper">
+                        <button type="button" class="endpoint clickable-endpoint" onclick="testEndpoint('GET', '/error/404', null, 'error-404-results')">
+                            <span class="method">GET</span>
+                            <span class="url">/error/:code</span>
+                            <div class="description">Test error responses (404 example)</div>
+                        </button>
+                        <button type="button" class="toggle-results-btn" onclick="toggleEndpointResults('error-404-results')" id="toggle-error-404-results">
+                            Show Results
+                        </button>
+                    </div>
+                    <div class="endpoint-test-results" id="error-404-results">
+                        <pre></pre>
+                    </div>
+                </div>
+            </div>
+            
+
+        </div>
+    </div>
+
+    <script>
+        let currentConfig = {};
+        let scenarios = [];
+        
+        async function loadData() {
+            try {
+                // Load scenarios and config
+                const scenariosResponse = await fetch('/scenarios');
+                const scenariosData = await scenariosResponse.json();
+                scenarios = scenariosData.scenarios;
+                currentConfig = scenariosData;
+                
+                updateUI();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('scenarios-list').innerHTML = 
+                    '<p style="color: #e53e3e;">Error loading scenarios data</p>';
+            }
+        }
+        
+        function updateUI() {
+            // Update current scenario
+            document.getElementById('current-scenario').textContent = 
+                currentConfig.currentDefault || 'original db.json';
+            
+            // Update config default
+            document.getElementById('config-default').textContent = 
+                currentConfig.configuredDefault || 'None';
+            
+            // Update scenario count
+            document.getElementById('scenario-count').textContent = scenarios.length;
+            
+            // Update environment override
+            const envOverride = currentConfig.environmentOverride || 'None';
+            document.getElementById('env-override').textContent = envOverride;
+            
+            // Update scenarios list
+            updateScenariosList();
+        }
+        
+        function updateScenariosList() {
+            const container = document.getElementById('scenarios-list');
+            
+            if (scenarios.length === 0) {
+                container.innerHTML = '<p>No scenarios found</p>';
+                return;
+            }
+            
+            container.innerHTML = scenarios.map(scenario => {
+                const isCurrent = scenario.id === currentConfig.currentDefault;
+                const isConfigured = scenario.id === currentConfig.configuredDefault;
+                
+                return `
+                    <div class="scenario ${isCurrent ? 'current' : ''}" style="position: relative;">
+                        <div class="scenario-header">
+                            <span class="scenario-name">${scenario.name}</span>
+                            ${isCurrent ? '<span class="status active">Current</span>' : ''}
+                            ${isConfigured ? '<span class="status default">Default</span>' : ''}
+                        </div>
+                        <div class="scenario-description">${scenario.description}</div>
+                        <div class="scenario-usecase">Use case: ${scenario.useCase}</div>
+                        <div style="margin-top: 10px;">
+                            <a target="_blank" href="/organizations/status-check?scenario=${scenario.id}" class="btn btn-secondary" style="font-size: 0.8em; padding: 6px 12px;">Status</a>
+                            <a target="_blank" href="/organizations/all?scenario=${scenario.id}" class="btn btn-secondary" style="font-size: 0.8em; padding: 6px 12px;">Organizations</a>
+                            <button onclick="setDefaultScenario('${scenario.id}')" class="btn btn-secondary" style="font-size: 0.8em; padding: 6px 12px;">Set as Default</button>
+                            <button onclick="loadScenario('${scenario.id}')" class="btn btn-primary" style="font-size: 0.8em; padding: 6px 12px;">Load Scenario</button>
+                            ${!isCurrent ? `<button onclick="deleteScenario('${scenario.id}', '${scenario.name}')" class="btn btn-danger" style="font-size: 0.8em; padding: 6px 12px; margin-left: 5px; position: absolute; top: 1rem; right: 1rem">🗑️ Delete</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Update template source dropdown
+            updateTemplateSourceOptions();
+        }
+        
+        function updateTemplateSourceOptions() {
+            const select = document.getElementById('template-source');
+            const currentOptions = select.innerHTML;
+            
+            // Keep the "Use Current Database" option and add scenario options
+            const scenarioOptions = scenarios.map(scenario => 
+                `<option value="${scenario.id}">${scenario.name} (${scenario.id})</option>`
+            ).join('');
+            
+            select.innerHTML = `
+                <option value="">Use Current Database (db.json)</option>
+                ${scenarioOptions}
+            `;
+        }
+        
+        function toggleCreateForm() {
+            const form = document.getElementById('create-scenario-form');
+            const createBtn = document.getElementById('create-btn');
+            const btnIcon = document.getElementById('create-btn-icon');
+            const btnText = document.getElementById('create-btn-text');
+            
+            if (form.classList.contains('hidden')) {
+                form.classList.remove('hidden');
+                createBtn.classList.add('active');
+                btnIcon.textContent = '❌';
+                btnText.textContent = 'Cancel';
+                createBtn.title = 'Cancel';
+                // Scroll to form
+                form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                form.classList.add('hidden');
+                createBtn.classList.remove('active');
+                btnIcon.textContent = '✨';
+                btnText.textContent = 'Create New Scenario';
+                createBtn.title = 'Create New Scenario';
+                // Reset form
+                document.getElementById('scenario-name').value = '';
+                document.getElementById('template-source').value = '';
+                document.getElementById('scenario-description').value = '';
+            }
+        }
+        
+        async function createScenario(event) {
+            event.preventDefault();
+            
+            const scenarioName = document.getElementById('scenario-name').value.trim();
+            const templateSource = document.getElementById('template-source').value;
+            const customDescription = document.getElementById('scenario-description').value.trim();
+            
+            if (!scenarioName) {
+                alert('Please enter a scenario name');
+                return;
+            }
+            
+            // Generate scenario ID from name
+            const scenarioId = scenarioName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            
+            if (!scenarioId) {
+                alert('Scenario name must contain at least one alphanumeric character');
+                return;
+            }
+            
+            // Check if scenario already exists
+            if (scenarios.find(s => s.id === scenarioId)) {
+                alert(`A scenario with ID '${scenarioId}' already exists. Please choose a different name.`);
+                return;
+            }
+            
+            try {
+                const payload = {
+                    name: scenarioName,
+                    templateScenario: templateSource || null,
+                    description: customDescription || null
+                };
+                
+                const response = await fetch('/scenarios/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    await loadData(); // Refresh scenarios list
+                    toggleCreateForm(); // Hide form
+                    
+                    alert(`✅ Successfully created scenario: ${scenarioName}\n\nID: ${scenarioId}\nFile: ${result.file || scenarioId + '.json'}\n\nYou can now switch to it or set it as default.`);
+                } else {
+                    const error = await response.json();
+                    alert(`❌ Failed to create scenario: ${error.message || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error creating scenario:', error);
+                alert('❌ Error creating scenario. Check console for details.');
+            }
+        }
+        
+        async function testEndpoint(method, endpoint, body = null, resultsId = null) {
+            if (!resultsId) {
+                console.error('Results ID not provided for endpoint test');
+                return;
+            }
+            
+            const resultsDiv = document.getElementById(resultsId);
+            const outputPre = resultsDiv.querySelector('pre');
+            const toggleBtn = document.getElementById(`toggle-${resultsId}`);
+            
+            // Show the results container and toggle button
+            resultsDiv.classList.add('show');
+            if (toggleBtn) {
+                toggleBtn.classList.add('visible');
+                toggleBtn.textContent = 'Hide Results';
+            }
+            
+            outputPre.textContent = 'Testing endpoint...';
+            
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+                
+                // Add request body for POST, PUT, PATCH requests
+                if (['POST', 'PUT', 'PATCH'].includes(method)) {
+                    options.body = JSON.stringify(body || {});
+                }
+                
+                const response = await fetch(endpoint, options);
+                
+                let data;
+                try {
+                    data = await response.json();
+                } catch (jsonError) {
+                    // Handle non-JSON responses (like redirects or HTML)
+                    data = await response.text();
+                }
+                
+                const result = {
+                    status: response.status,
+                    statusText: response.statusText,
+                    url: response.url,
+                    requestBody: body,
+                    data: data
+                };
+                
+                outputPre.textContent = JSON.stringify(result, null, 2);
+                
+            } catch (error) {
+                outputPre.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        function toggleEndpointResults(resultsId) {
+            const resultsDiv = document.getElementById(resultsId);
+            const toggleBtn = document.getElementById(`toggle-${resultsId}`);
+            
+            if (resultsDiv.classList.contains('show')) {
+                resultsDiv.classList.remove('show');
+                if (toggleBtn) {
+                    toggleBtn.textContent = 'Show Results';
+                }
+            } else {
+                resultsDiv.classList.add('show');
+                if (toggleBtn) {
+                    toggleBtn.textContent = 'Hide Results';
+                }
+            }
+        }
+        
+        async function setDefaultScenario(scenarioId) {
+            try {
+                const response = await fetch(`/scenarios/default/${scenarioId}`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    await loadData(); // Refresh data
+                    alert(`✅ Default scenario loaded: ${scenarioId}\n\n${result.note || result.message}`);
+                } else {
+                    alert('❌ Failed to change and load default scenario');
+                }
+            } catch (error) {
+                console.error('Error setting default scenario:', error);
+                alert('❌ Error setting default scenario');
+            }
+        }
+
+        async function loadScenario(scenarioId) {
+            try {
+                const response = await fetch(`/scenarios/switch/${scenarioId}`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    await loadData(); // Refresh data
+                    alert(`✅ Scenario loaded: ${scenarioId}\n\n${result.note || result.message}`);
+                } else {
+                    alert('❌ Failed to load scenario');
+                }
+            } catch (error) {
+                console.error('Error loading scenario:', error);
+                alert('❌ Error loading scenario');
+            }
+        }
+        
+        async function deleteScenario(scenarioId, scenarioName) {
+            // Show confirmation dialog
+            const confirmed = confirm(
+                `⚠️ Are you sure you want to delete scenario '${scenarioName}' (${scenarioId})?\n\n` +
+                `This action will:\n` +
+                `• Remove the scenario from the scenarios list\n` +
+                `• Delete the scenario file permanently\n\n` +
+                `This action cannot be undone (except with git of course)!`
+            );
+            
+            if (!confirmed) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/scenarios/${scenarioId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    await loadData(); // Refresh data
+                    alert(`✅ Successfully deleted scenario: ${scenarioName}\n\n${result.message || ''}`);
+                } else {
+                    const error = await response.json();
+                    alert(`❌ Failed to delete scenario: ${error.message || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error deleting scenario:', error);
+                alert('❌ Error deleting scenario. Check console for details.');
+            }
+        }
+        
+        async function refreshData() {
+            await loadData();
+        }
+        
+        // README functionality
+        let readmeLoaded = false;
+        
+        async function loadReadme() {
+            if (readmeLoaded) return;
+            
+            try {
+                const response = await fetch('/readme');
+                if (response.ok) {
+                    const readmeHtml = await response.text();
+                    document.getElementById('readme-content').innerHTML = readmeHtml;
+                } else {
+                    document.getElementById('readme-content').innerHTML = 
+                        '<h1>📖 Documentation</h1><p>README not available via API. Check <code>fake/README.md</code> for full documentation.</p>';
+                }
+                readmeLoaded = true;
+            } catch (error) {
+                document.getElementById('readme-content').innerHTML = 
+                    '<h1>📖 Documentation</h1><p>Check <code>fake/README.md</code> for full documentation.</p>';
+                readmeLoaded = true;
+            }
+        }
+        
+        function toggleReadme() {
+            const readmeContent = document.getElementById('readme-content');
+            const toggleBtn = document.getElementById('readme-toggle-btn');
+            const btnText = toggleBtn.querySelector('.text');
+            const isCollapsed = readmeContent.classList.contains('collapsed');
+            
+            if (isCollapsed) {
+                // Show readme
+                loadReadme().then(() => {
+                    readmeContent.classList.remove('collapsed');
+                    toggleBtn.classList.remove('collapsed');
+                    btnText.textContent = 'Hide Documentation';
+                });
+            } else {
+                // Hide readme
+                readmeContent.classList.add('collapsed');
+                toggleBtn.classList.add('collapsed');
+                btnText.textContent = 'Show Documentation';
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+        });
+    </script>
+</body>
+</html>

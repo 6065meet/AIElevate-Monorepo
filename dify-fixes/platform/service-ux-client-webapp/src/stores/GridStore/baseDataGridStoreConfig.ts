@@ -1,0 +1,128 @@
+import type { ColDef } from 'ag-grid-community'
+import type { DataGridFilterConfig } from './dataGridFilterConfig'
+import type { UrlFilterPersistenceConfig } from './urlFilterPersistenceConfig'
+
+/**
+ * Base configuration for a DataGrid store
+ * @template TEntity - The entity type for grid rows
+ * @template TFilterKey - Union type of filter keys (default: string)
+ */
+export interface BaseDataGridStoreConfig<
+  TEntity extends object = object,
+  TFilterKey extends string = string
+> {
+  /**
+   * Name of the grid to help traceability
+   */
+  gridName: string
+  /**
+   * Unique key for localStorage storage of column state
+   */
+  columnStorageKey?: string
+  /**
+   * Unique key for localStorage storage of filter state
+   * Not used when urlFilterPersistence is provided
+   * Optional - only required when using localStorage persistence
+   */
+  filterStorageKey?: string
+  /**
+   * Default filter visibility configuration
+   */
+  defaultFilterVisibility: Record<TFilterKey, boolean>
+  /**
+   * Optional URL-based filter persistence configuration
+   * When provided, filters will be synced with URL search params instead of localStorage
+   * The component must call applyUrlState() and provide a callback to update URL
+   */
+  urlFilterPersistence?: UrlFilterPersistenceConfig
+  /**
+   * Column definitions factory function
+   */
+  createColumnDefinitions: () => ColDef<TEntity>[]
+  /**
+   * Filter configurations for the grid
+   */
+  filterConfigs: DataGridFilterConfig<TFilterKey>[]
+  /**
+   * Search placeholder text (pre-translated)
+   */
+  searchPlaceholder: string
+  /**
+   * Search aria label text (pre-translated)
+   */
+  searchAriaLabel: string
+  /**
+   * Row model type for AG Grid
+   */
+  rowModelType?: 'clientSide' | 'serverSide'
+  /**
+   * Function to get row ID for AG Grid
+   * Required for efficient row rendering and updates
+   */
+  getRowId: (params: { data: TEntity }) => string
+  /**
+   * Title for fetch error toast (optional, defaults to translation key)
+   */
+  fetchErrorTitle?: string
+  /**
+   * Description for fetch error toast (optional, defaults to translation key)
+   */
+  fetchErrorDescription?: string
+  /**
+   * Label for columns tool panel (optional, defaults to 'Columns')
+   */
+  columnsToolPanelLabel?: string
+  /**
+   * CSS class name for the grid container
+   */
+  className?: string
+  /**
+   * Initial row count for server-side row model
+   */
+  serverSideInitialRowCount?: number
+  /**
+   * Cache block size for server-side row model
+   */
+  cacheBlockSize?: number
+  /**
+   * Whether to cache fetched pages (defaults to true)
+   */
+  enablePageCache?: boolean
+  /**
+   * Header height in pixels
+   */
+  headerHeight?: number
+  /**
+   * Row height in pixels
+   */
+  rowHeight?: number
+  /**
+   * Default column definition overrides
+   */
+  defaultColDef?: Partial<ColDef<TEntity>>
+  /**
+   * Whether to show filters
+   */
+  showFilters?: boolean
+  /**
+   * No rows overlay component
+   */
+  noRowsOverlayComponent?: React.ComponentType
+  /**
+   * Loading overlay component
+   */
+  loadingOverlayComponent?: React.ComponentType
+  /**
+   * Callback for column state changes
+   */
+  onColumnStateChanged?: () => void
+  /**
+   * Function to get row class
+   */
+  getRowClass?: (params: unknown) => string | string[] | undefined
+  /**
+   * Callback when grid needs to refresh (e.g., filters changed)
+   * Used by DataGrid component to trigger server-side refresh
+   */
+  onRefreshGrid?: () => void
+}

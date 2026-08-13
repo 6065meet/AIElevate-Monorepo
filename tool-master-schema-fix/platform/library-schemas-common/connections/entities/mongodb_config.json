@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/mongodb_config.json",
+  "title": "MongoDB Config",
+  "description": "Configuration parameters for a MongoDB connection.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["mongodb"],
+      "default": "mongodb",
+      "description": "MongoDB config discriminator."
+    },
+    "uri": {
+      "type": ["string", "null"],
+      "description": "Full MongoDB connection URI."
+    },
+    "hosts": {
+      "type": ["array", "null"],
+      "description": "MongoDB host list or SRV endpoint when uri is not supplied.",
+      "items": { "type": "string" }
+    },
+    "user": {
+      "type": ["string", "null"],
+      "description": "MongoDB username."
+    },
+    "password": {
+      "type": ["string", "null"],
+      "description": "MongoDB password."
+    },
+    "database": {
+      "type": ["string", "null"],
+      "description": "Default MongoDB database."
+    },
+    "replica_set": {
+      "type": ["string", "null"],
+      "description": "Replica set name."
+    },
+    "tls": {
+      "type": ["boolean", "null"],
+      "description": "Whether TLS should be enabled."
+    },
+    "auth_source": {
+      "type": ["string", "null"],
+      "description": "Authentication database."
+    },
+    "read_preference": {
+      "type": ["string", "null"],
+      "enum": [
+        "primary",
+        "primaryPreferred",
+        "secondary",
+        "secondaryPreferred",
+        "nearest",
+        null
+      ],
+      "description": "MongoDB read preference."
+    },
+    "directConnection": {
+      "type": ["boolean", "null"],
+      "description": "Direct connection setting."
+    }
+  },
+  "required": ["type"]
+}

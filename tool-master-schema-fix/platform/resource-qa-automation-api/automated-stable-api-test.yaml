@@ -1,0 +1,50 @@
+parameters:
+  - name: environment
+    displayName: environment
+  - name: isolatedDir
+    displayName: isolatedDir
+
+steps:
+  - script: |
+      mkdir -p $(isolatedDir)_api_tests_stable
+      cp -R resource-qa-automation-api/* $(isolatedDir)_api_tests_stable
+    displayName: 'Copy API automation test project to isolated dir _api_tests_stable'
+
+  - task: UsePythonVersion@0
+    displayName: 'Use Python version 3.10'
+    inputs:
+      versionSpec: '3.10'
+      addToPath: true
+
+  - script: |
+      python3 -m pip install --upgrade pip
+      pip3 install -r requirements.txt
+    workingDirectory: $(isolatedDir)_api_tests_stable
+    displayName: 'Install Package Dependencies'
+
+  - script: |
+      playwright install
+    workingDirectory: $(isolatedDir)_api_tests_stable
+    displayName: 'Install Playwright'
+
+  - script: |
+      python3 cleanup_test_data.py -n $(namespace)
+    workingDirectory: $(isolatedDir)_api_tests_stable
+    displayName: 'Clean up the test data in the environment before running tests'
+
+  - script: |
+      behave -D app_url="$(app_url)" -D namespace="$(namespace)" -D user_account_domain="$(user_account_domain)" -D ehr_connection_host="$(ehr_connection_host)" -D ehr_connection_port="$(ehr_connection_port)" -D ehr_connection_database="$(ehr_connection_database)" -D ehr_connection_username="$(ehr_connection_username)" -D ehr_connection_password="$(ehr_connection_password)" -D smb_connection_host="$(smb_connection_host)" -D smb_connection_port="$(smb_connection_port)" -D smb_connection_user="$(smb_connection_user)" -D smb_connection_share="$(smb_connection_share)" -D smb_connection_password="$(smb_connection_password)" -D api_connection_base_url="$(api_connection_base_url)" -D api_connection_client_id="$(api_connection_client_id)" -D api_connection_secret="$(api_connection_secret)" -D build_id="$(Build.BuildId)" --format json.pretty --outfile="results.json" --format html_pretty --outfile="results.html" --format pretty --no-capture-stdout --tags="not (@beta or @sanity or @intensive or @intensive_sequential)"
+    workingDirectory: $(isolatedDir)_api_tests_stable
+    displayName: 'Run Stable API Tests'
+
+  - task: PublishBuildArtifacts@1
+    inputs:
+      PathtoPublish: '$(isolatedDir)_api_tests_stable/results.html'
+      ArtifactName: 'API-tests-reports-stable'
+      publishLocation: 'Container'
+    displayName: "Publish API Test Reports as Artifacts"
+    condition: always()
+
+  - script: rm -rf $(isolatedDir)_api_tests_stable
+    condition: always()
+    displayName: 'Clean up isolated API automation test directory'

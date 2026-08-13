@@ -1,0 +1,53 @@
+import { Meta, Canvas, ArgTypes, Description } from '@storybook/addon-docs/blocks'
+import * as Stories from './Stack.stories'
+
+<Meta of={Stories} />
+
+# Stack
+
+Stack is a generic, MUI-style layout primitive for one-dimensional composition.
+
+## Key behaviors
+
+- Defaults to `direction="column"`.
+- Defaults to `spacing={2}` to align with Grid's default spacing.
+- Supports responsive `direction` values.
+- Supports responsive `spacing` values.
+- Supports optional `divider` insertion between immediate children.
+- Supports `useFlexGap` to switch from sibling margin spacing to CSS `gap`.
+
+## Notes
+
+- `spacing` accepts numbers and strings.
+- Numeric spacing values are converted through the shared `spacing()` helper.
+- Stack is intended for one-dimensional layout. Use Grid for two-dimensional layouts.
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Stories
+
+### Basics
+<Description of={Stories.Basics} />
+<Canvas of={Stories.Basics} />
+
+### Direction
+<Description of={Stories.Direction} />
+<Canvas of={Stories.Direction} />
+
+### Dividers
+<Description of={Stories.Dividers} />
+<Canvas of={Stories.Dividers} />
+
+### Responsive values
+<Description of={Stories.ResponsiveValues} />
+<Canvas of={Stories.ResponsiveValues} />
+
+### Flexbox gap
+<Description of={Stories.FlexboxGap} />
+<Canvas of={Stories.FlexboxGap} />
+
+### Interactive demo
+<Description of={Stories.InteractiveDemo} />
+<Canvas of={Stories.InteractiveDemo} />

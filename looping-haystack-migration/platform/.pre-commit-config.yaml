@@ -1,0 +1,15 @@
+repos:
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v3.29.0
+    hooks:
+      - id: commitizen
+        stages: [commit-msg]
+        args: ["--commit-msg-file", ".git/COMMIT_EDITMSG"]
+
+  - repo: local
+    hooks:
+      - id: python-projects-only-commit-check
+        name: Enforce Conventional Commits only when Python projects are touched
+        entry: python .git-hooks/enforce_python_paths_commit_check.py
+        language: system
+        stages: [commit-msg]

@@ -1,0 +1,1493 @@
+{
+  "name": "Claim Flow v2",
+  "description": "Single organization with Claim Flow v2 feature flag enabled (v1 disabled). Used to test and develop the v2 route.",
+  "feature-flags": {
+    "experimental-features": true,
+    "release-plat-ai-10081-nuke-claims": false,
+    "release-plat-ai-7442-reset-claim-processing": true,
+    "release-ux-ai-1853-trusted-domains": true,
+    "release-ux-ai-2184-security-settings": true,
+    "release-ux-ai-3957-export-dashboard-pdf": true,
+    "release-ux-ai-8166-enable-claimflow-version": {
+      "versions": [
+        {
+          "value": 1,
+          "enabled": false
+        },
+        {
+          "value": 2,
+          "enabled": true
+        }
+      ],
+      "defaultVersion": 2
+    },
+    "release-ux-ai-4380-initial-user-onboarding-saas": true,
+    "release-ux-ai-5457-claim-note": true,
+    "release-ux-ai-570-login-documentation": true,
+    "release-ux-ai-5953-ai-agent-logs": true,
+    "release-ux-ai-14415-show-athenahealth-vendor": true,
+    "release-ux-ai-14767-show-paragon-vendor": true,
+    "release-ux-ai-8170-show-true-pay": true,
+    "release-ux-ai-8960-bypass-onboarding": true,
+    "release-ux-ai-9413-use-source-modified-date": true,
+    "release-ux-ai-4020-show-daily-digest-reports": true
+  },
+  "loginMethods": [
+    {
+      "id": "microsoft",
+      "name": "Microsoft EntraID",
+      "description": "Microsoft Entra ID authentication",
+      "active": true,
+      "auto_login": true
+    },
+    {
+      "id": "email",
+      "name": "Email",
+      "description": "Use email for Magic Link",
+      "active": true,
+      "auto_login": false
+    }
+  ],
+  "profile": {
+    "user": {
+      "name": "Test Manager",
+      "email": "manager@testorg.com",
+      "active": true,
+      "roles": [
+        "role_admin"
+      ],
+      "groups": [
+        "Test Organization"
+      ],
+      "createdAt": "2025-08-01T10:00:00.000Z",
+      "lastSignIn": "2025-08-26T09:30:00.000Z",
+      "authTypes": [
+        "MICROSOFT",
+        "MAGICLINK"
+      ]
+    }
+  },
+  "onboardingSteps": {
+    "completed": true,
+    "steps": [
+      {
+        "step": "magiclink",
+        "completed": true
+      },
+      {
+        "step": "security_settings",
+        "completed": true
+      },
+      {
+        "step": "create_organization",
+        "completed": true
+      },
+      {
+        "step": "invite_users",
+        "completed": true
+      }
+    ]
+  },
+  "magicLink": {
+    "config": {
+      "name": "Test Magic Link",
+      "description": "Some fake setting",
+      "active": true,
+      "type": "magiclink",
+      "protocol": "Ailevate",
+      "signupEnabled": true,
+      "activateNewAccount": false,
+      "linkExpiryTime": 3600,
+      "emailSubject": "",
+      "defaultRoleId": "",
+      "sortId": 2
+    },
+    "savedConfig": {
+      "signup_enabled": true,
+      "activate_new_account": false,
+      "link_expiry_time": 300,
+      "email_subject": "Login to Revenue Recovery",
+      "default_role_id": "role_contributor"
+    },
+    "requestEmail": {
+      "success": true,
+      "message": "Magic link requested for (email)"
+    },
+    "verifyToken": {
+      "success": true
+    }
+  },
+  "organizations_all": [
+    {
+      "id": "org-claimflow-v2",
+      "name": "Claim Flow Test Organization",
+      "description": "Organization for claim flow v2 fake scenario",
+      "ehr_vendor_id": "nextgen",
+      "connection_id": "conn-claimflow-v2",
+      "administrators": [
+        "manager@testorg.com"
+      ],
+      "notes": true,
+      "status": "healthy",
+      "created_at": "2025-08-01T10:00:00.000Z",
+      "updated_at": "2025-08-26T09:30:00.000Z"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "PPO-2025-MED",
+      "contract_name": "PPO-2025-MED",
+      "payer_id": "payer-11",
+      "organization_ids": [
+        "org-claimflow-v2"
+      ],
+      "effective_date_start": "2025-01-01T00:00:00Z",
+      "effective_date_end": "2026-01-01T00:00:00Z",
+      "status": "active",
+      "cms": {
+        "hospital_name": "Claim Flow Test Organization",
+        "hospital_address": "123 Medical Center Drive",
+        "hospital_location": "Austin, TX",
+        "last_updated_on": "2025-03-26T09:00:00Z",
+        "version": "1.0.0",
+        "license_information": {
+          "license_number": "LIC-20250",
+          "state": "TX"
+        }
+      }
+    },
+    {
+      "id": "CONTRACT_LONG_NAME",
+      "contract_name": "Lorem Ipsum Contract Dolor Sit Amet Very Long Name To Test Ellipses",
+      "payer_id": "payer-11",
+      "organization_ids": [
+        "org-claimflow-v2"
+      ],
+      "effective_date_start": "2025-01-01T00:00:00Z",
+      "effective_date_end": "2026-01-01T00:00:00Z",
+      "status": "active",
+      "cms": {
+        "hospital_name": "Claim Flow Test Organization",
+        "hospital_address": "123 Medical Center Drive",
+        "hospital_location": "Austin, TX",
+        "last_updated_on": "2025-03-26T09:00:00Z",
+        "version": "1.0.0",
+        "license_information": {
+          "license_number": "LIC-20250",
+          "state": "TX"
+        }
+      }
+    }
+  ],
+  "claims": [
+    {
+      "claimId": "TEST-001",
+      "organization_id": "org-claimflow-v2",
+      "encounter": {
+        "id": "ENC-101"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO"
+      },
+      "patientName": "Avery Carter",
+      "patientId": "patient-v2-001",
+      "allowedAmount": 12500,
+      "billedAmount": 15400,
+      "paidAmount": 0,
+      "deniedAmount": 8500,
+      "potentialAmount": 8500,
+      "appealStatus": "denied",
+      "dateOfService": "2025-03-03",
+      "daysUntilDue": 14,
+      "deniedServicesCount": 3,
+      "servicesCount": 5,
+      "lastUpdated": "2025-03-28T08:00:00.000Z",
+      "contractId": "CONTRACT_LONG_NAME",
+      "denialCodes": [
+        "CO234",
+        "CO16",
+        "CO45",
+        "CO58",
+        "CO253"
+      ]
+    },
+    {
+      "_id": "claim-v2-003",
+      "id": "claim-v2-003",
+      "claimId": "TEST-V2-003",
+      "organization_id": "org-claimflow-v2",
+      "status": "complete",
+      "source_modified_at": "2025-03-26T09:00:00.000Z",
+      "patientName": "Casey Nguyen",
+      "patientId": "patient-v2-003",
+      "encounter": {
+        "id": "ENC-103"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage"
+      },
+      "allowedAmount": 5600,
+      "billedAmount": 11800,
+      "paidAmount": 5600,
+      "deniedAmount": 6200,
+      "potentialAmount": 6200,
+      "denialCodes": [
+         "CO234",
+         "CO16",
+         "CO45",
+         "PR1",
+         "CO97",
+         "CO58",
+         "CO253",
+         "M76"
+       ],
+       "contractId": "PPO-2025-MED",
+       "services": [
+         {
+           "id": "claim-v2-003-service-1",
+          "line_number": 1,
+          "dates": {
+            "service": "2025-03-07",
+            "start": "2025-03-07T00:00:00.000Z",
+            "end": "2025-03-07T00:00:00.000Z",
+            "created_at": "2025-03-26T09:00:00.000Z",
+            "updated_at": "2025-03-26T09:00:00.000Z"
+          },
+          "payment": {
+            "billed_amount": 4200,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 4200,
+            "potential_amount": 4200
+          },
+          "diagnosis": [
+            {
+              "value": "R42",
+              "type": "ICD-10",
+              "description": "Dizziness and giddiness"
+            }
+          ],
+          "procedure": {
+            "value": "99214",
+            "type": "CPT-4",
+            "description": "Office visit, established patient, moderate complexity"
+          },
+          "coverage": {
+            "coverage_outcome": "not_covered_by_medical_policy",
+            "coverage_reason": "PPO-2025-MED requires the supporting office-visit documentation and diagnosis linkage for this service line.",
+            "policy_plan_id": "PPO-2025-MED",
+            "confidence": 0.92,
+            "code_support": {
+              "cpt_supported": false,
+              "dx_supported_any": false,
+              "matched_dx_codes": [],
+              "policy_icd10_count": 2,
+              "dx_suggestions": [
+                "R42",
+                "R55"
+              ]
+            }
+          },
+          "adjustments": [
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2025-03-26T09:00:00.000Z",
+              "amount": 2600,
+              "carc_code": "CO16",
+              "rarc_code": "CO234",
+              "description": "Claim lacks the visit note details needed to support the billed evaluation and management level"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2025-03-26T09:00:00.000Z",
+              "amount": 1600,
+              "carc_code": "CO45",
+              "description": "Diagnosis submitted on the claim does not support the documented complexity of the office visit"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2025-03-26T09:00:00.000Z",
+              "amount": 0,
+              "carc_code": "PR1",
+              "description": "Deductible amount not yet met by the patient for the current benefit period"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2025-03-26T09:00:00.000Z",
+              "amount": 0,
+              "carc_code": "CO97",
+              "description": "Payment adjusted because this procedure or service is not paid separately"
+            }
+          ],
+          "recommendation": {
+            "created_at": "2025-03-26T09:05:00.000Z",
+            "confidence_score": 0.91,
+            "summary": "Submit a corrected claim with the complete visit note and diagnosis linkage for the denied office visit.",
+            "payment": {
+              "billed_amount": 4200,
+              "allowed_amount": 0,
+              "paid_amount": 0,
+              "denied_amount": 4200,
+              "potential_amount": 4200
+            },
+            "diagnosis": [
+              {
+                "value": "R42",
+                "type": "ICD-10",
+                "description": "Dizziness and giddiness"
+              },
+              {
+                "value": "R55",
+                "type": "ICD-10",
+                "description": "Syncope and collapse"
+              }
+            ],
+            "procedure": {
+              "value": "99214",
+              "type": "CPT-4",
+              "description": "Office visit, established patient, moderate complexity"
+            },
+            "enhanced_recommendation": {
+              "reference_id": "claim-v2-003-service-1",
+              "action_path": "corrected_claim",
+              "denial_root_cause": "coding_error_icd10",
+              "reasoning": "Submit a corrected claim with the complete visit note and diagnosis linkage for the denied office visit.",
+              "policy_evidence": [
+                "The payer requires documentation that supports the submitted E/M level and diagnosis pairing."
+              ],
+              "clinical_support_points": [
+                "The chart documents dizziness and near-syncope, but the submitted diagnosis set did not fully represent the visit complexity."
+              ],
+              "recommended_icd10_codes": [
+                "R42",
+                "R55"
+              ],
+              "icd10_rationale": "Adding the syncope symptom code better aligns the documented history with the billed visit intensity.",
+              "recommended_procedure_code": null,
+              "appeal_arguments": [
+                "The visit note and revised diagnosis set support reimbursement once the corrected claim is resubmitted."
+              ],
+              "appeal_strength": "moderate",
+              "documentation_needed": [
+                "Signed visit note",
+                "Corrected diagnosis worksheet"
+              ],
+              "summary": "Correct 99214 with the complete visit note and updated diagnosis support.",
+              "confidence_score": 0.91
+            }
+          }
+        },
+        {
+          "id": "claim-v2-003-service-2",
+          "line_number": 2,
+          "dates": {
+            "service": "2025-03-07",
+            "start": "2025-03-07T00:00:00.000Z",
+            "end": "2025-03-07T00:00:00.000Z",
+            "created_at": "2025-03-26T09:00:00.000Z",
+            "updated_at": "2025-03-26T09:00:00.000Z"
+          },
+          "payment": {
+            "billed_amount": 2000,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 2000,
+            "potential_amount": 2000
+          },
+          "diagnosis": [
+            {
+              "value": "R07.89",
+              "type": "ICD-10",
+              "description": "Other chest pain"
+            }
+          ],
+          "procedure": {
+            "value": "93000",
+            "type": "CPT-4",
+            "description": "Electrocardiogram (ECG), routine"
+          },
+          "adjustments": [
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2025-03-26T09:00:00.000Z",
+              "amount": 2000,
+              "carc_code": "CO58",
+              "rarc_code": "CO253",
+              "description": "ECG was denied because the claim packet did not include symptom-focused documentation or an interpreted tracing"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2025-03-26T09:00:00.000Z",
+              "amount": 0,
+              "carc_code": "M76",
+              "description": "Missing or incomplete referral or prior authorization number"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2025-03-26T09:00:00.000Z",
+              "amount": 0,
+              "carc_code": "CO16",
+              "description": "Claim lacks the visit note details needed to support the billed evaluation and management level"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2025-03-26T09:00:00.000Z",
+              "amount": 0,
+              "carc_code": "CO45",
+              "description": "Diagnosis submitted on the claim does not support the documented complexity of the office visit"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2025-03-26T09:00:00.000Z",
+              "amount": 0,
+              "carc_code": "CO45",
+              "description": "Diagnosis submitted on the claim does not support the documented complexity of the office visit"
+            }
+          ],
+          "recommendation": {
+            "created_at": "2025-03-26T09:05:00.000Z",
+            "confidence_score": 0.88,
+            "summary": "Appeal the denied ECG with the interpreted tracing and a progress note documenting the cardiac symptoms.",
+            "payment": {
+              "billed_amount": 2000,
+              "allowed_amount": 0,
+              "paid_amount": 0,
+              "denied_amount": 2000,
+              "potential_amount": 2000
+            },
+            "diagnosis": [
+              {
+                "value": "R07.89",
+                "type": "ICD-10",
+                "description": "Other chest pain"
+              }
+            ],
+            "procedure": {
+              "value": "93000",
+              "type": "CPT-4",
+              "description": "Electrocardiogram (ECG), routine"
+            },
+            "enhanced_recommendation": {
+              "reference_id": "claim-v2-003-service-2",
+              "action_path": "appeal_admin",
+              "denial_root_cause": "medical_necessity",
+              "reasoning": "Appeal the denied ECG with the interpreted tracing and a progress note documenting the cardiac symptoms.",
+              "policy_evidence": [
+                "The payer requires documentation of the clinical indication and ECG interpretation for reconsideration."
+              ],
+              "clinical_support_points": [
+                "The encounter notes support a symptomatic workup, but the submitted packet omitted the tracing interpretation."
+              ],
+              "recommended_icd10_codes": [
+                "R07.89"
+              ],
+              "icd10_rationale": "The chest-pain diagnosis aligns with the documented reason for the ECG order.",
+              "recommended_procedure_code": null,
+              "appeal_arguments": [
+                "The interpreted tracing and symptom documentation support reconsideration of the denied diagnostic study."
+              ],
+              "appeal_strength": "strong",
+              "documentation_needed": [
+                "Interpreted ECG tracing",
+                "Progress note documenting cardiac symptoms"
+              ],
+              "summary": "Appeal 93000 with the tracing interpretation and cardiac symptom note.",
+              "confidence_score": 0.88
+            }
+          }
+        },
+        {
+          "id": "claim-v2-003-service-3",
+          "line_number": 3,
+          "dates": {
+            "service": "2025-03-07",
+            "start": "2025-03-07T00:00:00.000Z",
+            "end": "2025-03-07T00:00:00.000Z",
+            "created_at": "2025-03-26T09:00:00.000Z",
+            "updated_at": "2025-03-26T09:00:00.000Z"
+          },
+          "payment": {
+            "billed_amount": 2800,
+            "allowed_amount": 2800,
+            "paid_amount": 2800,
+            "denied_amount": 0,
+            "potential_amount": 0
+          },
+          "diagnosis": [
+            {
+              "value": "R79.89",
+              "type": "ICD-10",
+              "description": "Other specified abnormal findings of blood chemistry"
+            }
+          ],
+          "procedure": {
+            "value": "85025",
+            "type": "CPT-4",
+            "description": "Complete blood count (CBC) with differential"
+          },
+          "adjustments": []
+        },
+        {
+          "id": "claim-v2-003-service-4",
+          "line_number": 4,
+          "dates": {
+            "service": "2025-03-07",
+            "start": "2025-03-07T00:00:00.000Z",
+            "end": "2025-03-07T00:00:00.000Z",
+            "created_at": "2025-03-26T09:00:00.000Z",
+            "updated_at": "2025-03-26T09:00:00.000Z"
+          },
+          "payment": {
+            "billed_amount": 2800,
+            "allowed_amount": 2800,
+            "paid_amount": 2800,
+            "denied_amount": 0,
+            "potential_amount": 0
+          },
+          "diagnosis": [
+            {
+              "value": "R79.89",
+              "type": "ICD-10",
+              "description": "Other specified abnormal findings of blood chemistry"
+            }
+          ],
+          "procedure": {
+            "value": "36415",
+            "type": "CPT-4",
+            "description": "Collection of venous blood by venipuncture"
+          },
+          "adjustments": []
+        }
+      ],
+      "recommendation": {
+        "created_at": "2025-03-26T09:05:00.000Z",
+        "confidence_score": 0.9,
+        "summary": "Two denied service lines remain recoverable with corrected documentation and a more complete appeal packet.",
+        "analysis": {
+          "rationale": "This claim includes **four service lines** totaling **$11,800.00** in billed charges, with **$5,600.00** already paid and **$6,200.00** still denied. The office visit (**99214**) is missing **visit-level support** and a stronger **diagnosis-to-service linkage**, while the ECG (**93000**) lacks the **interpreted tracing** and **cardiac symptom documentation** the payer expects. The two paid lab lines show the payer will reimburse this claim when coding and documentation align, so a targeted correction on the denied lines should materially improve recovery odds. If the corrected claim packet is filed before the appeal deadline, the team may recover up to **$6,200.00** in denied revenue.",
+          "instructions": "Correct the 99214 diagnosis support, attach the ECG tracing and symptom note, and resubmit the denial packet before filing closes."
+        }
+      },
+      "lastUpdated": "2025-03-26T09:00:00.000Z"
+    },
+    {
+      "_id": "claim-v2-007",
+      "id": "claim-v2-007",
+      "claimId": "CLM-4598688",
+      "organization_id": "org-claimflow-v2",
+      "status": "complete",
+      "source_modified_at": "2026-05-20T10:00:00.000Z",
+      "patientName": "Morgan Riley",
+      "patientId": "patient-v2-007",
+      "encounter": {
+        "id": "4598688"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO"
+      },
+      "provider": {
+        "npi": "1234567890"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 720,
+      "paidAmount": 0,
+      "deniedAmount": 720,
+      "potentialAmount": 720,
+      "appealStatus": "denied",
+      "dateOfService": "2026-05-15",
+      "daysUntilDue": 10,
+      "deniedServicesCount": 3,
+      "servicesCount": 3,
+      "lastUpdated": "2026-05-20T10:00:00.000Z",
+      "contractId": "CONTRACT_LONG_NAME",
+      "services": [
+        {
+          "id": "claim-v2-007-service-1",
+          "line_number": 1,
+          "dates": {
+            "service": "2026-05-15",
+            "start": "2026-05-15T00:00:00.000Z",
+            "end": "2026-05-15T00:00:00.000Z",
+            "created_at": "2026-05-20T10:00:00.000Z",
+            "updated_at": "2026-05-20T10:00:00.000Z"
+          },
+          "payment": {
+            "billed_amount": 450,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 450,
+            "potential_amount": 450
+          },
+          "diagnosis": [
+            {
+              "value": "J06.9",
+              "type": "ICD-10",
+              "description": "Acute upper respiratory infection, unspecified"
+            }
+          ],
+          "procedure": {
+            "value": "99214",
+            "type": "CPT-4",
+            "description": "Office or other outpatient visit, established patient, moderate medical decision making"
+          },
+          "coverage": {
+            "coverage_outcome": "not_covered_by_medical_policy",
+            "coverage_reason": "PPO-2025-MED requires supporting documentation for this evaluation and management service.",
+            "policy_plan_id": "PPO-2025-MED",
+            "confidence": 0.91
+          },
+          "adjustments": [
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-05-20T10:00:00.000Z",
+              "amount": 450,
+              "carc_code": "CO16",
+              "description": "Claim/service lacks information which is needed for adjudication"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-05-20T10:00:00.000Z",
+              "amount": 0,
+              "carc_code": "CO234",
+              "description": "Procedure performed on the same day as another service; payment is not covered separately"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-05-20T10:00:00.000Z",
+              "amount": 0,
+              "carc_code": "CO45",
+              "description": "Charges exceed your contracted/legislated fee arrangement"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-05-20T10:00:00.000Z",
+              "amount": 0,
+              "carc_code": "CO58",
+              "description": "Treatment was deemed not medically necessary by the payer"
+            }
+          ]
+        },
+        {
+          "id": "claim-v2-007-service-2",
+          "line_number": 2,
+          "dates": {
+            "service": "2026-05-15",
+            "start": "2026-05-15T00:00:00.000Z",
+            "end": "2026-05-15T00:00:00.000Z",
+            "created_at": "2026-05-20T10:00:00.000Z",
+            "updated_at": "2026-05-20T10:00:00.000Z"
+          },
+          "payment": {
+            "billed_amount": 185,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 185,
+            "potential_amount": 185
+          },
+          "diagnosis": [
+            {
+              "value": "J06.9",
+              "type": "ICD-10",
+              "description": "Acute upper respiratory infection, unspecified"
+            }
+          ],
+          "procedure": {
+            "value": "71046",
+            "type": "CPT-4",
+            "description": "Radiologic examination, chest; 2 views"
+          },
+          "adjustments": [
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-05-20T10:00:00.000Z",
+              "amount": 185,
+              "carc_code": "CO16",
+              "rarc_code": "CO45",
+              "description": "Documentation insufficient to support the imaging order as medically necessary"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-05-20T10:00:00.000Z",
+              "amount": 0,
+              "carc_code": "CO234",
+              "rarc_code": "CO58",
+              "description": "Overlapping procedure; reimbursement is bundled under the primary service allowance"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-05-20T10:00:00.000Z",
+              "amount": 0,
+              "carc_code": "CO97",
+              "rarc_code": "PR1",
+              "description": "Service included in the allowance for another procedure billed on the same claim"
+            }
+          ]
+        },
+        {
+          "id": "claim-v2-007-service-3",
+          "line_number": 3,
+          "dates": {
+            "service": "2026-05-15",
+            "start": "2026-05-15T00:00:00.000Z",
+            "end": "2026-05-15T00:00:00.000Z",
+            "created_at": "2026-05-20T10:00:00.000Z",
+            "updated_at": "2026-05-20T10:00:00.000Z"
+          },
+          "payment": {
+            "billed_amount": 85,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 85,
+            "potential_amount": 85
+          },
+          "diagnosis": [
+            {
+              "value": "R79.89",
+              "type": "ICD-10",
+              "description": "Other specified abnormal findings of blood chemistry"
+            }
+          ],
+          "procedure": {
+            "value": "85025",
+            "type": "CPT-4",
+            "description": "Complete blood count (CBC) with differential"
+          },
+          "adjustments": [
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-05-20T10:00:00.000Z",
+              "amount": 85,
+              "carc_code": "CO16",
+              "description": "Laboratory order is missing clinical indication documentation required for adjudication"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-05-20T10:00:00.000Z",
+              "amount": 0,
+              "carc_code": "CO97",
+              "rarc_code": "PR1",
+              "description": "CBC bundled within the primary evaluation and management code allowance"
+            },
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-05-20T10:00:00.000Z",
+              "amount": 0,
+              "carc_code": "M76",
+              "description": "Missing or incomplete prior authorization number"
+            }
+          ]
+        }
+      ],
+      "recommendation": {
+        "created_at": "2026-05-20T10:05:00.000Z",
+        "confidence_score": 0.89,
+        "summary": "Three denied service lines may be recoverable by supplying clinical documentation, resolving bundling conflicts, and obtaining prior authorization.",
+        "analysis": {
+          "rationale": "This claim includes **three service lines** totaling **$720.00** in billed charges, all denied. The office visit (**99214**) is missing clinical documentation, the chest X-ray (**71046**) lacks medical necessity support and has bundling conflicts, and the CBC (**85025**) is missing clinical indication and prior authorization. Addressing documentation and coding gaps may recover up to **$720.00**.",
+          "instructions": "Attach clinical notes for the office visit, resolve bundling for the X-ray, and secure prior authorization for the CBC before resubmitting."
+        }
+      }
+    },
+    {
+      "_id": "claim-v2-006",
+      "id": "claim-v2-006",
+      "claimId": "CLM-78422",
+      "organization_id": "org-claimflow-v2",
+      "status": "not_started",
+      "source_modified_at": "2026-04-18T10:15:00.000Z",
+      "patientName": "Finley Adams",
+      "patientId": "patient-v2-006",
+      "encounter": {
+        "id": "ENC-102938"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO"
+      },
+      "allowedAmount": 28,
+      "billedAmount": 275,
+      "paidAmount": 28,
+      "deniedAmount": 247,
+      "potentialAmount": 247,
+      "contractId": "CONTRACT_LONG_NAME",
+      "denialCodes": [
+        "CO4",
+        "M76",
+        "CO50"
+      ],
+      "services": [
+        {
+          "id": "claim-v2-006-service-1",
+          "line_number": 1,
+          "dates": {
+            "service": "2026-04-08",
+            "start": "2026-04-08T00:00:00.000Z",
+            "end": "2026-04-08T00:00:00.000Z",
+            "created_at": "2026-04-18T10:15:00.000Z",
+            "updated_at": "2026-04-18T10:15:00.000Z"
+          },
+          "payment": {
+            "billed_amount": 185,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 185,
+            "potential_amount": 185
+          },
+          "diagnosis": [
+            {
+              "value": "R07.89",
+              "type": "ICD-10",
+              "description": "Other chest pain"
+            }
+          ],
+          "procedure": {
+            "value": "99214",
+            "type": "CPT-4",
+            "description": "Office visit, established patient, moderate complexity"
+          },
+          "adjustments": [
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-04-18T10:15:00.000Z",
+              "amount": 185,
+              "carc_code": "CO4",
+              "rarc_code": "M76",
+              "description": "Service inconsistent with diagnosis code on claim"
+            }
+          ],
+          "recommendation": {
+            "created_at": "2026-04-18T10:20:00.000Z",
+            "confidence_score": 0.95,
+            "summary": "Submit updated diagnosis documentation to support the billed office visit level.",
+            "payment": {
+              "billed_amount": 185,
+              "allowed_amount": 0,
+              "paid_amount": 0,
+              "denied_amount": 185,
+              "potential_amount": 185
+            },
+            "diagnosis": [
+              {
+                "value": "R07.89",
+                "type": "ICD-10",
+                "description": "Other chest pain"
+              }
+            ],
+            "procedure": {
+              "value": "99214",
+              "type": "CPT-4",
+              "description": "Office visit, established patient, moderate complexity"
+            },
+            "enhanced_recommendation": {
+              "reference_id": "claim-v2-006-service-1",
+              "action_path": "appeal_admin",
+              "denial_root_cause": "coding_error_icd10",
+              "reasoning": "Submit updated diagnosis documentation to support moderate complexity visit level.",
+              "policy_evidence": [
+                "The submitted diagnosis does not support the billed visit complexity without additional clinical detail."
+              ],
+              "clinical_support_points": [
+                "The note references chest symptoms that were not fully reflected in the submitted diagnosis coding."
+              ],
+              "recommended_icd10_codes": [
+                "R07.89"
+              ],
+              "icd10_rationale": "A more specific diagnosis better aligns with the documented symptom burden.",
+              "recommended_procedure_code": null,
+              "appeal_arguments": [
+                "The progress note supports the documented symptom evaluation and visit complexity."
+              ],
+              "appeal_strength": "moderate",
+              "documentation_needed": [
+                "Updated assessment and plan"
+              ],
+              "summary": "Appeal 99214 with corrected diagnosis support.",
+              "confidence_score": 0.95
+            }
+          }
+        },
+        {
+          "id": "claim-v2-006-service-2",
+          "line_number": 2,
+          "dates": {
+            "service": "2026-04-08",
+            "start": "2026-04-08T00:00:00.000Z",
+            "end": "2026-04-08T00:00:00.000Z",
+            "created_at": "2026-04-18T10:15:00.000Z",
+            "updated_at": "2026-04-18T10:15:00.000Z"
+          },
+          "payment": {
+            "billed_amount": 62,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 62,
+            "potential_amount": 62
+          },
+          "diagnosis": [
+            {
+              "value": "R07.9",
+              "type": "ICD-10",
+              "description": "Chest pain, unspecified"
+            }
+          ],
+          "procedure": {
+            "value": "93000",
+            "type": "CPT-4",
+            "description": "Electrocardiogram (ECG), routine"
+          },
+          "adjustments": [
+            {
+              "nature": "denial",
+              "type": "contractual",
+              "created_at": "2026-04-18T10:15:00.000Z",
+              "amount": 62,
+              "carc_code": "CO50",
+              "description": "Preventive ECG not covered without cardiac indication"
+            }
+          ],
+          "recommendation": {
+            "created_at": "2026-04-18T10:20:00.000Z",
+            "confidence_score": 0.92,
+            "summary": "Attach a progress note documenting cardiac symptoms to justify the ECG order.",
+            "payment": {
+              "billed_amount": 62,
+              "allowed_amount": 0,
+              "paid_amount": 0,
+              "denied_amount": 62,
+              "potential_amount": 62
+            },
+            "diagnosis": [
+              {
+                "value": "R07.89",
+                "type": "ICD-10",
+                "description": "Other chest pain"
+              }
+            ],
+            "procedure": {
+              "value": "93000",
+              "type": "CPT-4",
+              "description": "Electrocardiogram (ECG), routine"
+            },
+            "enhanced_recommendation": {
+              "reference_id": "claim-v2-006-service-2",
+              "action_path": "appeal_admin",
+              "denial_root_cause": "medical_necessity",
+              "reasoning": "Attach a progress note documenting cardiac symptoms to justify the ECG order.",
+              "policy_evidence": [
+                "The payer requires symptom documentation showing a cardiac indication for a diagnostic ECG."
+              ],
+              "clinical_support_points": [
+                "The encounter references chest symptoms that support the ordered ECG once the progress note is attached."
+              ],
+              "recommended_icd10_codes": [
+                "R07.89"
+              ],
+              "icd10_rationale": "The more specific chest pain diagnosis better aligns with the documented ECG indication.",
+              "recommended_procedure_code": null,
+              "appeal_arguments": [
+                "The progress note documents a clinical indication that supports reconsideration of the denied ECG line."
+              ],
+              "appeal_strength": "strong",
+              "documentation_needed": [
+                "Progress note documenting cardiac symptoms"
+              ],
+              "summary": "Appeal 93000 with supporting symptom documentation.",
+              "confidence_score": 0.92
+            }
+          }
+        },
+        {
+          "id": "claim-v2-006-service-3",
+          "line_number": 3,
+          "dates": {
+            "service": "2026-04-08",
+            "start": "2026-04-08T00:00:00.000Z",
+            "end": "2026-04-08T00:00:00.000Z",
+            "created_at": "2026-04-18T10:15:00.000Z",
+            "updated_at": "2026-04-18T10:15:00.000Z"
+          },
+          "payment": {
+            "billed_amount": 28,
+            "allowed_amount": 28,
+            "paid_amount": 28,
+            "denied_amount": 0,
+            "potential_amount": 0
+          },
+          "diagnosis": [
+            {
+              "value": "R79.89",
+              "type": "ICD-10",
+              "description": "Other specified abnormal findings of blood chemistry"
+            }
+          ],
+          "procedure": {
+            "value": "85025",
+            "type": "CPT-4",
+            "description": "Complete blood count (CBC) with differential"
+          },
+          "adjustments": []
+        }
+      ],
+      "recommendation": {
+        "created_at": "2026-04-18T10:20:00.000Z",
+        "confidence_score": 0.97,
+        "summary": "Two denied service lines remain recoverable with corrected diagnosis support and missing clinical documentation.",
+        "analysis": {
+          "rationale": "This claim includes **three service lines** totaling **$275.00** in billed charges, with **$28.00** reimbursed and **$247.00** denied. The office visit (**99214**) was denied for a **diagnosis inconsistency**, and the ECG (**93000**) is missing **cardiac symptom documentation**. Updating the diagnosis support and attaching the progress note may recover up to **$247.00** in denied revenue.",
+          "instructions": "Correct the diagnosis support for 99214, attach the ECG progress note, and resubmit the denial packet."
+        }
+      },
+      "lastUpdated": "2026-04-18T10:15:00.000Z"
+    }
+  ],
+  "claims_v2": [
+    {
+      "id": "claim-v2-002",
+      "claimId": "TEST-V2-002",
+      "organization_id": "org-claimflow-v2",
+      "encounter": {
+        "id": "ENC-102"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS"
+      },
+      "patientName": "Blair Morgan",
+      "patientId": "patient-v2-002",
+      "allowedAmount": 11900,
+      "billedAmount": 14800,
+      "paidAmount": 0,
+      "deniedAmount": 9000,
+      "potentialAmount": 9000,
+      "appealStatus": "denied",
+      "dateOfService": "2025-03-05",
+      "daysUntilDue": 13,
+      "deniedServicesCount": 3,
+      "servicesCount": 5,
+      "lastUpdated": "2025-03-27T08:30:00.000Z",
+      "contractId": "CONTRACT_LONG_NAME",
+      "denialCodes": [
+        "CO234",
+        "CO16",
+        "CO45",
+        "CO58",
+        "CO253"
+      ]
+    },
+    {
+      "id": "claim-v2-003",
+      "claimId": "TEST-V2-003",
+      "organization_id": "org-claimflow-v2",
+      "encounter": {
+        "id": "ENC-103"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage"
+      },
+      "patientName": "Casey Nguyen",
+      "patientId": "patient-v2-003",
+      "allowedAmount": 5600,
+      "billedAmount": 11800,
+      "paidAmount": 5600,
+      "deniedAmount": 6200,
+      "potentialAmount": 6200,
+      "appealStatus": "denied",
+      "dateOfService": "2025-03-07",
+      "daysUntilDue": 11,
+      "deniedServicesCount": 2,
+      "servicesCount": 4,
+      "lastUpdated": "2025-03-26T09:00:00.000Z",
+      "contractId": "PPO-2025-MED",
+      "denialCodes": [
+        "CO234",
+        "CO16",
+        "CO45",
+        "PR1",
+        "CO97",
+        "CO58",
+        "CO253",
+        "M76"
+      ]
+    },
+    {
+      "id": "claim-v2-004",
+      "claimId": "TEST-V2-004",
+      "organization_id": "org-claimflow-v2",
+      "encounter": {
+        "id": "ENC-104"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage Walgreens PPO"
+      },
+      "patientName": "Devon Patel",
+      "patientId": "patient-v2-004",
+      "allowedAmount": 6100,
+      "billedAmount": 7900,
+      "paidAmount": 0,
+      "deniedAmount": 3500,
+      "potentialAmount": 3500,
+      "appealStatus": "denied",
+      "dateOfService": "2025-03-10",
+      "daysUntilDue": 9,
+      "deniedServicesCount": 2,
+      "servicesCount": 4,
+      "lastUpdated": "2025-03-25T09:30:00.000Z",
+      "denialCodes": [
+        "CO234",
+        "CO16",
+        "CO45",
+        "CO58",
+        "CO253"
+      ]
+    },
+    {
+      "id": "claim-v2-005",
+      "claimId": "TEST-V2-005",
+      "organization_id": "org-claimflow-v2",
+      "encounter": {
+        "id": "ENC-105"
+      },
+      "payer": {
+        "name": "BSW SeniorCare Adv HMO-POS"
+      },
+      "patientName": "Elliot Brooks",
+      "patientId": "patient-v2-005",
+      "allowedAmount": 5400,
+      "billedAmount": 6900,
+      "paidAmount": 0,
+      "deniedAmount": 3100,
+      "potentialAmount": 3100,
+      "appealStatus": "denied",
+      "dateOfService": "2025-03-12",
+      "daysUntilDue": 8,
+      "deniedServicesCount": 2,
+      "servicesCount": 4,
+      "lastUpdated": "2025-03-24T10:00:00.000Z",
+      "contractId": "CONTRACT_LONG_NAME",
+      "denialCodes": [
+        "CO234",
+        "CO16",
+        "CO45",
+        "CO58",
+        "CO253"
+      ]
+    },
+    {
+      "id": "claim-v2-006",
+      "claimId": "CLM-78422",
+      "organization_id": "org-claimflow-v2",
+      "encounter": {
+        "id": "ENC-102938"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO"
+      },
+      "patientName": "Finley Adams",
+      "patientId": "patient-v2-006",
+      "allowedAmount": 28,
+      "billedAmount": 275,
+      "paidAmount": 28,
+      "deniedAmount": 247,
+      "potentialAmount": 247,
+      "appealStatus": "denied",
+      "dateOfService": "2026-04-08",
+      "daysUntilDue": 6,
+      "deniedServicesCount": 2,
+      "servicesCount": 3,
+      "lastUpdated": "2026-04-18T10:15:00.000Z",
+      "contractId": "CONTRACT_LONG_NAME",
+      "denialCodes": [
+        "CO4",
+        "M76",
+        "CO50"
+      ]
+    },
+    {
+      "id": "CLM-V2-UNKNOWN-ONLY",
+      "claimId": "TEST-V2-UNKN-1",
+      "organization_id": "org-claimflow-v2",
+      "encounter": {
+        "id": "ENC-UNKN-001"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS"
+      },
+      "patientName": "Alex Rivera",
+      "patientId": "patient-v2-unkn-001",
+      "allowedAmount": 0,
+      "billedAmount": 15400,
+      "paidAmount": 0,
+      "deniedAmount": 15400,
+      "potentialAmount": 15400,
+      "appealStatus": "created",
+      "dateOfService": "2026-05-10",
+      "daysUntilDue": 18,
+      "deniedServicesCount": 1,
+      "servicesCount": 2,
+      "lastUpdated": "2026-05-11T00:00:00.000Z",
+      "denialCodes": [
+        "(unknown)"
+      ]
+    },
+    {
+      "id": "CLM-V2-UNKNOWN-MIXED",
+      "claimId": "TEST-V2-UNKN-2",
+      "organization_id": "org-claimflow-v2",
+      "encounter": {
+        "id": "ENC-UNKN-002"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage"
+      },
+      "patientName": "Morgan Chen",
+      "patientId": "patient-v2-unkn-002",
+      "allowedAmount": 0,
+      "billedAmount": 32880,
+      "paidAmount": 0,
+      "deniedAmount": 32880,
+      "potentialAmount": 32880,
+      "appealStatus": "created",
+      "dateOfService": "2026-05-14",
+      "daysUntilDue": 22,
+      "deniedServicesCount": 2,
+      "servicesCount": 4,
+      "lastUpdated": "2026-05-15T00:00:00.000Z",
+      "denialCodes": [
+        "(unknown)",
+        "CO234"
+      ]
+    }
+  ],
+  "kpiData": {
+    "denial_code": {
+      "chartData": {
+        "data": [
+          {
+            "key": "CO234",
+            "value": 30100,
+            "count": 106
+          },
+          {
+            "key": "CO16",
+            "value": 26100,
+            "count": 88
+          },
+          {
+            "key": "CO45",
+            "value": 10500,
+            "count": 37
+          },
+          {
+            "key": "CO58",
+            "value": 6000,
+            "count": 20
+          },
+          {
+            "key": "CO253",
+            "value": 5400,
+            "count": 17
+          },
+          {
+            "key": "(unknown)",
+            "value": 48320.50,
+            "count": 2
+          }
+        ]
+      }
+    },
+    "denial_code_by_payer": {
+      "chartData": {
+        "data": [
+          {
+            "label": "AARP MCR Advantage HMO",
+            "currentValue": {
+              "unit": "count",
+              "value": 82
+            },
+            "data": [
+              {
+                "key": "CO234",
+                "value": 8500,
+                "count": 32
+              },
+              {
+                "key": "CO16",
+                "value": 7800,
+                "count": 28
+              },
+              {
+                "key": "CO45",
+                "value": 4200,
+                "count": 11
+              },
+              {
+                "key": "CO58",
+                "value": 1800,
+                "count": 6
+              },
+              {
+                "key": "CO253",
+                "value": 1700,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "label": "AARP MCR Advantage HMO-POS",
+            "currentValue": {
+              "unit": "count",
+              "value": 69
+            },
+            "data": [
+              {
+                "key": "CO234",
+                "value": 9000,
+                "count": 30
+              },
+              {
+                "key": "CO16",
+                "value": 7300,
+                "count": 24
+              },
+              {
+                "key": "CO45",
+                "value": 1700,
+                "count": 8
+              },
+              {
+                "key": "CO58",
+                "value": 1000,
+                "count": 4
+              },
+              {
+                "key": "CO253",
+                "value": 800,
+                "count": 3
+              }
+            ]
+          },
+          {
+            "label": "AARP MCR Advantage",
+            "currentValue": {
+              "unit": "count",
+              "value": 57
+            },
+            "data": [
+              {
+                "key": "CO234",
+                "value": 6000,
+                "count": 21
+              },
+              {
+                "key": "CO16",
+                "value": 6200,
+                "count": 19
+              },
+              {
+                "key": "CO45",
+                "value": 2500,
+                "count": 9
+              },
+              {
+                "key": "CO58",
+                "value": 1500,
+                "count": 5
+              },
+              {
+                "key": "CO253",
+                "value": 900,
+                "count": 3
+              }
+            ]
+          },
+          {
+            "label": "AARP MCR Advantage Walgreens PPO",
+            "currentValue": {
+              "unit": "count",
+              "value": 31
+            },
+            "data": [
+              {
+                "key": "CO234",
+                "value": 3500,
+                "count": 12
+              },
+              {
+                "key": "CO16",
+                "value": 3000,
+                "count": 10
+              },
+              {
+                "key": "CO45",
+                "value": 900,
+                "count": 4
+              },
+              {
+                "key": "CO58",
+                "value": 900,
+                "count": 3
+              },
+              {
+                "key": "CO253",
+                "value": 400,
+                "count": 2
+              }
+            ]
+          },
+          {
+            "label": "BSW SeniorCare Adv HMO-POS",
+            "currentValue": {
+              "unit": "count",
+              "value": 29
+            },
+            "data": [
+              {
+                "key": "CO234",
+                "value": 3100,
+                "count": 11
+              },
+              {
+                "key": "CO16",
+                "value": 1800,
+                "count": 7
+              },
+              {
+                "key": "CO45",
+                "value": 1200,
+                "count": 5
+              },
+              {
+                "key": "CO58",
+                "value": 800,
+                "count": 2
+              },
+              {
+                "key": "CO253",
+                "value": 1600,
+                "count": 4
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

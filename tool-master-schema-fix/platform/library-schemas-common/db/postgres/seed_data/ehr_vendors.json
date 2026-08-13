@@ -1,0 +1,19 @@
+{
+  "docs": [
+    {
+      "name": "NextGen",
+      "description": "NextGen Healthcare is a leading provider of healthcare technology solutions",
+      "id": "nextgen"
+    },
+    {
+      "name": "athenahealth",
+      "description": "athenahealth provides cloud-based athenaOne EHR, practice management, revenue cycle management, and API access",
+      "id": "athena"
+    },
+    {
+      "name": "Paragon Denali",
+      "description": "Paragon Denali is Altera Digital Health's cloud-based EHR platform for rural, critical access and community hospitals",
+      "id": "paragon"
+    }
+  ]
+}

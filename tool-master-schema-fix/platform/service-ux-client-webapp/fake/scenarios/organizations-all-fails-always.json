@@ -1,0 +1,22 @@
+{
+  "_sourceScenario": "single-organization",
+  "name": "Organizations API Fails Repeatedly",
+  "description": "Injects repeated failures on /organizations/all to validate front-end failure handling on EHR connection screens.",
+  "manualTest": {
+    "steps": [
+      "Open /ehr-connection/2.",
+      "Verify the full-page 'Unable to Load Organizations' error appears immediately after a single failed request (no retries).",
+      "Reload the page and verify the error page returns while failures remain.",
+      "Confirm the connection error banner is not shown when organization statuses are not available."
+    ],
+    "expected": "Each page load makes exactly one /organizations/all request, which fails and immediately shows the full-page error, until failuresRemaining reaches 0."
+  },
+  "api_faults": {
+    "organizations_all": {
+      "enabled": true,
+      "failuresRemaining": 50,
+      "statusCode": 503,
+      "message": "Simulated repeated organizations list failure"
+    }
+  }
+}

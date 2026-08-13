@@ -1,0 +1,299 @@
+{
+  "id": "9458400",
+  "encounter": {
+    "id": "9675426",
+    "checkin": "2026-03-15T06:00:00.890Z",
+    "checkout": "2026-03-15T06:00:00.890Z"
+  },
+  "organization_id": "<organization_id>",
+  "summary": "This claim is created for a testing purpose.",
+  "patient": {
+    "id": "9RF7YF9MY42",
+    "firstname": "Betty",
+    "middlename": "M",
+    "lastname": "Morton",
+    "birthdate": "1952-02-05",
+    "address": "629 N Star Pkwy",
+    "city": "Mc Gregor",
+    "country": "USA",
+    "sex": "F"
+  },
+  "provider": {
+    "firstname": "Donald",
+    "middlename": "M",
+    "lastname": "Cross",
+    "npi": "9447256110"
+  },
+  "payer": {
+    "id": "05412",
+    "name": "Medicare Part B"
+  },
+  "status": "complete",
+  "recommendation": {
+    "created_at": "2026-03-15T06:30:00.890Z",
+    "confidence_score": 0.92,
+    "x12_837": "test",
+    "summary": "This recommendation is created for a testing purpose.",
+    "analysis": {
+      "instructions": "test instruction",
+      "rationale": "test rationale"
+    }
+  },
+  "services": [
+    {
+      "id": "093C6140-016D-48FE-8068-725B1674A9D2",
+      "dates": {
+        "start": "2026-03-15T07:00:00.890Z",
+        "end": "2026-03-15T07:30:00.890Z"
+      },
+      "payment": {
+        "billed_amount": 90,
+        "allowed_amount": 0,
+        "paid_amount": 0,
+        "denied_amount": 90,
+        "potential_amount": 90
+      },
+      "diagnosis": [
+        {
+          "value": "I49.3",
+          "type": "ICD-10",
+          "description": "Ventricular premature depolarization",
+          "citation": {
+            "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+          }
+        }
+      ],
+      "procedure": {
+        "value": "93298",
+        "type": "CPT-4",
+        "description": "ILR Remote Global 2024"
+      },
+      "adjustments": [
+        {
+          "nature": "denial",
+          "type": "coding-error",
+          "created_at": "2025-04-15T11:19:55.003000Z",
+          "amount": 90,
+          "carc_code": "CO29",
+          "rarc_code": "N211",
+          "description": "Time Limit For Filing Has Expired; Alert: You May Not Appeal This Decision",
+          "carcs": [
+            {
+              "code": "CO29",
+              "amount": 90,
+              "description": "Time Limit For Filing Has Expired"
+            }
+          ],
+          "rarcs": [
+            {
+              "code": "N211",
+              "description": "Alert: You May Not Appeal This Decision"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "coverage_outcome": "dx_not_supported_by_policy",
+        "coverage_reason": "CPT 93298 is present in the medical policy for plan policy clm104c12, but none of the diagnosis codes [] are present in its ICD-10 list.",
+        "policy_plan_id": "clm104c12",
+        "confidence": 0.6,
+        "code_support": {
+          "cpt_supported": true,
+          "dx_supported_any": false,
+          "matched_dx_codes": [],
+          "policy_icd10_count": 25,
+          "dx_suggestions": []
+        }
+      },
+      "recommendation": {
+        "created_at": "2026-03-15T06:41:15Z",
+        "confidence_score": 0.95,
+        "payment": {
+          "billed_amount": 0,
+          "allowed_amount": 0,
+          "paid_amount": 0,
+          "denied_amount": 0,
+          "potential_amount": 0
+        },
+        "diagnosis": [
+          {
+            "value": "N/A",
+            "type": "ICD-10",
+            "description": "No diagnosis code changes are needed for this service line.",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          }
+        ],
+        "procedure": {
+          "value": "93298",
+          "type": "CPT",
+          "description": "ILR Remote Global 2024"
+        },
+        "analysis": {
+          "instructions": "This denial cannot be appealed or corrected; implement a claims tracking system to prevent future late submissions.",
+          "rationale": "The denial is final due to a time limit for filing, and the payer has confirmed it cannot be overturned. Preventative measures are needed to avoid similar issues."
+        },
+        "summary": "This denial cannot be appealed as it's related to a time limit for filing. Implement a claims tracking system to ensure timely submissions in the future."
+      }
+    },
+    {
+      "id": "49CA8D45-E215-42FB-96A5-93517A1AA706",
+      "dates": {
+        "start": "2025-04-09T00:00:00Z",
+        "end": "2025-04-09T00:00:00Z"
+      },
+      "payment": {
+        "billed_amount": 140,
+        "allowed_amount": 0,
+        "paid_amount": 0,
+        "denied_amount": 140,
+        "potential_amount": 140
+      },
+      "diagnosis": [
+        {
+          "value": "I48.21",
+          "type": "ICD-10",
+          "description": "Permanent atrial fibrillation",
+          "citation": {
+            "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+          }
+        }
+      ],
+      "procedure": {
+        "value": "93000",
+        "type": "CPT-4",
+        "description": "EKG Global"
+      },
+      "adjustments": [
+        {
+          "nature": "denial",
+          "type": "coding-error",
+          "created_at": "2025-03-15T15:56:53.837000Z",
+          "amount": 140,
+          "carc_code": "CO16",
+          "rarc_code": "N152",
+          "description": "Claim/Service Pending Addtl Info; Missing Replacement Claim Info",
+          "carcs": [
+            {
+              "code": "CO16",
+              "amount": 140,
+              "description": "Claim/Service Pending Addtl Info"
+            }
+          ],
+          "rarcs": [
+            {
+              "code": "N152",
+              "description": "Missing Replacement Claim Info"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "coverage_outcome": "dx_not_supported_by_policy",
+        "coverage_reason": "The policy text confirms that CPT code 93000 (EKG Global) is covered as a Global Test Only code (PC/TC Indicator 4). However, the diagnosis code I48.21 (Acute myocardial infarction, ST elevation (STEMI), initial episode of care) is not listed in the policy's ICD-10 code list, which is why the coverage outcome is 'dx_not_supported_by_policy'. The policy does not specifically exclude coverage for EKGs for heart attacks, but the lack of matching diagnosis codes results in the denial.",
+        "policy_plan_id": "clm104c14",
+        "confidence": 0.6,
+        "code_support": {
+          "cpt_supported": true,
+          "dx_supported_any": false,
+          "matched_dx_codes": [
+            "I48.21"
+          ],
+          "policy_icd10_count": 0,
+          "dx_suggestions": [
+            "I48.21"
+          ]
+        }
+      },
+      "recommendation": {
+        "created_at": "2026-03-15T11:04:45Z",
+        "confidence_score": 0.7,
+        "payment": {
+          "billed_amount": 140,
+          "allowed_amount": 0,
+          "paid_amount": 0,
+          "denied_amount": 140,
+          "potential_amount": 140
+        },
+        "diagnosis": [
+          {
+            "value": "I48.21",
+            "type": "ICD-10",
+            "description": "",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          }
+        ],
+        "procedure": {
+          "value": "93000",
+          "type": "CPT",
+          "description": "EKG Global"
+        },
+        "analysis": {
+          "instructions": "The EKG Global (93000) claim was denied due to missing information. The clinical documentation shows a complex cardiac history but lacks specific details about the EKG procedure. The claim should be resubmitted with the missing replacement claim information to address the administrative issue.",
+          "rationale": "The claim for EKG Global (93000) was denied due to missing information (CO16) and specifically missing replacement claim information (N152). This indicates the claim is incomplete or lacks required documentation for proper adjudication. The clinical documentation shows a complex cardiac history with atrial fibrillation, hypertension, and hyperlipidemia, but lacks specific details about the EKG procedure itself."
+        },
+        "summary": "The EKG Global (93000) claim was denied due to missing information. The clinical documentation shows a complex cardiac history but lacks specific details about the EKG procedure. The claim should be resubmitted with the missing replacement claim information to address the administrative issue.",
+        "enhanced_recommendation": {
+          "reference_id": "49CA8D45-E215-42FB-96A5-93517A1AA706",
+          "action_path": "corrected_claim",
+          "denial_root_cause": "see_description",
+          "reasoning": "The claim for EKG Global (93000) was denied due to missing information (CO16) and specifically missing replacement claim information (N152). This indicates the claim is incomplete or lacks required documentation for proper adjudication. The clinical documentation shows a complex cardiac history with atrial fibrillation, hypertension, and hyperlipidemia, but lacks specific details about the EKG procedure itself.",
+          "policy_evidence": [
+            "The 'Professional/Technical Component, Professional - Reimbursement Policy - UnitedHealthcare Medicare Advantage' (policy ID: 21990e8a-86fc-4acf-af7e-d1c6ae2596cc) confirms that CPT code 93000 (EKG Global) is covered as a Global Test Only code (PC/TC Indicator 4). However, the diagnosis code I48.21 (Acute myocardial infarction, ST elevation (STEMI), initial episode of care) is not listed in the policy's ICD-10 code list, which is why the coverage outcome is 'dx_not_supported_by_policy'. The policy does not specifically exclude coverage for EKGs for heart attacks, but the lack of matching diagnosis codes results in the denial."
+          ],
+          "clinical_support_points": [
+            "The patient has a documented history of atrial fibrillation (I48.21) with symptoms of dyspnea, fatigue, and dizziness",
+            "Echocardiographic findings show moderately dilated atria, diastolic dysfunction, and elevated RVSP (50-55 mmHg)",
+            "The patient has a history of pacemaker implantation and cardioversion",
+            "Clinical orders include multiple cardiac evaluations including echocardiograms, myocardial perfusion studies, and Holter monitoring",
+            "Physical examination findings include a wound in the left lower extremity that appears edematous and warm, suggesting a potential infection or healing complication",
+            "Multiple documented instances of irregular cardiac rhythm, indicating potential arrhythmias that may require further cardiac evaluation or treatment",
+            "Musculoskeletal system findings show persistent aches and weakness with limited mobility (using a walker or wheelchair) and present osteoarthritis",
+            "The patient's nutritional status has been reported as cachectic in several recent exams"
+          ],
+          "recommended_icd10_codes": [
+            "I48.21"
+          ],
+          "icd10_rationale": "The ICD-10 code I48.21 (Acute myocardial infarction, ST elevation (STEMI), initial episode of care) is recommended based on the patient's cardiac history and symptoms, including atrial fibrillation, dyspnea, fatigue, and dizziness.",
+          "recommended_procedure_code": "93000",
+          "appeal_arguments": [
+            "The denial appears to be related to missing documentation rather than clinical appropriateness",
+            "The patient has a complex cardiac history that would support the medical necessity of an EKG",
+            "The claim should be resubmitted with the missing replacement claim information",
+            "The 'Professional/Technical Component, Professional - Reimbursement Policy - UnitedHealthcare Medicare Advantage' confirms that CPT code 93000 (EKG Global) is covered as a Global Test Only code (PC/TC Indicator 4)"
+          ],
+          "appeal_strength": "moderate",
+          "documentation_needed": [
+            "Replacement claim information as indicated by the N152 code",
+            "Specific documentation justifying the medical necessity of the EKG procedure",
+            "Detailed clinical notes explaining why the EKG was performed for this patient",
+            "Documentation linking the EKG to the patient's cardiac symptoms and history"
+          ],
+          "summary": "The EKG Global (93000) claim was denied due to missing information. The clinical documentation shows a complex cardiac history but lacks specific details about the EKG procedure. The claim should be resubmitted with the missing replacement claim information to address the administrative issue.",
+          "confidence_score": 0.7
+        }
+      }
+    }
+  ],
+  "created_at": "2026-03-15T05:00:00.890Z",
+  "updated_at": "2026-03-15T05:00:00.890Z",
+  "source_created_at": "2026-03-15T05:00:00.890Z",
+  "source_modified_at": "2026-03-15T05:00:00.890Z",
+  "source_claim_guid": "90948D27-1CA3-4D75-8822-0DB16E233863",
+  "created_at_dt": "2026-03-15T05:00:00.890Z",
+  "updated_at_dt": "2026-03-15T05:00:00.890Z",
+  "write_off_ratio": 100,
+  "accounts_receivable": 230,
+  "revenue_recollection_rate": 230,
+  "potential_revenue_rate": 230,
+  "service_totals": {
+    "billed_amount": 230,
+    "allowed_amount": 0,
+    "paid_amount": 0,
+    "denied_amount": 230,
+    "potential_amount": 230
+  }
+}

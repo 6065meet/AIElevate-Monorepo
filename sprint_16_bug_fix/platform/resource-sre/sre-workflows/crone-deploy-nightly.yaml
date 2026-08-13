@@ -1,0 +1,266 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "actions": {
+            "CheckRG": {
+                "type": "Http",
+                "inputs": {
+                    "uri": "@concat(\n  'https://management.azure.com/subscriptions/57edef87-11fd-4fa6-8185-da8e181e3280/resourcegroups/',\n  encodeURIComponent('nightly-prod'),\n  '?api-version=2021-04-01'\n)",
+                    "method": "GET",
+                    "authentication": {
+                        "type": "ManagedServiceIdentity",
+                        "audience": "https://management.azure.com/"
+                    }
+                },
+                "runAfter": {
+                    "Init_Pipeline_ID": [
+                        "SUCCEEDED"
+                    ]
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "ExistsScope": {
+                "type": "Scope",
+                "actions": {
+                    "Compose_ADO_Payload_Exist": {
+                        "type": "Compose",
+                        "inputs": {
+                            "arm_connection": "global_azdo_production",
+                            "customer": "nightly",
+                            "environment": "prod",
+                            "location": "eastus2",
+                            "soft_destroy": "true",
+                            "scenario": "nightly"
+                        },
+                        "runAfter": {
+                            "Set_destroy_pipeline_ID": [
+                                "SUCCEEDED"
+                            ]
+                        }
+                    },
+                    "Get_AAD_Token_Exist": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                            "method": "POST",
+                            "headers": {
+                                "Content-Type": "application/x-www-form-urlencoded"
+                            },
+                            "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=499b84ac-1321-427f-aa17-267ca6975798/.default')"
+                        },
+                        "runAfter": {
+                            "Compose_ADO_Payload_Exist": [
+                                "SUCCEEDED"
+                            ]
+                        },
+                        "runtimeConfiguration": {
+                            "contentTransfer": {
+                                "transferMode": "Chunked"
+                            }
+                        }
+                    },
+                    "Trigger_Deploy_Exist": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                            "method": "POST",
+                            "headers": {
+                                "Authorization": "Bearer @{body('Get_AAD_Token_Exist')?['access_token']}",
+                                "Content-Type": "application/json"
+                            },
+                            "body": {
+                                "resources": {
+                                    "repositories": {
+                                        "self": {
+                                            "refName": "@{variables('branch')}"
+                                        }
+                                    }
+                                },
+                                "templateParameters": "@outputs('Compose_ADO_Payload_Exist')"
+                            }
+                        },
+                        "runAfter": {
+                            "Get_AAD_Token_Exist": [
+                                "SUCCEEDED"
+                            ]
+                        },
+                        "runtimeConfiguration": {
+                            "contentTransfer": {
+                                "transferMode": "Chunked"
+                            }
+                        }
+                    },
+                    "Set_destroy_pipeline_ID": {
+                        "type": "SetVariable",
+                        "inputs": {
+                            "name": "pipelineId",
+                            "value": "45"
+                        }
+                    }
+                },
+                "runAfter": {
+                    "CheckRG": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "DoesNotExistScope": {
+                "type": "Scope",
+                "actions": {
+                    "Compose_ADO_Payload_DoesNotExist": {
+                        "type": "Compose",
+                        "inputs": {
+                            "arm_connection": "global_azdo_production",
+                            "customer": "nightly",
+                            "scenario": "platform",
+                            "environment": "prod",
+                            "location": "eastus2",
+                            "dns_prefix": "nightly",
+                            "tag": "main"
+                        },
+                        "runAfter": {
+                            "Set_deploy_pipeline_ID": [
+                                "SUCCEEDED"
+                            ]
+                        }
+                    },
+                    "Get_AAD_Token_DoesNotExist": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                            "method": "POST",
+                            "headers": {
+                                "Content-Type": "application/x-www-form-urlencoded"
+                            },
+                            "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=499b84ac-1321-427f-aa17-267ca6975798/.default')"
+                        },
+                        "runAfter": {
+                            "Compose_ADO_Payload_DoesNotExist": [
+                                "SUCCEEDED"
+                            ]
+                        },
+                        "runtimeConfiguration": {
+                            "contentTransfer": {
+                                "transferMode": "Chunked"
+                            }
+                        }
+                    },
+                    "Trigger_Deploy_DoesNotExist": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                            "method": "POST",
+                            "headers": {
+                                "Authorization": "Bearer @{body('Get_AAD_Token_DoesNotExist')?['access_token']}",
+                                "Content-Type": "application/json"
+                            },
+                            "body": {
+                                "resources": {
+                                    "repositories": {
+                                        "self": {
+                                            "refName": "@{variables('branch')}"
+                                        }
+                                    }
+                                },
+                                "templateParameters": "@outputs('Compose_ADO_Payload_DoesNotExist')"
+                            }
+                        },
+                        "runAfter": {
+                            "Get_AAD_Token_DoesNotExist": [
+                                "SUCCEEDED"
+                            ]
+                        },
+                        "runtimeConfiguration": {
+                            "contentTransfer": {
+                                "transferMode": "Chunked"
+                            }
+                        }
+                    },
+                    "Set_deploy_pipeline_ID": {
+                        "type": "SetVariable",
+                        "inputs": {
+                            "name": "pipelineId",
+                            "value": "7"
+                        }
+                    }
+                },
+                "runAfter": {
+                    "CheckRG": [
+                        "FAILED"
+                    ]
+                }
+            },
+            "Init_AzDO_API_Version": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "apiVersion",
+                            "type": "string",
+                            "value": "7.1"
+                        }
+                    ]
+                },
+                "runAfter": {}
+            },
+            "Init_branch": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "branch",
+                            "type": "string",
+                            "value": "refs/heads/main"
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Init_AzDO_API_Version": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Init_Pipeline_ID": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "pipelineId",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Init_branch": [
+                        "SUCCEEDED"
+                    ]
+                }
+            }
+        },
+        "contentVersion": "1.0.0.0",
+        "outputs": {},
+        "triggers": {
+            "Recurrence": {
+                "type": "Recurrence",
+                "recurrence": {
+                    "interval": 1,
+                    "frequency": "Day",
+                    "timeZone": "Romance Standard Time",
+                    "schedule": {
+                        "hours": [
+                            7
+                        ],
+                        "minutes": [
+                            0
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "kind": "Stateful"
+}

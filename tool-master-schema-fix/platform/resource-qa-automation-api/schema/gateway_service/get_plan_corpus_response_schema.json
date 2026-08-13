@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "docs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "original_id": {
+            "type": "string"
+          },
+          "original_name": {
+            "type": "string"
+          },
+          "doc_text": {
+            "type": "string"
+          },
+          "committed_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

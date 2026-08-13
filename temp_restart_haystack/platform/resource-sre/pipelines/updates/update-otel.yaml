@@ -1,0 +1,115 @@
+trigger: none
+pr: none
+
+name: ${{ parameters.customer }}-${{ parameters.environment }}-otel-${{ parameters.update_scope }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+- name: update_scope
+  displayName: Update Scope
+  values:
+    - config # First new config map, then otel-collector apply/restart with or without changes
+    - collector # This option will only update otel-collector.yaml
+  default: collector
+
+- name: where
+  displayName: Where
+  values:
+    - saas
+    - on-prem
+  default: saas
+
+variables:
+- group: grafana-cloud
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+
+stages:       
+  - stage: UpdateOtel
+    jobs:
+    - job: UpdateOtel
+      workspace:
+        clean: all
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - ${{ if eq(parameters.update_scope, 'config') }}:
+        - ${{ if eq(parameters.where, 'saas') }}:
+          - task: AzurePowerShell@5
+            displayName: Fetch KeyVault
+            inputs:
+              azureSubscription: ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+                Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+              azurePowerShellVersion: LatestVersion
+            retryCountOnTaskFailure: 3
+
+          - task: AzureKeyVault@2
+            displayName: Fetch AzKV secrets
+            inputs:
+              azureSubscription: ${{ parameters.arm_connection }}
+              KeyVaultName: '$(platform_kv)'
+              SecretsFilter: es-user,es-password,es-url
+            retryCountOnTaskFailure: 3
+
+        - task: replacetokens@6
+          displayName: Replace tokens in OTEL Collector
+          inputs:
+            targetFiles: otel-configmap-${{ parameters.where }}.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/monitoring
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f otel-configmap-${{ parameters.where }}.yaml
+          workingDirectory: resource-sre/monitoring
+          displayName: Deploy OTEL ConfigMap
+          retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f otel-collector.yaml
+          kubectl rollout restart deployment otel-collector -n monitoring
+        workingDirectory: resource-sre/monitoring
+        displayName: Deploy OTEL Collector
+        retryCountOnTaskFailure: 3

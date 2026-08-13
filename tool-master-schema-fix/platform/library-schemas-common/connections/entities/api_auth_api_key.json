@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/api_auth_api_key.json",
+  "title": "API Key Auth Config",
+  "description": "API authentication configuration for API keys.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["api_key"],
+      "default": "api_key",
+      "description": "API key authentication."
+    },
+    "placement": {
+      "type": "string",
+      "enum": ["header", "query"],
+      "description": "Where to attach the API key."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Header or query parameter name."
+    },
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "description": "API key value."
+    }
+  },
+  "required": ["type", "placement", "name", "key"]
+}

@@ -1,0 +1,29 @@
+{
+  "$id": "file:///schemas/claims/entities/payment_breakdown.json",
+  "title": "PaymentBreakdown",
+  "description": "Breakdown of billed, allowed, paid, denied, and potential amounts for claim/service.",
+  "type": "object",
+  "properties": {
+    "billed_amount": {
+      "type": "number",
+      "description": "Total amount billed by the provider for the claim or service."
+    },
+    "allowed_amount": {
+      "type": "number",
+      "description": "Amount allowed by the payer after adjudication."
+    },
+    "paid_amount": {
+      "type": "number",
+      "description": "Amount actually paid by the payer."
+    },
+    "denied_amount": {
+      "type": "number",
+      "description": "Amount denied by the payer."
+    },
+    "potential_amount": {
+      "type": "number",
+      "description": "Estimated recoverable revenue if the recommendation is applied."
+    }
+  },
+  "additionalProperties": false
+}

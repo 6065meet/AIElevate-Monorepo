@@ -1,0 +1,111 @@
+# Description
+# Multi-purpose test pipeline. Feel free to experiment here on your branch whatever you want.
+# Physical pipe where you can run is here: https://dev.azure.com/ailevate/Platform/_build?definitionId=50
+trigger: none
+pr: none
+
+name: test-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: dev
+
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+variables:
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+
+stages:       
+  - stage: Test
+    displayName: Test
+    jobs:
+    - job: test
+      workspace:
+        clean: all
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      steps:
+      - checkout: none
+
+      - pwsh: |
+          while ($True) {
+            Write-Host "Doing nothing for 10 seconds..."
+            Start-Sleep -Seconds 10
+          }
+
+      - pwsh: |
+          Write-Host "$(Agent.JobStatus)"
+          Write-Host "##vso[task.setvariable variable=status]$(Agent.JobStatus)"
+        displayName: status
+        name: status
+        condition: always()
+
+      - task: AzureKeyVault@2
+        displayName: Fetch LA endpoint
+        continueOnError: true
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-integrations
+          SecretsFilter: https-la-test
+        condition: always()
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          $endpoint = $env:HTTPS_LA_TEST
+          if (![string]::IsNullOrEmpty($endpoint)) {
+            try {
+              $payload = @{
+                status = "$(status)"
+              } | ConvertTo-Json -Depth 2
+              $response = Invoke-RestMethod -Uri $endpoint `
+                                            -Method POST `
+                                            -Body $payload `
+                                            -ContentType "application/json"
+              Write-Host "Logic App called successfully."
+            }
+            catch {
+              Write-Warning "Non-blocking: Failed to notify Logic App. Error: $($_.Exception.Message)"
+            }
+          } else {
+            Write-Warning "Skipping Logic App call: secret not available"
+          }
+        displayName: Trigger Staging-Prod Approval
+        condition: always()
+        env:
+          HTTPS_LA_TEST: $(https-la-test)
+
+# ciBuildId = "${{ parameters.build_id }}"
+# testBuildId = "$(Build.BuildId)"
+# service = "${{ parameters.service }}"
+# commit = "${{ parameters.commit }}"

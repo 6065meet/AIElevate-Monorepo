@@ -1,0 +1,22 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Card.stories";
+
+<Meta of={Stories} />
+
+# Card
+
+The `Card' component is a versatile UI element that can be used to display content in a visually appealing way. It can contain images, text, and other elements, making it suitable for various use cases such as product cards, user profiles, and more.
+
+## Usage
+
+<ArgTypes of={Stories} />
+#### Default
+<Canvas of={Stories.Default} />
+#### Bordered
+<Canvas of={Stories.Bordered} />
+#### ClassName
+<Canvas of={Stories.ClassName} />
+#### BuiltInHeading
+<Canvas of={Stories.BuiltInHeading} />
+#### BuiltInHeadingOverrides
+<Canvas of={Stories.BuiltInHeadingOverrides} />

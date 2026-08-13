@@ -1,0 +1,248 @@
+trigger: none
+pr: none
+
+name: destroy-${{ parameters.customer }}-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+
+- name: soft_destroy
+  displayName: Soft Destroy
+  values:
+    - true
+    - false
+  default: false
+
+- name: scenario
+  displayName: Scenario
+  values:
+    - none
+    - nightly
+  default: none
+
+variables:
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+
+stages:       
+  - stage: RemovePlatform
+    jobs:
+    - job: RemovePlatform
+      workspace:
+        clean: all
+      pool:
+        name: global-aks
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - ${{ if eq(parameters.soft_destroy, false) }}:
+        - task: AzurePowerShell@5
+          displayName: Fetch resource group
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $rg = (Get-AzResourceGroup -Name '$(platform)').ResourceGroupName
+              write-host "##vso[task.setvariable variable=rg]$rg"
+            errorActionPreference: silentlyContinue
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Remove-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -scope All
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove Public IPs
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroup = "$(platform)"
+              
+              # Disassociate & Delete
+              $interfaces = Get-AzNetworkInterface -ResourceGroup $resourceGroup
+              
+              foreach ($nic in $interfaces) {
+                  if ($nic.IpConfigurations.publicipaddress.id) {
+              
+                      $pipName = (Get-AzResource -ResourceId $nic.IpConfigurations.publicipaddress.id).Name
+              
+                      $nic.IpConfigurations.publicipaddress.id = $null
+                      Set-AzNetworkInterface -NetworkInterface $nic
+              
+                      Remove-AzPublicIpAddress -Name $pipName -ResourceGroupName $resourceGroup -Force
+                  }
+              }
+            azurePowerShellVersion: LatestVersion
+
+        - task: AzureResourceGroupDeployment@2
+          displayName: Delete Resource Group
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            action: DeleteRG
+            resourceGroupName: '$(platform)'
+
+        - task: AzurePowerShell@5
+          displayName: Remove DNS Record
+          inputs:
+            azureSubscription: global_azdo_sre
+            ScriptPath: resource-sre/pipeline-scripts/Remove-DnsRecord.ps1
+            ScriptArguments: -platform $(platform)
+            azurePowerShellVersion: LatestVersion
+
+      - ${{ if eq(parameters.soft_destroy, true) }}:
+        - task: AzurePowerShell@5
+          displayName: Remove RG locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Remove-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -scope ResourceGroup
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove AKS platform locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Remove-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -aksCluster "$(customer)-$(environment)-platform" -scope aksCluster
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove AKS ES locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Remove-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -aksCluster "$(customer)-$(environment)-elastic" -scope aksCluster
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove AKS
+          inputs:
+            azureSubscription:  ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $aks = Get-AzAkscluster -ResourceGroupName "${{ parameters.customer}}-${{ parameters.environment}}"
+              if ($aks) {
+                $aks | Remove-AzAksCluster -Force
+              } else {
+                Write-Error "There is no AKS, something is wrong"
+                exit 1
+              }
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove DNS Records
+          inputs:
+            azureSubscription: global_azdo_sre
+            ScriptPath: resource-sre/pipeline-scripts/Remove-DnsRecord.ps1
+            ScriptArguments: -platform $(platform)
+            azurePowerShellVersion: LatestVersion
+
+        - task: AzurePowerShell@5
+          displayName: Remove private DNS zone
+          inputs:
+            azureSubscription:  ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroupName = "${{ parameters.customer}}-${{ parameters.environment}}"
+              $dnsZones = Get-AzPrivateDnsZone -ResourceGroupName $resourceGroupName
+              if ($dnsZones) {
+                  foreach ($zone in $dnsZones) {
+                      Write-Host "Processing DNS Zone: $($zone.Name)"
+                      # Get all virtual network links for the zone
+                      $vnetLinks = Get-AzPrivateDnsVirtualNetworkLink -ZoneName $zone.Name -ResourceGroupName $resourceGroupName
+                      foreach ($link in $vnetLinks) {
+                          Write-Host "  Removing VNet Link: $($link.Name)"
+                          Remove-AzPrivateDnsVirtualNetworkLink -Name $link.Name -ZoneName $zone.Name -ResourceGroupName $resourceGroupName
+                      }
+                      # Remove the DNS zone
+                      Write-Host "  Removing DNS Zone: $($zone.Name)"
+                      Remove-AzPrivateDnsZone -Name $zone.Name -ResourceGroupName $resourceGroupName
+                  }
+              } else {
+                  Write-Host "No Private DNS zones found in resource group, nothing to do."
+              }
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.scenario, 'nightly') }}:
+        - task: AzureKeyVault@2
+          displayName: Fetch LA endpoint
+          continueOnError: true
+          inputs:
+            azureSubscription: global_azdo_sre
+            KeyVaultName: ailevate-integrations
+            SecretsFilter: https-la-deploy-platform
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            $endpoint = $env:HTTPS_LA_DEPLOY_PLATFORM
+            if (![string]::IsNullOrEmpty($endpoint)) {
+              try {
+                $payload = @{
+                  arm_connection = "${{ parameters.arm_connection }}"
+                  customer = "${{ parameters.customer }}"
+                  environment = "${{ parameters.environment }}"
+                  location = "eastus2"
+                  dns_prefix = "nightly"
+                  tag = "main"
+                  scenario = "platform"
+                } | ConvertTo-Json -Depth 2
+                $response = Invoke-RestMethod -Uri $endpoint `
+                                              -Method POST `
+                                              -Body $payload `
+                                              -ContentType "application/json"
+                Write-Host "Logic App called successfully."
+              }
+              catch {
+                Write-Warning "Non-blocking: Failed to notify Logic App. Error: $($_.Exception.Message)"
+              }
+            } else {
+              Write-Warning "Skipping Logic App call: secret not available"
+            }
+          displayName: Trigger Deploy
+          env:
+            HTTPS_LA_DEPLOY_PLATFORM: $(https-la-deploy-platform)

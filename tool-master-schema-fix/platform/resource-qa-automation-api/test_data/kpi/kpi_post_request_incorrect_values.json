@@ -1,0 +1,17 @@
+{
+  "dateRange": {
+    "start": "21-10-2025",
+    "end": "21-10-2025"
+  },
+  "comparison": {
+    "start": "21-10-2025",
+    "end": "21-10-2025"
+  },
+  "operation": "multiplication",
+  "series": {
+    "groupBy": "abc"
+  },
+  "organizationIds": [
+    123
+  ]
+}

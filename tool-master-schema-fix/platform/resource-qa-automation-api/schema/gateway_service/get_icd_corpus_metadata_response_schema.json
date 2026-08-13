@@ -1,0 +1,76 @@
+{
+  "type": "object",
+  "properties": {
+    "docs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pipeline": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "fiscal_year": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "schema_revision": {
+            "type": "string"
+          },
+          "rerun_required": {
+            "type": "boolean"
+          },
+          "rerun_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "duration_seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "error_message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "codes_written": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rules_written": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "end_time": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes_written": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

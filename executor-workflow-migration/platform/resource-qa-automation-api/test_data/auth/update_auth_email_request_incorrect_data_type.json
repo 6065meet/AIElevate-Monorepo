@@ -1,0 +1,13 @@
+{
+  "signup_enabled": "abc",
+  "activate_new_account": "abc",
+  "active": "abc",
+  "description": 123,
+  "type": 123,
+  "protocol": 123,
+  "sortId": ["abc"],
+  "name": 123,
+  "default_role_id": 123,
+  "email_subject": 123,
+  "link_expiry_time": "abc"
+}

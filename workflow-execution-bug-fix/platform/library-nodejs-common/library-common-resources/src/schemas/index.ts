@@ -1,0 +1,99 @@
+import type { InferZodSchemas } from '../validators/utils/zod'
+import * as authenticationConfiguration from './authentications/authentication_configuration'
+import * as profile from './authentications/entities/profile'
+import * as claimLogEvent from './claim_log_events/claim_log_event'
+import * as executionMetadata from './claim_log_events/entities/execution_metadata'
+import * as inputOutput from './claim_log_events/entities/input_output'
+import * as processData from './claim_log_events/entities/process_data'
+import * as claim from './claims/claim'
+import * as adjustment from './claims/entities/adjustment'
+import * as analysis from './claims/entities/analysis'
+import * as citation from './claims/entities/citation'
+import * as claimAnalysis from './claims/entities/claim_analysis'
+import * as claimRecommendation from './claims/entities/claim_recommendation'
+import * as diagnosis from './claims/entities/diagnosis'
+import * as encounter from './claims/entities/encounter'
+import * as patient from './claims/entities/patient'
+import * as payer from './claims/entities/payer'
+import * as paymentBreakdown from './claims/entities/payment_breakdown'
+import * as procedure from './claims/entities/procedure'
+import * as provider from './claims/entities/provider'
+import * as service from './claims/entities/service'
+import * as serviceDates from './claims/entities/service_dates'
+import * as serviceRecommendation from './claims/entities/service_recommendation'
+import * as transaction from './claims/entities/transaction'
+import * as connection from './connections/connection'
+import * as config from './connections/entities/config'
+import * as organization from './organizations/organization'
+import * as authType from './users/entities/auth_type'
+import * as userRole from './users/entities/user_role'
+import * as user from './users/user'
+
+const allSchemas = {
+  ...authenticationConfiguration,
+  ...profile,
+  ...claimLogEvent,
+  ...executionMetadata,
+  ...inputOutput,
+  ...processData,
+  ...claim,
+  ...adjustment,
+  ...analysis,
+  ...citation,
+  ...claimAnalysis,
+  ...claimRecommendation,
+  ...diagnosis,
+  ...encounter,
+  ...patient,
+  ...payer,
+  ...paymentBreakdown,
+  ...procedure,
+  ...provider,
+  ...service,
+  ...serviceDates,
+  ...serviceRecommendation,
+  ...transaction,
+  ...connection,
+  ...config,
+  ...organization,
+  ...authType,
+  ...userRole,
+  ...user
+}
+
+export namespace Schemas {
+  export const validators = allSchemas
+
+  type Validators = InferZodSchemas<typeof validators>
+
+  export type AuthenticationConfiguration =
+    Validators['authenticationConfiguration']
+  export type Profile = Validators['profile']
+  export type ClaimLogEvent = Validators['claimLogEvent']
+  export type ExecutionMetadata = Validators['executionMetadata']
+  export type InputOutput = Validators['inputOutput']
+  export type ProcessData = Validators['processData']
+  export type Claim = Validators['claim']
+  export type Adjustment = Validators['adjustment']
+  export type Analysis = Validators['analysis']
+  export type Citation = Validators['citation']
+  export type ClaimAnalysis = Validators['claimAnalysis']
+  export type ClaimRecommendation = Validators['claimRecommendation']
+  export type Diagnosis = Validators['diagnosis']
+  export type Encounter = Validators['encounter']
+  export type Patient = Validators['patient']
+  export type Payer = Validators['payer']
+  export type PaymentBreakdown = Validators['paymentBreakdown']
+  export type Procedure = Validators['procedure']
+  export type Provider = Validators['provider']
+  export type Service = Validators['service']
+  export type ServiceDates = Validators['serviceDates']
+  export type ServiceRecommendation = Validators['serviceRecommendation']
+  export type Transaction = Validators['transaction']
+  export type Connection = Validators['connection']
+  export type Config = Validators['config']
+  export type Organization = Validators['organization']
+  export type AuthType = Validators['authType']
+  export type UserRole = Validators['userRole']
+  export type User = Validators['user']
+}

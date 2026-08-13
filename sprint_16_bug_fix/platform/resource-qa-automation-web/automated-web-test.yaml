@@ -1,0 +1,181 @@
+parameters:
+  - name: environment
+    displayName: environment
+  - name: isolatedDir
+    displayName: isolatedDir
+
+jobs:
+  - job: RunStableUITests
+    workspace:
+      clean: all
+    steps:
+      - checkout: self
+
+      - script: |
+          mkdir -p $(isolatedDir)_stable
+          cp -R resource-qa-automation-web/* $(isolatedDir)_stable
+        displayName: "Copy UI automation test project to isolated dir"
+
+      - task: UseNode@1
+        inputs:
+          version: "22.x"
+        displayName: "Set Node.js Version to 22.x"
+
+      - script: |
+          export CYPRESS_CACHE_FOLDER="$(isolatedDir)_stable/.cypress_cache"
+          npm ci
+          npx cypress install
+          npx cypress verify
+        workingDirectory: $(isolatedDir)_stable
+        displayName: "Install Npm Dependencies"
+
+      - script: |
+          export CYPRESS_CACHE_FOLDER="$(isolatedDir)_stable/.cypress_cache"
+          npm run clean
+          npx cypress run --browser chrome --env env=$(environment),TEST_EMAIL=$(automation_user),TEST_PASSWORD=$(automation_password),TEST_SIGNUP_EMAIL=$(signup_disable_email),TEST_SIGNUP_PASSWORD=$(signup_disable_password),CREATE_ORG_PASSWORD='$(create_org_password)',TAGS='not @beta'
+        workingDirectory: $(isolatedDir)_stable
+        displayName: "Run Stable Cypress Tests"
+
+      - script: rm -rf $(isolatedDir)_stable
+        condition: always()
+        displayName: "Clean up isolated test directory"
+
+      - pwsh: |
+          Write-Host "$(Agent.JobStatus)"
+          Write-Host "##vso[task.setvariable variable=CypressJobstatus;isOutput=true]$(Agent.JobStatus)"
+        displayName: CYJobStatus
+        name: CYJobStatus
+        condition: always()
+
+  - job: RunBetaUITests
+    workspace:
+      clean: all
+    steps:
+      - checkout: self
+
+      - script: |
+          mkdir -p $(isolatedDir)_beta
+          cp -R resource-qa-automation-web/* $(isolatedDir)_beta
+        displayName: "Copy UI automation test project to isolated dir _beta"
+
+      - task: UseNode@1
+        inputs:
+          version: "22.x"
+        displayName: "Set Node.js Version to 22.x"
+
+      - script: |
+          export CYPRESS_CACHE_FOLDER="$(isolatedDir)_beta/.cypress_cache"
+          npm ci
+          npx cypress install
+          npx cypress verify
+        workingDirectory: $(isolatedDir)_beta
+        displayName: "Install Npm Dependencies"
+
+      - script: |
+          export CYPRESS_CACHE_FOLDER="$(isolatedDir)_beta/.cypress_cache"
+          npm run clean
+          npx cypress run --browser chrome --env env=$(environment),TEST_EMAIL=$(automation_user),TEST_PASSWORD=$(automation_password),TEST_SIGNUP_EMAIL=$(signup_disable_email),TEST_SIGNUP_PASSWORD=$(signup_disable_password),CREATE_ORG_PASSWORD='$(create_org_password)',TAGS='@beta'
+        workingDirectory: $(isolatedDir)_beta
+        displayName: "Run @beta Cypress Tests"
+        continueOnError: true
+
+      - script: rm -rf $(isolatedDir)_beta
+        condition: always()
+        displayName: "Clean up isolated test directory"
+
+  - job: RunClaimsUITests
+    workspace:
+      clean: all
+    steps:
+      - checkout: self
+
+      - script: |
+          mkdir -p $(isolatedDir)_ehr
+          cp -R resource-qa-automation-web/* $(isolatedDir)_ehr
+        displayName: "Copy UI automation test project to isolated dir _ehr"
+
+      - script: |
+          export CYPRESS_CACHE_FOLDER="$(isolatedDir)_ehr/.cypress_cache"
+          npm ci
+          npx cypress install
+          npx cypress verify
+        workingDirectory: $(isolatedDir)_ehr
+        displayName: "Install Npm Dependencies"
+
+      - script: |
+          export CYPRESS_CACHE_FOLDER="$(isolatedDir)_ehr/.cypress_cache"
+          npm run clean
+          npx cypress run --browser chrome --env env=$(environment),TEST_EMAIL=$(automation_user),TEST_PASSWORD=$(automation_password),TEST_SIGNUP_EMAIL=$(signup_disable_email),TEST_SIGNUP_PASSWORD=$(signup_disable_password),CREATE_ORG_PASSWORD='$(create_org_password)',TAGS='@ehrconnectioncreate'
+        workingDirectory: $(isolatedDir)_ehr
+        displayName: "Run @ehrconnectioncreate Cypress Tests"
+        continueOnError: true
+
+      - task: AzureCLI@2
+        inputs: 
+          azureSubscription: global_azdo_dev
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            az aks get-credentials --resource-group ailevate-test --name ailevate-test-platform --overwrite-existing
+        displayName: Connect Test AKS
+
+      - pwsh: |
+          $randomSuffix = -join ((97..122) + (48..57) | Get-Random -Count 4 | % {[char]$_})
+          $jobName = "force-initial-claim-collection-$randomSuffix"
+          Write-Host "##vso[task.setvariable variable=jobName;]$jobName"
+          Write-Host "##vso[task.setvariable variable=createdFromCron;]false"
+
+          for ($i = 1; $i -le 3; $i++) {
+              Write-Output "Attempt $i`: Creating job $jobName from cronjob..."
+              try {
+                  kubectl create job --from=cronjob/service-ai-executor $jobName -n ai
+                  if ($LASTEXITCODE -eq 0) {
+                      Write-Output "✓ Job $jobName created successfully from cronjob"
+                      Write-Host "##vso[task.setvariable variable=createdFromCron;]true"
+                      exit 0
+                  } else {
+                      Write-Output "✗ Failed to create job from cronjob"
+                  }
+              } catch {
+                  Write-Output "✗ Failed to create job from cronjob: $($_.Exception.Message)"
+              }
+
+              if ($i -lt 3) {
+                  Write-Output "Retrying in 20 seconds..."
+                  Start-Sleep -Seconds 20
+              }
+          }
+          Write-Output "❌ Job creation failed after 3 attempts"
+          exit 1
+          displayName: Force CronJob execution
+        displayName: "Force Initial Claim Collection"
+
+      - script: |
+          echo "Waiting 10 minutes before claims test start runs..."
+          sleep 600
+        displayName: "Wait 10 minutes"
+        condition: succeeded()
+
+      - script: |
+          export CYPRESS_CACHE_FOLDER="$(isolatedDir)_ehr/.cypress_cache"
+          npm run clean
+          npx cypress run --browser chrome --env env=$(environment),TEST_EMAIL=$(automation_user),TEST_PASSWORD=$(automation_password),TEST_SIGNUP_EMAIL=$(signup_disable_email),TEST_SIGNUP_PASSWORD=$(signup_disable_password),CREATE_ORG_PASSWORD='$(create_org_password)',TAGS='@claimsfetch'
+        workingDirectory: $(isolatedDir)_ehr
+        displayName: "Run @claims Cypress Tests"
+        continueOnError: true
+
+      - script: rm -rf $(isolatedDir)_ehr
+        condition: always()
+        displayName: "Clean up isolated test directory"
+
+      - pwsh: |
+          if ($env:createdFromCron -eq "true") {
+            Write-Output "Cleanup: Deleting Job $env:jobName created from CronJob"
+            kubectl delete job $env:jobName -n ai
+          } else {
+            Write-Output "Cleanup: No Job to delete (flag is false)"
+          }
+        displayName: "Delete Force Initial Claim Collection"
+        env:
+          createdFromCron: $(createdFromCron)
+          jobName: $(jobName)

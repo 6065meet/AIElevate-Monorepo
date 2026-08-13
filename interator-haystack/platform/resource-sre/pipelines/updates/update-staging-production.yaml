@@ -1,0 +1,153 @@
+trigger: none
+pr: none
+
+name: approval-${{ parameters.service }}-${{ parameters.commit }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: service
+  displayName: Service
+
+- name: commit
+  displayName: Commit
+
+- name: build_id
+  displayName: CI Build ID
+
+stages:            
+  - stage: Staging
+    pool:
+      vmImage: ubuntu-latest
+    jobs:
+      - deployment: StagingApproval
+        displayName: Staging Approval
+        environment: ailevate-staging
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+              - pwsh: |
+                  Write-Host "Starting Staging approval gate for ${{ parameters.service }} on commit ${{ parameters.commit }}"
+                displayName: Message
+
+              - task: AzureKeyVault@2
+                displayName: Fetch LA endpoint
+                continueOnError: true
+                inputs:
+                  azureSubscription: global_azdo_sre
+                  KeyVaultName: ailevate-integrations
+                  SecretsFilter: https-la-cd-dispatcher
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  $endpoint = $env:HTTPS_LA_CD_DISPATCHER
+                  if (![string]::IsNullOrEmpty($endpoint)) {
+                    try {
+                      $payload = @{
+                        reason = "ailevate-staging"
+                        ciBuildId = "${{ parameters.build_id }}"
+                        ciName = "${{ parameters.service }}"
+                        commit = "${{ parameters.commit }}"
+                        branch = "refs/heads/main"
+                      } | ConvertTo-Json -Depth 2
+                      $response = Invoke-RestMethod -Uri $endpoint `
+                                                    -Method POST `
+                                                    -Body $payload `
+                                                    -ContentType "application/json"
+                      Write-Host "Logic App called successfully."
+                    }
+                    catch {
+                      Write-Warning "Non-blocking: Failed to notify Logic App. Error: $($_.Exception.Message)"
+                    }
+                  } else {
+                    Write-Warning "Skipping Logic App call: secret not available"
+                  }
+                displayName: Dispatch CD
+                env:
+                  HTTPS_LA_CD_DISPATCHER: $(https-la-cd-dispatcher)
+
+  - stage: QaSignoff
+    displayName: QA SignOff
+    pool:
+      vmImage: ubuntu-latest
+    dependsOn:
+      - Staging
+    jobs:
+      - deployment: QaSignoff
+        displayName: Qa Signoff
+        environment: ailevate-qa-signoff
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+              - pwsh: |
+                  Write-Host "Starting Staging exit gate for ${{ parameters.service }} on commit ${{ parameters.commit }}"
+                displayName: Message
+
+              - task: AzureCLI@2
+                inputs: 
+                  azureSubscription: global_azdo_sre
+                  scriptType: pscore
+                  scriptLocation: inlineScript
+                  inlineScript: |
+                    az acr import `
+                      --name ailevate `
+                      --source ailevate.azurecr.io/${{ parameters.service }}:${{ parameters.commit }} `
+                      --image ${{ parameters.service }}:stable `
+                      --force
+                    Write-Host "✅ Promoted ${{ parameters.service }}:${{ parameters.commit }} → :stable"
+                displayName: Promote tag
+                condition: succeededOrFailed()
+                retryCountOnTaskFailure: 3
+
+  - stage: Production
+    pool:
+      vmImage: ubuntu-latest
+    dependsOn:
+     - QaSignoff
+    jobs:
+      - deployment: ProductionApproval
+        displayName: Production Approval
+        environment: ailevate-prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+              - pwsh: |
+                  Write-Host "Starting Production approval gate for ${{ parameters.service }} on commit ${{ parameters.commit }}"
+                displayName: Message
+
+              - task: AzureKeyVault@2
+                displayName: Fetch LA endpoint
+                continueOnError: true
+                inputs:
+                  azureSubscription: global_azdo_sre
+                  KeyVaultName: ailevate-integrations
+                  SecretsFilter: https-la-cd-dispatcher
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  $endpoint = $env:HTTPS_LA_CD_DISPATCHER
+                  if (![string]::IsNullOrEmpty($endpoint)) {
+                    try {
+                      $payload = @{
+                        reason = "ailevate-prod"
+                        ciBuildId = "${{ parameters.build_id }}"
+                        ciName = "${{ parameters.service }}"
+                        commit = "${{ parameters.commit }}"
+                        branch = "refs/heads/main"
+                      } | ConvertTo-Json -Depth 2
+                      $response = Invoke-RestMethod -Uri $endpoint `
+                                                    -Method POST `
+                                                    -Body $payload `
+                                                    -ContentType "application/json"
+                      Write-Host "Logic App called successfully."
+                    }
+                    catch {
+                      Write-Warning "Non-blocking: Failed to notify Logic App. Error: $($_.Exception.Message)"
+                    }
+                  } else {
+                    Write-Warning "Skipping Logic App call: secret not available"
+                  }
+                displayName: Dispatch CD
+                env:
+                  HTTPS_LA_CD_DISPATCHER: $(https-la-cd-dispatcher)

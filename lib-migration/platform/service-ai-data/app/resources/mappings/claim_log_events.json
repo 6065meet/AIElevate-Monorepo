@@ -1,0 +1,86 @@
+{
+  "mappings": {
+    "properties": {
+      "id": {
+        "type": "keyword"
+      },
+      "workflow_id": {
+        "type": "keyword"
+      },
+      "claim_id": {
+        "type": "keyword"
+      },
+      "status": {
+        "type": "keyword"
+      },
+      "started_at": {
+        "type": "date",
+        "format": "strict_date_optional_time"
+      },
+      "ended_at": {
+        "type": "date",
+        "format": "strict_date_optional_time"
+      },
+      "input_output": {
+        "properties": {
+          "inputs": {
+            "properties": {}
+          },
+          "outputs": {
+            "properties": {}
+          }
+        }
+      },
+      "triggered_from": {
+        "type": "keyword"
+      },
+      "index": {
+        "type": "float"
+      },
+      "node_type": {
+        "type": "keyword"
+      },
+      "title": {
+        "type": "keyword"
+      },
+      "process_data": {
+        "properties": {
+          "step": {
+            "type": "keyword"
+          },
+          "attempt": {
+            "type": "float"
+          }
+        },
+        "dynamic": true
+      },
+      "error": {
+        "type": "keyword"
+      },
+      "elapsed_time": {
+        "type": "float"
+      },
+      "execution_metadata": {
+        "properties": {
+          "retries": {
+            "type": "float"
+          },
+          "run_id": {
+            "type": "keyword"
+          }
+        },
+        "dynamic": true
+      },
+      "created_by_role": {
+        "type": "keyword"
+      },
+      "created_by": {
+        "type": "keyword"
+      }
+    },
+    "_source": {
+      "enabled": true
+    },
+    "dynamic": "strict"
+  }
+}

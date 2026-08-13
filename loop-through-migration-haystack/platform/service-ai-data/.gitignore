@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+env/
+env1/
+bootstrap.*
+elastic.status.json
+
+# True Pay generated data
+scripts/true-pay/generation_log.txt
+scripts/true-pay/generated_data
+
+# Dev Seed data
+app/resources/dev

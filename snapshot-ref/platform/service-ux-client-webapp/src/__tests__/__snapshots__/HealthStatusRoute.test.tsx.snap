@@ -1,0 +1,100 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`snapshot HealthStatusRoute loading 1`] = `
+<DocumentFragment>
+  <div
+    class="flex-1 screen:overflow-auto flex flex-col screen:px-8 screen:pt-4 relative"
+    data-testid="page-content"
+  >
+    <h1
+      class="scroll-m-20 text-foreground tracking-tight font-semibold text-2xl relative"
+    >
+      routes.healthStatus.title! 
+      <div
+        class="ailds-loader ailds-loader--block ailds-loader--block-parent"
+      >
+        <div
+          aria-label="Loading…"
+          aria-live="assertive"
+          class="ailds-loader--triple-dot"
+          data-testid="loading-animation"
+          role="status"
+          style="width: 36px;"
+        />
+      </div>
+    </h1>
+    <div
+      class="relative"
+    >
+      <div
+        class="animate-pulse rounded-md bg-primary/10 w-200px h-100px"
+      />
+    </div>
+  </div>
+</DocumentFragment>
+`;
+
+exports[`snapshot HealthStatusRoute no data 1`] = `
+<DocumentFragment>
+  <div
+    class="flex-1 screen:overflow-auto flex flex-col screen:px-8 screen:pt-4 relative"
+    data-testid="page-content"
+  >
+    <h1
+      class="scroll-m-20 text-foreground tracking-tight font-semibold text-2xl relative"
+    >
+      routes.healthStatus.title! 
+    </h1>
+    <div
+      class="relative"
+    >
+      <div
+        class="animate-pulse rounded-md bg-primary/10 w-200px h-100px"
+      />
+    </div>
+  </div>
+</DocumentFragment>
+`;
+
+exports[`snapshot HealthStatusRoute with good data 1`] = `
+<DocumentFragment>
+  <div
+    class="flex-1 screen:overflow-auto flex flex-col screen:px-8 screen:pt-4 relative"
+    data-testid="page-content"
+  >
+    <h1
+      class="scroll-m-20 text-foreground tracking-tight font-semibold text-2xl relative"
+    >
+      routes.healthStatus.title! 
+    </h1>
+    <div
+      class="relative"
+    >
+      <div
+        class="border shadow ailevate-card rounded-lg bg-[#FFF] text-[#252525] dark:bg-[#202124] dark:text-white dark:border-white/30 mt-4 max-w-[400px]"
+      >
+        <div
+          class="ailevate-card-content p-4"
+        >
+          <div
+            class="flex items-center gap-[8px]"
+          >
+            <div>
+              <div
+                aria-hidden="true"
+                class="w-[16px] h-[16px] bg-[#12B981] rounded-[20px] bg-[#12B981] border-[2px] border-[#71D5B3] enabled"
+                role="presentation"
+              />
+            </div>
+            <span
+              class="text-[14px] font-semibold"
+            >
+              routes.healthStatus.statusLabel!
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;

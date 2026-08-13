@@ -1,0 +1,22 @@
+{
+  "mappings": {
+    "properties": {
+      "pipeline": { "type": "keyword" },
+      "status": { "type": "keyword" },
+      "fiscal_year": { "type": "keyword" },
+      "run_id": { "type": "keyword" },
+      "schema_revision": { "type": "keyword" },
+      "rerun_required": { "type": "boolean" },
+      "rerun_reason": { "type": "keyword" },
+      "start_time": { "type": "date", "format": "strict_date_optional_time||strict_date" },
+      "end_time": { "type": "date", "format": "strict_date_optional_time||strict_date" },
+      "duration_seconds": { "type": "float" },
+      "codes_written": { "type": "integer" },
+      "notes_written": { "type": "integer" },
+      "rules_written": { "type": "integer" },
+      "error_message": { "type": "text" }
+    },
+    "_source": { "enabled": true },
+    "dynamic": "strict"
+  }
+}

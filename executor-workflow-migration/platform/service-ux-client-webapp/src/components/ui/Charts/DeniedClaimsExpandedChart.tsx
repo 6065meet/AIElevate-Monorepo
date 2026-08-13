@@ -1,0 +1,318 @@
+import { useNavigate } from '@tanstack/react-router'
+import { observer } from 'mobx-react-lite'
+import { useId, useMemo, useState } from 'react'
+import {
+  Bar,
+  CartesianGrid,
+  Cell,
+  Legend,
+  BarChart as RechartsBarChart,
+  XAxis,
+  YAxis
+} from 'recharts'
+import { Skeleton } from '@/service-design-system'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+import { cn } from '@/src/libs/utils'
+import { type ChartConfig, ChartContainer, ChartTooltip } from '../chart'
+import { ChartLegend } from './ChartLegend'
+import { ColoredChartTooltip } from './ColoredChartTooltip'
+import { chartColors, getGradientCoordinates } from './chartColors'
+import {
+  calculateBucketDateRange,
+  createChartClickHandler
+} from './chartNavigationHandlers'
+import type { ChartDataPoint } from './interfaces'
+import { NoDataAvailable } from './NoDataAvailable'
+
+interface DeniedClaimsExpandedChartProps {
+  data: ChartDataPoint[]
+  countData?: Map<string, Record<string, number>>
+  className?: string
+  testId?: string
+  isPrinting?: boolean
+  /**
+   * When true, shows a loading skeleton instead of the chart
+   * Defaults to false
+   */
+  isLoading?: boolean
+}
+
+/**
+ * Vertical grouped bar chart for denied claims by top 5 payers over time
+ * Displays dates on the X-axis with grouped bars for each payer
+ */
+export const DeniedClaimsExpandedChart = observer(
+  ({
+    data,
+    countData,
+    className,
+    testId,
+    isPrinting = false,
+    isLoading = false
+  }: DeniedClaimsExpandedChartProps) => {
+    const { t } = useTypedI18n()
+    const navigate = useNavigate()
+    const chartId = useId()
+    const [hoveredBar, setHoveredBar] = useState<{
+      dataKey: string
+      index: number
+    } | null>(null)
+    const [tooltipData, setTooltipData] = useState<{
+      dataKey: string
+      index: number
+    } | null>(null)
+
+    // Create the click handler using the factory function
+    const handleBarClick = useMemo(
+      () => createChartClickHandler(navigate),
+      [navigate]
+    )
+
+    // Show loading skeleton
+    if (isLoading) {
+      return (
+        <Skeleton
+          className={cn(
+            isPrinting ? 'h-[400px]' : 'h-[300px]',
+            'w-full',
+            className
+          )}
+        />
+      )
+    }
+
+    const chartConfig: ChartConfig = {}
+    const dataKeys: string[] = []
+    const colorMap = new Map<string, string>()
+
+    if (data && data.length > 0) {
+      const firstPoint = data[0]
+      const allKeys = Object.keys(firstPoint).filter(
+        key => key !== 'key' && key !== 'tick'
+      )
+
+      // Sort payers alphabetically to ensure consistent color alignment
+      const sortedKeys = allKeys.sort((a, b) => a.localeCompare(b))
+
+      sortedKeys.forEach((key, index) => {
+        dataKeys.push(key)
+        const colorSet = chartColors[index % chartColors.length]
+        colorMap.set(key, colorSet.line)
+        chartConfig[key] = {
+          label: key,
+          color: colorSet.line
+        }
+      })
+    }
+
+    if (!data || data.length === 0) {
+      return (
+        <NoDataAvailable
+          testId={testId ? `${testId}-no-data` : undefined}
+          className={className}
+          t={t}
+        />
+      )
+    }
+
+    return (
+      <div
+        className={cn('w-full', className)}
+        data-testid={testId}
+        data-chart-id={chartId}
+      >
+        <ChartContainer
+          config={chartConfig}
+          className={cn(
+            isPrinting ? 'h-[400px] mb-[50px]' : 'h-[300px]',
+            'w-full'
+          )}
+        >
+          <RechartsBarChart
+            data={data}
+            margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
+            onMouseLeave={() => {
+              if (isPrinting) return
+              setHoveredBar(null)
+              // Keep tooltip data for a brief moment to avoid flicker
+              setTimeout(() => setTooltipData(null), 100)
+            }}
+          >
+            <defs>
+              {dataKeys.map((dataKey, index) => {
+                const colorSet = chartColors[index % chartColors.length]
+                const gradientCoords = getGradientCoordinates('vertical')
+                return (
+                  <linearGradient
+                    key={`gradient-${dataKey}-${
+                      // biome-ignore lint/suspicious/noArrayIndexKey: index is acceptable here since dataKeys are static
+                      index
+                    }`}
+                    id={`gradient-${chartId}-${index}`}
+                    {...gradientCoords}
+                  >
+                    <stop offset="0%" stopColor={colorSet.fillTop} />
+                    <stop offset="100%" stopColor={colorSet.fillBottom} />
+                  </linearGradient>
+                )
+              })}
+            </defs>
+            <CartesianGrid
+              vertical={false}
+              stroke="hsl(var(--border))"
+              strokeOpacity={1.0}
+            />
+            <XAxis
+              dataKey="tick"
+              style={{ fontSize: '12px' }}
+              stroke="hsl(var(--muted-foreground))"
+            />
+            <YAxis
+              tickFormatter={value =>
+                t('common.currencyCompact', { amount: value })
+              }
+              style={{ fontSize: '12px' }}
+              stroke="hsl(var(--muted-foreground))"
+            />
+            <ChartTooltip
+              content={
+                isPrinting
+                  ? () => null
+                  : props => {
+                      if (
+                        !props.active ||
+                        !props.payload ||
+                        props.payload.length === 0
+                      ) {
+                        return null
+                      }
+
+                      // Use tooltipData if available, otherwise fall back to hoveredBar
+                      const activeData = tooltipData || hoveredBar
+
+                      // If we have a specific hovered bar segment, show only that one
+                      if (activeData) {
+                        const activePayload = props.payload.find(
+                          p => p.dataKey === activeData.dataKey
+                        )
+
+                        const payerName = activeData.dataKey
+                        const colorSet = colorMap.get(payerName)
+                        const dateLabel =
+                          typeof props.label === 'string' ? props.label : ''
+                        const count =
+                          countData?.get(dateLabel)?.[payerName] ?? 0
+
+                        // If no payload found, it means the value is 0 or missing
+                        const value = activePayload?.value ?? 0
+
+                        return (
+                          <ColoredChartTooltip
+                            active={props.active}
+                            payload={
+                              activePayload
+                                ? [activePayload]
+                                : [
+                                    {
+                                      dataKey: payerName,
+                                      value: value,
+                                      name: payerName,
+                                      color: colorSet || chartColors[0].line
+                                    }
+                                  ]
+                            }
+                            label={dateLabel}
+                            color={colorSet || chartColors[0].line}
+                            labelText={payerName}
+                            countData={{ [payerName]: count }}
+                            countLabel="common.deniedClaims"
+                          />
+                        )
+                      }
+
+                      return null
+                    }
+              }
+            />
+            <Legend
+              verticalAlign="bottom"
+              content={() => (
+                <ChartLegend dataKeys={dataKeys} colorMap={colorMap} />
+              )}
+            />
+            {dataKeys.map((dataKey, keyIndex) => {
+              const colorSet = chartColors[keyIndex % chartColors.length]
+              return (
+                <Bar
+                  key={dataKey}
+                  dataKey={dataKey}
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={60}
+                  strokeWidth={0}
+                  isAnimationActive={!isPrinting}
+                  style={{
+                    cursor: isPrinting ? 'default' : 'pointer'
+                  }}
+                  onMouseEnter={isPrinting ? undefined : () => {}}
+                  onMouseLeave={isPrinting ? undefined : () => {}}
+                  onClick={isPrinting ? undefined : () => {}}
+                >
+                  {data.map((entry, dataIndex) => {
+                    const isHovered =
+                      !isPrinting &&
+                      hoveredBar?.dataKey === dataKey &&
+                      hoveredBar?.index === dataIndex
+
+                    return (
+                      <Cell
+                        key={`cell-${entry.key}-${dataIndex}`}
+                        fill={
+                          isHovered
+                            ? colorSet.line
+                            : `url(#gradient-${chartId}-${keyIndex})`
+                        }
+                        stroke={colorSet.line}
+                        strokeWidth={1}
+                        onMouseEnter={
+                          isPrinting
+                            ? undefined
+                            : () => {
+                                const newData = { dataKey, index: dataIndex }
+                                setHoveredBar(newData)
+                                setTooltipData(newData)
+                              }
+                        }
+                        onMouseLeave={
+                          isPrinting
+                            ? undefined
+                            : () => {
+                                setHoveredBar(null)
+                              }
+                        }
+                        onClick={
+                          isPrinting
+                            ? undefined
+                            : () => {
+                                const dateRange = calculateBucketDateRange(
+                                  data,
+                                  dataIndex
+                                )
+                                handleBarClick({
+                                  payer: dataKey,
+                                  startDate: dateRange.startDate,
+                                  endDate: dateRange.endDate
+                                })
+                              }
+                        }
+                      />
+                    )
+                  })}
+                </Bar>
+              )
+            })}
+          </RechartsBarChart>
+        </ChartContainer>
+      </div>
+    )
+  }
+)

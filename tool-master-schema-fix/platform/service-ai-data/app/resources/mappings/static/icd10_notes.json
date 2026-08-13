@@ -1,0 +1,28 @@
+{
+  "mappings": {
+    "properties": {
+      "note_id": { "type": "keyword" },
+      "note_type": { "type": "keyword" },
+      "anchor_code": { "type": "keyword" },
+      "anchor_code_normalized": { "type": "keyword" },
+      "applies_to": { "type": "keyword" },
+      "note_text": { "type": "text" },
+      "fiscal_year": { "type": "keyword" },
+      "run_id": { "type": "keyword" },
+      "is_active": { "type": "boolean" },
+      "targets": {
+        "type": "nested",
+        "properties": {
+          "code": { "type": "keyword" },
+          "code_normalized": { "type": "keyword" },
+          "range_start": { "type": "keyword" },
+          "range_start_normalized": { "type": "keyword" },
+          "range_end": { "type": "keyword" },
+          "range_end_normalized": { "type": "keyword" }
+        }
+      }
+    },
+    "_source": { "enabled": true },
+    "dynamic": "strict"
+  }
+}

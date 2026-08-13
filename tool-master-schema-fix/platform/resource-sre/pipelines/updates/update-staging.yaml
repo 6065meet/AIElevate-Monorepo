@@ -1,0 +1,171 @@
+trigger: none
+pr: none
+
+name: update-staging-${{ parameters.commit }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: services
+  displayName: Services (comma-separated)
+  type: string
+
+- name: commit
+  displayName: Commit
+  type: string
+
+- name: pr_number
+  displayName: PR Number
+  type: string
+
+- name: build_id
+  displayName: E2E Build ID
+  type: string
+
+variables:
+- name: platform
+  value: ailevate-staging
+
+stages:            
+  - stage: UpdateStaging
+    displayName: Update Staging
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ variables.platform }}
+    jobs:
+      - job: UpdateStaging
+        workspace:
+          clean: all
+        steps:
+        - checkout: none
+  
+        - pwsh: |
+            $services = "${{ parameters.services }}" -split ','
+            Write-Host "Starting update staging for commit ${{ parameters.commit }}"
+            Write-Host "PR number is ${{ parameters.pr_number }}"
+            Write-Host "Event is triggered by the E2E test build ID ${{ parameters.build_id }}"
+            Write-Host "Services to deploy: $($services.Count)"
+            foreach ($svc in $services) {
+              Write-Host "  - $($svc.Trim())"
+            }
+          displayName: Display commit info
+
+        - pwsh: |
+            Write-Host "=========================================="
+            Write-Host "  STAGING CLUSTER - SERVICE INVENTORY"
+            Write-Host "=========================================="
+            
+            $namespaces = @("ai", "front")
+            $inventory = @()
+            $failed = $false
+
+            foreach ($ns in $namespaces) {
+              Write-Host ""
+              Write-Host "Namespace: $ns"
+              Write-Host "------------------------------------------"
+              
+              $deployments = (kubectl get deployments -n $ns -o json | ConvertFrom-Json).items
+              
+              foreach ($item in $deployments) {
+                $name    = $item.metadata.name
+                $image   = $item.spec.template.spec.containers[0].image
+                $tag     = $image.Split(":")[-1]
+                $gitsha  = $item.metadata.annotations."build/git-sha"
+                $buildid = $item.metadata.annotations."build/build-id"
+                $ready   = "$($item.status.readyReplicas)/$($item.spec.replicas)"
+
+                if ([string]::IsNullOrEmpty($gitsha)) {
+                  Write-Error "❌ $name in namespace $ns is missing annotation build/git-sha"
+                  $failed = $true
+                }
+
+                if ([string]::IsNullOrEmpty($buildid)) {
+                  Write-Error "❌ $name in namespace $ns is missing annotation build/build-id"
+                  $failed = $true
+                }
+
+                if (-not $failed) {
+                  $inventory += [PSCustomObject]@{
+                    Namespace = $ns
+                    Service   = $name
+                    Tag       = $tag
+                    GitSha    = $gitsha.Substring(0, 8)
+                    BuildId   = $buildid
+                    Ready     = $ready
+                  }
+
+                  Write-Host "  $name"
+                  Write-Host "    Tag     : $tag"
+                  Write-Host "    GitSha  : $($gitsha.Substring(0, 8))"
+                  Write-Host "    BuildId : $buildid"
+                  Write-Host "    Ready   : $ready"
+                }
+              }
+            }
+
+            if ($failed) {
+              Write-Error "One or more services are missing required annotations. Failing the pipeline."
+              exit 1
+            }
+
+            Write-Host ""
+            Write-Host "=========================================="
+            Write-Host "  SUMMARY: $($inventory.Count) services on staging"
+            Write-Host "=========================================="
+          displayName: Service inventory
+
+        - task: AzureKeyVault@2
+          displayName: Fetch LA endpoint
+          continueOnError: true
+          inputs:
+            azureSubscription: global_azdo_sre
+            KeyVaultName: ailevate-integrations
+            SecretsFilter: https-la-cd-dispatcher
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            $endpoint = $env:HTTPS_LA_CD_DISPATCHER
+            if (![string]::IsNullOrEmpty($endpoint)) {
+              $services = "${{ parameters.services }}" -split ','
+              $successCount = 0
+              $failCount = 0
+                    
+              foreach ($service in $services) {
+                $service = $service.Trim()
+                Write-Host "Dispatching CD for $service..."
+                      
+                try {
+                  $payload = @{
+                    reason = "ailevate-staging"
+                    ciBuildId = "${{ parameters.build_id }}"
+                    ciName = $service
+                    commit = "${{ parameters.commit }}"
+                    branch = "refs/heads/main"
+                  } | ConvertTo-Json -Depth 2
+                        
+                  $response = Invoke-RestMethod -Uri $endpoint `
+                                                -Method POST `
+                                                -Body $payload `
+                                                -ContentType "application/json"
+                  Write-Host "✅ $service dispatched successfully"
+                  $successCount++
+                }
+                catch {
+                  Write-Error "❌ Failed to dispatch $service. Error: $($_.Exception.Message)"
+                  $failCount++
+                }
+              }
+                    
+              Write-Host ""
+              Write-Host "Summary: $successCount succeeded, $failCount failed out of $($services.Count) services"
+              
+              if ($failCount -gt 0) {
+                Write-Error "One or more services failed to dispatch. Failing the stage."
+                exit 1
+              }
+            } else {
+              Write-Error "Skipping Logic App call: secret not available"
+              exit 1
+            }
+          displayName: Dispatch CD for all services
+          env:
+            HTTPS_LA_CD_DISPATCHER: $(https-la-cd-dispatcher)

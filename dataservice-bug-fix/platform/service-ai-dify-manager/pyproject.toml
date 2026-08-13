@@ -1,0 +1,84 @@
+[tool.poetry]
+name = "service-ai-dify-manager"
+version = "0.1.0"
+description = "AI Dify Manager Service"
+authors = ["Ankit Patel <ankit.patel@ailevate.com>", "Matt DeGenaro <matthew.degenaro@ailevate.com>"]
+readme = "README.md"
+
+packages = [{ include = "app" }]
+
+[tool.poetry.scripts]
+generate-pydantic-models = "pydantic_scripts.generate_pydantic_models:main"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = ">=0.121.3"
+starlette = ">=0.49.1"
+structlog = "^25.1.0"
+httpx = "^0.28.1"
+pydantic = {extras = ["email"], version = "^2.11.4"}
+elasticsearch = "^8.9.0"
+pydantic-settings = ">=2.0,<3.0"
+urllib3 = ">=2.5.0,<3"
+
+
+# Local libraries
+library-ai-logging = { path = "../library-python-common/library_ai_logging", develop = true }
+library-ai-tracing = { path = "../library-python-common/library_ai_tracing", develop = true }
+library-ai-api-client = { path = "../library-python-common/library_ai_api_client", develop = true }
+library-ai-pydantic-model-generator = { path = "../library-python-common/library_ai_pydantic_model_generator", develop = true }
+library-ai-dify-client = { path = "../library-python-common/library_ai_dify_client", develop = true }
+library-ai-data-client = { path = "../library-python-common/library_ai_data_client", develop = true }
+library-ai-connections-client = { path = "../library-python-common/library_ai_connections_client", develop = true }
+
+prometheus-client = "^0.21.1"
+asyncpg = "^0.30.0"
+requests = "^2.32.3"
+h11 = "^0.16.0"
+psycopg2-binary = "^2.9.10"
+python-multipart = "^0.0.20"
+uvicorn = "^0.35.0"
+black = "^25.1.0"
+pre-commit = "^4.3.0"
+sqlalchemy = "^2.0.43"
+aiosqlite = "^0.21.0"
+aioodbc = "^0.5.0"
+greenlet = "^3.2.4"
+
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "*"
+pre-commit = "*"
+pytest-mock = "^3.14.0"
+pytest-asyncio = "^0.26.0"
+pytest-cov = "^6.0.0"
+mock = "^4.0.3"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle
+  "F",   # Pyflakes
+  "UP",  # pyupgrade
+  "B",   # flake8-bugbear
+  "SIM", # flake8-simplify
+  "I",   # isort
+  "D",   # pydocstyle
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core"]
+
+[tool.pytest.ini_options]
+addopts = "--verbose"
+testpaths = [
+    "tests"
+]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

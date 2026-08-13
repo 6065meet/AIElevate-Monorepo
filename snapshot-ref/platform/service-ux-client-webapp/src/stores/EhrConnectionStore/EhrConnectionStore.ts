@@ -1,0 +1,754 @@
+import { DateTime } from 'luxon'
+import { action, computed, makeObservable, observable } from 'mobx'
+import { EhrConnectionRouteSelectors } from '@/library-common-resources/testing/selectors/pages'
+import { isDefined } from '@/library-common-resources/utils/predicates'
+import { stringUtils } from '@/library-common-resources/utils/strings'
+import type { ConnectionDomain } from '@/library-common-resources/validators/domains/Connection'
+import type { EHRVendorDomain } from '@/library-common-resources/validators/domains/EHRVendor'
+import type { OrganizationDomain } from '@/library-common-resources/validators/domains/Organization'
+import { EHR_CONNECTION_SORTABLE_COLUMNS } from '@/library-common-resources/validators/domains/UserPreferences'
+import { EhrConnectionNoRowsOverlay } from '@/src/components/routes/EhrConnectionRoute/EhrConnectionNoRowsOverlay'
+import type {
+  EhrConnectionColDef,
+  EhrConnectionColumnField,
+  EhrConnectionFilterKey,
+  EhrConnectionUrlState,
+  SortableEhrConnectionColumn
+} from '@/src/components/routes/EhrConnectionRoute/schemas'
+import { ROUTES } from '@/src/config/routeConstants'
+import type { UseTypedI18n } from '@/src/hooks/useTypedI18n'
+import { DrawerStore } from '@/src/stores/DrawerStore'
+import {
+  BaseDataGridStore,
+  type BaseDataGridStoreConfig
+} from '@/src/stores/GridStore'
+import type { RootStore } from '@/src/stores/RootStore'
+import type { OnboardingStepValidationResult } from '@/src/types/OnboardingStepRef'
+import { CreateOrganizationStore } from './CreateOrganizationStore'
+import { COLUMNS_CONFIG } from './config'
+import { EditOrganizationStore } from './EditOrganizationStore'
+import {
+  createEhrConnectionRowData,
+  type EhrConnectionRowData
+} from './EhrConnectionRowData'
+
+/**
+ * Manages EHR connection table state and configuration
+ */
+export class EhrConnectionStore extends BaseDataGridStore<
+  EhrConnectionRowData,
+  EhrConnectionColumnField,
+  SortableEhrConnectionColumn,
+  EhrConnectionFilterKey,
+  EhrConnectionUrlState
+> {
+  /**
+   * Valid sortable columns (client-side sorting only)
+   */
+  static readonly SORT_COLUMNS = EHR_CONNECTION_SORTABLE_COLUMNS
+
+  /**
+   * Checks if a given field is sortable (static version)
+   * @param field - The field name to check
+   * @returns True if the field is sortable
+   */
+  static isSortableField(
+    field: string
+  ): field is (typeof EhrConnectionStore.SORT_COLUMNS)[number] {
+    return EhrConnectionStore.SORT_COLUMNS.includes(
+      field as (typeof EhrConnectionStore.SORT_COLUMNS)[number]
+    )
+  }
+
+  /**
+   * Processes column definitions to automatically set properties based on conventions:
+   * - sortable: Set based on the sortable fields schema
+   * - headerName: Auto-generated from field using translation key pattern
+   *   routes.ehrConnection.columns.{field}
+   * - hide: Set based on defaultVisible from COLUMNS_CONFIG
+   *
+   * @param columnDefs - Array of column definitions
+   * @param t - Translation function
+   * @returns Processed column definitions with auto-generated properties
+   */
+  static processColumnDefinitions(
+    columnDefs: EhrConnectionColDef[],
+    t: UseTypedI18n['t']
+  ): EhrConnectionColDef[] {
+    return columnDefs.map(colDef => {
+      const processed = { ...colDef }
+
+      // Auto-set sortable unless explicitly false
+      if (colDef.sortable !== false) {
+        const fieldId = colDef.field || colDef.colId
+        const isSortable = fieldId
+          ? EhrConnectionStore.isSortableField(fieldId)
+          : false
+        processed.sortable = isSortable
+      }
+
+      // Auto-set hide based on defaultVisible from COLUMNS_CONFIG unless explicitly set
+      if (processed.hide === undefined) {
+        const fieldId = (processed.field || processed.colId) as
+          | EhrConnectionColumnField
+          | undefined
+        if (fieldId) {
+          const columnConfig = COLUMNS_CONFIG.find(c => c.id === fieldId)
+          if (columnConfig) {
+            processed.hide = !columnConfig.defaultVisible
+          }
+        }
+      }
+
+      // Auto-generate headerName from field if not already set
+      if (processed.headerName === undefined) {
+        if (processed.field) {
+          const translationKey =
+            `routes.ehrConnection.columns.${processed.field}` as const
+          processed.headerName = t(translationKey)
+        } else {
+          switch (processed.colId) {
+            case EhrConnectionRouteSelectors.columns.actions: {
+              const translationKey =
+                `routes.ehrConnection.columns.${processed.colId}` as const
+              processed.headerName = t(translationKey)
+              break
+            }
+          }
+        }
+      }
+
+      return processed
+    })
+  }
+  @observable private $isEdit: boolean = false
+  @observable private $isTest: boolean = false
+  @observable private $isOrganizationModalOpen: boolean = false
+  @observable private $isDeleteModalOpen: boolean = false
+  @observable private $isEhrNotesModalOpen: boolean = false
+  @observable private $selectedOrganization: EhrConnectionRowData | null = null
+  @observable private $isProcessing: boolean = false
+  @observable private $hasDeleteError: boolean = false
+  @observable private $ehrVendorData: EHRVendorDomain.EHRVendor[] = []
+
+  /**
+   * Drawer store for managing organization summary/edit drawer
+   */
+  public drawerStore: DrawerStore<EhrConnectionRowData>
+
+  /**
+   * Store for coordinating edit organization workflow
+   */
+  public readonly editOrganizationStore: EditOrganizationStore
+
+  /**
+   * Drawer store for managing create organization wizard
+   */
+  public createDrawerStore: DrawerStore<void>
+
+  /**
+   * Store for coordinating create organization workflow
+   */
+  public readonly createOrganizationStore: CreateOrganizationStore
+
+  /**
+   * Constructs a new EhrConnectionStore instance
+   */
+  constructor(rootStore: RootStore) {
+    const config: BaseDataGridStoreConfig<
+      EhrConnectionRowData,
+      EhrConnectionFilterKey,
+      EhrConnectionUrlState
+    > = {
+      gridName: 'ehrConnection',
+      rowModelType: 'clientSide',
+      filterPreferenceName: 'grid-filter-state-ehr-connection',
+      defaultFilterVisibility: {},
+      urlFilterPersistence: {
+        filterKeyToUrlKey: {},
+        sortUrlKey: 'sort',
+        sortOrderUrlKey: 'sortOrder'
+      },
+      createColumnDefinitions: () => [], // Columns created in component with translations
+      filterConfigs: [],
+      searchPlaceholder: '',
+      searchAriaLabel: '',
+      getRowId: params => params.data.id,
+      noRowsOverlayComponent: EhrConnectionNoRowsOverlay,
+      showFilters: false,
+      showSearch: false // EHR connections table doesn't support search yet
+    }
+
+    super(rootStore, config)
+
+    // Initialize rowData for clientSide mode
+    this.$rowData = []
+
+    // Initialize drawer store for edit flow
+    this.drawerStore = new DrawerStore<EhrConnectionRowData>(rootStore, {
+      type: 'drawer',
+      defaultPosition: 'right',
+      defaultWidth: 'xs',
+      closeRoute: ROUTES.EHR_CONNECTION
+    })
+
+    // Initialize edit organization store
+    this.editOrganizationStore = new EditOrganizationStore(rootStore, this)
+
+    // Initialize drawer store for create flow
+    this.createDrawerStore = new DrawerStore<void>(rootStore, {
+      type: 'drawer',
+      defaultPosition: 'right',
+      defaultWidth: 'xs',
+      closeRoute: ROUTES.EHR_CONNECTION
+    })
+
+    // Initialize create organization store
+    this.createOrganizationStore = new CreateOrganizationStore(rootStore, this)
+
+    makeObservable(this)
+  }
+
+  /**
+   * Public Methods
+   */
+
+  /**
+   * Fetches rows for the grid
+   * Required by BaseDataGridStore but not used in clientSide mode
+   */
+  protected async fetchRows(
+    _startRow: number,
+    _pageSize: number
+  ): Promise<{ rows: EhrConnectionRowData[]; totalRows: number }> {
+    // Not used in clientSide mode - data is set directly via setRowData
+    const data = this.$rowData ?? []
+    return { rows: data, totalRows: data.length }
+  }
+
+  /**
+   * Overrides the record count label to use "connections" instead of "records"
+   */
+  protected formatRecordCountLabel(count: number, isFiltered: boolean): string {
+    if (isFiltered) {
+      // When filtered/searched, always use "results"
+      return this.tPlural('components.dataGrid.recordCount.results', { count })
+    }
+
+    // When not filtered, use "total connections"
+    return this.tPlural('routes.ehrConnection.recordCount.totalConnections', {
+      count
+    })
+  }
+
+  /**
+   * Maps organization data to table row format
+   */
+  mapOrganizationDataToRows(
+    organizationData: OrganizationDomain.OrganizationSummary[]
+  ): EhrConnectionRowData[] {
+    const notSpecifiedLabel = this.rootStore.i18nHelpers.tUnsafe(
+      'common.labels.notSpecified'
+    )
+    return organizationData.map(org =>
+      createEhrConnectionRowData(org, notSpecifiedLabel)
+    )
+  }
+
+  /**
+   * Validates onboarding step
+   */
+  validateOnboardingStep(
+    organizationData?: OrganizationDomain.OrganizationSummary[]
+  ): OnboardingStepValidationResult {
+    if (!organizationData || organizationData.length === 0) {
+      return {
+        isValid: false,
+        errorMessage: this.t(
+          'routes.onboarding.steps.create_organization.validation.required'
+        )
+      }
+    }
+
+    return { isValid: true }
+  }
+
+  /**
+   * Saves onboarding step
+   */
+  async saveOnboardingStep(): Promise<boolean> {
+    return true
+  }
+
+  /**
+   * Checks for unsaved changes in onboarding step
+   */
+  hasUnsavedOnboardingChanges(): boolean {
+    return false
+  }
+
+  /**
+   * Formats a date for display
+   */
+  formatDateForDisplay(dateString: string): string {
+    return this._formatDate(dateString)
+  }
+
+  /**
+   * Checks if a status indicates disabled state
+   */
+  isStatusDisabled(status?: OrganizationDomain.OrganizationStatus): boolean {
+    return this._isStatusDisabled(status)
+  }
+
+  /**
+   * Gets formatted frequency display text
+   */
+  getFormattedFrequency(frequency: string): string {
+    if (typeof frequency !== 'string' || frequency.length === 0) {
+      return this.t('common.labels.notConfigured')
+    }
+
+    return stringUtils.capitalize(frequency)
+  }
+
+  /**
+   * Gets status CSS classes for styling
+   */
+  getStatusClasses(status: OrganizationDomain.OrganizationStatus): string {
+    let className = 'text-bold '
+
+    switch (status.toLowerCase()) {
+      case 'healthy':
+        className +=
+          'text-[#077D56] bg-[#DDF8DE] dark:text-[#36D399] dark:bg-[#193327]'
+        break
+      case 'error':
+        className +=
+          'text-[#DC2626] bg-[#FDF6F6] dark:text-[#FF7B7B] dark:bg-[#311B1B]'
+        break
+      default:
+        className +=
+          'text-[#676767] bg-[#F5F5F5] dark:text-[#A0A0A0] dark:bg-[#2A2A2A]'
+    }
+
+    return className
+  }
+
+  /**
+   * Gets status label for display
+   */
+  getStatusLabel(status: string): string {
+    return this.rootStore.i18nHelpers.tUnsafe(
+      `routes.ehrConnection.createOrganization.statuses.${status}`
+    )
+  }
+
+  /**
+   * Computed Properties
+   */
+
+  /**
+   * Gets the current edit state
+   */
+  @computed
+  get isEdit(): boolean {
+    return this.$isEdit
+  }
+
+  /**
+   * Gets the current test state
+   */
+  @computed
+  get isTest(): boolean {
+    return this.$isTest
+  }
+
+  /**
+   * Gets the organization modal open state
+   */
+  @computed
+  get isOrganizationModalOpen(): boolean {
+    return this.$isOrganizationModalOpen
+  }
+
+  /**
+   * Gets the delete modal open state
+   */
+  @computed
+  get isDeleteModalOpen(): boolean {
+    return this.$isDeleteModalOpen
+  }
+
+  /**
+   * Gets the EHR notes modal open state
+   */
+  @computed
+  get isEhrNotesModalOpen(): boolean {
+    return this.$isEhrNotesModalOpen
+  }
+
+  /**
+   * Gets the selected organization
+   */
+  @computed
+  get selectedOrganization(): EhrConnectionRowData | null {
+    return this.$selectedOrganization
+  }
+
+  /**
+   * Gets the processing state
+   */
+  @computed
+  get isProcessing(): boolean {
+    return this.$isProcessing
+  }
+
+  /**
+   * Gets the delete error state
+   */
+  @computed
+  get hasDeleteError(): boolean {
+    return this.$hasDeleteError
+  }
+
+  /**
+   * Gets the EHR vendor data
+   */
+  @computed
+  get ehrVendorData(): EHRVendorDomain.EHRVendor[] {
+    return this.$ehrVendorData
+  }
+
+  /**
+   * Actions
+   */
+
+  /**
+   * Updates row data with new or modified organization
+   */
+  @action
+  updateRowDataWithOrganization(
+    data: OrganizationDomain.OrganizationUpdateResponse
+  ): void {
+    const notSpecifiedLabel = this.rootStore.i18nHelpers.tUnsafe(
+      'common.labels.notSpecified'
+    )
+    const organizationData = createEhrConnectionRowData(data, notSpecifiedLabel)
+    const currentData = this.$rowData ?? []
+    const filteredData = currentData.filter(org => org.id !== data.id)
+    this.$rowData = [organizationData, ...filteredData]
+  }
+
+  /**
+   * Removes organization from row data
+   */
+  @action
+  removeOrganizationFromRowData(organizationId: string): void {
+    const currentData = this.$rowData ?? []
+    this.$rowData = currentData.filter(org => org.id !== organizationId)
+  }
+
+  /**
+   * Sets the edit state
+   */
+  @action
+  private _setIsEdit(isEdit: boolean): void {
+    this.$isEdit = isEdit
+  }
+
+  /**
+   * Sets the test state
+   */
+  @action
+  private _setIsTest(isTest: boolean): void {
+    this.$isTest = isTest
+  }
+
+  /**
+   * Sets the organization modal open state
+   */
+  @action
+  private _setIsOrganizationModalOpen(isOpen: boolean): void {
+    this.$isOrganizationModalOpen = isOpen
+  }
+
+  /**
+   * Sets the delete modal open state
+   */
+  @action
+  private _setIsDeleteModalOpen(isOpen: boolean): void {
+    this.$isDeleteModalOpen = isOpen
+  }
+
+  /**
+   * Sets the EHR notes modal open state
+   */
+  @action
+  private _setIsEhrNotesModalOpen(isOpen: boolean): void {
+    this.$isEhrNotesModalOpen = isOpen
+  }
+
+  /**
+   * Sets the selected organization
+   */
+  @action
+  private _setSelectedOrganization(
+    organization: EhrConnectionRowData | null
+  ): void {
+    this.$selectedOrganization = organization
+  }
+
+  /**
+   * Updates the selected organization with new data
+   */
+  @action
+  updateSelectedOrganization(
+    updates: Partial<
+      Omit<OrganizationDomain.OrganizationSummaryGetResponse, 'connection'>
+    > & {
+      connection?: Partial<ConnectionDomain.ConnectionGetResponse>
+    }
+  ): void {
+    if (!this.$selectedOrganization) return
+
+    const updatedEntity =
+      this.$selectedOrganization.organizationEntity.withUpdates(updates)
+    const notSpecifiedLabel = this.rootStore.i18nHelpers.tUnsafe(
+      'common.labels.notSpecified'
+    )
+    this.$selectedOrganization = createEhrConnectionRowData(
+      updatedEntity.getRawData(),
+      notSpecifiedLabel
+    )
+  }
+
+  /**
+   * Sets the processing state
+   */
+  @action
+  private _setIsProcessing(isProcessing: boolean): void {
+    this.$isProcessing = isProcessing
+  }
+
+  /**
+   * Sets the delete error state
+   */
+  @action
+  private _setHasDeleteError(hasError: boolean): void {
+    this.$hasDeleteError = hasError
+  }
+
+  /**
+   * Sets the row data
+   */
+  setClientSideRowData(data: EhrConnectionRowData[]): void {
+    this.setRowData(data)
+  }
+
+  /**
+   * Sets the EHR vendor data
+   */
+  @action
+  setEhrVendorData(data: EHRVendorDomain.EHRVendor[]): void {
+    this.$ehrVendorData = data
+  }
+
+  /**
+   * Opens the create organization modal
+   */
+  @action
+  openCreateModal(): void {
+    this._setIsEdit(false)
+    this._setIsTest(false)
+    this._setIsOrganizationModalOpen(true)
+  }
+
+  /**
+   * Closes the organization modal and resets related state
+   */
+  @action
+  closeOrganizationModal(): void {
+    this._setIsOrganizationModalOpen(false)
+    this._setIsEdit(false)
+    this._setIsTest(false)
+    this._setSelectedOrganization(null)
+  }
+
+  /**
+   * Opens the edit modal for a specific organization
+   */
+  @action
+  openEditModal(organization: EhrConnectionRowData): void {
+    this._setSelectedOrganization(organization)
+    this._setIsEdit(true)
+    this._setIsTest(false)
+    this._setIsOrganizationModalOpen(true)
+  }
+
+  /**
+   * Opens the test modal for a specific organization
+   */
+  @action
+  openTestModal(organization: EhrConnectionRowData): void {
+    this._setSelectedOrganization(organization)
+    this._setIsEdit(false)
+    this._setIsTest(true)
+    this._setIsOrganizationModalOpen(true)
+  }
+
+  /**
+   * Opens the delete modal for a specific organization
+   */
+  @action
+  openDeleteModal(organization: EhrConnectionRowData): void {
+    this._setSelectedOrganization(organization)
+    this._setHasDeleteError(false)
+    this._setIsDeleteModalOpen(true)
+  }
+
+  /**
+   * Closes the delete modal and resets related state
+   */
+  @action
+  closeDeleteModal(): void {
+    this._setIsDeleteModalOpen(false)
+    this._setSelectedOrganization(null)
+  }
+
+  /**
+   * Opens the EHR notes modal for a specific organization
+   */
+  @action
+  openEhrNotesModal(organization: EhrConnectionRowData): void {
+    this._setSelectedOrganization(organization)
+    this._setIsEhrNotesModalOpen(true)
+  }
+
+  /**
+   * Closes the EHR notes modal
+   */
+  @action
+  closeEhrNotesModal(): void {
+    this._setIsEhrNotesModalOpen(false)
+  }
+
+  /**
+   * Sets the processing state
+   */
+  @action
+  setIsProcessing(isProcessing: boolean): void {
+    this._setIsProcessing(isProcessing)
+  }
+
+  /**
+   * Sets the delete error state
+   */
+  @action
+  setHasDeleteError(hasError: boolean): void {
+    this._setHasDeleteError(hasError)
+  }
+
+  /**
+   * Private Methods
+   */
+
+  /**
+   * Formats a date string to a localized format
+   */
+  private _formatDate(dateString: string): string {
+    try {
+      let dateTime: DateTime
+
+      if (dateString.includes('T') || dateString.includes('-')) {
+        dateTime = DateTime.fromISO(dateString)
+      } else {
+        dateTime = DateTime.fromJSDate(new Date(dateString))
+      }
+
+      if (dateTime.isValid) {
+        return dateTime.toFormat('MM/dd/yyyy, h:mma')
+      }
+
+      this.logger.warn(
+        `[EhrConnectionStore] Invalid date string: '${dateString}'`
+      )
+
+      return dateString
+    } catch (error) {
+      this.logger.error('Date parsing failed:', error)
+      return dateString
+    }
+  }
+
+  /**
+   * Checks if status indicates disabled state
+   */
+  private _isStatusDisabled(
+    status?: OrganizationDomain.OrganizationStatus
+  ): boolean {
+    return isDefined(status) && status !== 'healthy' && status !== 'error'
+  }
+
+  /**
+   * Static Methods
+   */
+
+  /**
+   * Generates valid time values at 30-minute intervals
+   */
+  static generateValidTimeValues(): string[] {
+    const validTimes: string[] = []
+
+    for (let hour = 0; hour < 24; hour++) {
+      for (let minute = 0; minute < 60; minute += 30) {
+        const dt = DateTime.fromObject({ hour, minute })
+        validTimes.push(dt.toFormat('HH:mm'))
+      }
+    }
+
+    return validTimes
+  }
+
+  /**
+   * Validates and normalizes time values
+   */
+  static validateAndNormalizeTime(timeValue: string): string {
+    if (!timeValue) return '00:00'
+
+    const timeOnly =
+      timeValue.split(':').length === 3 ? timeValue.slice(0, 5) : timeValue
+
+    const validTimes = EhrConnectionStore.generateValidTimeValues()
+
+    if (validTimes.includes(timeOnly)) {
+      return timeOnly
+    }
+
+    console.error(
+      `[EhrConnectionStore] Invalid time value: '${timeValue}' normalized to '00:00'`
+    )
+
+    return '00:00'
+  }
+
+  /**
+   * Generates time options at 30-minute intervals
+   */
+  static generateTimeOptions(
+    locale?: string
+  ): { value: string; display: string }[] {
+    const options: { value: string; display: string }[] = []
+    const validTimeValues = EhrConnectionStore.generateValidTimeValues()
+
+    for (const timeValue of validTimeValues) {
+      const [hour, minute] = timeValue.split(':').map(Number)
+      const dt = DateTime.fromObject({ hour, minute }, { locale })
+      const timeDisplay = dt.toLocaleString(DateTime.TIME_SIMPLE)
+
+      options.push({ value: timeValue, display: timeDisplay })
+    }
+
+    return options
+  }
+}

@@ -1,0 +1,18 @@
+{
+    "type" : "object",
+    "properties" : {
+        "accounts" : {
+            "type" : "array",
+            "items" : {
+                "type" : "object",
+                "properties" : {
+                    "email" : { "type" : "string", "format": "email" },
+                    "roles" : { "type" : "array" },
+                    "active" : { "type" : "boolean" },
+                    "authTypes": { "type" : "array" },
+                    "lastSignIn" : { "type" : ["string"] }
+                }
+            }
+        }
+    }
+}

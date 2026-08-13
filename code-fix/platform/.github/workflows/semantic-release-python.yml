@@ -1,0 +1,121 @@
+name: Semantic release (Python services)
+
+on:
+    push:
+        branches: [main]
+        # no path filters; we detect changed services in-job
+
+permissions:
+    contents: write # needed to push tags/commits with GITHUB_TOKEN
+
+jobs:
+    release-python:
+        runs-on: ubuntu-latest
+        env:
+            SERVICES_JSON: >-
+                ["service-ai-connection-manager",
+                 "service-ai-data",
+                 "service-ai-executor",
+                 "service-ai-gateway",
+                 "service-ai-llm",
+                 "service-ai-mcp-server",
+                 "service-ai-mcp-tools-manager",
+                 "service-ai-workflow"]
+        steps:
+            - name: Checkout (full history)
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0 # PSR needs history/tags
+                  fetch-tags: true
+
+            - name: Setup Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: "3.11"
+
+            - name: Install tools
+              run: |
+                  python -m pip install --upgrade pip
+                  pip install poetry python-semantic-release
+
+            - name: Determine changed services in this push
+              id: changed
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  before="${{ github.event.before }}"
+                  after="${{ github.sha }}"
+                  echo "Comparing range: $before..$after"
+
+                  files=$(git diff --name-only "$before" "$after" || true)
+                  mapfile -t services < <(echo '${{ env.SERVICES_JSON }}' | jq -r '.[]')
+
+                  changed=()
+                  for s in "${services[@]}"; do
+                    if echo "$files" | grep -q "^${s}/"; then
+                      changed+=("$s")
+                    fi
+                  done
+
+                  if [ ${#changed[@]} -eq 0 ]; then
+                    echo "list=[]" >> "$GITHUB_OUTPUT"
+                    exit 0
+                  fi
+
+                  printf "Changed services:\n- %s\n" "${changed[@]}"
+                  printf 'list=%s\n' "$(printf '%s\n' "${changed[@]}" | jq -R -s -c 'split("\n")|map(select(length>0))')" >> "$GITHUB_OUTPUT"
+
+            - name: Preview bumps (noop)
+              if: ${{ steps.changed.outputs.list != '[]' }}
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  for s in $(echo '${{ steps.changed.outputs.list }}' | jq -r '.[]'); do
+                    echo "::group::Preview $s"
+                    (cd "$s" && semantic-release -v --noop version) || true
+                    echo "::endgroup::"
+                  done
+
+            - name: Release (sequential, push once at end)
+              if: ${{ steps.changed.outputs.list != '[]' }}
+              shell: bash
+              run: |
+                  set -euo pipefail
+
+                  # Run releases locally (no push), then push everything once to avoid races
+                  for s in $(echo '${{ steps.changed.outputs.list }}' | jq -r '.[]'); do
+                    echo "::group::Release $s"
+                    cd "$s"
+
+                    # Skip if this project doesn't have semantic-release config yet
+                    if ! grep -q "^\[tool\.semantic_release\]" pyproject.toml; then
+                        echo "No [tool.semantic_release] in $s/pyproject.toml — skipping."
+                        cd - >/dev/null
+                        echo "::endgroup::"
+                        continue
+                    fi
+
+                    # Bump version + changelog + create local tag + local commit
+                    semantic-release version --no-push --no-vcs-release
+
+                    # Log resolved version
+                    VER=$(poetry version -s)
+                    echo "Resolved version for $s: $VER"
+
+                    cd - >/dev/null
+                    echo "::endgroup::"
+                  done
+
+                  # Configure committer (required for pushing in some repos)
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+                  echo "Pushing release commits and tags…"
+                  git push origin HEAD:${GITHUB_REF#refs/heads/}
+                  git push --tags
+
+            - name: Summary
+              if: ${{ steps.changed.outputs.list != '[]' }}
+              run: |
+                  echo "Released services:"
+                  echo '${{ steps.changed.outputs.list }}' | jq -r '.[]'

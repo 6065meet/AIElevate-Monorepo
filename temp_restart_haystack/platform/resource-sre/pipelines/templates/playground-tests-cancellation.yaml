@@ -1,0 +1,133 @@
+# Template to cancel beta/playground runs from the stable pipelines
+steps:
+- pwsh: |
+    $ErrorActionPreference = "Stop"
+
+    $betaPipelines = @{
+        77 = "Stable beta tests"
+        78 = "Claims tests"
+        91 = "Stable playground tests"
+        92 = "Sanity playground tests"
+    }
+
+    $orgUrl            = $env:SYSTEM_COLLECTIONURI
+    $project           = [uri]::EscapeDataString($env:SYSTEM_TEAMPROJECT)
+    $token             = $env:SYSTEM_ACCESSTOKEN
+    $buildId           = [int]$env:BUILD_BUILDID
+    $headers           = @{ Authorization = "Bearer $token" }
+    $maxCancelAttempts = 5    # Max API retries per cancel request
+    $waitTimeoutSec    = 300  # Seconds to wait per round for beta runs to die
+    $pollIntervalSec   = 10   # How often to poll during the wait loop
+    $maxRounds         = 2    # Cancel + wait cycles before giving up entirely
+
+    Write-Host "[StableGuard] Started — buildId=$buildId"
+
+    # Returns all active (inProgress or notStarted) beta runs.
+    # Note: buildId filter is not strictly necessary here since stable pipelines (48, 93)
+    # cannot appear in a query scoped to beta definition IDs (77, 78, 91, 92).
+    # Kept defensively in case definition lists are ever extended.
+    # notStarted is included intentionally — a queued beta still owns the environment.
+    function Get-ActiveBetaRuns {
+        $ids  = ($betaPipelines.Keys -join ",")
+        $url  = "$orgUrl$project/_apis/build/builds?definitions=$ids&statusFilter=inProgress,notStarted&api-version=7.1"
+        $resp = Invoke-RestMethod -Method Get -Uri $url -Headers $headers
+        return @($resp.value | Where-Object { [int]$_.id -ne $buildId })
+    }
+
+    # Sends a cancellation request for a single run with retries.
+    # Throws only if all attempts are exhausted (caller decides what to do next).
+    function Invoke-CancelRun($rid, $name, $defId) {
+        $attempt = 0
+        Write-Host "[StableGuard] Cancelling '$name' (definitionId=$defId, runId=$rid)..."
+
+        while ($attempt -lt $maxCancelAttempts) {
+            $attempt++
+            try {
+                $cancelUrl = "$orgUrl$project/_apis/build/builds/$($rid)?api-version=7.1"
+                $body      = '{"status":"cancelling"}'
+                Invoke-RestMethod -Method Patch -Uri $cancelUrl -Headers $headers `
+                    -ContentType "application/json" -Body $body | Out-Null
+                Write-Host "[StableGuard] Cancel request accepted for '$name' runId=$rid (attempt $attempt/$maxCancelAttempts)"
+                return  # Success — exit function
+            } catch {
+                Write-Host "[StableGuard] Cancel attempt $attempt/$maxCancelAttempts failed for '$name' runId=$rid : $_"
+                if ($attempt -lt $maxCancelAttempts) {
+                    Start-Sleep -Seconds 5
+                } else {
+                    throw "[StableGuard] FATAL: Could not cancel '$name' (runId=$rid) after $maxCancelAttempts attempts. Aborting stable."
+                }
+            }
+        }
+    }
+
+    # ── Step 1: detect active beta runs ──────────────────────────────────────
+    $activeRuns = Get-ActiveBetaRuns
+
+    if ($activeRuns.Count -eq 0) {
+        Write-Host "[StableGuard] No active beta runs detected. Proceeding."
+        return
+    }
+
+    Write-Host "[StableGuard] Detected $($activeRuns.Count) active beta run(s):"
+    foreach ($run in $activeRuns) {
+        $defId = [int]$run.definition.id
+        $name  = $betaPipelines[$defId]
+        Write-Host "[StableGuard]   -> '$name' (definitionId=$defId, runId=$($run.id), status=$($run.status))"
+    }
+
+    # ── Step 2: initial cancellation of all detected beta runs ───────────────
+    foreach ($run in $activeRuns) {
+        Invoke-CancelRun -rid ([int]$run.id) -name $betaPipelines[[int]$run.definition.id] -defId ([int]$run.definition.id)
+    }
+
+    # ── Step 3 & 4: wait + re-cancel cycle (up to $maxRounds) ────────────────
+    # Each round waits up to $waitTimeoutSec for beta runs to die.
+    # If the timeout is exceeded and runs are still alive, we re-cancel and try once more.
+    # If both rounds are exhausted, something is genuinely wrong with Azure DevOps.
+    for ($round = 1; $round -le $maxRounds; $round++) {
+        Write-Host "[StableGuard] Waiting for all beta runs to terminate — round $round/$maxRounds (timeout=${waitTimeoutSec}s)..."
+        $deadline = (Get-Date).AddSeconds($waitTimeoutSec)
+
+        while ((Get-Date) -lt $deadline) {
+            $stillRunning = Get-ActiveBetaRuns
+
+            if ($stillRunning.Count -eq 0) {
+                Write-Host "[StableGuard] All beta runs terminated. Proceeding."
+                return
+            }
+
+            foreach ($run in $stillRunning) {
+                $defId = [int]$run.definition.id
+                $name  = $betaPipelines[$defId]
+                Write-Host "[StableGuard] Still waiting on '$name' (definitionId=$defId, runId=$($run.id), status=$($run.status))"
+            }
+
+            Start-Sleep -Seconds $pollIntervalSec
+        }
+
+        # Deadline passed — do a final check in case termination happened just after the loop
+        $stillRunning = Get-ActiveBetaRuns
+
+        if ($stillRunning.Count -eq 0) {
+            Write-Host "[StableGuard] All beta runs terminated (cleared just after timeout). Proceeding."
+            return
+        }
+
+        if ($round -lt $maxRounds) {
+            # Still alive — re-cancel and let the next round's wait loop take over
+            Write-Host "[StableGuard] WARNING: Round $round timeout exceeded. Re-cancelling remaining run(s)..."
+            foreach ($run in $stillRunning) {
+                Invoke-CancelRun -rid ([int]$run.id) -name $betaPipelines[[int]$run.definition.id] -defId ([int]$run.definition.id)
+            }
+        }
+    }
+
+    # Both rounds exhausted — something is genuinely wrong. Build a detailed message
+    # showing exactly which runs are stuck and their last known status, to aid investigation.
+    $stuck = $stillRunning | ForEach-Object {
+        "$($betaPipelines[[int]$_.definition.id]) (definitionId=$([int]$_.definition.id), runId=$([int]$_.id), status=$($_.status))"
+    }
+    throw "[StableGuard] FATAL: Beta run(s) still alive after $maxRounds cancellation round(s) and $($maxRounds * $waitTimeoutSec)s total wait. Azure DevOps investigation required. Stuck: $($stuck -join ' | ')"
+  displayName: "[StableGuard] Cancel beta runs and wait"
+  env:
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)

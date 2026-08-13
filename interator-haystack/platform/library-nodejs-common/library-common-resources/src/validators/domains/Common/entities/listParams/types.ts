@@ -1,0 +1,193 @@
+/****************************************
+ * ES properties declaration.
+ ***************************************/
+
+import { z } from 'zod'
+import { SortOrderEnumSchema } from '../sort'
+
+export type FieldMetadataType = 'keyword' | 'text' | 'date' | 'float'
+
+export type FieldMetadata = {
+  type: FieldMetadataType
+  filterable?: boolean
+  sortable?: boolean
+}
+
+export type FieldsMetadata = Record<string, FieldMetadata>
+
+/**
+ * Extract field names that have filterable: true
+ */
+export type FilterableFields<T> = {
+  [K in keyof T]: T[K] extends { filterable: true } ? K : never
+}[keyof T]
+
+/**
+ * Extract field names that have sortable: true
+ */
+export type SortableFields<T> = {
+  [K in keyof T]: T[K] extends { sortable: true } ? K : never
+}[keyof T]
+
+/****************************************
+ * Elasticsearch Query DSL
+ ***************************************/
+
+// Basic query types
+export const MatchAllQuerySchema = z.object({
+  match_all: z.object({}).optional()
+})
+
+export const MatchQuerySchema = z.object({
+  match: z.record(
+    z.string(),
+    z.union([
+      z.string(),
+      z.object({
+        query: z.string(),
+        operator: z.enum(['and', 'or']).optional(),
+        fuzziness: z.union([z.string(), z.number()]).optional(),
+        prefix_length: z.number().optional(),
+        max_expansions: z.number().optional()
+      })
+    ])
+  )
+})
+
+export const TermQuerySchema = z.object({
+  term: z.record(
+    z.string(),
+    z.union([
+      z.string(),
+      z.number(),
+      z.boolean(),
+      z.object({
+        value: z.union([z.string(), z.number(), z.boolean()]),
+        boost: z.number().optional()
+      })
+    ])
+  )
+})
+
+export const TermsQuerySchema = z.object({
+  terms: z.record(z.string(), z.array(z.union([z.string(), z.number()])))
+})
+
+export const RangeQuerySchema = z.object({
+  range: z.record(
+    z.string(),
+    z.object({
+      gte: z.union([z.string(), z.number()]).optional(),
+      gt: z.union([z.string(), z.number()]).optional(),
+      lte: z.union([z.string(), z.number()]).optional(),
+      lt: z.union([z.string(), z.number()]).optional(),
+      format: z.string().optional(),
+      boost: z.number().optional()
+    })
+  )
+})
+
+export const ExistsQuerySchema = z.object({
+  exists: z.object({
+    field: z.string()
+  })
+})
+
+export const PrefixQuerySchema = z.object({
+  prefix: z.record(
+    z.string(),
+    z.union([
+      z.string(),
+      z.object({
+        value: z.string(),
+        boost: z.number().optional()
+      })
+    ])
+  )
+})
+
+export const WildcardQuerySchema = z.object({
+  wildcard: z.record(
+    z.string(),
+    z.union([
+      z.string(),
+      z.object({
+        value: z.string(),
+        boost: z.number().optional()
+      })
+    ])
+  )
+})
+
+// Boolean query
+export const BoolQuerySchema: z.ZodType<any> = z.lazy(() =>
+  z.object({
+    bool: z.object({
+      must: z.union([QuerySchema, z.array(QuerySchema)]).optional(),
+      filter: z.union([QuerySchema, z.array(QuerySchema)]).optional(),
+      should: z.union([QuerySchema, z.array(QuerySchema)]).optional(),
+      must_not: z.union([QuerySchema, z.array(QuerySchema)]).optional(),
+      minimum_should_match: z.union([z.number(), z.string()]).optional(),
+      boost: z.number().optional()
+    })
+  })
+)
+
+// Union of all query types
+export const QuerySchema: z.ZodType<any> = z.union([
+  MatchAllQuerySchema,
+  MatchQuerySchema,
+  TermQuerySchema,
+  TermsQuerySchema,
+  RangeQuerySchema,
+  ExistsQuerySchema,
+  PrefixQuerySchema,
+  WildcardQuerySchema,
+  BoolQuerySchema
+])
+
+// Full Elasticsearch query body
+export const EsQueryBodySchema = z.object({
+  query: QuerySchema,
+  size: z.number().optional(),
+  from: z.number().optional(),
+  sort: z
+    .array(
+      z.union([
+        z.record(z.string(), SortOrderEnumSchema),
+        z.record(
+          z.string(),
+          z.object({
+            order: SortOrderEnumSchema,
+            mode: z.enum(['min', 'max', 'sum', 'avg', 'median']).optional(),
+            missing: z.union([z.string(), z.number()]).optional()
+          })
+        )
+      ])
+    )
+    .optional(),
+  search_after: z.array(z.union([z.string(), z.number()])).optional(),
+  _source: z.union([z.boolean(), z.string(), z.array(z.string())]).optional(),
+  track_total_hits: z.union([z.boolean(), z.number()]).optional()
+})
+
+export type EsQueryBody = z.infer<typeof EsQueryBodySchema>
+export type Query = z.infer<typeof QuerySchema>
+export type MatchAllQuery = z.infer<typeof MatchAllQuerySchema>
+export type MatchQuery = z.infer<typeof MatchQuerySchema>
+export type TermQuery = z.infer<typeof TermQuerySchema>
+export type TermsQuery = z.infer<typeof TermsQuerySchema>
+export type RangeQuery = z.infer<typeof RangeQuerySchema>
+export type ExistsQuery = z.infer<typeof ExistsQuerySchema>
+export type BoolQuery = z.infer<typeof BoolQuerySchema>
+
+/****************************************
+ * Query
+ ***************************************/
+
+/**
+ * Strategy for applying filters in list params results.
+ * - 'strict': all items must validate the schema
+ * - 'filter': filter invalid items out of results
+ */
+export type ListParamsResultsFilterStrategy = 'strict' | 'filter'

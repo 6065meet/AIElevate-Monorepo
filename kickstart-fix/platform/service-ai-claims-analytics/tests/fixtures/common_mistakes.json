@@ -1,0 +1,127 @@
+[
+    {
+        "mistakes": [
+            {
+                "mistake_category": "Coding Error",
+                "mistake_description": "Incorrect CPT Code",
+                "occurrence_count": 23,
+                "example_claim_id": "CLAIM12345"
+            },
+            {
+                "mistake_category": "Coding Error",
+                "mistake_description": "Missing Modifier",
+                "occurrence_count": 17,
+                "example_claim_id": "CLAIM67890"
+            },
+            {
+                "mistake_category": "Billing Error",
+                "mistake_description": "Duplicate Claim Submission",
+                "occurrence_count": 12,
+                "example_claim_id": "CLAIM23456"
+            },
+            {
+                "mistake_category": "Documentation Error",
+                "mistake_description": "Insufficient Medical Necessity Justification",
+                "occurrence_count": 20,
+                "example_claim_id": "CLAIM98765"
+            },
+            {
+                "mistake_category": "Eligibility Error",
+                "mistake_description": "Patient Coverage Expired",
+                "occurrence_count": 15,
+                "example_claim_id": "CLAIM54321"
+            },
+            {
+                "mistake_category": "Coding Error",
+                "mistake_description": "Incorrect ICD-10 Diagnosis Code",
+                "occurrence_count": 10,
+                "example_claim_id": "CLAIM13579"
+            },
+            {
+                "mistake_category": "Billing Error",
+                "mistake_description": "Unbundling of Procedures",
+                "occurrence_count": 8,
+                "example_claim_id": "CLAIM24680"
+            },
+            {
+                "mistake_category": "Coding Error",
+                "mistake_description": "Incorrect Revenue Code",
+                "occurrence_count": 14,
+                "example_claim_id": "CLAIM86420"
+            },
+            {
+                "mistake_category": "Documentation Error",
+                "mistake_description": "Missing Physician Signature",
+                "occurrence_count": 6,
+                "example_claim_id": "CLAIM97531"
+            },
+            {
+                "mistake_category": "Billing Error",
+                "mistake_description": "Incorrect Place of Service Code",
+                "occurrence_count": 11,
+                "example_claim_id": "CLAIM11223"
+            },
+            {
+                "mistake_category": "Eligibility Error",
+                "mistake_description": "Non-Covered Service",
+                "occurrence_count": 9,
+                "example_claim_id": "CLAIM44556"
+            },
+            {
+                "mistake_category": "Billing Error",
+                "mistake_description": "Mismatched NPI Number",
+                "occurrence_count": 13,
+                "example_claim_id": "CLAIM77889"
+            },
+            {
+                "mistake_category": "Coding Error",
+                "mistake_description": "Incorrect HCPCS Code",
+                "occurrence_count": 7,
+                "example_claim_id": "CLAIM99001"
+            },
+            {
+                "mistake_category": "Documentation Error",
+                "mistake_description": "Incomplete Patient History",
+                "occurrence_count": 18,
+                "example_claim_id": "CLAIM22334"
+            },
+            {
+                "mistake_category": "Billing Error",
+                "mistake_description": "Incorrect Billing Units",
+                "occurrence_count": 16,
+                "example_claim_id": "CLAIM55667"
+            },
+            {
+                "mistake_category": "Coding Error",
+                "mistake_description": "Invalid DRG Code",
+                "occurrence_count": 5,
+                "example_claim_id": "CLAIM88990"
+            },
+            {
+                "mistake_category": "Eligibility Error",
+                "mistake_description": "Incorrect Patient Demographics",
+                "occurrence_count": 4,
+                "example_claim_id": "CLAIM10203"
+            },
+            {
+                "mistake_category": "Documentation Error",
+                "mistake_description": "Illegible Provider Notes",
+                "occurrence_count": 3,
+                "example_claim_id": "CLAIM40506"
+            },
+            {
+                "mistake_category": "Billing Error",
+                "mistake_description": "Incorrect Taxonomy Code",
+                "occurrence_count": 2,
+                "example_claim_id": "CLAIM70809"
+            },
+            {
+                "mistake_category": "Coding Error",
+                "mistake_description": "Mismatched Procedure and Diagnosis Code",
+                "occurrence_count": 22,
+                "example_claim_id": "CLAIM90112"
+            }
+        ],
+        "last_updated": "2025-03-03T12:00:00Z"
+    }
+]

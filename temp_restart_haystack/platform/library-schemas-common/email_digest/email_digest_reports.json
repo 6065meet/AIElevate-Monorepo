@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/email_digest/email_digest_reports.json",
+  "title": "Email Digest Reports",
+  "description": "A generated report occurrence from a scheduled email digest, including metadata and delivery information.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Internal ES id to identify each report occurrence."
+    },
+    "scheduler_id": {
+      "type": "string",
+      "description": "Foreign key reference to the email_digest_scheduler that generated this report."
+    },
+    "title": {
+      "type": "string",
+      "description": "Title of the report (could include date_start / date_end)."
+    },
+    "frequency": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly",
+        "monthly",
+        "quarterly",
+        "yearly",
+        "custom"
+      ],
+      "description": "Scheduler frequency at the time this report was generated."
+    },
+    "image_path": {
+      "type": "string",
+      "description": "Path of the image generated from the UI page."
+    },
+    "delete_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO date - When to delete the report and related image."
+    },
+    "access_token": {
+      "type": "string",
+      "description": "Token for secure public access to the report."
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the report was generated."
+    },
+    "image_size": {
+      "type": "number",
+      "description": "File size of the image in bytes."
+    },
+    "image_width": {
+      "type": "number",
+      "description": "Width of the image in pixels (can help in email layout)."
+    },
+    "image_height": {
+      "type": "number",
+      "description": "Height of the image in pixels (can help in email layout)."
+    },
+    "recipients_sent_to": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of recipient email addresses to whom the report was sent."
+    },
+    "organization_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Organization IDs used to scope the generated report data."
+    },
+    "organization_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Organization names resolved from organization_ids at report generation time."
+    },
+    "report_date_params": {
+      "type": "object",
+      "description": "Date parameters used to build digest widgets and report payloads.",
+      "properties": {
+        "report_start_date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Start date of the report period (YYYY-MM-DD)."
+        },
+        "report_end_date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "End date of the report period (YYYY-MM-DD)."
+        },
+        "comparison_start_date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Start date of the comparison period (YYYY-MM-DD)."
+        },
+        "comparison_end_date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "End date of the comparison period (YYYY-MM-DD)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "report_data": {
+      "type": "object",
+      "description": "Stored widget responses used to render the email digest report without refetching frontend data.",
+      "properties": {
+        "user_activity": {
+          "type": "object",
+          "description": "Response payload from /email-digest/widgets/user-activity.",
+          "additionalProperties": true
+        },
+        "top_new_denial_claims": {
+          "type": "object",
+          "description": "Response payload from /email-digest/widgets/top-new-denial-claims.",
+          "additionalProperties": true
+        },
+        "last_period_at_a_glance": {
+          "type": "object",
+          "description": "Response payload from /email-digest/widgets/last-period-at-a-glance.",
+          "additionalProperties": true
+        },
+        "key_updates_top_claims_resolved": {
+          "type": "object",
+          "description": "Response payload from /email-digest/widgets/key-updates-top-claims-resolved.",
+          "additionalProperties": true
+        },
+        "key_updates_top_denial_insights": {
+          "type": "object",
+          "description": "Response payload from /email-digest/widgets/key-updates-top-denial-insights.",
+          "additionalProperties": true
+        },
+        "key_updates_policies_changes": {
+          "type": "object",
+          "description": "Response payload from /email-digest/widgets/key-updates-policies-changes.",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "email_sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the email was sent to recipients."
+    },
+    "report_results": {
+      "type": "object",
+      "description": "Summary of this report delivery attempt.",
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "description": "ID of the generated report document."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "success",
+            "failure",
+            "partial_success"
+          ],
+          "description": "Delivery status of the report execution."
+        },
+        "date_sent": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the report send attempt completed."
+        },
+        "successful_email": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "email"
+          },
+          "description": "Recipients that successfully received the report email."
+        },
+        "failed_email": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "email"
+          },
+          "description": "Recipients that failed to receive the report email."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "scheduler_id",
+    "title",
+    "image_path",
+    "delete_date",
+    "access_token",
+    "generated_at",
+    "image_size",
+    "image_width",
+    "image_height",
+    "recipients_sent_to"
+  ],
+  "additionalProperties": false
+}

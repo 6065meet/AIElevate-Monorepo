@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/claims/claim.json",
+  "title": "Claim",
+  "description": "Normalized claim payload with patient, provider, services, payment, and recommendations.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this claim record."
+    },
+    "encounter": {
+      "$ref": "./entities/encounter.json",
+      "description": "Clinical encounter or visit associated with this claim."
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "Identifier of the provider organization/practice that owns this claim."
+    },
+    "execution_id": {
+      "type": "string",
+      "description": "Execution identifier for the workflow run that produced this processed claim."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Human-readable summary of the claim or its reconciliation status."
+    },
+    "patient": {
+      "$ref": "./entities/patient.json",
+      "description": "Patient for whom services were rendered."
+    },
+    "provider": {
+      "$ref": "./entities/provider.json",
+      "description": "Rendering/billing provider responsible for the claim."
+    },
+    "payer": {
+      "$ref": "./entities/payer.json",
+      "description": "Health plan or payer responsible for adjudication and payment."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "not_started",
+        "in_progress",
+        "complete",
+        "unsolvable"
+      ],
+      "description": "Internal processing status for the claim reconciliation workflow."
+    },
+    "recommendation": {
+      "$ref": "./entities/claim_recommendation.json",
+      "description": "System-generated recommendation for resolving reimbursement issues at the claim level."
+    },
+    "services": {
+      "type": "array",
+      "description": "List of service line items (837) to reconcile with 835 service payments, including bundling/splitting and adjustments.",
+      "items": {
+        "$ref": "./entities/service.json"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this claim record was created."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of the most recent update to this claim record."
+    },
+    "source_created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of when the denied claim was created in the database"
+    },
+    "source_modified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of when the denied claim was last modified in the database"
+    },
+    "source_claim_guid": {
+      "type": "string",
+      "description": "Unique identifier from the source system for this claim"
+    },
+    "created_at_dt": {
+      "type": "date",
+      "format": "strict_date_optional_time||epoch_millis",
+      "description": "Timestamp when this claim record was created."
+    },
+    "updated_at_dt": {
+      "type": "date",
+      "format": "strict_date_optional_time||epoch_millis",
+      "description": "Timestamp of the most recent update to this claim record."
+    },
+    "write_off_ratio": {
+      "type": "number",
+      "description": "Portion of the original charges written off after adjudication (0–1)."
+    },
+    "accounts_receivable": {
+      "type": "number",
+      "description": "Current outstanding balance expected from payer and/or patient."
+    },
+    "revenue_recollection_rate": {
+      "type": "number",
+      "description": "Share of previously missed revenue that has been recovered through follow-up (0–1)."
+    },
+    "potential_revenue_rate": {
+      "type": "number",
+      "description": "Aggregated Potential Revenue Amount from Service Payments Potential Amount."
+    },
+    "service_totals": {
+      "$ref": "./entities/payment_breakdown.json",
+      "description": "Aggregated financial totals for all services in the claim."
+    }
+  },
+  "required": [
+    "id",
+    "encounter",
+    "organization_id",
+    "summary",
+    "patient",
+    "provider",
+    "payer",
+    "status",
+    "created_at",
+    "updated_at"
+  ],
+  "additionalProperties": false
+}

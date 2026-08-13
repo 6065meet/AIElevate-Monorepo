@@ -1,0 +1,41 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-8.4.2, pluggy-1.6.0 -- D:\GITOSIS\platform\service-sre-virgo-data\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\GITOSIS\platform\service-sre-virgo-data
+configfile: pytest.ini
+plugins: anyio-4.12.1, Faker-18.13.0, asyncio-0.26.0, cov-6.3.0, mock-3.15.1
+asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 0 items / 1 error
+
+=================================== ERRORS ====================================
+_________________ ERROR collecting tests/test_lock_manager.py _________________
+ImportError while importing test module 'D:\GITOSIS\platform\service-sre-virgo-data\tests\test_lock_manager.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:498: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:587: in import_path
+    importlib.import_module(module_name)
+C:\Program Files\Python314\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1398: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+.venv\Lib\site-packages\_pytest\assertion\rewrite.py:186: in exec_module
+    exec(co, module.__dict__)
+tests\test_lock_manager.py:7: in <module>
+    from app.core.lock_manager import AdvisoryLockManager
+E   ModuleNotFoundError: No module named 'app.core.lock_manager'
+------------------------------- Captured stderr -------------------------------
+{"service": "service-sre-virgo-data", "metadata": {"postgres_host": "localhost", "postgres_port": 5433, "postgres_user": "virgo_user", "postgres_password": "***REDACTED***", "postgres_database": "virgo_db", "virgo_api_keys": "***REDACTED***", "service_name": "service-sre-virgo-data", "environment": "development", "log_level": "INFO", "otel_service_name": "service-sre-virgo-data", "prometheus_enabled": true, "disable_auth": "***REDACTED***"}, "event": "Service configuration settings loaded", "timestamp": "2026-03-20T12:08:47.435489+00:00", "level": "INFO", "message": "Service configuration settings loaded", "requestId": "f891c44f-5727-4707-b304-84282e236e49", "userId": null}
+{"service": "library-ai-tracing", "metadata": {"reason": "missing_otel_endpoint", "service_name": "unknown-service", "checked_env_var": "OTEL_EXPORTER_OTLP_ENDPOINT", "provided_parameter": false}, "event": "OpenTelemetry tracing setup skipped: OTEL endpoint not configured", "timestamp": "2026-03-20T12:08:47.437149+00:00", "level": "WARNING", "message": "OpenTelemetry tracing setup skipped: OTEL endpoint not configured", "requestId": "e4343a8e-270c-46b0-8d45-b90fccf94c38", "userId": null}
+=========================== short test summary info ===========================
+ERROR tests/test_lock_manager.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+============================== 1 error in 0.32s ===============================

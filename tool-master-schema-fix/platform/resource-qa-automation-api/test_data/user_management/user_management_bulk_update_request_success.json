@@ -1,0 +1,13 @@
+{
+  "emails": [
+    "abc@ailevate.com",
+    "def@ailevate.com",
+    "ghi@ailevate.com"
+  ],
+  "properties": {
+    "roles": [
+      "role_contributor"
+    ],
+    "active": true
+  }
+}

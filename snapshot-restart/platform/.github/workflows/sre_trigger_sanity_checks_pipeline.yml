@@ -1,0 +1,296 @@
+name: Trigger Sanity Checks Pipeline
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - "service-*/**"
+      - "library-*/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  # ============================================================================
+  # Job 1: Trigger AZDO pipeline #93 when a PR is first opened
+  # ============================================================================
+  trigger_sanity_checks_pipeline:
+    if: github.event.action == 'opened'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Azure DevOps Pipeline #93
+        env:
+          AZDO_PAT: ${{ secrets.AZDO_RAW_PAT_READ_BUILD_PIPELINE_STATUS }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          python <<'EOF'
+          import os
+          import sys
+          import base64
+          import json
+          from urllib.request import Request, urlopen
+          from urllib.error import URLError, HTTPError
+
+          # ============================================================================
+          # Constants - Azure DevOps Configuration
+          # ============================================================================
+          AZDO_ORG = "ailevate"
+          AZDO_PROJECT = "Platform"
+          AZDO_PIPELINE_ID = "93"
+          AZDO_API_VERSION = "7.1-preview.1"
+
+          AZDO_TRIGGER_URL = (
+              f"https://dev.azure.com/{AZDO_ORG}/{AZDO_PROJECT}/"
+              f"_apis/pipelines/{AZDO_PIPELINE_ID}/runs"
+              f"?api-version={AZDO_API_VERSION}"
+          )
+
+          AZDO_PIPELINE_WEB_URL = (
+              f"https://dev.azure.com/{AZDO_ORG}/{AZDO_PROJECT}/"
+              f"_build?definitionId={AZDO_PIPELINE_ID}"
+          )
+
+          # ============================================================================
+          # Helper Functions
+          # ============================================================================
+
+          def get_auth_header(pat: str) -> str:
+              """Generate Basic Authentication header for Azure DevOps API."""
+              credentials = f":{pat}"
+              encoded = base64.b64encode(credentials.encode()).decode()
+              return f"Basic {encoded}"
+
+
+          def trigger_pipeline() -> None:
+              """
+              Trigger AZDO pipeline #93 via the Pipelines REST API.
+
+              Exits with:
+                  0 - Pipeline successfully queued
+                  1 - Fatal configuration or HTTP error
+              """
+              pat = os.environ.get("AZDO_PAT")
+              pr_number = os.environ.get("PR_NUMBER", "unknown")
+
+              print("🚀 Triggering Azure DevOps pipeline...")
+              print(f"   Organization : {AZDO_ORG}")
+              print(f"   Project      : {AZDO_PROJECT}")
+              print(f"   Pipeline ID  : {AZDO_PIPELINE_ID}")
+              print(f"   PR Number    : {pr_number}")
+              print(f"   Target ref   : refs/pull/{pr_number}/merge")
+              print()
+
+              if not pat:
+                  print("❌ Error: AZDO_PAT environment variable not set.")
+                  print("   Ensure the secret AZDO_RAW_PAT_READ_BUILD_PIPELINE_STATUS is configured.")
+                  sys.exit(1)
+
+              payload = json.dumps({
+                  "resources": {
+                      "repositories": {
+                          "self": {
+                              "refName": f"refs/pull/{pr_number}/merge"
+                          }
+                      }
+                  }
+              }).encode()
+
+              try:
+                  request = Request(AZDO_TRIGGER_URL, data=payload, method="POST")
+                  request.add_header("Authorization", get_auth_header(pat))
+                  request.add_header("Content-Type", "application/json")
+
+                  with urlopen(request, timeout=30) as response:
+                      status = response.status
+                      body = json.loads(response.read().decode())
+
+                      if status in (200, 201):
+                          run_id = body.get("id", "unknown")
+                          run_state = body.get("state", "unknown")
+                          print(f"✅ Pipeline queued successfully!")
+                          print(f"   Run ID : {run_id}")
+                          print(f"   State  : {run_state}")
+                          print(f"   URL    : https://dev.azure.com/{AZDO_ORG}/{AZDO_PROJECT}/_build/results?buildId={run_id}")
+                          sys.exit(0)
+                      else:
+                          print(f"❌ Unexpected HTTP status {status} from Azure DevOps API.")
+                          print(f"   Response: {json.dumps(body, indent=2)}")
+                          sys.exit(1)
+
+              except HTTPError as e:
+                  error_body = e.read().decode() if e.fp else ""
+                  print(f"❌ HTTP error {e.code} when triggering Azure DevOps pipeline: {e.reason}")
+                  if error_body:
+                      print(f"   Response body: {error_body}")
+                  print()
+                  print(f'::error::Failed to trigger AZDO pipeline #{AZDO_PIPELINE_ID}: HTTP {e.code} {e.reason}')
+                  sys.exit(1)
+              except URLError as e:
+                  print(f"❌ Network error when triggering Azure DevOps pipeline: {e.reason}")
+                  print(f'::error::Failed to trigger AZDO pipeline #{AZDO_PIPELINE_ID}: Network error - {e.reason}')
+                  sys.exit(1)
+              except json.JSONDecodeError as e:
+                  print(f"❌ Failed to parse Azure DevOps API response: {e}")
+                  print(f'::error::Failed to trigger AZDO pipeline #{AZDO_PIPELINE_ID}: Invalid JSON response')
+                  sys.exit(1)
+              except Exception as e:
+                  print(f"❌ Unexpected error triggering Azure DevOps pipeline: {e}")
+                  print(f'::error::Failed to trigger AZDO pipeline #{AZDO_PIPELINE_ID}: {e}')
+                  sys.exit(1)
+
+          # ============================================================================
+          # Main Execution
+          # ============================================================================
+          trigger_pipeline()
+          EOF
+
+  # ============================================================================
+  # Job 2: Post a single reminder comment when new commits are pushed to the PR
+  # ============================================================================
+  post_comment_remind_rerun:
+    if: github.event.action == 'synchronize'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Post Re-run Reminder Comment (once)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          python <<'EOF'
+          import os
+          import sys
+          import json
+          import textwrap
+          from urllib.request import Request, urlopen
+          from urllib.error import URLError, HTTPError
+
+          # ============================================================================
+          # Constants
+          # ============================================================================
+          # Unique marker embedded in the comment body so we can detect it and avoid
+          # posting duplicate reminder comments on subsequent commits.
+          COMMENT_MARKER = "<!-- azdo-pipeline-93-reminder -->"
+
+          AZDO_PIPELINE_URL = "https://dev.azure.com/ailevate/Platform/_build?definitionId=93"
+
+          COMMENT_BODY = textwrap.dedent(f"""
+              {COMMENT_MARKER}
+              > :warning: **A new commit was pushed to this PR.**
+              >
+              > Please [**re-run the Sanity Checks pipeline**]({AZDO_PIPELINE_URL}) manually before merging to ensure the latest changes are validated.
+          """).strip()
+
+          # ============================================================================
+          # GitHub API Helpers
+          # ============================================================================
+
+          def get_auth_headers(token: str) -> dict:
+              return {
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "Content-Type": "application/json",
+              }
+
+
+          def fetch_all_comments(token: str, repo: str, pr_number: str) -> list:
+              """Fetch all comments on the PR (paginated)."""
+              comments = []
+              page = 1
+              per_page = 100
+
+              while True:
+                  url = (
+                      f"https://api.github.com/repos/{repo}/issues/{pr_number}/comments"
+                      f"?per_page={per_page}&page={page}"
+                  )
+                  request = Request(url)
+                  for key, value in get_auth_headers(token).items():
+                      request.add_header(key, value)
+
+                  try:
+                      with urlopen(request, timeout=30) as response:
+                          page_comments = json.loads(response.read().decode())
+                          if not page_comments:
+                              break
+                          comments.extend(page_comments)
+                          if len(page_comments) < per_page:
+                              break
+                          page += 1
+                  except HTTPError as e:
+                      print(f"⚠️  Warning: HTTP {e.code} fetching PR comments: {e.reason}")
+                      return []
+                  except Exception as e:
+                      print(f"⚠️  Warning: Error fetching PR comments: {e}")
+                      return []
+
+              return comments
+
+
+          def post_comment(token: str, repo: str, pr_number: str, body: str) -> bool:
+              """Post a new comment on the PR."""
+              url = f"https://api.github.com/repos/{repo}/issues/{pr_number}/comments"
+              payload = json.dumps({"body": body}).encode()
+              request = Request(url, data=payload, method="POST")
+              for key, value in get_auth_headers(token).items():
+                  request.add_header(key, value)
+
+              try:
+                  with urlopen(request, timeout=30) as response:
+                      if response.status in (200, 201):
+                          return True
+                      print(f"⚠️  Warning: Unexpected status {response.status} posting comment")
+                      return False
+              except HTTPError as e:
+                  print(f"⚠️  Warning: HTTP {e.code} posting comment: {e.reason}")
+                  return False
+              except Exception as e:
+                  print(f"⚠️  Warning: Error posting comment: {e}")
+                  return False
+
+
+          # ============================================================================
+          # Main Logic
+          # ============================================================================
+
+          def main() -> None:
+              token = os.environ.get("GITHUB_TOKEN")
+              repo = os.environ.get("REPO")
+              pr_number = os.environ.get("PR_NUMBER")
+
+              if not all([token, repo, pr_number]):
+                  print("⚠️  Warning: Missing required environment variables.")
+                  sys.exit(0)
+
+              print(f"🔍 Checking for existing reminder comment on PR #{pr_number}...")
+
+              comments = fetch_all_comments(token, repo, pr_number)
+
+              # Check if reminder comment already exists
+              already_posted = any(
+                  COMMENT_MARKER in c.get("body", "")
+                  for c in comments
+              )
+
+              if already_posted:
+                  print("✅ Reminder comment already exists — skipping duplicate post.")
+                  sys.exit(0)
+
+              print("💬 Posting reminder comment...")
+              success = post_comment(token, repo, pr_number, COMMENT_BODY)
+
+              if success:
+                  print("✅ Reminder comment posted successfully.")
+              else:
+                  print("⚠️  Failed to post reminder comment (non-blocking).")
+
+              sys.exit(0)
+
+
+          main()
+          EOF

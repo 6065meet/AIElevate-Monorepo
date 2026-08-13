@@ -1,0 +1,302 @@
+openapi: 3.0.0
+info:
+  title: CD Coordination System API
+  description: APIs for coordinating multi-service continuous deployment workflows
+  version: 1.0.0
+  contact:
+    name: SRE Team
+
+servers:
+  - url: https://ailevate-sre-apim.azure-api.net/cd
+    description: Production APIM
+
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /cd-coordinator:
+    post:
+      summary: Start CD coordination
+      description: |
+        Creates session and starts orchestrator.
+        
+        Flow:
+        1. Create session (status: waiting_for_ado_queue)
+        2. Wait 1 min, query ADO API for expected services
+        3. Wait up to 15 min for services to register
+        4. Poll for deployments (up to 20 min total)
+        5. Trigger E2E when all deployed
+      operationId: startCoordinator
+      tags:
+        - Coordination
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - commit_hash
+                - pr_number
+              properties:
+                commit_hash:
+                  type: string
+                  description: Git commit SHA
+                  example: "abc123def456"
+                  minLength: 7
+                  maxLength: 40
+                pr_number:
+                  type: integer
+                  description: GitHub PR number
+                  example: 5420
+      responses:
+        '200':
+          description: Orchestration started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "coordinator_started"
+                  commit_hash:
+                    type: string
+                    example: "abc123def456"
+                  pr_number:
+                    type: integer
+                    example: 5420
+                  orchestration_id:
+                    type: string
+                    example: "7d8c822a58b4b881a935f1d0089"
+                  message:
+                    type: string
+                    example: "Coordination started. Querying ADO for expected services..."
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /ci-started:
+    post:
+      summary: Register service start
+      description: |
+        Called by CI pipeline at START.
+        
+        Flow:
+        1. Poll for session (max 2 min, every 10 sec)
+        2. If pr_number is 0, lookup from session
+        3. Check not already registered (prevents duplicates)
+        4. Insert row with status='registered' and ci_build_id
+      operationId: ciStarted
+      tags:
+        - Service Registration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - commit_hash
+                - service_name
+                - pr_number
+                - ci_build_id
+              properties:
+                commit_hash:
+                  type: string
+                  example: "abc123def456"
+                service_name:
+                  type: string
+                  example: "service-api"
+                pr_number:
+                  description: Use 0 to auto-lookup from session
+                  oneOf:
+                    - type: integer
+                    - type: string
+                  example: 0
+                ci_build_id:
+                  type: string
+                  example: "57011"
+      responses:
+        '200':
+          description: Service registered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "registered"
+                  commit_hash:
+                    type: string
+                    example: "abc123def456"
+                  service_name:
+                    type: string
+                    example: "service-api"
+                  pr_number:
+                    type: integer
+                    example: 5420
+                  ci_build_id:
+                    type: string
+                    example: "57011"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: "error"
+                message: "No session found for commit abc123. Was /cd-coordinator called first?"
+        '409':
+          description: Service already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: "error"
+                message: "Service already registered. Manual pipeline runs not allowed."
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /deployment-complete:
+    post:
+      summary: Report deployment status
+      description: |
+        Called by:
+        1. CI pipeline at END - reports ci_completed/ci_failed with ci_build_id
+        2. CD pipeline at END - reports deployed/failed with ci_build_id + cd_build_id
+        
+        Status flow: registered → ci_completed/ci_failed → deployed/failed
+      operationId: deploymentComplete
+      tags:
+        - Deployment Status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - commit_hash
+                - service_name
+                - status
+              properties:
+                commit_hash:
+                  type: string
+                  example: "abc123def456"
+                service_name:
+                  type: string
+                  example: "service-api"
+                status:
+                  type: string
+                  enum: [ci_completed, ci_failed, deployed, failed]
+                  description: CI uses ci_completed/ci_failed, CD uses deployed/failed
+                  example: "ci_completed"
+                ci_build_id:
+                  type: string
+                  description: CI pipeline build ID
+                  example: "57011"
+                cd_build_id:
+                  type: string
+                  description: CD pipeline build ID
+                  example: "57020"
+      responses:
+        '200':
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "updated"
+                  commit_hash:
+                    type: string
+                    example: "abc123def456"
+                  service_name:
+                    type: string
+                    example: "service-api"
+                  deployment_status:
+                    type: string
+                    enum: [ci_completed, ci_failed, deployed, failed]
+                    example: "deployed"
+                  previous_status:
+                    type: string
+                    example: "ci_completed"
+                  ci_build_id:
+                    type: string
+                    example: "57011"
+                  cd_build_id:
+                    type: string
+                    example: "57020"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalid_status:
+                  value:
+                    status: "error"
+                    message: "Invalid status. Must be one of: ci_completed, ci_failed, deployed, failed"
+        '404':
+          description: Record not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: "error"
+                message: "No record found for commit abc123, service service-api. Was /ci-started called first?"
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "error"
+        message:
+          type: string
+          example: "Missing required field: commit_hash"
+
+  responses:
+    BadRequest:
+      description: Bad request - missing or invalid fields
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    
+    ServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Ocp-Apim-Subscription-Key
+      description: Azure APIM subscription key from Key Vault
+
+tags:
+  - name: Coordination
+    description: Start and manage coordination sessions
+  - name: Service Registration
+    description: Services register when CI starts
+  - name: Deployment Status
+    description: Services report CI and CD completion

@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "hasErrors": {
+      "type": "boolean"
+    },
+    "errorCount": {
+      "type": "integer"
+    },
+    "totalOrganizations": {
+      "type": "integer"
+    }
+  }
+}

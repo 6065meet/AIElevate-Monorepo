@@ -1,0 +1,13 @@
+# Tenstorrent ConfigMap object.
+# Stored in ailevate-ENV-config ADO Library
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tt-config
+  namespace: ai
+data:
+  vllm_api_url: <-vllm_api_url->
+  gpt_model_name: <-gpt_model_name->
+  gpt_temperature: "<-gpt_temperature->"
+  gpt_max_tokens: "<-gpt_max_tokens->"
+  model_version: "<-model_version->"

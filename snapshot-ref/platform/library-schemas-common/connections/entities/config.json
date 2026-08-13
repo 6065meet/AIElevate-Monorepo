@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/config.json",
+  "title": "Connection Config",
+  "description": "Connection-specific configuration parameters that vary by connection type.",
+  "oneOf": [
+    {
+      "type": "object",
+      "title": "SQL Connection Config",
+      "description": "Configuration for SQL database connections",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["sql"],
+          "description": "Connection type identifier"
+        },
+        "host": {
+          "type": "string",
+          "default": "",
+          "description": "Database server hostname or IP address"
+        },
+        "port": {
+          "type": "integer",
+          "default": 0,
+          "description": "Database server port number",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "user": {
+          "type": "string",
+          "default": "",
+          "description": "Database username for authentication"
+        },
+        "password": {
+          "type": "string",
+          "default": "",
+          "description": "Database password for authentication"
+        },
+        "database": {
+          "type": "string",
+          "default": "",
+          "description": "Target database name"
+        }
+      },
+      "required": ["type", "host", "port", "user", "password", "database"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "SMB Connection Config",
+      "description": "Configuration for SMB (Server Message Block) file share connections",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["smb"],
+          "description": "Connection type identifier"
+        },
+        "host": {
+          "type": "string",
+          "default": "",
+          "description": "SMB server hostname or IP address (without UNC prefix)"
+        },
+        "port": {
+          "type": "integer",
+          "default": 445,
+          "description": "SMB server port number (default: 445 for SMB, 139 for legacy)",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "user": {
+          "type": "string",
+          "default": "",
+          "description": "SMB username for authentication (format: DOMAIN\\user or user@domain)"
+        },
+        "password": {
+          "type": "string",
+          "default": "",
+          "description": "SMB password for authentication"
+        }
+      },
+      "required": ["type", "host", "port", "user", "password"],
+      "additionalProperties": false
+    }
+  ],
+  "discriminator": {
+    "propertyName": "type"
+  }
+}

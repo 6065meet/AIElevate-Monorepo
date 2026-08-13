@@ -1,0 +1,234 @@
+trigger: none
+pr: none
+
+name: intensive-parallel-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: environment
+  displayName: Environment
+  values:
+    - test
+    - dev
+  default: test
+- name: namespace
+  displayName: Namespace
+  type: string
+  default: ai
+- name: app_url
+  displayName: App URL
+  type: string
+  default: https://app.test-env.eng.ailevate.com
+- name: user_account_domain
+  displayName: User Account Domain
+  type: string
+  default: ailevate.com
+
+variables:
+- group: ailevate-${{ parameters.environment }}-config
+- name: customer
+  value: ailevate
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ailevate-${{ parameters.environment }}
+- name: namespace
+  value: ${{ parameters.namespace }}
+- name: app_url
+  value: ${{ parameters.app_url }}
+- name: user_account_domain
+  value: ${{ parameters.user_account_domain }}
+- name: location
+  value: eastus2
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-$(Build.BuildId)'
+
+stages:
+  - stage: ListOrphanedData
+    displayName: List Orphaned Automation Build Data
+    pool:
+      name: qa-${{ parameters.environment }}-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-${{ parameters.environment }}
+    jobs:
+      - job: ListOrphanedData
+        workspace:
+          clean: all
+        steps:
+        - checkout: self
+
+        - script: |
+            mkdir -p $(isolatedDir)_list_data
+            cp -R resource-qa-automation-api/* $(isolatedDir)_list_data
+          displayName: 'Copy API automation test project to isolated dir _list_data'
+
+        - task: UsePythonVersion@0
+          displayName: 'Use Python version 3.10'
+          inputs:
+            versionSpec: '3.10'
+            addToPath: true
+
+        - script: |
+            python3 -m pip install --upgrade pip
+            pip3 install -r requirements.txt
+          workingDirectory: $(isolatedDir)_list_data
+          displayName: 'Install Package Dependencies'
+
+        - script: |
+            python3 list_orphaned_automation_build_data.py -n $(namespace)
+          workingDirectory: $(isolatedDir)_list_data
+          displayName: 'List orphaned automation build data in the environment'
+          continueOnError: true
+
+        - script: rm -rf $(isolatedDir)_list_data
+          displayName: 'Clean up isolated list data directory'
+
+  - stage: PreCleanup
+    displayName: Pre-run Cleanup
+    dependsOn: ListOrphanedData
+    pool:
+      name: qa-${{ parameters.environment }}-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-${{ parameters.environment }}
+    jobs:
+      - job: PreCleanup
+        workspace:
+          clean: all
+        steps:
+        - template: ../resource-sre/pipelines/templates/playground-tests-self-destruction.yaml
+
+        - checkout: self
+
+        - script: |
+            mkdir -p $(isolatedDir)_pre_cleanup
+            cp -R resource-qa-automation-api/* $(isolatedDir)_pre_cleanup
+          displayName: 'Copy API automation test project to isolated dir _pre_cleanup'
+
+        - task: UsePythonVersion@0
+          displayName: 'Use Python version 3.10'
+          inputs:
+            versionSpec: '3.10'
+            addToPath: true
+
+        - script: |
+            python3 -m pip install --upgrade pip
+            pip3 install -r requirements.txt
+          workingDirectory: $(isolatedDir)_pre_cleanup
+          displayName: 'Install Package Dependencies'
+
+        - script: |
+            python3 cleanup_test_data.py -n $(namespace)
+          workingDirectory: $(isolatedDir)_pre_cleanup
+          displayName: 'Clean up test data in the environment before running tests'
+
+        - script: rm -rf $(isolatedDir)_pre_cleanup
+          displayName: 'Clean up isolated pre-cleanup directory'
+
+  - stage: RunAPI1Tests
+    displayName: Run API 1 Tests
+    dependsOn: PreCleanup
+    pool:
+      name: qa-${{ parameters.environment }}-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-${{ parameters.environment }}
+    jobs:
+      - job: RunAPI1Tests
+        workspace:
+          clean: all
+        steps:
+        - template: ../resource-sre/pipelines/templates/playground-tests-self-destruction.yaml
+
+        - checkout: self
+
+        - template: ../resource-qa-automation-api/automated-intensive-api-test.yaml
+          parameters:
+            environment: ${{ parameters.environment }}
+            isolatedDir: $(isolatedDir)
+            skip_pre_cleanup: true
+
+  - stage: RunUI1Tests
+    displayName: Run UI 1 Tests
+    dependsOn: PreCleanup
+    pool:
+      name: qa-${{ parameters.environment }}-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-${{ parameters.environment }}
+    jobs:
+      - job: RunUI1Tests
+        workspace:
+          clean: all
+        steps:
+        - template: ../resource-sre/pipelines/templates/playground-tests-self-destruction.yaml
+
+        - checkout: self
+
+        - template: ../resource-qa-automation-web/automated-intensive-web-test.yaml
+          parameters:
+            environment: ${{ parameters.environment }}
+            isolatedDir: $(isolatedDir)
+
+  - stage: RunAPI2Tests
+    displayName: Run API 2 Tests (Sequential)
+    dependsOn:
+      - RunAPI1Tests
+      - RunUI1Tests
+    condition: succeededOrFailed()
+    pool:
+      name: qa-${{ parameters.environment }}-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-${{ parameters.environment }}
+    jobs:
+      - job: RunAPI2Tests
+        workspace:
+          clean: all
+        steps:
+        - template: ../resource-sre/pipelines/templates/playground-tests-self-destruction.yaml
+
+        - checkout: self
+
+        - template: ../resource-qa-automation-api/automated-intensive-sequential-api-test.yaml
+          parameters:
+            environment: ${{ parameters.environment }}
+            isolatedDir: $(isolatedDir)
+            skip_pre_cleanup: true
+
+  - stage: RunUI2Tests
+    displayName: Run UI 2 Tests (Sequential)
+    dependsOn: RunAPI2Tests
+    condition: succeededOrFailed()
+    pool:
+      name: qa-${{ parameters.environment }}-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-${{ parameters.environment }}
+    jobs:
+      - job: RunUI2Tests
+        workspace:
+          clean: all
+        steps:
+        - template: ../resource-sre/pipelines/templates/playground-tests-self-destruction.yaml
+
+        - checkout: self
+
+        - template: ../resource-qa-automation-web/automated-intensive-web-test2.yaml
+          parameters:
+            environment: ${{ parameters.environment }}
+            isolatedDir: $(isolatedDir)
+
+  - stage: PostCleanup
+    displayName: Post-run Cleanup
+    dependsOn:
+      - RunUI2Tests
+    condition: always()
+    pool:
+      name: qa-${{ parameters.environment }}-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-${{ parameters.environment }}
+    jobs:
+      - job: PostCleanup
+        workspace:
+          clean: all
+        steps:
+        - checkout: self
+
+        - template: ../resource-qa-automation-api/post_cleanup_test_data.yaml
+          parameters:
+            isolatedDir: $(isolatedDir)

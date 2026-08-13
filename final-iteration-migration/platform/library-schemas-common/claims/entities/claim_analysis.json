@@ -1,0 +1,21 @@
+{
+  "$id": "file:///schemas/claims/entities/claim_analysis.json",
+  "title": "ClaimAnalysis",
+  "description": "Claim-level analysis providing instructions and rationale to resolve reimbursement issues.",
+  "type": "object",
+  "properties": {
+    "instructions": {
+      "type": "string",
+      "description": "Actionable steps the user should take to correct or improve claim reimbursement."
+    },
+    "rationale": {
+      "type": "string",
+      "description": "Explanation of the reasoning and evidence supporting the recommended actions."
+    }
+  },
+  "required": [
+    "instructions",
+    "rationale"
+  ],
+  "additionalProperties": false
+}

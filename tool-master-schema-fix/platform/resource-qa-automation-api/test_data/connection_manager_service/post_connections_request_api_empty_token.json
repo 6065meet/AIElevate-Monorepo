@@ -1,0 +1,17 @@
+{
+  "name": "API Automation Connection <unique_string>",
+  "type": "api",
+  "frequency": "daily",
+  "time": "10:30:00",
+  "config": {
+    "type": "api",
+    "url": "https://httpbin.org/bearer",
+    "auth": {
+      "type": "bearer",
+      "token": " "
+    },
+    "headers": {
+      "Accept": "application/json"
+    }
+  }
+}

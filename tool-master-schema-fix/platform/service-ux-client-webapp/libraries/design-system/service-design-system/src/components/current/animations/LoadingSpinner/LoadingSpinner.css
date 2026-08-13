@@ -1,0 +1,65 @@
+/* HTML: <div class="ailds-loader--triple-dot"></div> */
+.ailds-loader--triple-dot {
+  --_g-bgsize: calc(100% / 3) 45%;
+  --_g: no-repeat radial-gradient(circle closest-side, #eb5d29 100%, #eb5d2900);
+  --_g-dis: no-repeat
+    radial-gradient(circle closest-side, #d3d3d3 100%, #d3d3d300);
+  width: 100%;
+  aspect-ratio: 2;
+  background:
+    var(--_g) 0% 100% / var(--_g-bgsize),
+    var(--_g-dis) 50% 100% / var(--_g-bgsize),
+    var(--_g-dis) 100% 100% / var(--_g-bgsize);
+  animation: ailds-loader-triple-dot-animation 2.5s infinite linear;
+}
+@keyframes ailds-loader-triple-dot-animation {
+  10% {
+    background:
+      var(--_g) 0% 0% / var(--_g-bgsize),
+      var(--_g-dis) 50% 100% / var(--_g-bgsize),
+      var(--_g-dis) 100% 100% / var(--_g-bgsize);
+  }
+  20% {
+    background:
+      var(--_g) 0% 100% / var(--_g-bgsize),
+      var(--_g-dis) 50% 100% / var(--_g-bgsize),
+      var(--_g-dis) 100% 100% / var(--_g-bgsize);
+  }
+  30% {
+    background:
+      var(--_g-dis) 0% 100% / var(--_g-bgsize),
+      var(--_g) 50% 100% / var(--_g-bgsize),
+      var(--_g-dis) 100% 100% / var(--_g-bgsize);
+  }
+
+  40% {
+    background:
+      var(--_g-dis) 0% 100% / var(--_g-bgsize),
+      var(--_g) 50% 0% / var(--_g-bgsize),
+      var(--_g-dis) 100% 100% / var(--_g-bgsize);
+  }
+  50% {
+    background:
+      var(--_g-dis) 0% 100% / var(--_g-bgsize),
+      var(--_g) 50% 100% / var(--_g-bgsize),
+      var(--_g-dis) 100% 100% / var(--_g-bgsize);
+  }
+  60% {
+    background:
+      var(--_g-dis) 0% 100% / var(--_g-bgsize),
+      var(--_g-dis) 50% 100% / var(--_g-bgsize),
+      var(--_g) 100% 100% / var(--_g-bgsize);
+  }
+  70% {
+    background:
+      var(--_g-dis) 0% 100% / var(--_g-bgsize),
+      var(--_g-dis) 50% 100% / var(--_g-bgsize),
+      var(--_g) 100% 0% / var(--_g-bgsize);
+  }
+  80% {
+    background:
+      var(--_g-dis) 0% 100% / var(--_g-bgsize),
+      var(--_g-dis) 50% 100% / var(--_g-bgsize),
+      var(--_g) 100% 100% / var(--_g-bgsize);
+  }
+}

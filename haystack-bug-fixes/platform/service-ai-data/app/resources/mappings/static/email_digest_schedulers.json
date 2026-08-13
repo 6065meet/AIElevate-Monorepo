@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "index": {
+      "routing": {
+        "allocation": {
+          "include": {
+            "_tier_preference": "data_content"
+          }
+        }
+      },
+      "number_of_shards": "1",
+      "number_of_replicas": "1"
+    }
+  },
+  "mappings": {
+    "dynamic": "true",
+    "properties": {
+      "id": {
+        "type": "keyword"
+      },
+      "title": {
+        "type": "keyword"
+      },
+      "email_subject": {
+        "type": "keyword"
+      },
+      "recipients": {
+        "type": "keyword"
+      },
+      "start_on": {
+        "type": "date",
+        "format": "strict_date_time||epoch_millis"
+      },
+      "frequency": {
+        "type": "keyword"
+      },
+      "status": {
+        "type": "keyword"
+      },
+      "crontab": {
+        "type": "keyword"
+      },
+      "recipients_count": {
+        "type": "integer"
+      },
+      "next_send_date": {
+        "type": "date",
+        "format": "strict_date_time||epoch_millis"
+      }
+    }
+  }
+}

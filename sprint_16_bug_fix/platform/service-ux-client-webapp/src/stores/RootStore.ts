@@ -1,0 +1,108 @@
+import type { Environment } from '@/src/environment/createEnvironment'
+import { AccountsStore } from '@/src/stores/AccountsStore'
+import { AuthMethodStatusStore } from '@/src/stores/AuthMethodStatusStore'
+import { ClaimDetailsStore } from '@/src/stores/ClaimDetailsStore'
+import { ClaimFlowStore } from '@/src/stores/ClaimFlowStore'
+import { DashboardStore } from '@/src/stores/DashboardStore'
+import { DatastoreConnectionStore } from '@/src/stores/DatastoreConnectionStore'
+import { EhrConnectionStore } from '@/src/stores/EhrConnectionStore'
+import { setGlobalUserStore } from '@/src/stores/getUserStore'
+import { InviteUsersStore } from '@/src/stores/InviteUsersStore'
+import { MagicLinkSettingsStore } from '@/src/stores/MagicLinkSettingsStore'
+import { MicrosoftAuthStore } from '@/src/stores/MicrosoftAuthStore'
+import { OnboardingStore } from '@/src/stores/OnboardingStore'
+import { OrganizationFilterStore } from '@/src/stores/OrganizationFilterStore'
+import { SecuritySettingsStore } from '@/src/stores/SecuritySettingsStore'
+import { SidebarStore } from '@/src/stores/SidebarStore'
+import { ToolsStore } from '@/src/stores/ToolsStore'
+import type { Stores } from '@/src/stores/types'
+import { UserStore } from '@/src/stores/UserStore'
+import type { I18nHelpers } from '../libs/i18n/i18nHelpers'
+
+/**
+ * Root store instantiating all top-level stores.
+ */
+export class RootStore<TEnvironment extends Environment = Environment> {
+  private _stores: Stores<TEnvironment> | null = null
+  private _environment: TEnvironment | null = null
+
+  constructor(environment: TEnvironment) {
+    this._environment = environment
+
+    this._instantiateStores()
+  }
+
+  /**
+   * Return true if the stores have been instantiated.
+   * Needed for earlier reactions created in constructors of stores.
+   */
+  get isStoresInitialized(): boolean {
+    return this._stores !== null
+  }
+
+  /**
+   * Return top-level stores.
+   */
+  get stores(): Stores<TEnvironment> {
+    if (!this._stores) {
+      throw new Error('Stores has not been instantiated')
+    }
+
+    return this._stores
+  }
+
+  /**
+   * Return the environment.
+   */
+  get environment(): TEnvironment {
+    if (!this._environment) {
+      throw new Error('Environment not found')
+    }
+
+    return this._environment
+  }
+
+  /**
+   * Shorthand to access i18n helpers.
+   */
+  get i18nHelpers(): I18nHelpers {
+    return this.environment.i18n.i18nHelpers
+  }
+
+  /**
+   * Return the contact support email link.
+   */
+  get contactSupportLink(): string {
+    return this.environment.config.FOOTER_SUPPORT_EMAIL
+  }
+
+  /** Private */
+
+  /**
+   * Instantiate all top-level stores.
+   */
+  private _instantiateStores() {
+    this._stores = {
+      rootStore: this,
+      accountsStore: new AccountsStore(this),
+      authMethodStatusStore: new AuthMethodStatusStore(this),
+      claimDetailsStore: new ClaimDetailsStore(this),
+      claimFlowStore: new ClaimFlowStore(this),
+      dashboardStore: new DashboardStore(this),
+      datastoreConnectionStore: new DatastoreConnectionStore(this),
+      inviteUsersStore: new InviteUsersStore(this),
+      onboardingStore: new OnboardingStore(this),
+      organizationFilterStore: new OrganizationFilterStore(this),
+      ehrConnectionStore: new EhrConnectionStore(this),
+      magicLinkSettingsStore: new MagicLinkSettingsStore(this),
+      microsoftAuthStore: new MicrosoftAuthStore(this),
+      securitySettingsStore: new SecuritySettingsStore(this),
+      sidebarStore: new SidebarStore(this),
+      toolsStore: new ToolsStore(this),
+      userStore: new UserStore(this)
+    }
+
+    // Set global user store for use in non-React contexts (like RestService)
+    setGlobalUserStore(this._stores.userStore)
+  }
+}

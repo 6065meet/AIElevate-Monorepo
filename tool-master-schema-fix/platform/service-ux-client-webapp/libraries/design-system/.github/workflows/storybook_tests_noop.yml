@@ -1,0 +1,26 @@
+name: Storybook tests (no-op)
+
+# `test-sb` is a required status check, but the real workflow
+# (storybook_tests.yml) only triggers when service-design-system/** changes.
+# PRs that touch nothing under that path (e.g. root-level docs) would wait
+# forever on an "Expected" check that never runs. This mirror workflow runs
+# for exactly those PRs and posts a passing `test-sb` so they can merge.
+# Pattern per GitHub docs: "Handling skipped but required checks".
+#
+# Keep `paths-ignore` here identical to `paths` in storybook_tests.yml.
+
+on:
+  pull_request:
+    paths-ignore:
+      - "service-design-system/**"
+      - ".github/workflows/storybook_tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test-sb:
+    runs-on: ubuntu-latest
+    steps:
+      - name: No-op
+        run: echo "No service-design-system changes; Storybook tests are not applicable."

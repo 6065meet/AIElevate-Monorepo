@@ -1,0 +1,289 @@
+trigger: none
+pr: none
+
+name: break-the-glass-${{ parameters.action }}-${{ parameters.customer }}-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_production
+  default: global_azdo_production
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+
+- name: requester
+  displayName: Requester
+
+- name: action
+  displayName: Action
+  values:
+    - grant
+    - revoke
+  default: grant
+
+variables:
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+- name: requester
+  value: ${{ parameters.requester }}
+- name: action
+  value: ${{ parameters.action }}
+- name: rg
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: aks
+  value: ${{ parameters.customer }}-${{ parameters.environment }}-platform
+
+stages:       
+  - stage: BreakTheGlass
+    jobs:
+    - job: BreakTheGlass
+      workspace:
+        clean: all
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzurePowerShell@5
+        displayName: Fetch KeyVault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+            Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzureKeyVault@2
+        displayName: Fetch AzKV secrets
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          KeyVaultName: '$(platform_kv)'
+          SecretsFilter: tenant-id
+        retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.action, 'grant') }}:
+        - task: AzurePowerShell@5
+          displayName: Grant AKS Access
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroupName = "$(rg)"
+              $aksClusterName = "$(aks)"
+              $requesterMail = "$(requester)"
+
+              # Namespaces to grant access to
+              $namespaces = @("front", "ai")
+
+              # Resolve requester Entra ID account by mail
+              Write-Host "Resolving Entra ID account for: $requesterMail"
+              $requesterAccount = Get-AzADUser -Mail $requesterMail
+              if (-not $requesterAccount) {
+                  Write-Error "Could not resolve Entra ID user for mail: $requesterMail"
+                  exit 1
+              }
+              $requesterUpn = $requesterAccount.UserPrincipalName
+              Write-Host "Resolved UPN: $requesterUpn"
+
+              # Fetch AKS cluster
+              Write-Host "Fetching AKS cluster: $aksClusterName in resource group: $resourceGroupName"
+              $aks = Get-AzAksCluster -ResourceGroupName $resourceGroupName -Name $aksClusterName
+              if (-not $aks) {
+                  Write-Error "AKS cluster not found: $aksClusterName"
+                  exit 1
+              }
+              Write-Host "AKS cluster found: $($aks.Id)"
+
+              # Grant Cluster User Role at cluster scope — gate to fetch kubeconfig
+              $clusterUserRole = "Azure Kubernetes Service Cluster User Role"
+              Write-Host "Processing role: '$clusterUserRole' at cluster scope"
+              $existing = Get-AzRoleAssignment `
+                  -SignInName $requesterUpn `
+                  -RoleDefinitionName $clusterUserRole `
+                  -Scope $aks.Id `
+                  -ErrorAction SilentlyContinue
+              if ($existing) {
+                  Write-Host "Role '$clusterUserRole' already assigned — skipping"
+              } else {
+                  Write-Host "Assigning role '$clusterUserRole' to $requesterUpn"
+                  New-AzRoleAssignment `
+                      -SignInName $requesterUpn `
+                      -RoleDefinitionName $clusterUserRole `
+                      -Scope $aks.Id | Out-Null
+                  Write-Host "Role '$clusterUserRole' successfully assigned"
+              }
+
+              # Grant RBAC Reader at namespace scope
+              $readerRole = "Azure Kubernetes Service RBAC Reader"
+              foreach ($namespace in $namespaces) {
+                  $namespaceScope = "$($aks.Id)/namespaces/$namespace"
+                  Write-Host "Processing role: '$readerRole' at namespace scope: $namespace"
+
+                  $existing = Get-AzRoleAssignment `
+                      -SignInName $requesterUpn `
+                      -RoleDefinitionName $readerRole `
+                      -Scope $namespaceScope `
+                      -ErrorAction SilentlyContinue
+
+                  if ($existing) {
+                      Write-Host "Role '$readerRole' already assigned on namespace '$namespace' — skipping"
+                  } else {
+                      Write-Host "Assigning role '$readerRole' to $requesterUpn on namespace '$namespace'"
+                      New-AzRoleAssignment `
+                          -SignInName $requesterUpn `
+                          -RoleDefinitionName $readerRole `
+                          -Scope $namespaceScope | Out-Null
+                      Write-Host "Role '$readerRole' successfully assigned on namespace '$namespace'"
+                  }
+              }
+
+              Write-Host "Break-the-glass grant completed for $requesterUpn on cluster $aksClusterName"
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+
+      - ${{ if eq(parameters.action, 'revoke') }}:
+        - task: AzurePowerShell@5
+          displayName: Remove RG locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Remove-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -scope ResourceGroup
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove AKS platform locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Remove-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -aksCluster "$(customer)-$(environment)-platform" -scope aksCluster
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Revoke AKS Access
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroupName = "$(rg)"
+              $aksClusterName = "$(aks)"
+              $requesterMail = "$(requester)"
+
+              # Namespaces to revoke access from
+              $namespaces = @("front", "ai")
+
+              # Resolve requester Entra ID account by mail
+              Write-Host "Resolving Entra ID account for: $requesterMail"
+              $requesterAccount = Get-AzADUser -Mail $requesterMail
+              if (-not $requesterAccount) {
+                  Write-Error "Could not resolve Entra ID user for mail: $requesterMail"
+                  exit 1
+              }
+              $requesterUpn = $requesterAccount.UserPrincipalName
+              Write-Host "Resolved UPN: $requesterUpn"
+
+              # Fetch AKS cluster
+              Write-Host "Fetching AKS cluster: $aksClusterName in resource group: $resourceGroupName"
+              $aks = Get-AzAksCluster -ResourceGroupName $resourceGroupName -Name $aksClusterName
+              if (-not $aks) {
+                  Write-Error "AKS cluster not found: $aksClusterName"
+                  exit 1
+              }
+              Write-Host "AKS cluster found: $($aks.Id)"
+
+              # Revoke Cluster User Role at cluster scope
+              $clusterUserRole = "Azure Kubernetes Service Cluster User Role"
+              Write-Host "Processing role: '$clusterUserRole' at cluster scope"
+              $existing = Get-AzRoleAssignment `
+                  -SignInName $requesterUpn `
+                  -RoleDefinitionName $clusterUserRole `
+                  -Scope $aks.Id `
+                  -ErrorAction SilentlyContinue
+              if (-not $existing) {
+                  Write-Host "Role '$clusterUserRole' not assigned — skipping"
+              } else {
+                  Write-Host "Revoking role '$clusterUserRole' from $requesterUpn"
+                  Remove-AzRoleAssignment `
+                      -SignInName $requesterUpn `
+                      -RoleDefinitionName $clusterUserRole `
+                      -Scope $aks.Id | Out-Null
+                  Write-Host "Role '$clusterUserRole' successfully revoked"
+              }
+
+              # Revoke RBAC Reader at namespace scope
+              $readerRole = "Azure Kubernetes Service RBAC Reader"
+              foreach ($namespace in $namespaces) {
+                  $namespaceScope = "$($aks.Id)/namespaces/$namespace"
+                  Write-Host "Processing role: '$readerRole' at namespace scope: $namespace"
+
+                  $existing = Get-AzRoleAssignment `
+                      -SignInName $requesterUpn `
+                      -RoleDefinitionName $readerRole `
+                      -Scope $namespaceScope `
+                      -ErrorAction SilentlyContinue
+
+                  if (-not $existing) {
+                      Write-Host "Role '$readerRole' not assigned on namespace '$namespace' — skipping"
+                  } else {
+                      Write-Host "Revoking role '$readerRole' from $requesterUpn on namespace '$namespace'"
+                      Remove-AzRoleAssignment `
+                          -SignInName $requesterUpn `
+                          -RoleDefinitionName $readerRole `
+                          -Scope $namespaceScope | Out-Null
+                      Write-Host "Role '$readerRole' successfully revoked on namespace '$namespace'"
+                  }
+              }
+
+              Write-Host "Break-the-glass revoke completed for $requesterUpn on cluster $aksClusterName"
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+
+        - task: AzurePowerShell@5
+          displayName: Set AKS locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Set-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -aksCluster "$(customer)-$(environment)-platform" -scope aksCluster
+            azurePowerShellVersion: LatestVersion
+          condition: always()
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Set RG locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Set-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -scope ResourceGroup
+            azurePowerShellVersion: LatestVersion
+          condition: always()
+          retryCountOnTaskFailure: 3

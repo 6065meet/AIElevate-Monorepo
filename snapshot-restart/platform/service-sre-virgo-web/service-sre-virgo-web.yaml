@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-sre-virgo-web
+  namespace: <-namespace->
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  selector:
+    matchLabels:
+      app: service-sre-virgo-web
+  template:
+    metadata:
+      labels:
+        app: service-sre-virgo-web
+        platform: sre-virgo
+    spec:
+      containers:
+        - name: service-sre-virgo-web
+          image: ailevate.azurecr.io/service-sre-virgo-web:<-tag->
+          imagePullPolicy: Always
+          env:
+            - name: VITE_API_URL
+              valueFrom:
+                secretKeyRef:
+                  name: virgo-secret
+                  key: VIRGO_URL_WITH_HTTP_PREFIX
+            - name: VITE_API_VERSION_URL
+              value: "/api/v1"
+            - name: VITE_OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector.monitoring.svc.cluster.local:4317
+            - name: VITE_SERVICE_NAME
+              value: service-sre-virgo-web
+            - name: VITE_SERVICE_NAMESPACE
+              value: <-environment->
+            - name: VITE_NODE_ENV
+              value: <-environment->
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 2048Mi
+      nodeSelector:
+        pool: system
+        
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-sre-virgo-web
+  namespace: <-namespace->
+spec:
+  selector:
+    app: service-sre-virgo-web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 3000
+  type: ClusterIP

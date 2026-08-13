@@ -1,0 +1,10 @@
+{
+  "connection_id": "<connection_id>",
+  "sql": "SELECT top 10 * from encounter_notes",
+  "params": {
+    "additionalProp1": {}
+  },
+  "limit": 5,
+  "timeout_ms": 1000,
+  "explain": false
+}

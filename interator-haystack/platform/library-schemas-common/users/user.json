@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/users/user.json",
+  "title": "User",
+  "description": "User Object",
+  "type": "object",
+  "properties": {
+    "user": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the user (must be a valid email)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the user."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the user account is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the user account was created."
+        },
+        "lastSignIn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the user last signed in."
+        },
+        "authTypes": {
+          "type": "array",
+          "description": "List of authentication types associated with the user.",
+          "items": {
+            "$ref": "./entities/auth_type.json"
+          }
+        },
+        "roles": {
+          "type": "array",
+          "description": "List of roles assigned to the user.",
+          "minItems": 1,
+          "items": {
+            "$ref": "./entities/user_role.json"
+          }
+        },
+        "groups": {
+          "type": "array",
+          "description": "List of group identifiers.",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["email", "active", "roles"],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

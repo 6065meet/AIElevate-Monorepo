@@ -1,0 +1,45 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Dialog.stories";
+
+<Meta of={Stories} />
+
+# Dialog
+
+The `Dialog` component is used to display a dialog to the user, either modal or non-modal.
+It can be used to show messages, alerts, confirmations, or any other type of content that requires user interaction.
+
+## Usage
+
+Use the `Dialog` component to provide users with an interactive UI element.
+
+<ArgTypes of={Stories} />
+
+# Modal Dialog
+The `Modal` dialog is a type of dialog that requires user interaction before they can return to the main content.
+<Canvas of={Stories.Modal} />
+
+# Non-Modal Dialog
+The `Non-Modal` dialog is a type of dialog that does not require user interaction before they can return to the main content.
+<Canvas of={Stories.NonModal} />
+
+# Side Right
+The `Side Right` dialog is a type of dialog that appears from the right side of the screen.
+<Canvas of={Stories.SideRight} />
+# Side Left
+The `Side Left` dialog is a type of dialog that appears from the left side of the screen.
+<Canvas of={Stories.SideLeft} />
+# Side Top
+The `Side Top` dialog is a type of dialog that appears from the top of the screen.
+<Canvas of={Stories.SideTop} />
+# Side Bottom
+The `Side Bottom` dialog is a type of dialog that appears from the bottom of the screen.
+<Canvas of={Stories.SideBottom} />
+# Content and Children  
+This story shows how to use the `Dialog` component with content and children
+<Canvas of={Stories.ContentAndChildren} />
+# With Footer Close Button
+This story shows how to use the `Dialog` component with a footer and a close button
+<Canvas of={Stories.WithFooterCloseButton} />
+# Button Customizations
+This story shows how customize the buttons in the `Dialog` component
+<Canvas of={Stories.ButtonCustomizations} />

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/claim_log_events/claim_log_event.json",
+  "title": "ClaimLogEvent",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the claim log event"
+    },
+    "workflow_id": {
+      "type": "string",
+      "description": "Unique identifier for the workflow"
+    },
+    "claim_id": {
+      "type": "string",
+      "description": "Unique identifier for the claim"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["succeeded", "success", "failed", "running"],
+      "description": "Current status of the claim log event"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the claim log event started"
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the claim log event ended"
+    },
+    "input_output": {
+      "description": "Input and output data for the claim log event step",
+      "$ref": "./entities/input_output.json"
+    },
+    "triggered_from": {
+      "type": "string",
+      "description": "Source from which the event was triggered"
+    },
+    "index": {
+      "type": "number",
+      "description": "Index of the step in the workflow"
+    },
+    "node_type": {
+      "type": "string",
+      "description": "Type of node in the workflow (e.g., task, decision)"
+    },
+    "title": {
+      "type": "string",
+      "description": "Step during the claim process"
+    },
+    "process_data": {
+      "description": "Data related to the process execution step",
+      "$ref": "./entities/process_data.json"
+    },
+    "error": {
+      "type": "string",
+      "description": "Error message if the claim log event failed"
+    },
+    "elapsed_time": {
+      "type": "number",
+      "description": "Elapsed time for the claim log event in seconds"
+    },
+    "execution_metadata": {
+      "description": "Metadata related to the execution of the claim log event",
+      "$ref": "./entities/execution_metadata.json"
+    },
+    "created_by_role": {
+      "type": "string",
+      "description": "Role of entity that created the log event"
+    },
+    "created_by": {
+      "type": "string",
+      "description": "Unique identifier for the system that created the log event"
+    }
+  },
+  "required": [
+    "id",
+    "workflow_id",
+    "claim_id",
+    "status",
+    "started_at",
+    "title"
+  ],
+  "additionalProperties": false,
+    "examples": [
+    {
+      "id": "trace-001",
+      "workflow_id": "wf1",
+      "claim_id": "CLM123",
+      "status": "failed",
+      "started_at": "2025-07-02T09:15:00",
+      "ended_at": "2025-07-02T09:15:03",
+      "input_output": {
+        "inputs": {
+          "claimId": "CLM123"
+        },
+        "outputs": {
+          "status": "denied"
+        }
+      },
+      "triggered_from": "event_trigger",
+      "index": 0,
+      "node_type": "task",
+      "title": "Pre-Authorization Task",
+      "process_data": {
+        "step": "auth-check",
+        "attempt": 1
+      },
+      "error": "TimeoutError: Execution exceeded limit",
+      "elapsed_time": 3,
+      "execution_metadata": {
+        "retries": 1,
+        "run_id": "run-999"
+      },
+      "created_by_role": "system",
+      "created_by": "executor-service"
+    }
+  ]
+}

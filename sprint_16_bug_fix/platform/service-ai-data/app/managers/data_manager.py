@@ -1,0 +1,730 @@
+"""Data manager for managing Elasticsearch indices and documents."""
+
+import asyncio
+from collections.abc import Iterable
+from typing import Any, Literal
+
+from elasticsearch import BadRequestError, NotFoundError
+from fastapi import HTTPException
+from library_ai_logging.logging_config import setup_logging
+
+from app.models.document import DocumentCreateResponse
+from app.models.query import FieldSearchRequest
+from app.services.elastic_service import ElasticService
+
+# Setup logging
+logger = setup_logging("service-ai-data")
+
+
+class DataManager:
+    """Manager for handling data operations with Elasticsearch."""
+
+    @staticmethod
+    def translate_es_error(
+        exc: Exception,
+        *,
+        not_found_detail: str | None = None,
+        bad_request_detail: str | None = None,
+        default_500_detail: str | None = None,
+    ) -> HTTPException:
+        """Normalize exceptions coming from Elastic layers into HTTPException.
+
+        - Pass through HTTPException (e.g., 503 from ElasticService).
+        - Map NotFoundError -> 404 (custom detail allowed).
+        - Map BadRequestError -> 400 (extract ES 'reason' when possible).
+        - Else -> 500 (custom detail allowed).
+        """
+        if isinstance(exc, HTTPException):
+            return exc
+
+        if isinstance(exc, NotFoundError):
+            detail = not_found_detail or "Not found"
+            return HTTPException(status_code=404, detail=detail)
+
+        if isinstance(exc, BadRequestError):
+            # Try to extract ES reason for clarity
+            reason = (getattr(exc, "body", {}) or {}).get("error", {}).get("reason")
+            detail = bad_request_detail or reason or str(exc)
+            return HTTPException(status_code=400, detail=detail)
+
+        return HTTPException(status_code=500, detail=default_500_detail or str(exc))
+
+    def __init__(self, elastic_service: ElasticService):
+        """Initialize the DataManager with the ElasticService."""
+        self.elastic_service = elastic_service
+        logger.debug("Initialized DataManager with ElasticService")
+
+    async def raw_search(self, index: str, query: dict):
+        """Forward a raw query to Elasticsearch for the specified index."""
+        try:
+            return await self.elastic_service.raw_search(index, query)
+        except Exception as e:
+            raise self.translate_es_error(
+                e,
+                not_found_detail=f"Index '{index}' not found",
+                bad_request_detail=None,  # we'll use ES 'reason' if available
+                default_500_detail="Search failed",
+            ) from e
+
+    async def get_all_indices(self):
+        """Retrieve all indices from the Elasticsearch cluster.
+
+        Returns:
+            dict: A dictionary of all indices and their configurations
+
+        """
+        try:
+            return await self.elastic_service.get_all_indices()
+        except Exception as e:
+            raise self.translate_es_error(
+                e, default_500_detail="Failed to fetch indices"
+            ) from e
+
+    async def get_all_docs(self, index: str, size: int = 10):
+        """Retrieve all documents from a specific index.
+
+        Args:
+            index: The name of the index to query
+            size: The maximum number of documents to retrieve
+
+        Returns:
+            list: A list of documents with their metadata
+
+        """
+        try:
+            docs = await self.elastic_service.get_all_docs(index, size)
+            logger.debug(f"Found {len(docs)} documents in {index}")
+            return docs
+        except Exception as e:
+            raise self.translate_es_error(
+                e,
+                not_found_detail=f"Index '{index}' not found",
+                default_500_detail="Failed to fetch documents",
+            ) from e
+
+    async def get_doc_properties(self, index: str, doc_id: str):
+        """Retrieve properties of a specific document.
+
+        Args:
+            index: The name of the index containing the document
+            doc_id: The ID of the document to retrieve
+
+        Returns:
+            dict: The document's source properties
+
+        """
+        try:
+            properties = await self.elastic_service.get_doc_properties(index, doc_id)
+            logger.debug(f"Properties for {doc_id}: {properties.keys()}")
+            return properties
+        except Exception as e:
+            raise self.translate_es_error(
+                e,
+                not_found_detail=f"Document '{doc_id}' not found",
+                default_500_detail="Failed to fetch document",
+            ) from e
+
+    async def create_document(
+        self, index: str, document: dict, refresh: bool = True, retry_count: int = 0
+    ) -> DocumentCreateResponse:
+        """Create a document in the specified index, with retry on index not found."""
+        MAX_RETRIES = 3
+        if not document:
+            raise HTTPException(status_code=400, detail="Document body is required")
+
+        try:
+            es_response = await self.elastic_service.create_document(
+                index, document, refresh
+            )
+            return DocumentCreateResponse(
+                doc_id=es_response["_id"],
+                index=es_response["_index"],
+                version=es_response["_version"],
+                result=es_response["result"],
+            )
+
+        except NotFoundError as e:
+            # Keep the purposeful recovery behavior; translate only on final failure
+            if retry_count >= MAX_RETRIES:
+                raise HTTPException(
+                    status_code=500,
+                    detail=f"Failed to create document after {MAX_RETRIES} attempts",
+                ) from e
+            try:
+                await self.elastic_service.create_index(index)
+                return await self.create_document(
+                    index, document, refresh, retry_count + 1
+                )
+            except Exception as index_error:
+                # If index creation failed, translate that error
+                raise self.translate_es_error(
+                    index_error,
+                    default_500_detail=f"Failed to create index '{index}'",
+                ) from index_error
+
+        except Exception as e:
+            # BadRequestError (400), HTTPException(503), Transport (already 503), etc.
+            raise self.translate_es_error(
+                e,
+                bad_request_detail="Validation error",
+                default_500_detail="Create document failed",
+            ) from e
+
+    async def update_document(
+        self, index: str, doc_id: str, update_data: dict, refresh: bool = True
+    ):
+        """Update a document in the specified index."""
+        if not update_data:
+            raise HTTPException(status_code=400, detail="Update data is required")
+        try:
+            await self.elastic_service.update_document(
+                index, doc_id, update_data, refresh
+            )
+        except Exception as e:
+            raise self.translate_es_error(
+                e,
+                not_found_detail=f"Document '{doc_id}' not found",
+                bad_request_detail="Invalid update payload",
+                default_500_detail="Update failed",
+            ) from e
+
+    async def bulk_update_documents(self, index: str, documents: list[dict]):
+        """Bulk update documents in the specified index."""
+        if not documents:
+            raise HTTPException(status_code=400, detail="Documents list is empty")
+        actions = self._build_bulk_actions(
+            op="update", index=index, items=documents, upsert=True
+        )
+        try:
+            raw = await self.elastic_service.bulk(actions)
+            return self._summarize_bulk(raw)
+        except Exception as e:
+            raise self.translate_es_error(
+                e,
+                not_found_detail=f"Index '{index}' not found",
+                bad_request_detail=None,
+                default_500_detail="Bulk update failed",
+            ) from e
+
+    async def bulk_create_documents(self, index: str, documents: list[dict]):
+        """Bulk create documents in the specified index."""
+        if not documents:
+            raise HTTPException(status_code=400, detail="Documents list is empty")
+        actions = self._build_bulk_actions(op="create", index=index, items=documents)
+        try:
+            raw = await self.elastic_service.bulk(actions)
+            return self._summarize_bulk(raw)
+        except Exception as e:
+            raise self.translate_es_error(
+                e,
+                not_found_detail=f"Index '{index}' not found",
+                default_500_detail="Bulk create failed",
+            ) from e
+
+    async def delete_document(self, index: str, doc_id: str, refresh: bool = True):
+        """Delete a document from an index.
+
+        Args:
+            index: The index containing the document
+            doc_id: The ID of the document to delete
+            refresh: Whether to refresh the index after deletion
+
+        """
+        try:
+            await self.elastic_service.delete_document(index, doc_id, refresh)
+        except Exception as e:
+            raise self.translate_es_error(
+                e,
+                not_found_detail=f"Document '{doc_id}' not found",
+                default_500_detail="Delete failed",
+            ) from e
+
+    async def bulk_delete_documents(self, index: str, ids: list[str]):
+        """Bulk delete documents by their IDs from the specified index."""
+        if not ids:
+            raise HTTPException(status_code=400, detail="Document Ids list is empty")
+        actions = self._build_bulk_actions(op="delete", index=index, items=ids)
+        try:
+            raw = await self.elastic_service.bulk(actions)
+            return self._summarize_bulk(raw)
+        except Exception as e:
+            raise self.translate_es_error(
+                e,
+                not_found_detail=f"Index '{index}' not found",
+                default_500_detail="Bulk delete failed",
+            ) from e
+
+    async def search_field(self, index: str, req: FieldSearchRequest) -> dict:
+        """Build a single-field query and delegate to raw_search."""
+        try:
+            nested_path = await self._infer_nested_path(index, req.path)
+            leaf = self._build_leaf_query(req)
+            query = self._wrap_nested_if_needed(leaf, nested_path)
+
+            body = {
+                "query": query,
+                "size": req.size,
+                "from": req.from_,
+            }
+
+            return await self.raw_search(index, body)
+
+        except (BadRequestError, NotFoundError):
+            # upstream already logged/raised in raw_search; re-raise
+            raise
+        except Exception as e:
+            logger.error(f"Unexpected error in search_field: {str(e)}")
+            raise
+
+    def _build_leaf_query(self, req: FieldSearchRequest) -> dict:
+        """Build the leaf query for the requested operator."""
+        op = req.operator
+
+        if op == "term":
+            return {
+                "term": {
+                    req.path: {
+                        "value": req.value,
+                        "case_insensitive": req.case_insensitive,
+                    }
+                }
+            }
+
+        if op == "terms":
+            if not isinstance(req.value, list):
+                raise ValueError("value must be a list for operator='terms'")
+            return {"terms": {req.path: req.value}}
+
+        if op == "match":
+            if not isinstance(req.value, str):
+                raise ValueError("value must be a string for operator='match'")
+            match_obj = {"query": req.value}
+            if req.fuzziness is not None:
+                match_obj["fuzziness"] = req.fuzziness
+                match_obj["fuzzy_transpositions"] = True
+            return {"match": {req.path: match_obj}}
+
+        raise ValueError(f"Unsupported operator: {op}")
+
+    def _wrap_nested_if_needed(self, leaf_query: dict, nested_path: str | None) -> dict:
+        """Wrap the leaf in a nested query if a nested parent exists."""
+        if not nested_path:
+            return leaf_query
+        return {"nested": {"path": nested_path, "query": leaf_query}}
+
+    async def _infer_nested_path(self, index: str, field_path: str) -> str | None:
+        """Inspect the index mapping to determine whether `field_path` resides under a nested parent."""  # noqa
+        mapping = await self.get_index_mapping(index)
+
+        # Walk the mapping tree by segments to find the nearest nested ancestor.
+        # mapping structure: { index_name: { "mappings": { "properties": {...} } } } or just { "mappings": {...} } # noqa
+        m = mapping.get("mappings", mapping)
+        node = m.get("properties", {})
+        segments = field_path.split(".")
+
+        nested_ancestor: str | None = None
+        path_so_far: list[str] = []
+
+        i = 0
+        while i < len(segments):
+            seg = segments[i]
+            path_so_far.append(seg)
+
+            # Prefer 'properties' branch
+            if isinstance(node, dict) and seg in node:
+                seg_node = node[seg]
+                seg_type = seg_node.get("type")
+
+                # If this node is nested, mark as current nested ancestor
+                if seg_type == "nested":
+                    nested_ancestor = ".".join(path_so_far)
+
+                # Descend into next level
+                if "properties" in seg_node:
+                    node = seg_node["properties"]
+                else:
+                    # Maybe the next segment refers to a multi-field (e.g., "keyword")
+                    # under 'fields'
+                    node = seg_node.get("properties", seg_node)
+                i += 1
+                continue
+
+            # If not in 'properties', check 'fields' (multi-fields)
+            if isinstance(node, dict) and "fields" in node and seg in node["fields"]:
+                # multi-field node (e.g., keyword). Multi-fields cannot be nested containers. # noqa
+                # We don't update nested_ancestor here; just consume and stop descending further. # noqa
+                i += 1
+                # move to that 'fields' node to continue in case of further segments (rare) # noqa
+                node = node["fields"][seg]
+                # usually no further 'properties' after a multi-field
+                continue
+
+            # If we can't find the segment, stop—return best-known nested ancestor.
+            break
+
+        return nested_ancestor
+
+    async def get_index_mapping(self, index: str) -> dict:
+        """Fetch the mapping for a specific index."""
+        try:
+            return await self.elastic_service.get_mapping(index)
+        except Exception as e:
+            raise self.translate_es_error(
+                e,
+                not_found_detail=f"Index '{index}' not found",
+                default_500_detail="Failed to fetch mapping",
+            ) from e
+
+    async def delete_by_query(
+        self,
+        index: str,
+        query: dict,
+        refresh: bool = True,
+        max_retries: int = 3,
+        backoff_seconds: float = 0.5,
+    ) -> dict:
+        """Delete documents that match the query using ES delete_by_query, with retries.
+
+        Args:
+            index: Index name
+            query: ES query DSL
+            refresh: Whether to refresh the index after deletion
+            max_retries: Max attempts (including the first call)
+            backoff_seconds: Base backoff, grows exponentially per attempt
+
+        Returns:
+            dict: Aggregated summary; primary metric is 'deleted'
+
+        """
+        return await self._run_by_query(
+            operation="delete",
+            index=index,
+            query=query,
+            refresh=refresh,
+            max_retries=max_retries,
+            backoff_seconds=backoff_seconds,
+        )
+
+    async def update_by_query(
+        self,
+        index: str,
+        query: dict,
+        refresh: bool = True,
+        max_retries: int = 3,
+        backoff_seconds: float = 0.5,
+    ) -> dict:
+        """Update documents that match the query using ES update_by_query, with retries.
+
+        Args:
+            index: Index name
+            query: ES query DSL
+            refresh: Whether to refresh the index after updates
+            max_retries: Max attempts (including the first call)
+            backoff_seconds: Base backoff, grows exponentially per attempt
+
+        Returns:
+            dict: Aggregated summary; primary metric is 'updated'
+
+        """  # noqa
+
+        return await self._run_by_query(
+            operation="update",
+            index=index,
+            query=query,
+            refresh=refresh,
+            max_retries=max_retries,
+            backoff_seconds=backoff_seconds,
+        )
+
+    async def _run_by_query(
+        self,
+        *,
+        operation: Literal["delete", "update"],
+        index: str,
+        query: dict,
+        refresh: bool = True,
+        max_retries: int = 3,
+        backoff_seconds: float = 0.5,
+    ) -> dict:
+        """Execute ES _by_query operations with retries and a unified summary.
+
+        Args:
+            operation: "delete" or "update"
+            index: index name
+            query: ES query DSL
+            refresh: whether to refresh after the operation
+            max_retries: total attempts including the first one
+            backoff_seconds: base exponential backoff between attempts
+
+        """
+        if not query:
+            msg = f"Query body is required for {operation}-by-query"
+            logger.error(msg)
+            raise HTTPException(status_code=400, detail=msg)
+
+        attempts: list[dict] = []
+        primary_key = "deleted" if operation == "delete" else "updated"
+
+        agg_primary = 0
+        total_batches = 0
+        total_noops = 0
+        total_version_conflicts = 0
+        any_timed_out = False
+        all_failures: list[dict] = []
+        first_total = 0
+
+        for attempt in range(1, max_retries + 1):
+            try:
+                # Call the appropriate elastic_service method dynamically
+                svc_fn = getattr(self.elastic_service, f"{operation}_by_query")
+                result = await svc_fn(
+                    index=index,
+                    query=query,
+                    refresh=refresh,
+                )
+            except NotFoundError as e:
+                logger.warning(f"Index not found: {index}")
+                raise HTTPException(status_code=404, detail="Index not found") from e
+            except BadRequestError as e:
+                logger.error(f"Bad request during {operation}-by-query: {str(e)}")
+                reason = (
+                    e.body.get("error", {}).get("reason", str(e))
+                    if hasattr(e, "body")
+                    else str(e)
+                )
+                raise HTTPException(status_code=400, detail=reason) from e
+            except Exception as e:
+                logger.error(
+                    f"{operation.title()}-by-query failed on attempt {attempt}: {str(e)}"  # noqa
+                )
+                if attempt == max_retries:
+                    raise HTTPException(status_code=500, detail=str(e)) from e
+                await asyncio.sleep(backoff_seconds * (2 ** (attempt - 1)))
+                continue
+
+            if attempt == 1:
+                first_total = result.get("total", 0)
+
+            attempt_summary = {
+                "success": result.get("success", False),
+                # both operations return these keys; we normalize and keep both
+                "updated": result.get("updated", 0),
+                "deleted": result.get("deleted", 0),
+                "total": result.get("total", 0),
+                "batches": result.get("batches", 0),
+                "noops": result.get("noops", 0),
+                "version_conflicts": result.get("version_conflicts", 0),
+                "timed_out": result.get("timed_out", False),
+                "failures": result.get("failures", []) or [],
+            }
+            attempts.append(attempt_summary)
+
+            agg_primary += attempt_summary[primary_key]
+            total_batches += attempt_summary["batches"]
+            total_noops += attempt_summary["noops"]
+            total_version_conflicts += attempt_summary["version_conflicts"]
+            any_timed_out = any_timed_out or attempt_summary["timed_out"]
+            all_failures.extend(attempt_summary["failures"])
+
+            logger.info(
+                f"{operation.title()}-by-query on {index} attempt {attempt}: "
+                f"{primary_key}={attempt_summary[primary_key]}, "
+                f"total={attempt_summary['total']}, "
+                f"conflicts={attempt_summary['version_conflicts']}, "
+                f"batches={attempt_summary['batches']}, "
+                f"timed_out={attempt_summary['timed_out']}"
+            )
+
+            # Early stop on clean run
+            if (
+                attempt_summary["version_conflicts"] == 0
+                and not attempt_summary["timed_out"]
+            ):
+                break
+
+            if attempt < max_retries:
+                await asyncio.sleep(backoff_seconds * (2 ** (attempt - 1)))
+
+        final = {
+            "success": (len(all_failures) == 0) and not any_timed_out,
+            primary_key: agg_primary,  # "deleted" or "updated"
+            "total": first_total,  # original matched set size (first attempt)
+            "batches": total_batches,
+            "noops": total_noops,
+            "version_conflicts": total_version_conflicts,
+            "timed_out": any_timed_out,
+            "failures": all_failures,
+            "attempt_count": len(attempts),
+            "attempts": attempts,
+        }
+
+        logger.info(
+            f"{operation.title()}-by-query on {index} finished in "
+            f"{final['attempt_count']} attempt(s); "
+            f"{primary_key}={final[primary_key]}, "
+            f"conflicts={final['version_conflicts']}, "
+            f"timed_out={final['timed_out']}"
+        )
+        return final
+
+    def _build_bulk_actions(
+        self,
+        *,
+        op: Literal["create", "update", "delete"],
+        index: str,
+        items: Iterable[Any],
+        upsert: bool = True,
+    ) -> list[dict]:
+        """Build ES bulk action lines for 'create', 'update' or 'delete'.
+
+        For op="create", items must be: [{ "body": dict }, ...]
+        For op="update", items must be: [{ "doc_id": str, "body": dict }, ...]
+        For op="delete", items must be a sequence of document IDs (str).
+        """
+        actions: list[dict] = []
+
+        if op == "create":
+            for item in items:
+                actions.append({"index": {"_index": index}})
+                actions.append(item["body"])
+
+        elif op == "update":
+            for item in items:
+                doc_id = item["doc_id"]
+                body = item["body"]
+                actions.append({"update": {"_id": doc_id, "_index": index}})
+                src = {"doc": body}
+                if upsert:
+                    src["doc_as_upsert"] = True
+                actions.append(src)
+
+        elif op == "delete":
+            for doc_id in items:
+                actions.append({"delete": {"_id": doc_id, "_index": index}})
+
+        else:
+            raise ValueError(f"Unsupported bulk op: {op}")
+
+        return actions
+
+    def _summarize_bulk(self, response: dict) -> dict:
+        """Summarize ES bulk response with a unified shape for all ops."""
+        items = response.get("items", [])
+        errors: list[dict] = []
+        counts = {"created": 0, "updated": 0, "deleted": 0}
+
+        for item in items:
+            sub = next(iter(item.values()), {}) if isinstance(item, dict) else {}
+
+            err = (sub or {}).get("error")
+            if err:
+                errors.append(
+                    {
+                        "id": sub.get("_id"),
+                        "error": (err or {}).get("type"),
+                        "message": (err or {}).get("reason"),
+                    }
+                )
+                continue
+
+            result = (sub or {}).get("result")
+            if result in counts:  # count only created/updated/deleted
+                counts[result] += 1
+
+        success = counts["created"] + counts["updated"] + counts["deleted"]
+
+        return {
+            "success": success,
+            "created": counts["created"],
+            "updated": counts["updated"],
+            "deleted": counts["deleted"],
+            "failed": len(errors),
+            "errors": errors,
+        }
+    
+    async def reset_claim_processing_status(
+        self, 
+        batch_size: int = 1000,
+        max_retries: int = 3
+    ) -> dict:
+        """Reset status of all documents in claim_processing index to 'not_started'.
+
+        Only resets documents that were previously completed or errored to avoid
+        interrupting in-progress claims.
+
+        Args:
+            batch_size: Number of documents to process in each batch
+            max_retries: Maximum number of retry attempts
+
+        Returns:
+            dict: Summary of the operation including counts and timing
+
+        """
+        logger.info(
+            "Starting reset_claim_processing_status - preparing to reset "
+            "completed/errored claims"
+        )
+
+        index = "claim_processing"
+        start_time = asyncio.get_event_loop().time()
+
+        try:
+            update_query = {
+                "script": {
+                    "source": "ctx._source.status = 'not_started'",
+                    "lang": "painless"
+                },
+                "query": {
+                    "bool": {
+                        "should": [
+                            {"term": {"status": "completed"}},
+                            {"term": {"status": "complete"}},      
+                            {"term": {"status": "error_processing"}},
+                            {"term": {"status": "unsolvable"}}    
+                        ]
+                    }
+                }
+            }
+
+            logger.debug(
+                f"Update query for reset_claim_processing_status: {update_query}"
+            )
+
+            result = await self.update_by_query(
+                index=index,
+                query=update_query,
+                refresh=True,
+                max_retries=max_retries,
+                backoff_seconds=1.0
+            )
+
+            end_time = asyncio.get_event_loop().time()
+            duration = end_time - start_time
+
+            result["duration_seconds"] = duration
+
+            logger.info(
+                f"reset_claim_processing_status completed successfully: "
+                f"updated={result.get('updated', 0)} documents, "
+                f"total_matched={result.get('total', 0)} documents, "
+                f"duration={duration:.2f}s, "
+                f"attempts={result.get('attempt_count', 1)}, "
+                f"version_conflicts={result.get('version_conflicts', 0)}, "
+                f"failures={len(result.get('failures', []))}"
+            )
+
+            if result.get('attempt_count', 1) > 1:
+                for i, attempt in enumerate(result.get('attempts', [])):
+                    logger.info(
+                        f"Attempt {i+1}: updated={attempt.get('updated', 0)}, "
+                        f"conflicts={attempt.get('version_conflicts', 0)}"
+                    )
+
+            return result
+
+        except Exception as e:
+            logger.error(f"reset_claim_processing_status failed with error: {str(e)}")
+            raise HTTPException(
+                status_code=500, 
+                detail=f"Failed to reset claim_processing status: {str(e)}"
+            ) from e

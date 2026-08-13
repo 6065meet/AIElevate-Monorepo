@@ -1,0 +1,346 @@
+# !/usr/bin/python3
+"""
+Test-cases for the Organization endpoints.
+"""
+import time
+
+from behave import when, then
+
+from constants import APIRetry
+from helpers.json_utility import load_test_data
+from helpers.validate_zod_errors import validate_zod_errors_request_body_validations
+
+organization_name, tmp_organization_id, organization_details = "", "", {}
+invalid_organization_id = "abcdefxyz"
+
+
+@when('I send a "POST" request to the endpoint "/organizations/create" with "{scenario_type}" in the payload')
+def send_request_create_organization_invalid_payload(context, scenario_type):
+    if scenario_type == "no data":
+        context.execute_steps('when I send a "POST" request to the endpoint '
+                              '"/organizations/create" with "{}" json file in the "organization" '
+                              'directory'.format("organization_request_empty_payload.json"))
+    elif scenario_type == "incorrect data types of fields":
+        context.execute_steps('when I send a "POST" request to the endpoint '
+                              '"/organizations/create" with "{}" json file in the "organization" '
+                              'directory'.format("create_organization_request_incorrect_data_type.json"))
+    elif scenario_type == "empty connection object":
+        context.execute_steps('when I send a "POST" request to the endpoint '
+                              '"/organizations/create" with "{}" json file in the "organization" '
+                              'directory'.format("create_organization_request_empty_connection_payload.json"))
+    elif scenario_type == "connection object having fields with incorrect data type":
+        context.execute_steps('when I send a "POST" request to the endpoint '
+                              '"/organizations/create" with "{}" json file in the "organization" '
+                              'directory'.format(
+            "create_organization_request_connection_object_incorrect_data_type.json"))
+    elif scenario_type == "incorrect values":
+        context.execute_steps('when I send a "POST" request to the endpoint '
+                              '"/organizations/create" with "{}" json file in the "organization" '
+                              'directory'.format("create_organization_request_incorrect_values.json"))
+    elif scenario_type == "incorrect increment value for the time field of the connection object":
+        context.execute_steps('when I send a "POST" request to the endpoint '
+                              '"/organizations/create" with "{}" json file in the "organization" '
+                              'directory'.format("create_organization_request_incorrect_increment_value.json"))
+    else:
+        raise NotImplementedError('Step is not implemented for Scenario - {}'.format(scenario_type))
+
+
+@then('The response body of "POST" "/organizations/create" should contain validation messages for the "{scenario_type}" in the payload')
+def validate_response_create_organization_invalid_payload(context, scenario_type):
+    response_json = context.response.json()
+    # Added check for "error" key to avoid KeyError
+    assert "error" in response_json, ('Response of "POST" "/organizations/create" does not contain "error" field in '
+                                      'case of {} in the payload.', format(scenario_type))
+    if scenario_type == "no data":
+        assert "name: Invalid input: expected string, received undefined" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for missing "name" field of the'
+             'payload.')
+        assert "connection: Invalid input: expected object, received undefined" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for missing "connection" field of'
+             ' the payload.')
+        assert "ehr_vendor_id: Invalid input: expected string, received undefined" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for missing "ehr_vendor_id" field'
+             ' of the payload.')
+        assert "administrators: Invalid input: expected array, received undefined" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for missing "administrators" field'
+             ' of the payload.')
+    elif scenario_type == "incorrect data types of fields":
+        assert "name: Invalid input: expected string, received number" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for incorrect type of "name" '
+             'field of payload.')
+        assert "connection: Invalid input: expected object, received string" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for incorrect type of '
+             '"connection" field of payload.')
+        assert "ehr_vendor_id: Invalid input: expected string, received number" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for incorrect type of '
+             '"ehr_vendor_id" field of payload.')
+        assert "administrators: Invalid input: expected array, received string" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for incorrect type of '
+             '"administrators" field of payload.')
+    elif scenario_type == "empty connection object":
+        assert "connection.name: Invalid input: expected string, received undefined" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for the required "name" field of '
+             'connection object of payload.')
+        assert "connection.type: Invalid input" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for the required "type" field of '
+             'connection object of payload.')
+        assert "connection.frequency: Invalid input: expected string, received undefined" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for the required "frequency" field'
+             ' of connection object of payload.')
+        assert "connection.time: Invalid input: expected string, received undefined" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for the required "time" field of '
+             'connection object of payload.')
+        assert "connection.config: Invalid input" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for the required "config" field '
+             'of connection object of payload.')
+    elif scenario_type == "connection object having fields with incorrect data type":
+        assert "connection.name: Invalid input: expected string, received number" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for incorrect type of the "name" '
+             'field of connection object of payload.')
+        assert "connection.type: Invalid input" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for incorrect type of the "type" '
+             'field of connection object of payload.')
+        assert "connection.frequency: Invalid input: expected string, received number" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for incorrect type of the '
+             '"frequency" field of connection object of payload.')
+        assert "connection.time: Invalid input: expected string, received array" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for incorrect type of the "time" '
+             'field of connection object of payload.')
+        assert "connection.config: Invalid input" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for incorrect type of the '
+             '"config" field of connection object of payload.')
+    elif scenario_type == "incorrect values":
+        assert "administrators.0: Each administrator must be a valid email address" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for the incorrect value of '
+             '"administrators" field of payload.')
+        assert "connection.type: Invalid input" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for the incorrect value of '
+             '"type" field of connection object of payload.')
+        assert "connection.frequency: Invalid option" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for the incorrect value of '
+             '"frequency" field of connection object of payload.')
+        assert "connection.time: Time must be in HH:MM:SS format" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for the incorrect value of "time" '
+             'field of connection object of payload.')
+    elif scenario_type == "incorrect increment value for the time field of the connection object":
+        assert "connection.time: Time must be in half-hour increments" in response_json["error"], \
+            ('Response of "POST" "/organizations/create" does not contain validation for the incorrect increment value '
+             'of the "time" field of connection object of payload.')
+    else:
+        raise NotImplementedError('Step is not implemented for Scenario - {}'.format(scenario_type))
+
+
+@when('I send a "POST" request to the endpoint "/organizations/create" with valid payload')
+def send_request_create_organization_success(context):
+    context.execute_steps('when I send a "POST" request to the endpoint '
+                          '"/organizations/create" with "{}" json file in the "organization" '
+                          'directory'.format("create_organization_request_success.json"))
+    global organization_name
+    organization_name = context.payload.get("name", "")
+
+
+@then('The response body of "POST" "/organizations/create" should contain id of an organization created')
+def validate_response_create_organization_success(context):
+    response_json = context.response.json()
+    assert "id" in response_json, ('Response of "POST" "/organizations/create" does not contain "id" field in case of '
+                                   'valid payload is supplied.')
+    global tmp_organization_id
+    tmp_organization_id = str(response_json.get("id", ""))
+
+
+@then('The response body of "GET" "/organizations/all" should contain id of an organization created above')
+def validate_organization_is_created(context):
+    try:
+        for _ in range(APIRetry.MAX_RETRIES):
+            response_json = context.response.json()
+            if tmp_organization_id in str(response_json):
+                break
+            else:
+                context.execute_steps('when I send a "GET" request to the endpoint "/organizations/all"')
+            time.sleep(APIRetry.RETRY_DELAY)  # Wait before retrying
+        else:
+            raise AssertionError('Response of "GET" "/organizations/all" does not contain the Id of the newly created '
+                                 'organization.')
+        for organization in response_json:
+
+            if str(organization.get("id")) == tmp_organization_id:
+                break
+        else:
+            raise AssertionError('Response of "GET" "/organizations/all" does not contain the Id of an organization '
+                                 'just created.')
+    except Exception as err:
+        raise err
+    finally:
+        context.execute_steps(
+            'when I send a "DELETE" request to the endpoint "/organizations/{}"'.format(tmp_organization_id))
+
+
+@when('I send a "POST" request to the endpoint "/organizations/create" with valid payload having an existing organization name')
+def send_request_create_organization_with_existing_name(context):
+    context.existing_string = context.organization_name
+    context.execute_steps('when I send a "POST" request to the endpoint '
+                          '"/organizations/create" with "{}" json file in the "organization" '
+                          'directory'.format("create_organization_request_existing_name.json"))
+
+
+@then('The response body of "POST" "/organizations/create" should contain validation message for the organization name')
+def validate_response_create_organization_with_existing_name(context):
+    response_json = context.response.json()
+    # Added check for "error" key to avoid KeyError
+    assert "error" in response_json, ('Response of "POST" "/organizations/create" does not contain "error" field in '
+                                      'case of existing organization name is supplied in the payload.')
+    assert ("Error while creating organization: An organization with the name {} already exists."
+            .format(organization_name) in response_json["error"]), \
+        ('Response of "POST" "/organizations/create" does not contain validation message for the existing organization '
+         'name.')
+
+
+@when('I send a "DELETE" request to the endpoint "/organizations/<id>" with valid organization_id')
+def send_request_delete_organization_success(context):
+    context.execute_steps(
+        'when I send a "DELETE" request to the endpoint "/organizations/{}"'.format(context.organization_id))
+
+
+@then('The response body of "DELETE" "/organizations/<id>" should contain success message for the organization deleted')
+def validate_response_delete_organization_success(context):
+    json_data = load_test_data(test_data_dir="organization",
+                               json_file_name="delete_organization_response_success.json")
+    json_data["message"] = json_data["message"].replace("<organization_id>", context.organization_id)
+    json_data["message"] = json_data["message"].replace("<connection_id>", context.connection_id)
+    context.execute_steps('then The response body of "DELETE" "/organizations/<id>" should contain a field "message" '
+                          'with value "{}"'.format(json_data["message"]))
+
+
+@then('The response body of "GET" "/organizations/all" should not contain id of an organization deleted above')
+def validate_organization_is_deleted(context):
+    for _ in range(APIRetry.MAX_RETRIES):
+        response_json = context.response.json()
+        if context.organization_id not in str(response_json):
+            break
+        else:
+            context.execute_steps('when I send a "GET" request to the endpoint "/organizations/all"')
+        time.sleep(APIRetry.RETRY_DELAY)  # Wait before retrying
+    else:
+        raise AssertionError('Response of "GET" "/organizations/all" contains the Id of the deleted organization.')
+    for organization in response_json:
+        if str(organization.get("id")) == context.organization_id:
+            raise AssertionError('Response of "GET" "/organizations/all" contains the Id of an organization '
+                                 'just deleted.')
+
+
+@then('The response body of "DELETE" "/organizations/<id>" should contain an error message indicating the organization was not found')
+def validate_organization_response_invalid_id(context):
+    context.execute_steps('then The response body of "DELETE" "/organizations/<id>" should contain data specified in '
+                          '"{}" json file in the "organization" directory'
+                          .format("delete_organization_response_invalid_id.json"))
+
+
+@when('I send a "PUT" request to the endpoint "/organizations/abcdefxyz" with invalid organization_id')
+def send_request_edit_organization_invalid_id(context):
+    context.existing_string = "invalid_connection_id"
+    context.execute_steps('when I send a "PUT" request to the endpoint '
+                          '"/organizations/{}" with "{}" json file in the "organization" '
+                          'directory'.format(invalid_organization_id, "update_organization_request_success.json"))
+
+
+@then('The response body of "PUT" "/organizations/<id>" should contain an error message indicating the organization does not exist')
+def validate_edit_organization_invalid_id(context):
+    response_json = context.response.json()
+    # Added check for "error" key to avoid KeyError
+    assert "error" in response_json, ('Response of "PUT" "/organizations/<id>" does not contain "error" field in '
+                                      'case of request is sent with invalid organization Id.')
+    assert ("An organization with the ID {} does not exist."
+            .format(invalid_organization_id)), \
+        'Response of "PUT" "/organizations/<id>" does not contain validation message for the invalid organization Id.'
+
+
+@when('I send a "PUT" request to the endpoint "/organizations/<id>" with valid organization_id and valid payload')
+def send_request_edit_organization_success(context):
+    context.existing_string = context.connection_id
+    context.execute_steps('when I send a "PUT" request to the endpoint '
+                          '"/organizations/{}" with "{}" json file in the "organization" '
+                          'directory'.format(context.organization_id, "update_organization_request_success.json"))
+    global organization_details
+    organization_details = context.payload
+
+
+@then('The response body of "PUT" "/organizations/<id>" should contain the updated organization details')
+def validate_response_edit_organization_success(context):
+    response_json = context.response.json()
+    assert response_json["name"] == organization_details["name"], \
+        "The organization name is not updated correctly by PUT /organizations/<id> endpoint."
+    assert response_json["description"] == organization_details["description"], \
+        "The organization description is not updated correctly by PUT /organizations/<id> endpoint."
+    assert sorted(response_json["administrators"]) == sorted(organization_details["administrators"]), \
+        "The organization administrators are not updated correctly by PUT /organizations/<id> endpoint."
+
+
+@then('The response body of "GET" "/organizations/all" should contain the updated details of the organization updated above')
+def validate_organization_is_edited(context):
+    for _ in range(APIRetry.MAX_RETRIES):
+        response_json = context.response.json()
+        if organization_details["name"] in str(response_json):
+            break
+        else:
+            context.execute_steps('when I send a "GET" request to the endpoint "/organizations/all"')
+        time.sleep(APIRetry.RETRY_DELAY)  # Wait before retrying
+    else:
+        raise AssertionError('Response of "GET" "/organizations/all" does not contains updated details of the '
+                             'organization.')
+    response_json = context.response.json()
+    for organization in response_json:
+        if str(organization.get("id")) == context.organization_id:
+            assert organization["name"] == organization_details["name"], \
+                ("The updated organization name is not reflected correctly in response of GET /organizations/all "
+                 "endpoint.")
+            assert organization["description"] == organization_details["description"], \
+                ("The updated organization description is not reflected correctly in response of GET "
+                 "/organizations/all endpoint.")
+            assert sorted(organization["administrators"]) == sorted(organization_details["administrators"]), \
+                ("The updated organization administrators are not reflected correctly in response of "
+                 "GET /organizations/all endpoint.")
+            break
+
+
+@when('I send a "PUT" request to the endpoint "/organizations/<id>" with valid organization_id and "{scenario_type}" in the payload')
+def send_request_update_organization_invalid_payload(context, scenario_type):
+    if scenario_type == "no data":
+        context.execute_steps('when I send a "PUT" request to the endpoint '
+                              '"/organizations/{}" with "{}" json file in the "organization" '
+                              'directory'.format(context.organization_id, "organization_request_empty_payload.json"))
+    elif scenario_type == "incorrect data types of fields":
+        context.execute_steps('when I send a "PUT" request to the endpoint '
+                              '"/organizations/{}" with "{}" json file in the "organization" '
+                              'directory'.format(context.organization_id,
+                                                 "update_organization_request_incorrect_data_type.json"))
+    elif scenario_type == "incorrect values":
+        context.execute_steps('when I send a "PUT" request to the endpoint '
+                              '"/organizations/{}" with "{}" json file in the "organization" '
+                              'directory'.format(context.organization_id,
+                                                 "update_organization_request_incorrect_values.json"))
+    else:
+        raise NotImplementedError('Step is not implemented for Scenario - {}'.format(scenario_type))
+
+
+@then('The response body of "PUT" "/organizations/<id>" should contain validation messages for the "{scenario_type}" in the payload')
+def validate_response_update_organization_invalid_payload(context, scenario_type):
+    response_json = context.response.json()
+    if scenario_type == "no data":
+        validate_zod_errors_request_body_validations(
+            endpoint='PUT /organizations/<id>', response_json=response_json,
+            expected_errors={"name": "Invalid input: expected string, received undefined",
+                             "ehr_vendor_id": "Invalid input: expected string, received undefined",
+                             "administrators": "Invalid input: expected array, received undefined"})
+    elif scenario_type == "incorrect data types of fields":
+        validate_zod_errors_request_body_validations(
+            endpoint='PUT /organizations/<id>', response_json=response_json,
+            expected_errors={"name": "Invalid input: expected string, received number",
+                             "description": "Invalid input: expected string, received number",
+                             "ehr_vendor_id": "Invalid input: expected string, received number",
+                             "administrators": "Invalid input: expected array, received string"})
+    elif scenario_type == "incorrect values":
+        validate_zod_errors_request_body_validations(
+            endpoint='PUT /organizations/<id>', response_json=response_json,
+            expected_items_errors={"administrators": "Each administrator must be a valid email address"})
+    else:
+        raise NotImplementedError('Step is not implemented for Scenario - {}'.format(scenario_type))

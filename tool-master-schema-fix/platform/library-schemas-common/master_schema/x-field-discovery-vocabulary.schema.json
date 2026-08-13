@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ailevate.com/schemas/master_schema/x-field-discovery-vocabulary.schema.json",
+  "title": "Ailevate Field Discovery Vocabulary",
+  "description": "Validation schema for custom master schema metadata: x-discovery and x-collection.",
+  "type": "object",
+  "$defs": {
+    "sqlMapping": {
+      "type": "object",
+      "required": ["sql_table", "sql_column"],
+      "properties": {
+        "sql_table": { "type": "string", "minLength": 1 },
+        "sql_column": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "querySpec": {
+      "type": "object",
+      "required": ["select", "from"],
+      "properties": {
+        "select": {
+          "anyOf": [
+            { "type": "string", "minLength": 1 },
+            {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "minItems": 1
+            }
+          ]
+        },
+        "from": { "type": "string", "minLength": 1 },
+        "joins": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "where": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "group_by": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "having": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "order_by": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "xCollection": {
+      "type": "object",
+      "required": ["source"],
+      "properties": {
+        "source": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": ["MSSQL", "input", "computed", "unknown"]
+            },
+            {
+              "type": "string",
+              "pattern": "^q_[a-f0-9]{8}$",
+              "description": "Reference to an aggregated sql-statements key (e.g. q_df080fcd)"
+            },
+            { "type": "null" }
+          ]
+        },
+        "mappings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sqlMapping" }
+        },
+        "aggregation": { "type": "string", "minLength": 1 },
+        "note": { "type": "string" },
+        "sql_table": { "type": ["string", "null"] },
+        "sql_column": { "type": ["string", "null"] },
+        "sql_query": {
+          "type": "string",
+          "description": "Inline SQL query preserved as audit trail on property-level x-collection"
+        },
+        "sql-statements": {
+          "type": "object",
+          "description": "Aggregated SQL statements keyed by hash (e.g. q_df080fcd). Each value is a complete parameterized SQL query.",
+          "additionalProperties": { "type": "string" }
+        },
+        "query": {
+          "$ref": "#/$defs/querySpec",
+          "description": "Structured query metadata for a schema path that workflow utilities can render into SQL."
+        },
+        "query-specs": {
+          "type": "object",
+          "description": "Named structured query definitions keyed by semantic statement id.",
+          "additionalProperties": { "$ref": "#/$defs/querySpec" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "source": { "const": "MSSQL" } },
+            "required": ["source"]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": ["mappings", "note"]
+              },
+              {
+                "required": ["sql-statements"]
+              },
+              {
+                "required": ["query"]
+              },
+              {
+                "required": ["query-specs"]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": { "enum": ["input", "computed", "unknown", null] }
+            },
+            "required": ["source"]
+          },
+          "then": {
+            "required": ["note"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": { "type": "string", "pattern": "^q_[a-f0-9]{8}$" }
+            },
+            "required": ["source"]
+          },
+          "then": {
+            "required": ["mappings"],
+            "properties": {
+              "mappings": { "type": "array", "minItems": 1 },
+              "sql_query": { "type": "string" }
+            },
+            "description": "Property-level x-collection: source references an aggregated sql-statements key; must have mappings and optionally preserves the original sql_query as audit trail"
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "xDiscovery": {
+      "type": "object",
+      "required": ["semantic_type"],
+      "properties": {
+        "semantic_type": { "type": "string" },
+        "alternative_names": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "description_for_llm": { "type": "string" },
+        "sql_hints": { "type": "object" },
+        "rest_hints": { "type": "object" },
+        "validation_hints": { "type": "object" },
+        "relationships": {
+          "type": "object",
+          "properties": {
+            "commonly_with": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "required_for": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "depends_on": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "privacy_level": {
+              "type": "string",
+              "enum": ["none", "low", "medium", "high", "restricted", "PII", "PHI"]
+            }
+          },
+          "additionalProperties": true
+        },
+        "discovery_process": { "type": "object" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "properties": {
+    "x-discovery": { "$ref": "#/$defs/xDiscovery" },
+    "x-collection": { "$ref": "#/$defs/xCollection" }
+  },
+  "additionalProperties": true
+}

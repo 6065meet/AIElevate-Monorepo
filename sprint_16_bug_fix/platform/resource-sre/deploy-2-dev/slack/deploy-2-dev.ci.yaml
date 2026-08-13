@@ -1,0 +1,82 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - resource-sre/deploy-2-dev/slack
+pr:
+  autoCancel: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - resource-sre/deploy-2-dev/slack
+
+variables:
+  - name: vmImage
+    value: Ubuntu-22.04
+
+jobs:
+  - job: BuildAndTest
+    pool:
+      vmImage: $(vmImage)
+    steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - script: |
+          # Install Deno
+          curl -fsSL https://deno.land/install.sh | sh
+          echo 'export PATH="$HOME/.deno/bin:$PATH"' >> ~/.bashrc
+          export PATH="$HOME/.deno/bin:$PATH"
+          
+          # Verify Deno installation
+          deno --version
+        displayName: Install Deno
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$PATH"
+          cd resource-sre/deploy-2-dev/slack
+          
+          # Check TypeScript compilation
+          echo "Checking TypeScript compilation..."
+          deno task test
+        displayName: TypeScript Compilation Check
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$PATH"
+          cd resource-sre/deploy-2-dev/slack
+          
+          # Check code formatting
+          echo "Checking code formatting..."
+          deno task fmt --check
+
+          # Check linting
+          echo "Checking linting..."
+          deno task lint
+        displayName: Code Formatting Check
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$PATH"
+          cd resource-sre/deploy-2-dev/slack
+          
+          # Check linting
+          echo "Running linter..."
+          deno task lint
+        displayName: Linting Check
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$PATH"
+          cd resource-sre/deploy-2-dev/slack
+          
+          # Run tests with coverage
+          echo "Running tests with coverage..."
+          deno task test:coverage
+        displayName: Run Tests and Generate Coverage
+        env:
+          LOGIC_APP_URL: "https://mock-logic-app.example.com"
+          GITHUB_TOKEN_PLATFORM_REPO: "ghp_mock_token_for_testing_1234567890abcdef"

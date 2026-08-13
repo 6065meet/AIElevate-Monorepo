@@ -1,0 +1,64 @@
+import { useSearch } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
+import { observer } from 'mobx-react-lite'
+import { Button } from '@/service-design-system'
+import type { FilterUIConfig } from '@/src/components/ui/DataGrid'
+import { DataGrid } from '@/src/components/ui/DataGrid'
+import { useStores } from '@/src/hooks/useStores'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+import { ROUTES } from '@/src/routes/config/routeConstants'
+import { renderPayerFilterOption } from '../shared/PayerFilterRenderer'
+import { createColumnDefinitions } from './ContractsColumnDefinitions'
+import { renderStatusFilterOption } from './ContractsFilterRenderers'
+import { handleCreateContract, handleRowClick } from './ContractsRoute.handlers'
+import type { ContractFilterKey } from './schemas'
+
+/**
+ * Type-safe filter UI overrides for contracts
+ * Maps filter keys to their UI customizations
+ */
+const filterUIOverrides: Partial<Record<ContractFilterKey, FilterUIConfig>> = {
+  payer: {
+    renderOption: renderPayerFilterOption,
+    renderLabel: (value: string, label: string) => label // Use the payer name for the active filter label
+  },
+  status: {
+    renderOption: renderStatusFilterOption
+  }
+}
+
+export const ContractsRoute = observer(() => {
+  const { t } = useTypedI18n()
+  const { contractsStore, rbacStore } = useStores()
+  const urlState = useSearch({ from: ROUTES.TRUE_PAY_CONTRACTS })
+
+  const canCreateContract = rbacStore.userCanAccessRoute(
+    ROUTES.TRUE_PAY_CREATE_CONTRACT
+  )
+
+  return (
+    <DataGrid
+      store={contractsStore}
+      createColumnDefinitions={createColumnDefinitions}
+      onRowClicked={handleRowClick(contractsStore)}
+      filterUIOverrides={filterUIOverrides}
+      customActions={
+        canCreateContract && (
+          <Button
+            variant="outline"
+            subVariant="primary"
+            iconBefore={<Plus className="h-4 w-4" />}
+            onClick={handleCreateContract(contractsStore)}
+          >
+            {t('routes.truePay.contracts.toolbar.createButton')}
+          </Button>
+        )
+      }
+      urlSync={{
+        routePattern: ROUTES.TRUE_PAY_CONTRACTS,
+        urlState,
+        routeParams: {}
+      }}
+    />
+  )
+})

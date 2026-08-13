@@ -1,0 +1,580 @@
+import type { AxiosInstance, AxiosStatic } from 'axios'
+import axios from 'axios'
+import applyCaseMiddleware from 'axios-case-converter'
+import type { ZodSafeParseResult, ZodType, z } from 'zod'
+import { getSchemaName } from '@/library-common-resources/utils/logging/getSchemaName'
+import { isDefined } from '@/library-common-resources/utils/predicates'
+import { isOnLoginPage } from '@/src/libs/helpers/isOnLoginPage'
+import { type Endpoint, getApiUrl } from '@/src/types/endpoints'
+
+/**
+ * Use axios case middleware to transform request/response data case.
+ * If true it will convert camelCase to snake_case and vice versa.
+ */
+interface AxiosInstanceOptions {
+  transformCase?: boolean
+}
+
+/**
+ * Configuration for GET requests with validation
+ */
+interface GetRequestConfig<Req extends object, Res> {
+  endpoint: Endpoint
+  request?: Req
+  requestSchema?: ZodType<Req>
+  responseSchema: ZodType<Res>
+  tokens?: object
+  options?: AxiosInstanceOptions
+}
+
+/**
+ * Configuration for POST requests with validation
+ */
+interface PostRequestConfig<Req extends object, Res> {
+  endpoint: Endpoint
+  request: Req
+  requestSchema: z.ZodType<Req>
+  responseSchema: z.ZodType<Res>
+  tokens?: object
+  options?: AxiosInstanceOptions
+}
+
+/**
+ * Configuration for PUT requests with validation
+ */
+interface PutRequestConfig<Req extends object, Res> {
+  endpoint: Endpoint
+  request: Req
+  requestSchema: ZodType<Req>
+  responseSchema?: ZodType<Res>
+  tokens?: object
+  options?: AxiosInstanceOptions
+}
+
+/**
+ * Configuration for DELETE requests with validation
+ */
+interface DeleteRequestConfig<Req extends object, Res> {
+  endpoint: Endpoint
+  request?: Req
+  requestSchema?: ZodType<Req>
+  responseSchema?: ZodType<Res>
+  tokens?: object
+  options?: AxiosInstanceOptions
+}
+
+/**
+ * Base class for REST service implementations
+ * Provides typed HTTP methods with automatic request/response validation
+ * and comprehensive error handling for API communication
+ */
+export default abstract class RestServiceBase {
+  private readonly _axiosInstance: AxiosInstance
+  private readonly _axiosInstanceWithCaseMiddleware: AxiosInstance
+
+  // Constructor
+  constructor(axiosStatic: AxiosStatic) {
+    this._axiosInstance = axiosStatic.create()
+    this._axiosInstanceWithCaseMiddleware = applyCaseMiddleware(
+      axiosStatic.create()
+    )
+  }
+
+  /**
+   * Public API Methods
+   */
+
+  /**
+   * Generic GET method for REST services with validation
+   * Validates the request and response using provided Zod schemas
+   * Throws detailed errors on validation failure
+   */
+  async get<Req extends object, Res>(
+    config: GetRequestConfig<Req, Res>
+  ): Promise<Res> {
+    const {
+      endpoint,
+      request,
+      requestSchema,
+      responseSchema,
+      tokens,
+      options
+    } = config
+
+    if (request && requestSchema) {
+      const parsedRequest = requestSchema.safeParse(request)
+
+      if (!parsedRequest.success)
+        throw new Error(
+          this._formatRequestParseError(
+            endpoint,
+            requestSchema,
+            parsedRequest,
+            request
+          )
+        )
+    }
+
+    const response = await this._getJSON(endpoint, tokens, options)
+    const parsedResponse = responseSchema.safeParse(response)
+
+    if (!parsedResponse.success)
+      throw new Error(
+        this._formatResponseValidationError(
+          endpoint,
+          responseSchema,
+          parsedResponse,
+          request,
+          response
+        )
+      )
+
+    if (parsedResponse.data === undefined) {
+      const schemaName = getSchemaName(responseSchema)
+      throw new Error(
+        `Parsed response data is undefined for endpoint ${endpoint} with schema ${schemaName}`
+      )
+    }
+
+    return parsedResponse.data
+  }
+
+  /**
+   * Generic POST method for REST services with validation
+   * Validates the request and response using provided Zod schemas
+   * Throws detailed errors on validation failure
+   */
+  async post<Req extends object, Res>(
+    config: PostRequestConfig<Req, Res>
+  ): Promise<Res> {
+    const {
+      endpoint,
+      request,
+      requestSchema,
+      responseSchema,
+      tokens,
+      options
+    } = config
+
+    const parsedRequest = requestSchema.safeParse(request)
+
+    if (!parsedRequest.success) {
+      throw new Error(
+        this._formatRequestParseError(
+          endpoint,
+          requestSchema,
+          parsedRequest,
+          request
+        )
+      )
+    }
+
+    // Use the original request object for the API call
+    const response = await this._postJSON(
+      endpoint,
+      parsedRequest.data,
+      tokens,
+      options
+    )
+    const parsedResponse = responseSchema.safeParse(response)
+
+    if (!parsedResponse.success)
+      throw new Error(
+        this._formatResponseValidationError(
+          endpoint,
+          responseSchema,
+          parsedResponse,
+          request,
+          response
+        )
+      )
+
+    if (!parsedResponse.success || !isDefined(parsedResponse.data)) {
+      const schemaName = getSchemaName(responseSchema)
+      throw new Error(
+        `Parsed response data is undefined for endpoint ${endpoint} with schema ${schemaName}`
+      )
+    }
+
+    return parsedResponse.data
+  }
+
+  /**
+   * Generic PUT method for REST services with validation
+   * Validates the request and response using provided Zod schemas
+   * Throws detailed errors on validation failure
+   */
+  async put<Req extends object, Res>(
+    config: PutRequestConfig<Req, Res>
+  ): Promise<Res> {
+    const {
+      endpoint,
+      request,
+      requestSchema,
+      responseSchema,
+      tokens,
+      options
+    } = config
+
+    const parsedRequest = requestSchema.safeParse(request)
+
+    if (!parsedRequest.success)
+      throw new Error(
+        this._formatRequestParseError(
+          endpoint,
+          requestSchema,
+          parsedRequest,
+          request
+        )
+      )
+
+    // Use the original request object for the API call
+    const response = await this._putJSON(
+      endpoint,
+      parsedRequest.data,
+      tokens,
+      options
+    )
+
+    if (responseSchema) {
+      const parsedResponse = responseSchema.safeParse(response)
+
+      if (!parsedResponse.success)
+        throw new Error(
+          this._formatResponseValidationError(
+            endpoint,
+            responseSchema,
+            parsedResponse,
+            request,
+            response
+          )
+        )
+
+      if (parsedResponse.data === undefined) {
+        const schemaName = getSchemaName(responseSchema)
+        throw new Error(
+          `Parsed response data is undefined for endpoint ${endpoint} with schema ${schemaName}`
+        )
+      }
+
+      return parsedResponse.data
+    }
+
+    return response
+  }
+
+  /**
+   * Generic DELETE method for REST services with validation
+   * Validates the request and response using provided Zod schemas
+   * Throws detailed errors on validation failure
+   */
+  async delete<Req extends object, Res>(
+    config: DeleteRequestConfig<Req, Res>
+  ): Promise<Res> {
+    const {
+      endpoint,
+      request,
+      requestSchema,
+      responseSchema,
+      tokens,
+      options
+    } = config
+
+    let parsedRequest: ZodSafeParseResult<Req> | undefined
+
+    if (request && requestSchema) {
+      parsedRequest = requestSchema.safeParse(request)
+
+      if (!parsedRequest.success)
+        throw new Error(
+          this._formatRequestParseError(
+            endpoint,
+            requestSchema,
+            parsedRequest,
+            request
+          )
+        )
+    }
+
+    // Use the original request object for the API call
+    const response = await this._deleteJSON(endpoint, tokens, options)
+
+    if (responseSchema) {
+      const parsedResponse = responseSchema.safeParse(response)
+
+      if (!parsedResponse.success)
+        throw new Error(
+          this._formatResponseValidationError(
+            endpoint,
+            responseSchema,
+            parsedResponse,
+            request,
+            response
+          )
+        )
+
+      if (parsedResponse.data === undefined) {
+        const schemaName = getSchemaName(responseSchema)
+        throw new Error(
+          `Parsed response data is undefined for endpoint ${endpoint} with schema ${schemaName}`
+        )
+      }
+
+      return parsedResponse.data
+    }
+
+    return response
+  }
+
+  /**
+   * Protected Utility Methods
+   */
+
+  /**
+   * Safely stringify any data as pretty JSON for logging and debugging
+   */
+  protected _stringifyJSON(data: any): string {
+    if (!data) return '[NULL]'
+
+    try {
+      return JSON.stringify(data, null, 2)
+    } catch (e) {
+      return data.toString()
+    }
+  }
+
+  /**
+   * Stringifies a ZodSafeParseError using sprintJSON for readable error output
+   */
+  protected _stringifyZodError<T>(
+    parsedRequest: ZodSafeParseResult<T>
+  ): string {
+    return this._stringifyJSON(parsedRequest)
+  }
+
+  /**
+   * Formats a request validation error message for a failed Zod schema parse
+   */
+  protected _formatRequestParseError<T>(
+    endpoint: Endpoint,
+    schema: ZodType<T>,
+    parsedRequest: ZodSafeParseResult<T>,
+    rawRequest: any
+  ): string {
+    const schemaName = getSchemaName(schema)
+
+    return `${schemaName} validation failed for endpoint ${endpoint} \r\n parsedRequest: \r\n${this._stringifyZodError(parsedRequest)} \r\n rawRequest: \r\n ${this._stringifyJSON(rawRequest)}`
+  }
+
+  /**
+   * Formats a response validation error message for a failed Zod schema parse
+   */
+  protected _formatResponseValidationError<T>(
+    endpoint: Endpoint,
+    schema: ZodType<T>,
+    parsedResponse: ZodSafeParseResult<T>,
+    rawRequest: any,
+    rawResponse: any
+  ): string {
+    const schemaName = getSchemaName(schema)
+
+    return `${schemaName} validation failed for endpoint ${endpoint} \r\n parsedResponse: \r\n${this._stringifyZodError(parsedResponse)} \r\n rawRequest: \r\n ${this._stringifyJSON(rawRequest)} \r\n rawResponse: \r\n ${this._stringifyJSON(rawResponse)}`
+  }
+
+  /**
+   * Performs HTTP GET requests with authentication and error handling
+   */
+  protected async _getJSON(
+    endpoint: Endpoint,
+    urlTokens: object | undefined = undefined,
+    options?: AxiosInstanceOptions
+  ) {
+    const url = getApiUrl(endpoint, urlTokens)
+
+    try {
+      const result = await this._getAxiosInstance(options)({
+        method: 'get',
+        url: url,
+        withCredentials: true
+      })
+
+      return result.data
+    } catch (error) {
+      const isUnauthorizedError =
+        axios.isAxiosError(error) && error.response?.status === 401
+      const isInvalidProfileError =
+        axios.isAxiosError(error) &&
+        error.response?.status === 500 &&
+        error.response?.data?.error === 'Incomplete user profile'
+      const isServiceUnavailableError =
+        axios.isAxiosError(error) && error.response?.status === 503
+
+      if (
+        (isUnauthorizedError || isInvalidProfileError) &&
+        !(isOnLoginPage() || /\/connections\/test-connection($|\/)/.test(url))
+      ) {
+        // FIXME
+        // await userStore.logout()
+        if (isInvalidProfileError) {
+          localStorage.setItem('disableAutoLogin', 'true')
+        }
+
+        // please note: RootLayout handles the display of the LoginRoute
+        // a redirect is NOT needed, and would interfere with the user's ability to get back to the page they were on
+        console.error('Unauthorized access', error.response?.data)
+        return null
+      }
+
+      // Handle 503 Service Unavailable errors specifically for profile endpoint
+      if (isServiceUnavailableError && url.includes('/users/profile')) {
+        // Import UserStore dynamically to avoid circular dependencies
+        const { getGlobalUserStore } = await import('@/src/stores/getUserStore')
+        const userStore = getGlobalUserStore()
+        if (userStore) {
+          userStore.setIsConnectionLost(true)
+        }
+        console.error(
+          'Service unavailable for user profile',
+          error.response?.data
+        )
+
+        // Re-throw the original error
+        throw error
+      }
+
+      throw error
+    }
+  }
+
+  /**
+   * Performs HTTP GET requests with snake_case transformation
+   * Convenience method that enables case transformation
+   */
+  protected async _getJSONTransformCase(
+    endpoint: Endpoint,
+    urlTokens: object | undefined = undefined
+  ) {
+    return await this._getJSON(endpoint, urlTokens, { transformCase: true })
+  }
+
+  /**
+   * Performs HTTP PUT requests with data serialization
+   */
+  protected async _putJSON(
+    endpoint: Endpoint,
+    data: object,
+    urlTokens: object | undefined = undefined,
+    options?: AxiosInstanceOptions
+  ) {
+    const url = getApiUrl(endpoint, urlTokens)
+    const result = await this._getAxiosInstance(options)({
+      method: 'put',
+      url: url,
+      data,
+      withCredentials: true
+    })
+
+    return result.data
+  }
+
+  /**
+   * Performs HTTP PUT requests with snake_case transformation
+   * Convenience method that enables case transformation
+   */
+  protected async _putJSONTransformCase(
+    endpoint: Endpoint,
+    data: object,
+    urlTokens: object | undefined = undefined
+  ) {
+    return await this._putJSON(endpoint, data, urlTokens, {
+      transformCase: true
+    })
+  }
+
+  /**
+   * Performs HTTP POST requests with data serialization
+   */
+  protected async _postJSON<TData>(
+    endpoint: Endpoint,
+    data: TData,
+    urlTokens: object | undefined = undefined,
+    options?: AxiosInstanceOptions
+  ) {
+    const url = getApiUrl(endpoint, urlTokens)
+    const result = await this._getAxiosInstance(options)({
+      method: 'post',
+      url: url,
+      data,
+      withCredentials: true
+    })
+
+    return result.data
+  }
+
+  /**
+   * Performs HTTP POST requests with snake_case transformation
+   * Convenience method that enables case transformation
+   */
+  protected async _postJSONTransformCase(
+    endpoint: Endpoint,
+    data: object,
+    urlTokens: object | undefined = undefined
+  ) {
+    return await this._postJSON(endpoint, data, urlTokens, {
+      transformCase: true
+    })
+  }
+
+  /**
+   * Performs HTTP DELETE requests with authentication and error handling
+   */
+  protected async _deleteJSON(
+    endpoint: Endpoint,
+    urlTokens: object | undefined = undefined,
+    options?: AxiosInstanceOptions
+  ) {
+    const url = getApiUrl(endpoint, urlTokens)
+
+    try {
+      const result = await this._getAxiosInstance(options)({
+        method: 'delete',
+        url: url,
+        withCredentials: true
+      })
+
+      return result.data
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        // FIXME: Re-enable when userStore is available
+        // await userStore.logout()
+        console.error('Unauthorized access', error.response?.data)
+      } else {
+        throw error
+      }
+    }
+  }
+
+  /**
+   * Performs HTTP DELETE requests with snake_case transformation
+   * Convenience method that enables case transformation
+   */
+  protected async _deleteJSONTransformCase(
+    endpoint: Endpoint,
+    urlTokens: object | undefined = undefined
+  ) {
+    return await this._deleteJSON(endpoint, urlTokens, { transformCase: true })
+  }
+
+  /**
+   * Private Implementation
+   */
+
+  /**
+   * Returns the appropriate Axios instance based on options
+   */
+  private _getAxiosInstance(options?: AxiosInstanceOptions): AxiosInstance {
+    return options?.transformCase
+      ? this._axiosInstanceWithCaseMiddleware
+      : this._axiosInstance
+  }
+}

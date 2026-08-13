@@ -1,0 +1,104 @@
+"""Application configuration using Pydantic settings."""
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Application settings loaded from environment variables."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    # Service Configuration
+    service_name: str = Field(
+        default="service-sre-virgo-api", description="Service name"
+    )
+    environment: str = Field(default="development", description="Environment name")
+    log_level: str = Field(default="INFO", description="Logging level")
+
+    # Virgo Data Service
+    virgo_data_service_url: str = Field(
+        default="http://localhost:8000",
+        description="Base URL for Virgo Data Service",
+    )
+
+    # Authentication - EntraID / OpenID
+    entra_tenant_id: str = Field(
+        default="your_tenant_id", description="Microsoft Entra tenant ID"
+    )
+    entra_client_id: str = Field(
+        default="your_client_id", description="Microsoft Entra client ID"
+    )
+    entra_client_secret: str = Field(
+        default="your_client_secret", description="Microsoft Entra client secret"
+    )
+    entra_redirect_url: str = Field(
+        default="http://localhost:8080/auth/callback",
+        description="OAuth callback URL",
+    )
+    entra_allow_http_redirect: bool = Field(
+        default=False,
+        description=(
+            "Allow HTTP redirect for local development "
+            "(disables secure cookie flag)"
+        ),
+    )
+
+    # Session Configuration
+    session_secret: str = Field(
+        default="your_session_secret_key_change_in_production",
+        description="Secret key for session encryption",
+    )
+    session_folder: str = Field(
+        default="./sessions", description="Folder to store session files"
+    )
+
+    # API Keys
+    virgo_api_keys: str = Field(
+        default="dev-key-1,dev-key-2", description="Comma-separated API keys"
+    )
+    super_admin_api_key: str = Field(
+        default="super-admin-dev-key", description="Super admin API key"
+    )
+
+    # Email Configuration (SendGrid)
+    sendgrid_api_key: str = Field(
+        default="your_sendgrid_api_key", description="SendGrid API key"
+    )
+    sre_team_email: str = Field(
+        default="eng-sre@ailevate.com", description="SRE team notification email"
+    )
+    from_email: str = Field(
+        default="noreply@ailevate.com", description="Email sender address"
+    )
+
+    # OpenTelemetry Configuration
+    otel_service_name: str = Field(
+        default="service-sre-virgo-api", description="OpenTelemetry service name"
+    )
+    otel_exporter_otlp_endpoint: str = Field(
+        default="", description="OpenTelemetry OTLP endpoint"
+    )
+
+    # Frontend Configuration
+    client_webapp_redirect_url: str = Field(
+        default="http://localhost:3000", description="Frontend redirect URL after auth"
+    )
+
+    # Development Configuration
+    disable_auth: bool = Field(
+        default=False, description="Disable authentication for development"
+    )
+
+    @property
+    def api_keys_list(self) -> list[str]:
+        """Parse API keys from comma-separated string."""
+        return [key.strip() for key in self.virgo_api_keys.split(",") if key.strip()]
+
+
+settings = Settings()

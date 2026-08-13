@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "module": "CommonJS",
+    "target": "ES2020",
+    "moduleResolution": "node",
+    "baseUrl": ".",
+    "paths": {
+      "@/src/*": ["./src/*"],
+      "@/library-common-resources/*": ["../library-nodejs-common/library-common-resources/src/*"],
+      "@/library-common-metrics/*": ["../library-nodejs-common/library-common-metrics/src/*"]
+    },
+    "rootDirs": [
+      "./src",
+      "../library-nodejs-common/library-common-resources/src",
+      "../library-nodejs-common/library-common-metrics/src"
+    ],
+    "outDir": "./dist",
+    "sourceMap": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": false
+  },
+  "include": [
+    "src",
+    "../library-nodejs-common/library-common-resources/src",
+    "../library-nodejs-common/library-common-metrics/src"
+  ],
+  "exclude": [
+    "node_modules",
+    "../library-nodejs-common/library-common-resources/src/__tests__",
+    "../library-nodejs-common/library-common-metrics/src/__tests__"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/execution_steps/entities/execution_step_statuses.json",
+  "title": "ExecutionStepStatus",
+  "description": "Known execution step statuses. Open-ended to remain forward-compatible with statuses not yet listed here.",
+  "type": "string",
+  "enum": ["started", "starting", "success", "failed", "skipped", "dispatched"]
+}

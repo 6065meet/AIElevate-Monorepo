@@ -1,0 +1,18 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import { CollapsibleBreadcrumbs } from "./CollapsibleBreadcrumbs";
+import * as Stories from "./CollapsibleBreadcrumbs.stories";
+
+<Meta of={Stories} />
+
+# CollapsibleBreadcrumbs
+
+The `CollapsibleBreadcrumbs` component is a navigation aid that displays the current page's location within a hierarchy of pages. It helps users understand their position in the site structure and allows them to navigate back to previous levels easily.
+## Usage
+
+## Client Side Routing
+The `<BreadcrumbItem>` component works with frameworks and client side routers like Next.js, Remix and React Router. As with other React Aria components that support links, this works via the RouterProvider component at the root of your app. See the <a href="https://react-spectrum.adobe.com/react-aria/routing.html" target="_blank" rel="noreferrer nofollow noopener" >client side routing guide</a> to learn how to set this up.
+
+<ArgTypes of={Stories} />
+### Stories
+#### Default
+<Canvas of={Stories.Default}/>

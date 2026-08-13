@@ -1,0 +1,163 @@
+import { Outlet, useLocation, useMatches } from '@tanstack/react-router'
+import { observer } from 'mobx-react-lite'
+import { useEffect } from 'react'
+import { Tab, TabList, TabPanel, Tabs } from '@/service-design-system'
+import { useStores } from '@/src/hooks/useStores'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+import Page from '../../../ui/Page'
+import PageContent from '../../../ui/PageContent'
+import PageContentHeader from '../../../ui/PageContentHeader'
+import PageHeader from '../../../ui/PageHeader'
+import { ContractDetailsGeneralInformationCard } from './ContractDetailsGeneralInformationCard'
+import { ContractDetailsNoAccess } from './ContractDetailsNoAccess'
+import {
+  CONTRACT_DETAILS_ROUTE_CLIENT_ID,
+  handleTabChange
+} from './ContractDetailsRoute.handlers'
+import { ContractProcessingCard } from './ContractProcessingCard'
+
+interface ContractDetailsRouteProps {
+  contractId: string
+}
+
+export const ContractDetailsRoute = observer(
+  ({ contractId }: ContractDetailsRouteProps) => {
+    const routeMatches = useMatches()
+    const location = useLocation()
+    const { t } = useTypedI18n()
+    const { contractsStore } = useStores()
+    const contractDetailsStore = contractsStore.getDetailsStore(contractId)
+
+    const tabs = contractDetailsStore.tabs
+
+    // Determine the active tab based on current route
+    const currentPath = location.pathname
+    const activeTabId = contractDetailsStore.getActiveTab(
+      currentPath,
+      contractId
+    )
+
+    // Load contract details on mount
+    useEffect(() => {
+      contractDetailsStore.loadContractDetails()
+    }, [contractDetailsStore])
+
+    // Rethrow any load errors so the error boundary can catch them
+    useEffect(() => {
+      if (contractDetailsStore.loadError) {
+        throw contractDetailsStore.loadError
+      }
+    }, [contractDetailsStore.loadError])
+
+    // Determine breadcrumb label
+    const contractName = contractDetailsStore.contractDetails?.contractName
+      ? t('routes.truePay.contractDetails.contractId.title', {
+          contractName: contractDetailsStore.contractDetails.contractName
+        })
+      : t('routes.truePay.contractDetails.contractId.titleLoading')
+
+    useEffect(() => {
+      // if this is the exact contract details route, redirect to the first visible subroute
+      const lastMatch = routeMatches[routeMatches.length - 1]
+      const parentRouteId = '/true-pay/contract-details/$contractId'
+      const isParentRoute = lastMatch?.routeId === parentRouteId
+
+      if (isParentRoute && tabs.length > 0) {
+        const defaultSubRoute = tabs[0].route
+        contractDetailsStore.navigate({
+          to: defaultSubRoute,
+          params: { contractId },
+          replace: true
+        })
+      }
+    }, [routeMatches, tabs, contractId, contractDetailsStore])
+
+    // If we're not on a tab route, render the child route directly
+    const lastMatch = routeMatches[routeMatches.length - 1]
+    const isTab = tabs.some(tab => lastMatch.routeId === tab.route)
+    if (!isTab) {
+      return <Outlet />
+    }
+
+    // If no tabs are visible, show an alert indicating misconfiguration
+    if (tabs.length === 0) {
+      return <ContractDetailsNoAccess contractId={contractId} />
+    }
+
+    return (
+      <Page
+        breadcrumb={{
+          label: contractName,
+          navigation: {
+            to: '/true-pay/contract-details/$contractId',
+            params: { contractId }
+          }
+        }}
+      >
+        <PageContent id={CONTRACT_DETAILS_ROUTE_CLIENT_ID}>
+          <PageContentHeader className="mb-2">
+            <PageHeader
+              title={
+                contractDetailsStore.contractDetails?.contractName
+                  ? t('routes.truePay.contractDetails.contractId.title', {
+                      contractName:
+                        contractDetailsStore.contractDetails.contractName
+                    })
+                  : t('routes.truePay.contractDetails.contractId.titleLoading')
+              }
+              instructions={t(
+                'routes.truePay.contractDetails.contractId.description'
+              )}
+            />
+          </PageContentHeader>
+          <ContractDetailsGeneralInformationCard
+            contractDetails={contractDetailsStore.contractDetails}
+            isLoading={contractDetailsStore.isLoadingContractDetails}
+          />
+          <Tabs
+            selectedKey={activeTabId}
+            onSelectionChange={handleTabChange(
+              contractDetailsStore,
+              contractId
+            )}
+            className="flex-1 screen:overflow-auto pt-2 pb-2"
+          >
+            <TabList
+              aria-label={
+                contractDetailsStore.contractDetails?.contractName
+                  ? t('routes.truePay.contractDetails.contractId.title', {
+                      contractName:
+                        contractDetailsStore.contractDetails.contractName
+                    })
+                  : t('routes.truePay.contractDetails.contractId.titleLoading')
+              }
+              variant="underlined"
+            >
+              {tabs.map(tab => (
+                <Tab
+                  key={tab.route}
+                  id={tab.route}
+                  variant="underlined"
+                  isDisabled={tab.isDisabled}
+                >
+                  {t(tab.labelKey)}
+                </Tab>
+              ))}
+            </TabList>
+            <TabPanel
+              key={activeTabId}
+              id={activeTabId}
+              className="flex-1 screen:overflow-auto"
+            >
+              {contractDetailsStore.isContractProcessing ? (
+                <ContractProcessingCard />
+              ) : (
+                <Outlet />
+              )}
+            </TabPanel>
+          </Tabs>
+        </PageContent>
+      </Page>
+    )
+  }
+)

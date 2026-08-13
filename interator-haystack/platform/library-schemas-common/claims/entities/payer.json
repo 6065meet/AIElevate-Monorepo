@@ -1,0 +1,21 @@
+{
+  "$id": "file:///schemas/claims/entities/payer.json",
+  "title": "Payer",
+  "description": "Health plan or payer entity responsible for adjudication and payment of claims.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Payer identifier (plan ID or internal ID)."
+    },
+    "name": {
+      "type": "string",
+      "description": "Payer or health plan name."
+    }
+  },
+  "required": [
+    "id",
+    "name"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,187 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: dify-worker
+  namespace: dify
+  labels:
+    app: dify-worker
+    app.kubernetes.io/instance: dify-worker
+spec:
+  serviceName: "dify-worker"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dify-worker
+  template:
+    metadata:
+      labels:
+        app: dify-worker
+        platform: <-platform->
+    spec:
+      nodeSelector:
+        pool: platform
+      volumes:
+      - name: dify-api-storage
+        persistentVolumeClaim:
+          claimName: dify-api-storage
+      containers:
+      - name: dify-worker
+        image: langgenius/dify-api:1.8.1
+        ports:
+        - containerPort: 5001
+          protocol: TCP
+        env:
+        - name: CELERYD_MAX_TASKS_PER_CHILD # CELERY Memory Cleanup
+          value: "800" 
+        - name: CELERYD_MAX_MEMORY_PER_CHILD # CELERY Memory Cleanup
+          value: "1048576"  # 1 GiB in KB
+        - name: CONSOLE_WEB_URL
+          value: ""
+        - name: MODE
+          value: worker
+        - name: LOG_LEVEL
+          value: INFO
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dify-credentials
+              key: secret-key
+        - name: DB_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: dify-config
+              key: pg-username
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dify-credentials
+              key: pg-password
+        - name: DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: dify-config
+              key: pg-host
+        - name: DB_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: dify-config
+              key: pg-port
+        - name: DB_DATABASE
+          value: dify
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: dify-config
+              key: redis-host
+        - name: REDIS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: dify-config
+              key: redis-port
+        - name: REDIS_USERNAME # default redis username is empty, set in a config map
+          valueFrom:
+            configMapKeyRef:
+              name: dify-config
+              key: redis-username
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dify-credentials
+              key: redis-password
+        - name: REDIS_USE_SSL
+          value: "false"
+        - name: REDIS_DB
+          value: "0"
+        - name: CELERY_BROKER_URL
+          value: >-
+            redis://$(REDIS_USERNAME):$(REDIS_PASSWORD)@$(REDIS_HOST):$(REDIS_PORT)/1
+        - name: WEB_API_CORS_ALLOW_ORIGINS
+          value: "*"
+        - name: CONSOLE_CORS_ALLOW_ORIGINS
+          value: "*"
+        - name: STORAGE_TYPE
+          value: opendal
+        - name: OPENDAL_SCHEME
+          value: fs
+        - name: OPENDAL_FS_ROOT
+          value: storage
+        - name: STORAGE_LOCAL_PATH
+          value: /app/api/storage
+        - name: VECTOR_STORE
+          value: weaviate
+        - name: WEAVIATE_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: dify-config
+              key: weaviate-host
+        - name: WEAVIATE_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: dify-config
+              key: weaviate-port
+        - name: WEAVIATE_ENDPOINT
+          value: http://$(WEAVIATE_HOST):$(WEAVIATE_PORT)
+        - name: WEAVIATE_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dify-credentials
+              key: weaviate-api-key
+        - name: SSRF_PROXY_HTTP_URL
+          value: 'http://dify-ssrf:3128'
+        - name: SSRF_PROXY_HTTPS_URL
+          value: 'http://dify-ssrf:3128'
+        - name: SENTRY_DSN
+          value: ''
+        - name: SENTRY_TRACES_SAMPLE_RATE
+          value: '1.0'
+        - name: SENTRY_PROFILES_SAMPLE_RATE
+          value: '1.0'
+          # plugin settings
+        - name: 'PLUGIN_MAX_PACKAGE_SIZE'
+          value: '52428800'
+        - name: 'PLUGIN_DAEMON_URL'
+          value: 'http://dify-plugin-daemon:5002'
+        - name: 'PLUGIN_DAEMON_KEY'
+          valueFrom:
+            secretKeyRef:
+              name: dify-credentials
+              key: plugin-daemon-key
+        - name: 'INNER_API_KEY_FOR_PLUGIN'
+          valueFrom:
+            secretKeyRef:
+              name: dify-credentials
+              key: inner-api-key-for-plugin
+        - name: 'MARKETPLACE_ENABLED'
+          value: 'true'
+        - name: 'MARKETPLACE_API_URL'
+          value: 'https://marketplace.dify.ai'
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            cpu: 2000m
+            memory: 4Gi
+        volumeMounts:
+        - name: dify-api-storage
+          mountPath: /app/api/storage
+        imagePullPolicy: IfNotPresent
+      restartPolicy: Always
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-worker
+  namespace: dify
+  labels:
+    app: service-ai-llm
+    platform: <-platform->
+spec:
+  ports:
+  - protocol: TCP
+    port: 5001
+    targetPort: 5001
+  selector:
+    app: dify-worker
+  type: ClusterIP

@@ -1,0 +1,213 @@
+parameters:
+- name: arm_connection
+- name: location
+- name: environment
+- name: customer
+
+steps:
+- checkout: self
+  fetchDepth: 1
+  fetchTags: false
+
+- task: AzurePowerShell@5
+  displayName: Fetch KeyVault
+  inputs:
+    azureSubscription: ${{ parameters.arm_connection }}
+    ScriptType: InlineScript
+    Inline: |
+      $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+      Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+    azurePowerShellVersion: LatestVersion
+  retryCountOnTaskFailure: 3
+
+- task: AzureKeyVault@2
+  displayName: Fetch AzKV secrets
+  inputs:
+    azureSubscription: ${{ parameters.arm_connection }}
+    KeyVaultName: '$(platform_kv)'
+    SecretsFilter: es-user,es-password,es-url
+  retryCountOnTaskFailure: 3
+
+- task: AzurePowerShell@5
+  displayName: Fetch SA details
+  inputs:
+    azureSubscription: ${{ parameters.arm_connection }}
+    ScriptType: InlineScript
+    Inline: |
+      $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+      Write-Host "Checking if Storage is available..."
+      $storageAccount = Get-AzStorageAccount -ResourceGroupName $resourceGroupName `
+        | Where-Object {
+            $_.StorageAccountName -match "store" -and $_.Tags.role -eq "CustomerStore"
+          }
+      if ($null -eq $storageAccount) {
+        Write-Host "Storage account not found. Aborting."
+        exit 1
+      } else {
+        $saName = $($storageAccount.StorageAccountName)
+        Write-Host "Found $saName"
+        Write-Host "##vso[task.setvariable variable=STORAGE_ACCOUNT;]$saName"
+      }
+    azurePowerShellVersion: LatestVersion
+  retryCountOnTaskFailure: 3
+
+- task: AzurePowerShell@5
+  displayName: Find latest snapshot
+  inputs:
+    azureSubscription: ${{ parameters.arm_connection }}
+    ScriptType: InlineScript
+    Inline: |
+      $rg = "${{ parameters.customer }}-${{ parameters.environment }}"
+      $sa = "$(STORAGE_ACCOUNT)"
+      if (-not $sa) { Write-Error "STORAGE_ACCOUNT variable is empty."; exit 1 }
+
+      $ctx = New-AzStorageContext -StorageAccountName $sa -UseConnectedAccount
+      $container = "es-backups"
+
+      # Pick the most recent snapshot "folder" by its index.latest blob
+      $latest = Get-AzStorageBlob -Container $container -Context $ctx |
+        Where-Object { $_.Name -like "*/index.latest" } |
+        Sort-Object LastModified -Descending |
+        Select-Object -First 1
+
+      if (-not $latest) {
+        Write-Error "No snapshot folders found in container '$container' on account '$sa'."
+        exit 1
+      }
+
+      $snapName = ($latest.Name -split '/')[0]
+      Write-Host "Latest snapshot folder: $snapName"
+      Write-Host "##vso[task.setvariable variable=SNAP_NAME;]$snapName"
+    azurePowerShellVersion: LatestVersion
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    $ErrorActionPreference = 'Stop'
+
+    # ==== Inputs ====
+    $esUrl      = $env:ES_URL
+    $esInsecure = 'true'
+    $user       = $env:ELASTIC_USER
+    $pass       = $env:ELASTIC_PASS
+    $snap       = $env:SNAP_NAME
+    if ([string]::IsNullOrWhiteSpace($snap)) { throw 'SNAP_NAME is empty' }
+
+    $repo      = 'azure'
+    $container = 'es-backups'
+    $skip      = ($esInsecure -eq 'true')
+
+    # ==== Auth / headers ====
+    $pair  = "$user`:$pass"
+    $basic = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($pair))
+    $jsonH = @{ Authorization = $basic; 'Content-Type' = 'application/json' }
+    $rawH  = @{ Authorization = $basic }
+
+    function RestJson([string]$m,[string]$p,$b=$null){
+      $u = if ($p.StartsWith('http')) { $p } else { "$esUrl$p" }
+      Invoke-RestMethod -Uri $u -Method $m -Headers $jsonH -Body $b -SkipCertificateCheck:$skip
+    }
+    function RestJsonUri([string]$m,[string]$p,[string]$q,$b=$null){
+      $ub = [System.UriBuilder]::new($esUrl); $ub.Path=$p; $ub.Query=$q
+      Invoke-RestMethod -Uri $ub.Uri.AbsoluteUri -Method $m -Headers $jsonH -Body $b -SkipCertificateCheck:$skip
+    }
+    function TryIgnore([ScriptBlock]$sb){ try { & $sb } catch { } }
+    function ListIdxAll(){
+      try {
+        Invoke-RestMethod -Uri "$esUrl/_cat/indices?format=json&expand_wildcards=all&h=index" -Headers $rawH -Method GET -SkipCertificateCheck:$skip
+      } catch { @() }
+    }
+
+    # Reachability
+    $hc = Invoke-WebRequest -Uri "$esUrl/_cluster/health" -Headers $rawH -SkipCertificateCheck:$skip -Method GET
+    if ($hc.StatusCode -ne 200) { throw "Elasticsearch not reachable (HTTP $($hc.StatusCode))" }
+    Write-Host "OK: Elasticsearch reachable."
+
+    try {
+      # 0) HARD QUARANTINE: disable ALL auto-create
+      Write-Host "==> Disable action.auto_create_index (global false)"
+      $null = RestJson 'PUT' '/_cluster/settings' (@{ transient = @{ 'action.auto_create_index' = 'false' } } | ConvertTo-Json -Compress)
+
+      # 1) Stop transforms that might recreate (broad, safe)
+      Write-Host "==> Stop & delete transforms (best-effort)"
+      TryIgnore { RestJson 'POST' '/_transform/*/_stop?force=true&wait_for_completion=true' }
+      TryIgnore { RestJson 'DELETE' '/_transform/*?force=true' }
+
+      # 2) Wipe: data streams -> close all -> delete all (hidden/system included)
+      Write-Host '==> Wipe: data streams'
+      TryIgnore { RestJsonUri 'DELETE' '/_data_stream/*' 'expand_wildcards=all' }
+      Write-Host '==> Wipe: close all indices'
+      TryIgnore { RestJsonUri 'POST' '/*/_close' 'expand_wildcards=all&ignore_unavailable=true&allow_no_indices=true' }
+      Write-Host '==> Wipe: delete all indices'
+      TryIgnore { RestJsonUri 'DELETE' '/*' 'expand_wildcards=all&ignore_unavailable=true&allow_no_indices=true' }
+
+      # 3) Assert empty
+      $curr = ListIdxAll
+      $names = @($curr | Where-Object { $_.index -and $_.index.Trim() -ne '' } | ForEach-Object { $_.index })
+      if ($names.Count -gt 0) {
+        Write-Host 'Found indices still present (first 20):'
+        $names | Select-Object -First 20 | ForEach-Object { Write-Host " - $_" }
+        throw 'Abort: cluster not empty — with auto_create disabled, nothing external should recreate. Investigate.'
+      }
+      Write-Host 'OK: Cluster empty.'
+
+      # 4) Repo -> verify
+      Write-Host "==> Point repo to base_path=$snap"
+      $repoBody = @{ type='azure'; settings=@{ container=$container; base_path=$snap } } | ConvertTo-Json -Compress
+      $null = RestJson 'PUT' "/_snapshot/$repo" $repoBody
+
+      Write-Host '==> Verify repo'
+      $null = RestJson 'POST' "/_snapshot/$repo/_verify"
+
+      # 5) Full restore (as-is)
+      Write-Host "==> Restore $snap (full as-is)"
+      $restoreBody = @{ indices=@('*'); include_global_state=$true; include_aliases=$true } | ConvertTo-Json -Compress
+      $resp = RestJsonUri 'POST' "/_snapshot/$repo/$snap/_restore" 'wait_for_completion=true' $restoreBody
+      $resp | ConvertTo-Json -Depth 16 | Write-Host
+
+      if (-not ($resp.PSObject.Properties.Name -contains 'restore' -or $resp.PSObject.Properties.Name -contains 'snapshot')) {
+        throw 'Restore did not report success'
+      }
+      Write-Host "OK: restore $snap completed."
+    }
+    finally {
+      # 6) Re-enable default auto-create
+      Write-Host '==> Re-enable action.auto_create_index'
+      TryIgnore { RestJson 'PUT' '/_cluster/settings' (@{ transient = @{ 'action.auto_create_index' = $null } } | ConvertTo-Json -Compress) }
+    }
+  displayName: Full Elasticsearch Restore
+  env:
+    ES_URL:       $(es-url)
+    ELASTIC_USER: $(es-user)
+    ELASTIC_PASS: $(es-password)
+    SNAP_NAME:    $(SNAP_NAME)
+
+- pwsh: |
+    $ErrorActionPreference = 'Stop'
+    kubectl delete networkpolicy es-restore-fence -n elastic --ignore-not-found
+    Write-Host Removed temporary NetworkPolicy es-restore-fence
+  displayName: Unfence ES
+
+- pwsh: |
+    $ErrorActionPreference = 'Stop'
+    $esUrl      = $env:ES_URL
+    $esInsecure = 'true'
+    $user       = $env:ELASTIC_USER
+    $pass       = $env:ELASTIC_PASS
+    $skip       = ($esInsecure -eq 'true')
+
+    $pair  = "$user`:$pass"
+    $basic = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($pair))
+    $hdr   = @{ Authorization = $basic }
+
+    Write-Host "==> Cluster health"
+    $hc = Invoke-RestMethod -Uri "$esUrl/_cluster/health" -Method GET -Headers $hdr -SkipCertificateCheck:$skip
+    $hc | ConvertTo-Json -Depth 16 | Write-Host
+
+    Write-Host "==> Indices (first 20)"
+    $idx = Invoke-RestMethod -Uri "$esUrl/_cat/indices?format=json&h=index,health,status" -Method GET -Headers $hdr -SkipCertificateCheck:$skip
+    $idx | Select-Object -First 20 | ConvertTo-Json -Depth 16 | Write-Host
+  displayName: Sanity check cluster state
+  env:
+    ES_URL:       $(es-url)
+    ELASTIC_USER: $(es-user)
+    ELASTIC_PASS: $(es-password)

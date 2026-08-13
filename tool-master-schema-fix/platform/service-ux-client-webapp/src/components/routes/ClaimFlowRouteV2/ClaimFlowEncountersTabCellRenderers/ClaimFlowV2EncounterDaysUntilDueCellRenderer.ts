@@ -1,0 +1,1 @@
+export { ClaimFlowV2DaysUntilDueCellRenderer as ClaimFlowV2EncounterDaysUntilDueCellRenderer } from '../ClaimFlowV2CellRenderers/ClaimFlowV2DaysUntilDueCellRenderer'

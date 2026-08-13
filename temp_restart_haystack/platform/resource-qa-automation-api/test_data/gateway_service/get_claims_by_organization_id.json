@@ -1,0 +1,8 @@
+{
+  "query": {
+    "match": {
+      "organization_id": "<organization_id>"
+    }
+  },
+"size": 10
+}

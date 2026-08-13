@@ -1,0 +1,25 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import { Avatar } from "./Avatar";
+import * as Stories from "./Avatar.stories";
+
+<Meta of={Stories} />
+
+# Avatar
+
+The `Avatar` component is an image element with a fallback for representing the user.
+## Usage
+
+<ArgTypes of={Stories} />
+### Stories
+#### Default
+<Canvas of={Stories.Default}/>
+#### With Default Fallback
+<Canvas of={Stories.DefaultFallback}/>
+#### With Custom Fallback
+<Canvas of={Stories.CustomFallback}/>
+#### Random Avatar Test
+<Canvas of={Stories.RandomAvatarTest}/>
+#### No Source With Default Fallback
+<Canvas of={Stories.NoSourceWithDefaultFallback}/>
+### No Source With Custom Fallback
+<Canvas of={Stories.NoSourceWithCustomFallback}/>

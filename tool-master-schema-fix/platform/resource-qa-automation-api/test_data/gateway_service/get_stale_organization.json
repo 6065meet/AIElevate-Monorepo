@@ -1,0 +1,23 @@
+{
+  "query": {
+    "bool": {
+      "should": [
+        {
+          "term": {
+            "name": ""
+          }
+        },
+        {
+          "bool": {
+            "must_not": {
+              "exists": {
+                "field": "name"
+              }
+            }
+          }
+        }
+      ],
+      "minimum_should_match": 1
+    }
+  }
+}

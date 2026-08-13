@@ -1,0 +1,108 @@
+import { NotFoundError } from '@/library-common-resources/errors/exceptions'
+import type { UserDomain } from '@/library-common-resources/validators/domains/User'
+import { BaseEnvironment } from '@/src/environment/BaseEnvironment'
+
+export class UserController extends BaseEnvironment {
+  async getAllAccounts(
+    requestId?: string,
+    userId?: string
+  ): Promise<UserDomain.UserAccountsGetResponse> {
+    const usersData = await this.environment.dataService.getDocuments(
+      this.environment.userService.INDEX_NAME,
+      100,
+      requestId,
+      userId
+    )
+
+    const accounts = usersData.docs.map((doc: UserDomain.UserGetResponse) => {
+      const { name, email, roles, active, authTypes, lastSignIn } = doc.user
+
+      return {
+        name: name || 'Unknown user',
+        email,
+        roles,
+        active,
+        authTypes,
+        lastSignIn
+      }
+    })
+
+    return { accounts }
+  }
+
+  async createOrUpdateUser(
+    email: string,
+    reqBody: UserDomain.UserCreateRequest,
+    requestId?: string,
+    userId?: string
+  ): Promise<UserDomain.UserSuccessResponse> {
+    const currentUser = await this.environment.userService.find(
+      email,
+      requestId,
+      userId
+    )
+
+    const newUserCreatedAt = new Date().toISOString()
+
+    const userData = {
+      user: {
+        email: email.toLowerCase(),
+        name:
+          reqBody.user.name || currentUser?.user.name || email.split('@')[0],
+        active: reqBody.user.active ?? currentUser?.user.active ?? false,
+        roles: reqBody.user.roles || currentUser?.user.roles || [],
+        groups: reqBody.user.groups || currentUser?.user.groups || [],
+        createdAt: currentUser ? currentUser.user.createdAt : newUserCreatedAt
+      }
+    }
+
+    await this.environment.userService.create_update(
+      userData,
+      requestId,
+      userId
+    )
+
+    let successMessage: UserDomain.UserSuccessResponse = {
+      success: true,
+      message: 'User updated successfully'
+    }
+
+    if (!currentUser) {
+      successMessage = {
+        success: true,
+        message: 'User created successfully',
+        createdAt: newUserCreatedAt
+      }
+    }
+
+    return successMessage
+  }
+
+  async deleteUserByEmail(
+    email: string,
+    requestId?: string,
+    userId?: string
+  ): Promise<UserDomain.UserSuccessResponse> {
+    await this.environment.userService.deleteUser(email, requestId, userId)
+
+    return { success: true, message: 'User deleted successfully' }
+  }
+
+  async getUserByEmail(
+    email: string,
+    requestId?: string,
+    userId?: string
+  ): Promise<UserDomain.UserGetResponse> {
+    const user = await this.environment.userService.find(
+      email,
+      requestId,
+      userId
+    )
+
+    if (!user) {
+      throw new NotFoundError('User not found')
+    }
+
+    return user
+  }
+}

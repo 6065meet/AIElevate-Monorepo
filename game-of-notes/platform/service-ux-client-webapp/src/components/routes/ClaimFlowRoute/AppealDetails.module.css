@@ -1,0 +1,12 @@
+table {
+  thead {
+    div[role] {
+      margin-bottom: -10px;
+      padding-left: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 150%;
+      opacity: 0.8;
+    }
+  }
+}

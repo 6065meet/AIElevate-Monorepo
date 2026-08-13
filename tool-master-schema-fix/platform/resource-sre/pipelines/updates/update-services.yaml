@@ -1,0 +1,476 @@
+trigger: none
+pr: none
+
+name: update-${{ parameters.service_option }}-${{ parameters.customer }}-${{ parameters.environment }}-${{ parameters.commit }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+- name: tag
+  displayName: Tag
+  default: latest
+
+- name: commit
+  displayName: Commit
+
+- name: build_id
+  displayName: CI Build ID
+
+- name: platform_url
+  displayName: Platform Hostname
+
+- name: service_option
+  displayName: Service Option
+  values:
+    - service-ux-api-webapp
+    - service-ux-client-webapp
+    - service-ux-report-generator
+    - service-ai-data
+    - service-ai-claim
+    - service-ai-gateway
+    - service-ai-executor
+    - service-ai-mcp-tools-manager
+    - service-ai-llm
+    - service-ai-mcp-server
+    - service-ai-connection-manager
+    - service-ai-workflow
+    - service-ai-relational-data
+    - service-ai-feature-flag
+
+- name: requester
+  displayName: Requester
+
+- name: pull_request
+  displayName: Pull Request Number
+  default: ''
+
+variables:
+- group: ailevate-${{ parameters.environment }}-config
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+- name: tag
+  value: ${{ parameters.tag }}
+- name: commit
+  value: ${{ parameters.commit }}
+- name: build_id
+  value: ${{ parameters.build_id }}
+- name: platform_url
+  value: ${{ parameters.platform_url }}
+- name: pull_request
+  value: ${{ parameters.pull_request }}
+
+stages:            
+  - stage: DeployServices
+    displayName: Deploy Services
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ variables.platform }}
+    jobs:
+    - job: DeployServices
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 100
+        fetchTags: false
+
+      - task: AzurePowerShell@5
+        displayName: Fetch KeyVault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+            Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ux-api-webapp') }}:
+        - task: replacetokens@6
+          displayName: Replace ux-api-webapp tokens
+          inputs:
+            targetFiles: |
+              service-ux-api-webapp.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ux-api-webapp
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ux-api-webapp.yaml
+            kubectl rollout restart deployment service-ux-api-webapp -n front
+          displayName: Update ux-api-webapp
+          workingDirectory: service-ux-api-webapp
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ux-client-webapp') }}:
+        - task: replacetokens@6
+          displayName: Replace ux-client-webapp tokens
+          inputs:
+            targetFiles: |
+              service-ux-client-webapp.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ux-client-webapp
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ux-client-webapp.yaml
+            kubectl rollout restart deployment service-ux-client-webapp -n front
+          displayName: Update ux-client-webapp
+          workingDirectory: service-ux-client-webapp
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ux-report-generator') }}:
+        - task: replacetokens@6
+          displayName: Replace ux-report-generator tokens
+          inputs:
+            targetFiles: |
+              service-ux-report-generator.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ux-report-generator
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ux-report-generator.yaml
+            kubectl rollout restart deployment service-ux-report-generator -n front
+          displayName: Update ux-report-generator
+          workingDirectory: service-ux-report-generator
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ai-data') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-data tokens
+          inputs:
+            targetFiles: |
+              service-ai-data.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-data
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-data.yaml
+            kubectl rollout restart deployment service-ai-data -n ai
+          displayName: Update ai-data
+          workingDirectory: service-ai-data
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ai-claim') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-claim tokens
+          inputs:
+            targetFiles: |
+              service-ai-claim.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-claim
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-claim.yaml
+            kubectl rollout restart deployment service-ai-claim -n ai
+          displayName: Update ai-claim
+          workingDirectory: service-ai-claim
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ai-gateway') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-gateway tokens
+          inputs:
+            targetFiles: |
+              service-ai-gateway.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-gateway
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-gateway.yaml
+            kubectl rollout restart deployment service-ai-gateway -n ai
+          displayName: Update ai-gateway
+          workingDirectory: service-ai-gateway
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ai-executor') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-executor tokens
+          inputs:
+            targetFiles: |
+              service-ai-executor.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-executor
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-executor.yaml
+            kubectl rollout restart deployment service-ai-executor -n ai
+          displayName: Update ai-executor
+          workingDirectory: service-ai-executor
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ai-mcp-tools-manager') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-tools tokens
+          inputs:
+            targetFiles: |
+              service-ai-mcp-tools-manager.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-mcp-tools-manager
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-mcp-tools-manager.yaml
+            kubectl rollout restart deployment service-ai-mcp-tools-manager -n ai
+          displayName: Update ai-tools
+          workingDirectory: service-ai-mcp-tools-manager
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ai-llm') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-llm tokens
+          inputs:
+            targetFiles: |
+              service-ai-llm.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-llm
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-llm.yaml
+            kubectl rollout restart deployment service-ai-llm -n ai
+          displayName: Update ai-llm
+          workingDirectory: service-ai-llm
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ai-mcp-server') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-mcp tokens
+          inputs:
+            targetFiles: |
+              service-ai-mcp-server.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-mcp-server
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-mcp-server.yaml
+            kubectl rollout restart deployment service-ai-mcp-server -n ai
+          displayName: Update ai-mcp
+          workingDirectory: service-ai-mcp-server
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ai-connection-manager') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-connection-manager tokens
+          inputs:
+            targetFiles: |
+              service-ai-connection-manager.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-connection-manager
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-connection-manager.yaml
+            kubectl rollout restart deployment service-ai-connection-manager -n ai
+          displayName: Update ai-connection-manager
+          workingDirectory: service-ai-connection-manager
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ai-workflow') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-workflow tokens
+          inputs:
+            targetFiles: |
+              service-ai-workflow.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-workflow
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-workflow.yaml
+            kubectl rollout restart deployment service-ai-workflow -n ai
+          displayName: Update ai-workflow
+          workingDirectory: service-ai-workflow
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ai-relational-data') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-relational-data tokens
+          inputs:
+            targetFiles: |
+              service-ai-relational-data.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-relational-data
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-relational-data.yaml
+            kubectl rollout restart deployment service-ai-relational-data -n ai
+          displayName: Update ai-relational-data
+          workingDirectory: service-ai-relational-data
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.service_option, 'service-ai-feature-flag') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-feature-flag tokens
+          inputs:
+            targetFiles: |
+              service-ai-feature-flag.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-feature-flag
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-feature-flag.yaml
+            kubectl rollout restart deployment service-ai-feature-flag -n ai
+          displayName: Update ai-feature-flag
+          workingDirectory: service-ai-feature-flag
+          retryCountOnTaskFailure: 3
+
+      - task: AzureKeyVault@2
+        displayName: Fetch DepSee Secrets
+        continueOnError: true
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: depsee-sas-token-environments,depsee-sas-token-services,depsee-sas-token-builds,depsee-storage-account-name
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Update Build Tracking
+        continueOnError: true
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptPath: resource-sre/pipeline-scripts/Update-BuildTracking.ps1
+          ScriptArguments: >-
+            -StorageAccountName "$(depsee-storage-account-name)"
+            -SasTokenEnvironments "$(depsee-sas-token-environments)"
+            -SasTokenServices "$(depsee-sas-token-services)"
+            -SasTokenBuilds "$(depsee-sas-token-builds)"
+            -Environment "${{ parameters.environment }}"
+            -ServiceName "${{ parameters.service_option }}"
+            -BuildId "${{ parameters.build_id }}"
+            -Commit "${{ parameters.commit }}"
+            -PullRequest "${{ parameters.pull_request }}"
+          azurePowerShellVersion: LatestVersion
+      
+      # POST status to deployment-complete API ONLY if we are updating ailevate-test environment
+      - ${{ if and(eq(parameters.environment, 'test'), eq(parameters.customer, 'ailevate')) }}:
+        - pwsh: |
+            Write-Host "Pipeline status is: $(Agent.JobStatus)"
+            Write-Host "##vso[task.setvariable variable=status]$(Agent.JobStatus)"
+          displayName: Capture pipeline status
+          condition: always()
+
+        - pwsh: |
+            Write-Host "Update status - $(status)"
+            $apiStatus = if ("$(status)" -eq "Succeeded") { "deployed" } else { "failed" }
+            Write-Host "##vso[task.setvariable variable=apiStatus]$apiStatus"
+          displayName: Map pipeline status to API status
+          condition: always()
+
+        - task: AzureKeyVault@2
+          displayName: Fetch API details
+          continueOnError: true
+          inputs:
+            azureSubscription: global_azdo_sre
+            KeyVaultName: ailevate-integrations
+            SecretsFilter: https-api-deployment-complete,ado-apim-subscription-key
+          condition: always()
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            $endpoint = $env:HTTPS_API_DEPLOYMENT_COMPLETE
+            $headers = @{
+                "Content-Type"                 = "application/json"
+                "Ocp-Apim-Subscription-Key"    = '$(ado-apim-subscription-key)'
+            }
+            if (![string]::IsNullOrEmpty($endpoint)) {
+              try {
+                Write-Host "Starting trigger deployment-complete API..."
+                Write-Host "Time - $((Get-Date).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss"))"
+                Write-Host "Commit - ${{ parameters.commit }}"
+                Write-Host "Service - ${{ parameters.service_option }}"
+                Write-Host "Status - $(apiStatus)"
+                Write-Host "CI Build ID - ${{ parameters.build_id }}"
+                Write-Host "CD Build ID - $(Build.BuildId)"
+                $payload = @{
+                  commit_hash     = "${{ parameters.commit }}"
+                  service_name    = "${{ parameters.service_option }}"
+                  status          = "$(apiStatus)"
+                  ci_build_id     = "${{ parameters.build_id }}"
+                  cd_build_id     = "$(Build.BuildId)"
+                } | ConvertTo-Json -Depth 2
+                $response = Invoke-RestMethod -Uri $endpoint `
+                                              -Method POST `
+                                              -Body $payload `
+                                              -Headers $headers
+                Write-Host "deployment-complete API called successfully."
+              }
+              catch {
+                Write-Warning "Non-blocking: Failed to call API. Error: $($_.Exception.Message)"
+              }
+            } else {
+              Write-Error "Something is off, can't call API"
+            }
+          displayName: Trigger deployment-complete API
+          condition: always()
+          env:
+            HTTPS_API_DEPLOYMENT_COMPLETE: $(https-api-deployment-complete)

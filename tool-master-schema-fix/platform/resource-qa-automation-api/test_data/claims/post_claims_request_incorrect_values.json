@@ -1,0 +1,21 @@
+{
+  "pageSize": "abc",
+  "search": 123,
+  "sort": {
+    "field": "encounterId",
+    "order": "desc"
+  },
+  "organizationIds": "abc",
+  "dateRange": {
+    "start": "123",
+    "end": "123"
+  },
+  "claimFilters": [
+    {
+      "type": "RANGE",
+      "field": "abc",
+      "gte_value": "abc",
+      "lte_value": "abc"
+    }
+  ]
+}

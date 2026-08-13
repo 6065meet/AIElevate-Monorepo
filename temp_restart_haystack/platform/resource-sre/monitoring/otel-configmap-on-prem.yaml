@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-config
+  namespace: monitoring
+data:
+  collector.yaml: |
+    # --------------------
+    # Receivers
+    # --------------------
+    receivers:
+      # OTLP (gRPC) for receiving traces from instrumented apps
+      otlp:
+        protocols:
+          grpc:
+            endpoint: "0.0.0.0:4317"
+
+    # --------------------
+    # Processors
+    # --------------------
+    processors:
+      # Add platform tag to all telemetry (metrics + traces)
+      # Using deployment.platform for RFC compliance and platform for consistency 
+      resource/add_platform:
+        attributes:
+          - key: platform
+            value: "<-platform->"
+            action: upsert
+          - key: deployment.platform
+            value: "<-platform->"
+            action: upsert
+
+      # Add environment tag to all telemetry (metrics + traces)
+      resource/add_environment:
+        attributes:
+          - key: deployment.environment	
+            value: "<-environment->"
+            action: upsert
+
+      # Adds batching to reduce export overhead and improve performance
+      batch: {}
+
+      # Prevents memory exhaustion during spikes in trace traffic
+      memory_limiter:
+        check_interval: 5s
+        limit_mib: 400
+        spike_limit_mib: 100
+
+    # --------------------
+    # Exporters
+    # --------------------
+    exporters:
+
+      # Traces to Grafana Cloud Tempo (OTLP HTTP with base64 API key)
+      otlphttp/grafanacloud:
+        endpoint: "<-grafana-cloud-otel-url->"
+        headers:
+          Authorization: "Basic <-grafana-cloud-otel-b64-key->"
+        tls:
+          insecure: false
+
+    # --------------------
+    # Service
+    # --------------------
+    service:
+      pipelines:
+        # ---- Traces Pipeline ----
+        traces:
+          receivers: [otlp]
+          processors: [resource/add_platform, resource/add_environment, memory_limiter, batch]
+          exporters: [otlphttp/grafanacloud]
+ 

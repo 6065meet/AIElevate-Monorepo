@@ -1,0 +1,56 @@
+trigger: none
+pr: none
+
+name: pre-merge-tests-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: namespace
+  displayName: Namespace
+  default: ai
+
+- name: app_url
+  displayName: App URL
+  default: https://app.test-env.eng.ailevate.com
+
+- name: user_account_domain
+  displayName: User Account Domain
+  default: ailevate.com
+
+variables:
+- group: ailevate-test-config
+- name: environment
+  value: test
+- name: platform
+  value: ailevate-test
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+- name: namespace
+  value: ${{ parameters.namespace }}
+- name: app_url
+  value: ${{ parameters.app_url }}
+- name: user_account_domain
+  value: ${{ parameters.user_account_domain }}
+
+stages:
+  - stage: RunSanityTests
+    displayName: Run Sanity Tests
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ailevate-test
+        - AZP_FLAVOR -equals CI
+    lockBehavior: sequential
+    jobs:
+    - job: RunSanityTests
+      workspace:
+          clean: all
+      steps:
+      - template: templates/playground-tests-cancellation.yaml
+
+      - checkout: self
+
+      - template: ../../resource-qa-automation-api/automated-sanity-api-test.yaml
+
+      - template: ../../resource-qa-automation-web/automated-sanity-web-test.yaml
+
+      - template: ../../resource-qa-automation-api/post_cleanup_test_data.yaml

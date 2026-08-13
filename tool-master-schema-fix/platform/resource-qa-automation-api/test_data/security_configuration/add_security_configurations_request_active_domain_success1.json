@@ -1,0 +1,34 @@
+{
+  "config": {
+    "domainSettings": {
+      "active": true,
+      "domains": [
+        {
+          "domain": "ailevate.com",
+          "description": "Allow ailevate.com domain",
+          "createdAt": "2025-09-22T14:57:04.827Z"
+        },
+        {
+          "domain": "<domain_name>",
+          "description": "Allow the domain",
+          "createdAt": "2025-09-22T14:57:04.827Z"
+        }
+      ]
+    },
+    "ipSettings": {
+      "active": false,
+      "ips": [
+        {
+          "ip": "0.0.0.0",
+          "description": "ip address1",
+          "createdAt": "2025-09-22T14:57:04.827Z"
+        },
+        {
+          "ip": "127.0.0.1",
+          "description": "ip address1",
+          "createdAt": "2025-09-22T14:58:04.827Z"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,317 @@
+openapi: 3.0.0
+info:
+  title: CD Coordination System API
+  description: |
+    APIs for coordinating multi-service continuous deployment workflows.
+    
+    **Workflow:**
+    1. GitHub Action calls `cd-coordinator` when PR merges (creates session, starts orchestrator)
+    2. Each Azure Pipeline calls `ci-started` when it starts (registers service)
+    3. Each Azure Pipeline calls `deployment-complete` after service deployment
+    4. Orchestrator detects completion and triggers E2E tests via Logic App
+  version: 1.0.0
+  contact:
+    name: SRE Team
+
+servers:
+  - url: https://ailevate-sre-apim.azure-api.net/cd
+    description: Production APIM
+
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /cd-coordinator:
+    post:
+      summary: Start CD coordination orchestration
+      description: |
+        Creates a coordination session and starts Durable Functions orchestrator.
+        Called by GitHub Action immediately after PR merge.
+        
+        **Creates:**
+        - 1 row in `cd_coordination_sessions` (status: 'waiting_for_registration')
+        - Starts orchestrator (waits 5 min for service registrations)
+        
+        **Orchestrator workflow:**
+        1. Wait 5 minutes for services to register via /ci-started
+        2. If 0 services registered -> fail immediately
+        3. If services registered -> poll every 60s for up to 20 minutes
+        4. Trigger E2E tests when all services deployed
+        5. Notify on failure or timeout
+      operationId: startCoordinator
+      tags:
+        - Coordination
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - commit_hash
+                - pr_number
+              properties:
+                commit_hash:
+                  type: string
+                  description: Full Git commit SHA
+                  example: "abc123def456789012345678901234567890abcd"
+                  minLength: 7
+                  maxLength: 40
+                pr_number:
+                  type: integer
+                  description: GitHub Pull Request number
+                  example: 5420
+      responses:
+        '200':
+          description: Orchestration started successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "coordinator_started"
+                  commit_hash:
+                    type: string
+                    example: "abc123def456"
+                  pr_number:
+                    type: integer
+                    example: 5420
+                  orchestration_id:
+                    type: string
+                    description: Unique ID for this orchestration instance
+                    example: "7d8c822a58b4b881a935f1d0089"
+                  message:
+                    type: string
+                    example: "Coordination process started. Waiting 5 min for service registrations, then polling for up to 20 minutes."
+        '400':
+          description: Bad request - missing required fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /ci-started:
+    post:
+      summary: Register service deployment start
+      description: |
+        Registers a service deployment start in cd_commit_history.
+        Called by each Azure Pipeline at the START of deployment.
+        
+        **Flow:**
+        1. Polls for coordination session (max 2 min, every 10 sec)
+        2. If pr_number is 0, looks it up from the session
+        3. Checks if service already registered (prevents duplicate runs)
+        4. Creates row in cd_commit_history with status 'registered'
+        
+        **Updates:**
+        - 1 row in `cd_commit_history` (status: 'registered')
+      operationId: ciStarted
+      tags:
+        - Service Registration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - commit_hash
+                - service_name
+                - pr_number
+              properties:
+                commit_hash:
+                  type: string
+                  description: Full Git commit SHA
+                  example: "abc123def456"
+                service_name:
+                  type: string
+                  description: Name of the service being deployed
+                  example: "service-api"
+                pr_number:
+                  type: integer
+                  description: GitHub Pull Request number (use 0 to auto-lookup from session)
+                  example: 0
+      responses:
+        '200':
+          description: Service registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "registered"
+                  commit_hash:
+                    type: string
+                    example: "abc123def456"
+                  service_name:
+                    type: string
+                    example: "service-api"
+                  pr_number:
+                    type: integer
+                    example: 5420
+        '400':
+          description: Bad request - missing or invalid fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Session not found - was /cd-coordinator called first?
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: "error"
+                message: "No coordination session found for commit_hash=abc123. Was /cd-coordinator called first?"
+        '409':
+          description: Service already registered - manual pipeline runs not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: "error"
+                message: "Service service-api already registered for commit abc123. Manual pipeline runs are not allowed."
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /deployment-complete:
+    post:
+      summary: Report deployment completion for a service
+      description: |
+        Updates the deployment status for a specific service in the commit history.
+        Called by each Azure Pipeline at the END of service deployment (success or failure).
+        
+        **Updates:**
+        - `cd_commit_history` row for this commit + service
+        - Sets status to 'deployed' or 'failed'
+        - Records build ID
+      operationId: deploymentComplete
+      tags:
+        - Deployment Status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - commit_hash
+                - service_name
+                - status
+                - build_id
+              properties:
+                commit_hash:
+                  type: string
+                  description: Full Git commit SHA
+                  example: "abc123def456"
+                service_name:
+                  type: string
+                  description: Name of the service being deployed
+                  example: "service-api"
+                status:
+                  type: string
+                  enum: [deployed, failed]
+                  description: Deployment outcome
+                  example: "deployed"
+                build_id:
+                  type: string
+                  description: Azure DevOps build ID
+                  example: "54201"
+      responses:
+        '200':
+          description: Status updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "updated"
+                  commit_hash:
+                    type: string
+                    example: "abc123def456"
+                  service_name:
+                    type: string
+                    example: "service-api"
+                  deployment_status:
+                    type: string
+                    enum: [deployed, failed]
+                    example: "deployed"
+                  build_id:
+                    type: string
+                    example: "54201"
+                  previous_status:
+                    type: string
+                    example: "registered"
+        '400':
+          description: Bad request - missing or invalid fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalid_status:
+                  value:
+                    status: "error"
+                    message: "Invalid status. Must be 'deployed' or 'failed'"
+        '404':
+          description: Record not found - was /ci-started called first?
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: "error"
+                message: "No record found for commit_hash=abc123, service_name=service-api. Was /ci-started called first?"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "error"
+        message:
+          type: string
+          example: "Missing required field: commit_hash"
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Ocp-Apim-Subscription-Key
+      description: |
+        Azure APIM subscription key.
+        Get from Azure Key Vault: `ado-apim-subscription-key`
+
+tags:
+  - name: Coordination
+    description: Endpoints for coordinating multi-service deployments
+  - name: Service Registration
+    description: Endpoints for services to register themselves when pipelines start
+  - name: Deployment Status
+    description: Endpoints for reporting deployment status from pipelines

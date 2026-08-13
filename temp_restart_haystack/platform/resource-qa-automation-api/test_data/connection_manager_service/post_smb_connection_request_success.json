@@ -1,0 +1,14 @@
+{
+    "name": "API Automation SMB Connection <unique_string>",
+    "type": "smb",
+    "frequency": "daily",
+    "time": "12:00:00",
+    "config": {
+        "type": "smb",
+        "host": "<smb_connection_host>",
+        "port": "<smb_connection_port>",
+        "user": "<smb_connection_user>",
+        "password": "<smb_connection_backend_password>",
+        "share": "<smb_connection_share>"
+    }
+}

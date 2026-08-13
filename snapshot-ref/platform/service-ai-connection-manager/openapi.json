@@ -1,0 +1,835 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "service-ai-connection-manager",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/connections": {
+      "post": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Create Connection",
+        "description": "Create a new connection.",
+        "operationId": "create_connection_api_v1_connections_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Get Connections",
+        "description": "Get all connections.",
+        "operationId": "get_connections_api_v1_connections_get",
+        "parameters": [
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "exclusiveMinimum": 0,
+              "default": 20,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/connections/{id}": {
+      "get": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Get Connection",
+        "description": "Get a connection by ID.",
+        "operationId": "get_connection_api_v1_connections__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "ID of the connection",
+              "title": "Id"
+            },
+            "description": "ID of the connection"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Update Connection",
+        "description": "Update a connection by ID.",
+        "operationId": "update_connection_api_v1_connections__id__put",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "ID of the connection to update",
+              "title": "Id"
+            },
+            "description": "ID of the connection to update"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Delete Connection",
+        "description": "Delete a connection by ID.",
+        "operationId": "delete_connection_api_v1_connections__id__delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "ID of the connection to delete",
+              "title": "Id"
+            },
+            "description": "ID of the connection to delete"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/test-connection": {
+      "post": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Test Connection",
+        "description": "Test a connection configuration.",
+        "operationId": "test_connection_api_v1_test_connection_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestConnectionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/test-connection/{org_id}/{connection_id}": {
+      "get": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Test connection by ID and update organization health",
+        "description": "Test a connection configuration by ID and update statuses.",
+        "operationId": "test_connection_by_id_with_org",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Organization ID in Elasticsearch",
+              "title": "Org Id"
+            },
+            "description": "Organization ID in Elasticsearch"
+          },
+          {
+            "name": "connection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Connection ID in Elasticsearch",
+              "title": "Connection Id"
+            },
+            "description": "Connection ID in Elasticsearch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestConnectionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/connection-settings": {
+      "get": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Get Connection Settings",
+        "description": "Get Connection Configuration Settings.",
+        "operationId": "get_connection_settings_api_v1_connection_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "Health check endpoint to verify the API is running.",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "APIConfig-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "api",
+            "title": "Type",
+            "default": "api",
+            "include_in_schema": false,
+            "literal": true
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url",
+            "description": "Base URL of the API."
+          },
+          "auth_type": {
+            "type": "string",
+            "enum": [
+              "bearer",
+              "basic"
+            ],
+            "title": "Auth Type",
+            "description": "Authentication type (e.g., bearer, basic)."
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headers",
+            "description": "Optional HTTP headers to include in requests."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "url",
+          "auth_type"
+        ],
+        "title": "APIConfig",
+        "description": "Configuration parameters for an API connection."
+      },
+      "APIConfig-Output": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url",
+            "description": "Base URL of the API."
+          },
+          "auth_type": {
+            "type": "string",
+            "enum": [
+              "bearer",
+              "basic"
+            ],
+            "title": "Auth Type",
+            "description": "Authentication type (e.g., bearer, basic)."
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headers",
+            "description": "Optional HTTP headers to include in requests."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "url",
+          "auth_type"
+        ],
+        "title": "APIConfig",
+        "description": "Configuration parameters for an API connection."
+      },
+      "Connection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Unique identifier for the connection."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name of the connection."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "sql",
+              "api"
+            ],
+            "title": "Type",
+            "description": "Type of the connection."
+          },
+          "frequency": {
+            "type": "string",
+            "title": "Frequency",
+            "description": "Frequency at which the connection runs."
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+            "title": "Time",
+            "description": "Time of day when the connection runs."
+          },
+          "config": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SQLConfig-Output"
+              },
+              {
+                "$ref": "#/components/schemas/APIConfig-Output"
+              }
+            ],
+            "title": "Config",
+            "description": "Connection-specific configuration.",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "api": "#/components/schemas/APIConfig-Output",
+                "sql": "#/components/schemas/SQLConfig-Output"
+              }
+            }
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Timestamp when the connection was created."
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Timestamp when the connection was last updated."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Error message if test connection failed, null otherwise"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "frequency",
+          "time",
+          "config"
+        ],
+        "title": "Connection",
+        "description": "Full connection model with audit timestamps."
+      },
+      "ConnectionCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name",
+            "description": "Name of the connection."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "sql",
+              "api"
+            ],
+            "title": "Type",
+            "description": "Type of connection (sql or api)."
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "hourly",
+              "every 12 hours"
+            ],
+            "title": "Frequency",
+            "description": "Execution frequency."
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}:\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time",
+            "description": "Scheduled time in HH:MM:SS format."
+          },
+          "config": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SQLConfig-Input"
+              },
+              {
+                "$ref": "#/components/schemas/APIConfig-Input"
+              }
+            ],
+            "title": "Config",
+            "description": "Connection-specific configuration.",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "api": "#/components/schemas/APIConfig-Input",
+                "sql": "#/components/schemas/SQLConfig-Input"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "frequency",
+          "config"
+        ],
+        "title": "ConnectionCreateRequest",
+        "description": "Request model for creating a new connection."
+      },
+      "ConnectionListResponse": {
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/Connection"
+            },
+            "type": "array",
+            "title": "Connections",
+            "description": "List of full connection objects."
+          }
+        },
+        "type": "object",
+        "title": "ConnectionListResponse",
+        "description": "Response model for listing multiple connections."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "SQLConfig-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "sql",
+            "title": "Type",
+            "description": "Type discriminator for SQL config.",
+            "default": "sql",
+            "include_in_schema": false,
+            "literal": true
+          },
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "description": "Hostname or IP address of the SQL server."
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port",
+            "description": "Port number to connect to the SQL server."
+          },
+          "user": {
+            "type": "string",
+            "title": "User",
+            "description": "Username for SQL authentication."
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "Password for SQL authentication."
+          },
+          "database": {
+            "type": "string",
+            "title": "Database",
+            "description": "Name of the SQL database to connect to."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "database"
+        ],
+        "title": "SQLConfig",
+        "description": "Configuration parameters for a SQL connection."
+      },
+      "SQLConfig-Output": {
+        "properties": {
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "description": "Hostname or IP address of the SQL server."
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port",
+            "description": "Port number to connect to the SQL server."
+          },
+          "user": {
+            "type": "string",
+            "title": "User",
+            "description": "Username for SQL authentication."
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "Password for SQL authentication."
+          },
+          "database": {
+            "type": "string",
+            "title": "Database",
+            "description": "Name of the SQL database to connect to."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "database"
+        ],
+        "title": "SQLConfig",
+        "description": "Configuration parameters for a SQL connection."
+      },
+      "TestConnectionResult": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Whether the connection test was successful."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message providing details about the test result."
+          },
+          "latency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency",
+            "description": "Connection latency in seconds"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Service version information"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "message"
+        ],
+        "title": "TestConnectionResult",
+        "description": "Result of testing a connection."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

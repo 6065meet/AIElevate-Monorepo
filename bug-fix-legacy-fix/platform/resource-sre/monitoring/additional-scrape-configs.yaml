@@ -1,0 +1,98 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: additional-scrape-configs
+  namespace: monitoring
+type: Opaque
+stringData:
+  scrape-configs.yaml: |
+    # CPU & Memory per container/pod
+    - job_name: kubelet-cadvisor
+      scrape_interval: 60s
+      kubernetes_sd_configs:
+        - role: node
+      scheme: https
+      tls_config:
+        insecure_skip_verify: true
+      bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+      metrics_path: /metrics/cadvisor
+      relabel_configs:
+        - action: labelmap
+          regex: __meta_kubernetes_node_label_(.+)
+        - target_label: platform
+          replacement: "<-platform->"
+      metric_relabel_configs:
+        # 1) KEEP ONLY the metrics you need (added CPU+MEM limits)
+        - action: keep
+          source_labels: [__name__]
+          regex: "container_cpu_usage_seconds_total|container_memory_working_set_bytes|container_spec_cpu_quota|container_spec_cpu_period|container_spec_memory_limit_bytes"
+
+        # 2) DROP if container or pod label is missing/empty (kills {} buckets)
+        - action: drop
+          source_labels: [container]
+          regex: "^$"
+        - action: drop
+          source_labels: [pod]
+          regex: "^$"
+
+        # 3) DROP sandbox pseudo-container
+        - action: drop
+          source_labels: [container]
+          regex: "^POD$"
+
+        # 4) DROP system namespaces (any possible key)
+        - action: drop
+          source_labels: [namespace]
+          regex: "kube-system|kube-public|kube-node-lease"
+        - action: drop
+          source_labels: [kubernetes_namespace]
+          regex: "kube-system|kube-public|kube-node-lease"
+        - action: drop
+          source_labels: [pod_namespace]
+          regex: "kube-system|kube-public|kube-node-lease"
+
+        # 5) DROP noisy/high-cardinality labels (does not change series count)
+        - action: labeldrop
+          regex: "container_id|image|id|pod_uid|endpoint|controller_revision_hash|pod_template_hash"
+
+        # 6) KEEP only the labels you actually use downstream
+        - action: labelkeep
+          regex: "(platform|namespace|pod|container|node|job|instance|__name__)"
+
+    # PVC used/capacity
+    - job_name: kubelet-volumes
+      scrape_interval: 60s
+      kubernetes_sd_configs:
+        - role: node
+      scheme: https
+      tls_config:
+        insecure_skip_verify: true
+      bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+      metrics_path: /metrics
+      relabel_configs:
+        - target_label: platform
+          replacement: "<-platform->"
+      metric_relabel_configs:
+        # KEEP ONLY PVC usage + capacity
+        - action: keep
+          source_labels: [__name__]
+          regex: "kubelet_volume_stats_(used_bytes|capacity_bytes)"
+
+        # DROP system namespaces (any possible key)
+        - action: drop
+          source_labels: [namespace]
+          regex: "kube-system|kube-public|kube-node-lease"
+        - action: drop
+          source_labels: [kubernetes_namespace]
+          regex: "kube-system|kube-public|kube-node-lease"
+        - action: drop
+          source_labels: [pod_namespace]
+          regex: "kube-system|kube-public|kube-node-lease"
+
+        # DROP noisy labels
+        - action: labeldrop
+          regex: "pod_uid|endpoint|id|image|controller_revision_hash|pod_template_hash"
+
+        # KEEP only useful labels
+        - action: labelkeep
+          regex: "(platform|namespace|persistentvolumeclaim|storageclass|node|job|instance|__name__)"

@@ -1,0 +1,68 @@
+[tool.poetry]
+name = "library-ai-pydantic-model-generator"
+version = "0.1.0"
+description = "Ailevate Pydantic Model Generator for JSON Schemas"
+authors = ["Ailevate Development Team <dev@ailevate.com>"]
+readme = "README.md"
+
+packages = [
+  { include = "library_ai_pydantic_model_generator" },
+  { include = "pydantic_generated_models" },
+  { include = "pydantic_scripts" }
+]
+
+[tool.poetry.dependencies]
+python = ">=3.14,<4.0"
+datamodel-code-generator = "^0.25.3"
+pydantic = "^2.11.4"
+library-ai-logging = { path = "../library_ai_logging", develop = true }
+filelock = ">=3.20.1"
+
+[tool.poetry.scripts]
+generate-pydantic-models = "pydantic_scripts.generate_pydantic_models:main"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "^9.0.3"
+pytest-cov = "*"
+pre-commit = "*"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    # pycodestyle
+    "E",
+    # Pyflakes
+    "F",
+    # pyupgrade
+    "UP",
+    # flake8-bugbear
+    "B",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+]
+extend-select = [
+  "UP",  # pyupgrade
+  "D",   # pydocstyle
+]
+
+# Per-directory ignores - apply specific ignores only to auto-generated models
+[tool.ruff.lint.per-file-ignores]
+"pydantic_generated_models/*.py" = ["E501", "D100", "D101", "D200", "D212", "D400", "D415", "UP035"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+pygments = "^2.20.0"
+black = "^26.3.1"
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/claims/claim.json",
+  "title": "Claim",
+  "description": "Normalized claim payload with patient, provider, services, payment, and recommendations.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this claim record."
+    },
+    "encounter": {
+      "$ref": "./entities/encounter.json",
+      "description": "Clinical encounter or visit associated with this claim."
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "Identifier of the provider organization/practice that owns this claim."
+    },
+    "execution_id": {
+      "type": "string",
+      "description": "Execution identifier for the workflow run that produced this processed claim."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Human-readable summary of the claim or its reconciliation status."
+    },
+    "patient": {
+      "$ref": "./entities/patient.json",
+      "description": "Patient demographic information."
+    },
+    "patient_name_full": {
+      "type": "string",
+      "description": "Flattened patient name in the format Last, First Middle"
+    },
+    "provider": {
+      "$ref": "./entities/provider.json",
+      "description": "Rendering/billing provider responsible for the claim."
+    },
+    "payer": {
+      "$ref": "./entities/payer.json",
+      "description": "Health plan or payer responsible for adjudication and payment."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "not_started",
+        "in_progress",
+        "complete",
+        "unsolvable"
+      ],
+      "description": "Internal processing status for the claim reconciliation workflow."
+    },
+    "recommendation": {
+      "$ref": "./entities/claim_recommendation.json",
+      "description": "System-generated recommendation for resolving reimbursement issues at the claim level."
+    },
+    "services": {
+      "type": "array",
+      "description": "List of service line items (837) to reconcile with 835 service payments, including bundling/splitting and adjustments.",
+      "items": {
+        "$ref": "./entities/service.json"
+      }
+    },
+    "files": {
+      "type": "array",
+      "description": "Files associated with this claim, including rendered documents and source artifacts.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the file record."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the file."
+          },
+          "type": {
+            "type": "string",
+            "description": "File type or format label."
+          },
+          "url": {
+            "type": "string",
+            "description": "Download URL or storage pointer for the file."
+          },
+          "dateUploaded": {
+            "type": "string",
+            "description": "Timestamp when the file was uploaded."
+          },
+          "content": {
+            "type": "string",
+            "description": "Optional inlined file content for claims that do not yet have a resolvable URL."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "url",
+          "dateUploaded"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this claim record was created."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of the most recent update to this claim record."
+    },
+    "source_created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of when the denied claim was created in the database"
+    },
+    "source_modified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of when the denied claim was last modified in the database"
+    },
+    "source_claim_guid": {
+      "type": "string",
+      "description": "Unique identifier from the source system for this claim"
+    },
+    "created_at_dt": {
+      "type": "date",
+      "format": "strict_date_optional_time||epoch_millis",
+      "description": "Timestamp when this claim record was created."
+    },
+    "updated_at_dt": {
+      "type": "date",
+      "format": "strict_date_optional_time||epoch_millis",
+      "description": "Timestamp of the most recent update to this claim record."
+    },
+    "write_off_ratio": {
+      "type": "number",
+      "description": "Portion of the original charges written off after adjudication (0–1)."
+    },
+    "accounts_receivable": {
+      "type": "number",
+      "description": "Current outstanding balance expected from payer and/or patient."
+    },
+    "revenue_recollection_rate": {
+      "type": "number",
+      "description": "Share of previously missed revenue that has been recovered through follow-up (0–1)."
+    },
+    "potential_revenue_rate": {
+      "type": "number",
+      "description": "Aggregated Potential Revenue Amount from Service Payments Potential Amount."
+    },
+    "service_totals": {
+      "$ref": "./entities/payment_breakdown.json",
+      "description": "Aggregated financial totals for all services in the claim. Source: service-ai-workflow FrontendTransformNode already computes this by summing mapped service payment fields."
+    },
+    "denial_code_items": {
+      "type": "array",
+      "description": "Aggregated denial-code items for this claim, derived from service adjustments and used for claim-level reporting and faceting.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Bare denial code value."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many adjustments referenced this denial code."
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable denial code description when available."
+          }
+        },
+        "required": [
+          "code",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "contract_id": {
+      "type": "string",
+      "description": "Reference to the TruePay contract used to adjudicate this claim."
+    },
+    "contract_name": {
+      "type": "string",
+      "description": "Human-readable TruePay contract name for this claim."
+    },
+    "modifiers": {
+      "type": "array",
+      "description": "TruePay contract modifiers associated with this claim. Multiple modifiers may apply to a single claim.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Reference to the TruePay contract modifier record."
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable TruePay modifier name or display label."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "provisions": {
+      "type": "array",
+      "description": "TruePay contract provisions associated with this claim. Multiple provisions may apply to a single claim.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Reference to the TruePay contract provision record."
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable TruePay provision name or display label."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "appeal_deadline": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Appeal deadline date for this claim."
+    },
+    "appeal_status": {
+      "type": "string",
+      "enum": [
+        "created",
+        "submitted",
+        "approved",
+        "denied"
+      ],
+      "description": "Payer appeal lifecycle status for this claim (e.g. created, submitted, approved, denied). Distinct from the internal workflow status field."
+    },
+    "denied_services_count": {
+      "type": "integer",
+      "description": "Pre-computed count of service line items with a denied amount greater than zero. Enables efficient sort and filter without scanning the services array at query time."
+    },
+    "services_count": {
+      "type": "integer",
+      "description": "Pre-computed total number of service line items on this claim. Enables efficient sort and filter without scanning the services array at query time."
+    },
+    "platform_stag_refresh": {
+      "type": "string",
+      "description": "Field to trigger schema drift detection in staging"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "User-assignable workflow labels for this claim (e.g. urgent, needs_review, in_progress). TODO(service-ux-api-webapp or tagging service): implement the write path that persists tag updates back to the claims index."
+    }
+  },
+  "required": [
+    "id",
+    "encounter",
+    "organization_id",
+    "summary",
+    "patient",
+    "provider",
+    "payer",
+    "status",
+    "created_at",
+    "updated_at"
+  ],
+  "additionalProperties": false
+}

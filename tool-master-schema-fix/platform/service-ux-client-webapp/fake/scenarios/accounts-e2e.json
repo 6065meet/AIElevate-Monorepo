@@ -1,0 +1,110 @@
+{
+  "_sourceScenario": "full-production",
+  "name": "Accounts E2E",
+  "description": "Deterministic Accounts route data for fake-mode Playwright coverage of CRUD, DataGrid state, preferences, bulk actions, and CSV export.",
+  "instructions": [
+    "Switch with `node fake/scenarios-cli.mjs switch accounts-e2e`, then open `/config/accounts` in fake mode.",
+    "The accounts list is intentionally small and stable so Playwright tests can assert row order, deletes, bulk updates, and CSV contents."
+  ],
+  "user_preferences": [],
+  "accounts": {
+    "accounts": [
+      {
+        "email": "john.doe@example.com",
+        "name": "John Doe",
+        "roles": ["role_admin"],
+        "active": true,
+        "authTypes": ["MICROSOFT", "MAGICLINK"],
+        "lastSignIn": "2025-04-02T09:00:00Z"
+      },
+      {
+        "email": "alpha.sort@example.com",
+        "name": "Alpha Sort",
+        "roles": ["role_viewer"],
+        "active": true,
+        "authTypes": ["MAGICLINK"],
+        "lastSignIn": "2025-04-01T09:00:00Z"
+      },
+      {
+        "email": "beta.filter@example.com",
+        "name": "Beta Filter",
+        "roles": ["role_contributor"],
+        "active": false,
+        "authTypes": ["GOOGLE"],
+        "lastSignIn": "2025-04-03T10:15:00Z"
+      },
+      {
+        "email": "gamma.persist@example.com",
+        "name": "Gamma Persist",
+        "roles": ["role_admin"],
+        "active": true,
+        "authTypes": ["SAML"],
+        "lastSignIn": "2025-04-04T11:05:00Z"
+      },
+      {
+        "email": "crud.edit@example.com",
+        "name": "Crud Edit",
+        "roles": ["role_viewer"],
+        "active": true,
+        "authTypes": ["MICROSOFT"],
+        "lastSignIn": "2025-04-05T12:30:00Z"
+      },
+      {
+        "email": "single.really.allow.delete@example.com",
+        "name": "Single Delete",
+        "roles": ["role_viewer"],
+        "active": true,
+        "authTypes": ["MICROSOFT"],
+        "lastSignIn": "2025-04-06T08:00:00Z"
+      },
+      {
+        "email": "bulk.edit.one@example.com",
+        "name": "Bulk Edit One",
+        "roles": ["role_viewer"],
+        "active": true,
+        "authTypes": ["MAGICLINK"],
+        "lastSignIn": "2025-04-07T09:45:00Z"
+      },
+      {
+        "email": "bulk.edit.two@example.com",
+        "name": "Bulk Edit Two",
+        "roles": ["role_viewer"],
+        "active": true,
+        "authTypes": ["GOOGLE"],
+        "lastSignIn": "2025-04-08T13:10:00Z"
+      },
+      {
+        "email": "bulk.delete.one@example.com",
+        "name": "Bulk Delete One",
+        "roles": ["role_contributor"],
+        "active": true,
+        "authTypes": ["MICROSOFT"],
+        "lastSignIn": "2025-04-09T15:20:00Z"
+      },
+      {
+        "email": "bulk.delete.two@example.com",
+        "name": "Bulk Delete Two",
+        "roles": ["role_contributor"],
+        "active": true,
+        "authTypes": ["SAML"],
+        "lastSignIn": "2025-04-10T16:40:00Z"
+      },
+      {
+        "email": "export.selected@example.com",
+        "name": "Selected Export",
+        "roles": ["role_viewer"],
+        "active": true,
+        "authTypes": ["MICROSOFT"],
+        "lastSignIn": "2025-04-11T17:00:00Z"
+      },
+      {
+        "email": "zeta.sort@example.com",
+        "name": "Zeta Sort",
+        "roles": ["role_no_access"],
+        "active": false,
+        "authTypes": ["MAGICLINK"],
+        "lastSignIn": "2025-04-12T18:25:00Z"
+      }
+    ]
+  }
+}

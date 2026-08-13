@@ -1,0 +1,61 @@
+[tool.poetry]
+name = "library-ai-es-mapping-generator"
+version = "0.1.0"
+description = "Ailevate Elasticsearch Mapping Generator"
+authors = ["Ailevate Team <dev@ailevate.com>"]
+readme = "README.md"
+
+packages = [
+  { include = "library_ai_es_mapping_generator" }
+]
+
+[tool.poetry.scripts]
+generate-es-mappings = "library_ai_es_mapping_generator.cli:main"
+
+[tool.poetry.dependencies]
+python = ">=3.9"
+jsonschematomappings = "0.0.2"
+library-ai-logging = { path = "../library_ai_logging", develop = true }
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "*"
+pytest-cov = "*"
+pre-commit = "*"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    # pycodestyle
+    "E",
+    # Pyflakes
+    "F",
+    # pyupgrade
+    "UP",
+    # flake8-bugbear
+    "B",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+]
+extend-select = [
+  "UP",  # pyupgrade
+  "D",   # pydocstyle
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["library_ai_es_mapping_generator"]
+
+[tool.pytest.ini_options]
+addopts = "--verbose"
+testpaths = [
+    "tests"
+]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

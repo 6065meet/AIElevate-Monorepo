@@ -1,0 +1,54 @@
+[
+  {
+    "name": "service-ai-claim",
+    "description": "Orchestrate the claim management of Ailevate Revenue Recovery"
+  },
+  {
+    "name": "service-ai-claims-analytics",
+    "description": "Analytics and reporting for Ailevate Revenue Recovery claims"
+  },
+  {
+    "name": "service-ai-connection-manager",
+    "description": "Centralized management of external API connections and credentials"
+  },
+  {
+    "name": "service-ai-data",
+    "description": "Access to Ailevate database"
+  },
+  {
+    "name": "service-ai-executor",
+    "description": "Execute Claim Collection background jobs and asynchronous tasks"
+  },
+  {
+    "name": "service-ai-gateway",
+    "description": "API gateway for Ailevate microservices"
+  },
+  {
+    "name": "service-ai-llm",
+    "description": "Interface for large language model interactions"
+  },
+  {
+    "name": "service-ai-mcp-server",
+    "description": "MCP server for handling model inference requests from Ailevate services"
+  },
+  {
+    "name": "service-ai-mcp-tools-manager",
+    "description": "Manage and serve tool definitions for use in model interactions"
+  },
+  {
+    "name": "service-ai-workflow",
+    "description": "Manage and orchestrate AI workflows using the Haystack framework"
+  },
+  {
+    "name": "service-ux-api-webapp",
+    "description": "Backend API for the Ailevate web application"
+  },
+  {
+    "name": "service-ux-client-webapp",
+    "description": "Frontend React application for Ailevate user interface"
+  },
+  {
+    "name": "service-ux-report-generator",
+    "description": "Generate PDF and Excel reports for claims analytics and user downloads"
+  }
+]

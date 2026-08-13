@@ -1,0 +1,330 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "actions": {
+            "Init_vars": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "apiVersion",
+                            "type": "string",
+                            "value": "7.1"
+                        },
+                        {
+                            "name": "branch",
+                            "type": "string",
+                            "value": "refs/heads/main"
+                        },
+                        {
+                            "name": "pipelineId",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "runAfter": {}
+            },
+            "platform": {
+                "type": "Compose",
+                "inputs": "nightly-prod",
+                "runAfter": {
+                    "Init_vars": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Compose_nightly-dev_ADO_Payload": {
+                "type": "Compose",
+                "inputs": {
+                    "arm_connection": "global_azdo_dev",
+                    "customer": "nightly",
+                    "environment": "dev",
+                    "location": "eastus2",
+                    "soft_destroy": "true",
+                    "scenario": "none"
+                },
+                "runAfter": {
+                    "Set_destroy_pipeline_ID": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Compose_nightly-staging_ADO_Payload": {
+                "type": "Compose",
+                "inputs": {
+                    "arm_connection": "global_azdo_dev",
+                    "customer": "nightly",
+                    "environment": "staging",
+                    "location": "eastus2",
+                    "soft_destroy": "true",
+                    "scenario": "none"
+                },
+                "runAfter": {
+                    "Set_destroy_pipeline_ID": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "subscription": {
+                "type": "Compose",
+                "inputs": "@if(\n    equals(outputs('platform'), 'nightly-prod'),\n    appsetting('ProductionSubscriptionId'),\n    appsetting('DevSubscriptionId')\n)",
+                "runAfter": {
+                    "platform": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Set_destroy_pipeline_ID": {
+                "type": "SetVariable",
+                "inputs": {
+                    "name": "pipelineId",
+                    "value": "45"
+                },
+                "runAfter": {
+                    "subscription": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Trigger_Destroy_nightly-dev": {
+                "type": "Http",
+                "inputs": {
+                    "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                    "method": "POST",
+                    "headers": {
+                        "Authorization": "Bearer @{body('Get_AAD_Token_Dev')?['access_token']}",
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "resources": {
+                            "repositories": {
+                                "self": {
+                                    "refName": "@{variables('branch')}"
+                                }
+                            }
+                        },
+                        "templateParameters": "@outputs('Compose_nightly-dev_ADO_Payload')"
+                    }
+                },
+                "runAfter": {
+                    "Get_AAD_Token_Dev": [
+                        "SUCCEEDED"
+                    ]
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "Trigger_Destroy_nightly-staging": {
+                "type": "Http",
+                "inputs": {
+                    "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                    "method": "POST",
+                    "headers": {
+                        "Authorization": "Bearer @{body('Get_AAD_Token_Staging')?['access_token']}",
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "resources": {
+                            "repositories": {
+                                "self": {
+                                    "refName": "@{variables('branch')}"
+                                }
+                            }
+                        },
+                        "templateParameters": "@outputs('Compose_nightly-staging_ADO_Payload')"
+                    }
+                },
+                "runAfter": {
+                    "Get_AAD_Token_Staging": [
+                        "SUCCEEDED"
+                    ]
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "Get_AAD_Token_Dev": {
+                "type": "Http",
+                "inputs": {
+                    "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                    "method": "POST",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=499b84ac-1321-427f-aa17-267ca6975798/.default')"
+                },
+                "runAfter": {
+                    "Compose_nightly-dev_ADO_Payload": [
+                        "SUCCEEDED"
+                    ]
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "Get_AAD_Token_Staging": {
+                "type": "Http",
+                "inputs": {
+                    "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                    "method": "POST",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=499b84ac-1321-427f-aa17-267ca6975798/.default')"
+                },
+                "runAfter": {
+                    "Compose_nightly-staging_ADO_Payload": [
+                        "SUCCEEDED"
+                    ]
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "Compose_nightlyop-dev_ADO_Payload": {
+                "type": "Compose",
+                "inputs": {
+                    "arm_connection": "global_azdo_dev",
+                    "customer": "nightlyop",
+                    "environment": "dev",
+                    "location": "eastus2",
+                    "soft_destroy": "true",
+                    "scenario": "none"
+                },
+                "runAfter": {
+                    "Set_destroy_pipeline_ID": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Compose_nightlyop-staging_ADO_Payload": {
+                "type": "Compose",
+                "inputs": {
+                    "arm_connection": "global_azdo_dev",
+                    "customer": "nightlyop",
+                    "environment": "staging",
+                    "location": "eastus2",
+                    "soft_destroy": "true",
+                    "scenario": "none"
+                },
+                "runAfter": {
+                    "Set_destroy_pipeline_ID": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Get_AAD_Token_Dev_onprem": {
+                "type": "Http",
+                "inputs": {
+                    "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                    "method": "POST",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=499b84ac-1321-427f-aa17-267ca6975798/.default')"
+                },
+                "runAfter": {
+                    "Compose_nightlyop-dev_ADO_Payload": [
+                        "SUCCEEDED"
+                    ]
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "Get_AAD_Token_Staging_onprem": {
+                "type": "Http",
+                "inputs": {
+                    "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                    "method": "POST",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=499b84ac-1321-427f-aa17-267ca6975798/.default')"
+                },
+                "runAfter": {
+                    "Compose_nightlyop-staging_ADO_Payload": [
+                        "SUCCEEDED"
+                    ]
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "Trigger_Destroy_nightlyop-dev": {
+                "type": "Http",
+                "inputs": {
+                    "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                    "method": "POST",
+                    "headers": {
+                        "Authorization": "Bearer @{body('Get_AAD_Token_Dev_onprem')?['access_token']}"
+                    }
+                },
+                "runAfter": {
+                    "Get_AAD_Token_Dev_onprem": [
+                        "SUCCEEDED"
+                    ]
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "Trigger_Destroy_nightlyop-staging": {
+                "type": "Http",
+                "inputs": {
+                    "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                    "method": "POST",
+                    "headers": {
+                        "Authorization": "Bearer @{body('Get_AAD_Token_Staging_onprem')?['access_token']}"
+                    }
+                },
+                "runAfter": {
+                    "Get_AAD_Token_Staging_onprem": [
+                        "SUCCEEDED"
+                    ]
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            }
+        },
+        "contentVersion": "1.0.0.0",
+        "outputs": {},
+        "triggers": {
+            "Recurrence": {
+                "type": "Recurrence",
+                "recurrence": {
+                    "interval": 1,
+                    "frequency": "Day",
+                    "timeZone": "Romance Standard Time",
+                    "schedule": {
+                        "hours": [
+                            7
+                        ],
+                        "minutes": [
+                            0
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "kind": "Stateful"
+}

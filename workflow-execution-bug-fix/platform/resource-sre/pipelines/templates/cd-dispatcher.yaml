@@ -1,0 +1,36 @@
+steps:
+- task: AzureKeyVault@2
+  displayName: Fetch LA endpoint
+  continueOnError: true
+  inputs:
+    azureSubscription: global_azdo_sre
+    KeyVaultName: ailevate-integrations
+    SecretsFilter: https-la-cd-dispatcher
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    $endpoint = $env:HTTPS_LA_CD_DISPATCHER
+    if (![string]::IsNullOrEmpty($endpoint)) {
+      try {
+        $payload = @{
+          reason = "$(Build.Reason)"
+          ciBuildId = "$(Build.BuildId)"
+          ciName = "$(Build.DefinitionName)"
+          commit = "$(Build.SourceVersion)"
+          branch = "$(Build.SourceBranch)"
+        } | ConvertTo-Json -Depth 2
+        $response = Invoke-RestMethod -Uri $endpoint `
+                                      -Method POST `
+                                      -Body $payload `
+                                      -ContentType "application/json"
+        Write-Host "Logic App called successfully."
+      }
+      catch {
+        Write-Warning "Non-blocking: Failed to notify Logic App. Error: $($_.Exception.Message)"
+      }
+    } else {
+      Write-Warning "Skipping Logic App call: secret not available"
+    }
+  displayName: Dispatch CD
+  env:
+    HTTPS_LA_CD_DISPATCHER: $(https-la-cd-dispatcher)

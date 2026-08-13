@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: chisel-auth
+  namespace: relay
+type: Opaque
+stringData:
+  AUTH: "relay:<-chisel-password->"

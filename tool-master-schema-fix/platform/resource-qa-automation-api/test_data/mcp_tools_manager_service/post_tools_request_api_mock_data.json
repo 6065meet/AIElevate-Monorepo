@@ -1,0 +1,42 @@
+{
+  "name": "Test Automation Tool <unique_string>",
+  "description": "This tool is created for the testing purpose.",
+  "type": "api",
+  "connection_id": "<connection_id>",
+  "params": {
+    "type": "api",
+    "method": {
+      "name": "Test Method",
+      "type": "string",
+      "description": "This method parameter is added for the testing purpose.",
+      "value": "abc",
+      "dynamic": false,
+      "required": false
+    },
+    "uri": {
+      "name": "Test URI",
+      "type": "string",
+      "description": "This URI parameter is added for the testing purpose.",
+      "value": "https://ailevate.com/test",
+      "dynamic": false,
+      "required": false
+    },
+    "body": {
+      "additionalProp1": {
+        "name": "Test Body Param",
+        "type": "string",
+        "description": "This body parameter is added for the testing purpose.",
+        "value": "test_value",
+        "dynamic": false,
+        "required": false
+      }
+    }
+  },
+  "metadata": {
+    "version": "1.0.0",
+    "tags": [
+      "string"
+    ],
+    "enabled": false
+  }
+}

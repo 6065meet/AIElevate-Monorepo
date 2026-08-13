@@ -1,0 +1,10 @@
+{
+  "connection_id": "<connection_id>",
+  "sql": "SELECT * FROM dbo.claims WHERE claim_id = '<claim_guid>'",
+  "params": {
+    "additionalProp1": {}
+  },
+  "limit": 10,
+  "timeout_ms": 10000,
+  "explain": false
+}

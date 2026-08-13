@@ -1,0 +1,5 @@
+{
+  "success": true,
+  "execution_id": "<execution_id>",
+  "message": "Interrupt signal set for execution <execution_id>. The execution will stop at the next safe checkpoint."
+}

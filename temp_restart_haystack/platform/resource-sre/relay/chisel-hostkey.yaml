@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: chisel-hostkeyfile
+  namespace: relay
+type: Opaque
+data:
+  ssh_key: <-chisel-hostkey-b64->

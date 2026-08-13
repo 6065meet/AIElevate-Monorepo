@@ -1,0 +1,2358 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/order.json",
+  "title": "Order",
+  "description": "Clinical order and lab result",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_839f5540": "SELECT DISTINCT o.actClass, o.actTextDisplay FROM order_ o JOIN claims c ON o.person_id = c.person_id WHERE c.claim_id = {CLAIM_ID}",
+      "q_5926205e": "SELECT DISTINCT o.actDescription FROM order_ o JOIN claims c ON o.person_id = c.person_id WHERE c.claim_id = {CLAIM_ID} AND o.actDescription IS NOT NULL ORDER BY o.actDescription",
+      "q_19a1f55c": "SELECT TOP 1 o.actDiagnosisCode, c.claim_id, e.enc_id, e.icd9cm_code_id, e.icd9cm_code_desc, e.create_timestamp FROM claims c JOIN order_ o ON c.person_id = o.person_id JOIN encounter_diags e ON o.encounterID = e.enc_id WHERE c.claim_id = {CLAIM_ID} AND o.actDiagnosisCode IS NOT NULL ORDER BY e.create_timestamp DESC",
+      "q_41b688d4": "SELECT pd.icd9cm_code_id FROM patient_diagnosis pd JOIN claims c ON pd.person_id = c.person_id AND pd.enc_id = c.enc_id WHERE c.claim_id = {CLAIM_ID}",
+      "q_34944eaa": "SELECT TOP 1 actStatus, modify_timestamp FROM order_ WHERE person_id = {PERSON_ID} AND actDescription = 'Ejection fraction' ORDER BY modify_timestamp DESC",
+      "q_85c1baf7": "SELECT TOP 1 actSubClass FROM order_ WHERE person_id = {PERSON_ID} AND actSubClass IS NOT NULL ORDER BY seq_no DESC",
+      "q_35016f69": "SELECT o.actText FROM order_ o JOIN claims c ON o.person_id = c.person_id WHERE c.claim_id = {CLAIM_ID} AND o.actDescription = 'Ejection fraction'",
+      "q_2e1bb82f": "SELECT create_timestamp FROM claim_transactions WHERE practice_id = '0001'"
+    }
+  },
+  "properties": {
+    "actClass": {
+      "type": "string",
+      "description": "Activity class",
+      "x-discovery": {
+        "semantic_type": "clinical_activity_class",
+        "alternative_names": [
+          "activity_type",
+          "order_class",
+          "procedure_category",
+          "clinical_action_type",
+          "act_type",
+          "service_class",
+          "test_category",
+          "intervention_type",
+          "care_activity_type",
+          "medical_service_type",
+          "order_type",
+          "lab_test_type",
+          "diagnostic_procedure_type",
+          "therapeutic_procedure_type",
+          "preventive_service_type",
+          "clinical_service_category"
+        ],
+        "description_for_llm": "The 'actClass' field represents the standardized classification of a clinical activity or action within a healthcare context, specifically for clinical orders and lab results. It identifies the general category of medical service, procedure, or intervention being requested or performed, which is crucial for proper documentation, billing, and clinical decision-making. This field typically contains codes from classification systems like SNOMED-CT or LOINC that categorize the nature of the clinical activity (e.g., diagnostic, therapeutic, preventive). In EDI 837 claims, similar information might be found in the service line with specific qualifiers indicating the type of service. The field is important for claim processing as it helps determine appropriate coding, reimbursement, and compliance with healthcare regulations. It should not be confused with 'actCode' which typically contains more specific procedure codes, or with 'actMood' which indicates the intent or status of the activity.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bactClass\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bactclass\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bact_type\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bactcode\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclinical_activity_type\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_category\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bservice_type\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bintervention_type\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bactCode\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bactMood\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprocedure_code\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "order_activity",
+            "clinical_order",
+            "lab_result",
+            "procedure_order",
+            "medication_order",
+            "diagnostic_order",
+            "intervention_order",
+            "service_line"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            2,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (actClass IN ('Diagnostic', 'Therapeutic', 'Preventive', 'Observation', 'Imaging', 'Lab', 'Procedure', 'Medication'))",
+            "FOREIGN KEY (actClass) REFERENCES classification_codes(code)"
+          ],
+          "sample_values": [
+            "'Diagnostic'",
+            "'Therapeutic'",
+            "'Preventive'",
+            "'Observation'",
+            "'Imaging'",
+            "'Lab'",
+            "'Procedure'",
+            "'Medication'"
+          ],
+          "not_examples": [
+            "'123456' (this would be an actCode, not actClass)",
+            "'RX' (this would be a medication order indicator, not actClass)",
+            "'Scheduled' (this would be an actMood, not actClass)",
+            "'Complete' (this would be a status, not actClass)",
+            "'2023-04-05' (this would be a date, not actClass)",
+            "'123.45' (this would be a numeric value, not actClass)"
+          ],
+          "query_context": "The actClass field is commonly used in WHERE clauses to filter specific types of clinical activities, such as `SELECT * FROM clinical_order WHERE actClass = 'Diagnostic'`. It's often used in JOIN operations with classification code tables to get human-readable descriptions, like `JOIN classification_codes cc ON o.actClass = cc.code`. The field is also used in GROUP BY clauses to analyze patterns in different types of clinical activities, for example, `SELECT actClass, COUNT(*) FROM lab_result GROUP BY actClass`."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/orders",
+            "/api/v1/prescriptions",
+            "/api/v1/clinical_activities",
+            "/api/v1/medication_orders",
+            "/api/v1/procedures"
+          ],
+          "json_paths": [
+            "$.order.actClass",
+            "$.clinicalActivity.class",
+            "$.prescription.orderType",
+            "$.procedure.activityClass"
+          ],
+          "fhir_mappings": [
+            "Order.orderType",
+            "MedicationRequest.intent",
+            "ServiceRequest.intent",
+            "ProcedureRequest.intent"
+          ],
+          "hl7_segments": [
+            "ORC-2",
+            "ORC-3",
+            "ORC-4",
+            "RXO-2"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(NEW|RENEW|DISCONTINUE|STOP|START|ORDER|PRESCRIBE|PERFORM|REQUEST)\\b",
+          "format_rules": [
+            "Must be one of the allowed clinical activity class codes",
+            "Length 3-10 characters",
+            "Case-insensitive",
+            "No spaces or special characters"
+          ],
+          "business_rules": [
+            "Must match a valid clinical activity class code from the system's code set",
+            "Required for all order-related resources",
+            "Must be consistent with the order type and clinical context",
+            "Cannot be changed once the order is processed",
+            "Must be used to determine appropriate workflow and billing"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "order_type",
+            "procedure_code",
+            "clinical_service",
+            "order_status"
+          ],
+          "required_for": [
+            "clinical_activity_categorization",
+            "order_processing",
+            "billing_and_reimbursement",
+            "treatment_planning"
+          ],
+          "depends_on": [
+            "order_id",
+            "patient_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_839f5540",
+        "mappings": [
+          {
+            "sql_table": "order_",
+            "sql_column": "actClass"
+          }
+        ],
+        "sql_query": "SELECT DISTINCT o.actClass FROM order_ o JOIN claims c ON o.person_id = c.person_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [order_.actClass, order_.actSubClass, order_.actCode, enterprise_prefs.trans_batch_category, patient_encounter.vision_code_category]. Validation: The 'order_.actClass' column contains values like 'DIAGSTUDY', 'LAB', and 'EDU' which are consistent with clinical activity classes. It has 19 distinct values, which matches the expected pattern of a classification system. The other candidates either have empty values or contain more specific codes rather than general activity classes. Decision: 'order_.actClass' is the best match for 'clinical_activity_class' as it contains the standardized classification of clinical activities."
+      }
+    },
+    "actComments": {
+      "type": "string",
+      "description": "Activity comments",
+      "x-discovery": {
+        "semantic_type": "clinical_activity_notes",
+        "alternative_names": [
+          "activity_notes",
+          "order_comments",
+          "clinical_activity_comments",
+          "procedure_notes",
+          "test_comments",
+          "lab_order_notes",
+          "service_activity_notes",
+          "medical_order_annotations",
+          "clinical_order_notes",
+          "activity_annotations",
+          "order_additional_info",
+          "test_activity_comments"
+        ],
+        "description_for_llm": "This field represents additional notes or comments related to a clinical activity or order, such as a lab test or medical procedure. It contains free-text information that provides context, clarifications, or special instructions about the activity. This field is important for clinical care as it may contain critical information about the order that affects interpretation of results or patient management. In EDI 837 context, this type of information might appear in the LX loop with a CTP segment containing a comment qualifier (e.g., CTP05 with qualifier \"CO\" for comments). It should be distinguished from structured fields that contain specific clinical data elements, as this field is meant for unstructured narrative information.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bactComments\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bactivity_notes\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclinical_activity_comments\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(order_comments|procedure_notes|test_comments|lab_order_notes)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_activity_notes\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bmedical_order_annotations\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bclinical_order_notes\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bactivity_annotations\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\btest_activity_comments\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*|.*_audit|.*_history|.*_archive\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bclinical_notes|patient_notes|visit_notes|encounter_notes\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bdiagnosis|condition|problem|symptom\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bresult|finding|measurement|value\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bcode|cd|coded_value\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "order_activity",
+            "clinical_order",
+            "lab_order",
+            "procedure_order",
+            "medication_order",
+            "diagnostic_order",
+            "order_notes",
+            "activity_comments"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            0,
+            2000
+          ],
+          "constraints": [
+            "NULL"
+          ],
+          "sample_values": [
+            "\"Patient has a history of renal failure; please use caution with contrast.\"",
+            "\"Repeat test in 24 hours if symptoms persist.\"",
+            "\"Allergies: Penicillin, Sulfa. Please use alternative antibiotics.\"",
+            "\"Patient is pregnant - 32 weeks. Avoid radiation exposure.\"",
+            "\"Please send results to Dr. Smith's office directly.\"",
+            "\"This is a STAT order - results needed within 2 hours.\"",
+            "\"Patient has difficulty swallowing pills; request liquid form if available.\"",
+            "\"Follow-up with patient in 1 week regardless of results.\""
+          ],
+          "not_examples": [
+            "\"500mg\"",
+            "\"2023-04-15\"",
+            "\"L\"",
+            "\"123456\"",
+            "\"12345-6789\"",
+            "\"123.45\""
+          ],
+          "query_context": "This field is typically used in WHERE clauses to search for specific notes or instructions, such as: \"SELECT * FROM order_activity WHERE actComments LIKE '%contrast%'\". It's also commonly used in SELECT statements to retrieve the narrative information associated with an order. In EDI 837 context, this field might be joined with other tables to extract comment information for specific line items in claims processing."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/orders",
+            "/api/v1/prescriptions",
+            "/api/v1/clinical_activities",
+            "/api/v1/encounters/orders"
+          ],
+          "json_paths": [
+            "$.order.comments",
+            "$.clinicalActivity.notes",
+            "$.prescription.orderNotes",
+            "$.encounter.orders[0].activityNotes"
+          ],
+          "fhir_mappings": [
+            "Order.note",
+            "MedicationRequest.note",
+            "ServiceRequest.note"
+          ],
+          "hl7_segments": [
+            "ORC-10 for order comments",
+            "RXO-24 for prescription notes"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9\\s.,;:()\\-#'\"/\\\\]+\\b",
+          "format_rules": [
+            "Must be a string value",
+            "Length 0-500 characters",
+            "Can include common punctuation and special characters used in clinical notes"
+          ],
+          "business_rules": [
+            "Should contain relevant clinical information about the order activity",
+            "Not required for all order types but mandatory for complex orders",
+            "Should not contain sensitive patient information",
+            "Must be legible and follow standard clinical documentation practices"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "order_id",
+            "patient_id",
+            "order_date",
+            "medication_name",
+            "treatment_type"
+          ],
+          "required_for": [
+            "clinical_documentation",
+            "quality_assurance_reviews",
+            "audit_processes",
+            "patient_care_analysis"
+          ],
+          "depends_on": [
+            "order_id"
+          ],
+          "privacy_level": "restricted"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.75,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [patient_encounter.remarks, patient_encounter.ud_billing_collections1, patient_encounter.user_defined1, charges.batch_info, master_im_.txt_last_ob_initial_visit]. Validation: None of the candidate columns contain clinical activity notes with the expected format of free-text information about clinical activities, orders, or procedures. The 'patient_encounter.remarks' column contains billing-related notes rather than clinical activity notes. The 'ud_billing_collections' columns are empty or not populated. The 'user_defined1' column contains date values. The 'batch_info' column contains information about charge batches. The 'txt_last_ob_initial_visit' column has no data. Decision: No column matches the definition of clinical_activity_notes."
+      }
+    },
+    "actDescription": {
+      "type": "string",
+      "description": "Activity description",
+      "x-discovery": {
+        "semantic_type": "clinical_activity_description",
+        "alternative_names": [
+          "activity_description",
+          "procedure_description",
+          "test_description",
+          "service_description",
+          "clinical_activity",
+          "lab_test_name",
+          "diagnostic_procedure",
+          "medical_service",
+          "treatment_description",
+          "intervention_description",
+          "clinical_order_description",
+          "lab_result_description"
+        ],
+        "description_for_llm": "The 'actDescription' field represents a textual description of a specific clinical activity, procedure, or service that was ordered or performed as part of a clinical order and lab result. This field contains free-text information that describes what the clinical activity entails, such as the name of a laboratory test, a diagnostic procedure, or a treatment intervention. It is distinct from coded fields that might use standardized terminology (like LOINC or CPT codes) to represent the same activity. In EDI 837 context, this information might appear in the LX loop under the SVD or SV1 segments to describe the service provided. The field is important for both clinical care (to understand what was ordered/performed) and claim processing (to ensure proper coding and billing for the service).",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bactDescription\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclinical_activity_description\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bactivity_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprocedure_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\btest_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclinical_activity\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\blab_test_name\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bdiagnostic_procedure\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bmedical_service\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\btreatment_description\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bintervention_description\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bclinical_order_description\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\blab_result_description\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bdescription\\b.*\\bclinical\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": ".*_history",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bcode\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bloinc\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bcpt\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bcharge\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bamount\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bmodifier\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": ".*_id",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "clinical_orders",
+            "lab_results",
+            "procedure_orders",
+            "service_requests",
+            "order_details",
+            "diagnostic_procedures",
+            "treatment_interventions",
+            "claim_services"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            5,
+            255
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (actDescription IS NOT NULL AND actDescription <> '')"
+          ],
+          "sample_values": [
+            "Complete Blood Count (CBC) with differential",
+            "Urinalysis with culture and sensitivity",
+            "CT scan of the head without contrast",
+            "Influenza A and B rapid antigen test",
+            "Knee arthroscopy with meniscus repair",
+            "12-lead electrocardiogram (ECG)",
+            "Hemoglobin A1c test",
+            "MRI of lumbar spine with contrast"
+          ],
+          "not_examples": [
+            "99213",
+            "85025",
+            "2023-04-15",
+            "123456789",
+            "A",
+            "0"
+          ],
+          "query_context": "The 'actDescription' field is commonly used in WHERE clauses to filter specific clinical activities, such as \"SELECT * FROM clinical_orders WHERE actDescription LIKE '%CBC%'\". It's also used in JOIN conditions when matching orders to results or claims, like \"JOIN lab_results ON orders.order_id = lab_results.order_id AND orders.actDescription = lab_results.test_name\". Additionally, it's often included in SELECT statements to provide human-readable context about the clinical activity being referenced."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/orders",
+            "/api/v1/prescriptions",
+            "/api/v1/clinical_activities",
+            "/api/v1/medication_orders",
+            "/api/v1/procedures"
+          ],
+          "json_paths": [
+            "$.order.clinicalActivity.description",
+            "$.clinicalActivity.actDescription",
+            "$.prescription.orderDetails.actDescription",
+            "$.procedure.order.actDescription"
+          ],
+          "fhir_mappings": [
+            "Order.detail.text",
+            "MedicationRequest.reasonCode.text",
+            "ServiceRequest.reason.text",
+            "ProcedureRequest.reason.text"
+          ],
+          "hl7_segments": [
+            "ORC-4",
+            "OBR-3",
+            "OBR-4",
+            "OBR-10",
+            "OBR-17"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[a-zA-Z0-9\\s\\.,;()\\-]+$",
+          "format_rules": [
+            "Must be a string",
+            "Length 10-255 characters",
+            "Can contain letters, numbers, spaces, and common punctuation",
+            "No special characters like @, #, $ allowed"
+          ],
+          "business_rules": [
+            "Must accurately describe the clinical activity being ordered",
+            "Must match the description in the corresponding FHIR resource if one exists",
+            "Must be consistent with the type of order (e.g., medication, procedure, etc.)",
+            "Must be present for all orders",
+            "Must not contain confidential or sensitive information"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "order_id",
+            "patient_id",
+            "provider_id",
+            "order_date",
+            "facility_id"
+          ],
+          "required_for": [
+            "clinical_documentation",
+            "billing_and_coding",
+            "treatment_planning",
+            "quality_assurance"
+          ],
+          "depends_on": [
+            "order_id",
+            "patient_id",
+            "provider_id"
+          ],
+          "privacy_level": "restricted"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "regex_match_with_reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_5926205e",
+        "mappings": [
+          {
+            "sql_table": "order_",
+            "sql_column": "actDescription"
+          }
+        ],
+        "sql_query": "SELECT DISTINCT o.actDescription FROM order_ o JOIN claims c ON o.person_id = c.person_id WHERE c.claim_id = {CLAIM_ID} AND o.actDescription IS NOT NULL ORDER BY o.actDescription",
+        "note": "Triage: Selected [order_.actDescription, order_.actText, patient_diagnosis.description, patient_problems.description, encounter_notes.description]. Validation: The 'order_.actDescription' column contains textual descriptions of clinical activities, which matches the definition of 'clinical_activity_description'. The sample values show clinical activity descriptions like 'Ejection fraction', and the data type is varchar. Decision: 'order_.actDescription' is a strong match for 'clinical_activity_description' as it directly matches the field name and contains the appropriate type of clinical activity descriptions."
+      }
+    },
+    "actDiagnosis": {
+      "type": "string",
+      "description": "Associated diagnosis",
+      "x-discovery": {
+        "semantic_type": "diagnosis_code",
+        "alternative_names": [
+          "diagnosis",
+          "dx_code",
+          "diagnostic_code",
+          "associated_diagnosis",
+          "related_diagnosis",
+          "clinical_diagnosis",
+          "ordering_diagnosis",
+          "reason_for_test",
+          "justification_code",
+          "icd_code",
+          "icd10_code",
+          "diagnostic_reason",
+          "test_justification",
+          "procedure_diagnosis",
+          "service_diagnosis",
+          "diagnostic_basis"
+        ],
+        "description_for_llm": "The 'actDiagnosis' field represents a diagnosis code that is directly associated with a specific clinical order or lab result. This code typically follows ICD-10 (International Classification of Diseases, 10th Revision) standards and is used to indicate the medical condition that justifies the clinical order or test. In the context of claim processing, this field is crucial as it helps determine the medical necessity of the service, which is essential for reimbursement by payers. It should not be confused with the primary diagnosis or admitting diagnosis, which may be used for different purposes in different parts of the healthcare system. In EDI 837 claims, this information would typically appear in the diagnosis segment (e.g., DTP or DI segments) with appropriate qualifiers to indicate its relationship to the specific service or procedure. The field is important for both clinical care (to understand the context of the order) and administrative purposes (to ensure proper billing and coding).",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bactDiagnosis\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(dx_code|diagnostic_code)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(associated_diagnosis|related_diagnosis)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(clinical_diagnosis|ordering_diagnosis)\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b(justification_code|icd_code)\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b(icd10_code|diagnostic_reason)\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b(test_justification|procedure_diagnosis)\\b",
+                "weight": 2.0
+              },
+              {
+                "pattern": "\\b(service_diagnosis|diagnostic_basis)\\b",
+                "weight": 1.5
+              },
+              {
+                "pattern": "\\b.*diagnosis.*code.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*diagnosis\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*diagnosis\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprimary_diagnosis\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\badmitting_diagnosis\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bdiagnosis_.*_history\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "clinical_orders",
+            "lab_results",
+            "diagnostic_orders",
+            "procedure_orders",
+            "claim_line_items",
+            "order_diagnoses",
+            "service_orders",
+            "test_requests"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "string"
+          ],
+          "typical_length_range": [
+            3,
+            10
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (actDiagnosis ~ '^[A-Za-z0-9]{3,10}$')",
+            "FOREIGN KEY (if linked to a diagnosis code table)"
+          ],
+          "sample_values": [
+            "I203",
+            "N390",
+            "Z850",
+            "F329",
+            "M545",
+            "J4590",
+            "S82011A",
+            "V1582"
+          ],
+          "not_examples": [
+            "Primary Diagnosis: I203",
+            "Admitting Diagnosis: N390",
+            "Diabetes Mellitus",
+            "12345",
+            "ICD-10: I203",
+            "Patient has chest pain"
+          ],
+          "query_context": "The 'actDiagnosis' field is commonly used in queries to filter clinical orders or lab results by specific diagnosis codes, such as \"SELECT * FROM lab_results WHERE actDiagnosis = 'I203'\". It's also frequently used in JOIN operations with diagnosis code tables to retrieve descriptive information about the diagnosis, like \"JOIN diagnosis_codes d ON o.actDiagnosis = d.code\". In claims processing, this field helps determine medical necessity by linking services to specific diagnoses."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/orders",
+            "/api/v1/prescriptions",
+            "/api/v1/clinical-requests",
+            "/api/v1/diagnosis-codes"
+          ],
+          "json_paths": [
+            "$.order.diagnosisCode",
+            "$.clinicalRequest.diagnosis",
+            "$.prescription.reasonCode",
+            "$.diagnosis.actDiagnosis"
+          ],
+          "fhir_mappings": [
+            "Order.code.coding.code",
+            "Encounter.diagnosis.condition.code",
+            "Procedure.code.coding.code"
+          ],
+          "hl7_segments": [
+            "DG1 (Diagnosis)",
+            "PV1-8 (Attending Doctor)",
+            "OBR (Observation Request)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z0-9]{3,15}$",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 3-15 characters",
+            "Follows specific coding system format (e.g., ICD-10, SNOMED)"
+          ],
+          "business_rules": [
+            "Must be a valid code from an approved coding system",
+            "Must match the expected diagnosis for the order type",
+            "Cannot be null for orders requiring a diagnosis",
+            "Must be consistent with other clinical information in the order",
+            "Must be from an active diagnosis code set"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "order_date",
+            "provider_id",
+            "procedure_code",
+            "order_type"
+          ],
+          "required_for": [
+            "clinical_decision_support",
+            "treatment_planning",
+            "insurance_claims_processing",
+            "epidemiological_research"
+          ],
+          "depends_on": [
+            "order_id",
+            "patient_id",
+            "encounter_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_19a1f55c",
+        "mappings": [
+          {
+            "sql_table": "order_",
+            "sql_column": "actDiagnosisCode"
+          }
+        ],
+        "sql_query": "SELECT TOP 1 o.actDiagnosisCode, c.claim_id, e.enc_id, e.icd9cm_code_id, e.icd9cm_code_desc, e.create_timestamp FROM claims c JOIN order_ o ON c.person_id = o.person_id JOIN encounter_diags e ON o.encounterID = e.enc_id WHERE c.claim_id = {CLAIM_ID} AND o.actDiagnosisCode IS NOT NULL ORDER BY e.create_timestamp DESC",
+        "note": "Triage: Selected [order_.actDiagnosisCode, CARD_DAP_.diagnosis_code_id, claims.diagnosis_code_id_1, assessment_impression_plan_.txt_diagnosis_code_id, patient_diagnosis.diagnosis_code_id]. Validation: The 'order_.actDiagnosisCode' column has a name that directly matches the field definition 'actDiagnosis' and contains diagnosis codes in both ICD-9-CM and ICD-10-CM formats, which is consistent with the expected data pattern. The sample values include codes like '272.4', '414.00', and '786.50', which are valid diagnosis codes. The statistics show 1,993,375 non-null entries with lengths ranging from 0 to 10 characters, which is within the expected length range of 3-10. Decision: 'order_.actDiagnosisCode' is the best match for the 'diagnosis_code' field as it directly corresponds to the field name and contains valid diagnosis codes in the expected format."
+      }
+    },
+    "actDiagnosisCode": {
+      "type": "string",
+      "description": "Associated diagnosis code",
+      "x-discovery": {
+        "semantic_type": "diagnosis_code_for_clinical_order",
+        "alternative_names": [
+          "diagnosis_code",
+          "dx_code",
+          "diagnostic_code",
+          "associated_diagnosis",
+          "related_diagnosis",
+          "order_dx_code",
+          "lab_dx_code",
+          "clinical_order_dx",
+          "diagnostic_reason_code",
+          "procedure_dx_code",
+          "icd_code",
+          "icd10_code"
+        ],
+        "description_for_llm": "The 'actDiagnosisCode' field represents a diagnosis code that is directly associated with a clinical order or lab result. It typically contains an ICD-10 code that indicates the medical condition or reason for which the clinical order was placed or the lab test was performed. This field is crucial for linking diagnostic information to specific clinical actions, ensuring proper documentation, and facilitating accurate billing and reimbursement processes. In EDI 837 claims, diagnosis codes appear in various loops (such as the 2400 loop) and are often associated with specific segments like the DI (Diagnosis) segment. It's important to distinguish this from other diagnosis fields that might be used for different purposes, such as primary diagnosis codes for inpatient stays or diagnosis codes used in encounter data.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bactDiagnosisCode\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(dx_code|diagnostic_code)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(associated_diagnosis|related_diagnosis)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(order_dx_code|lab_dx_code|clinical_order_dx)\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b(diagnostic_reason_code|procedure_dx_code)\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b(icd_code|icd10_code)\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*diagnosis.*code.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*diagnosis.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*diagnosis.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprimary_diagnosis\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bencounter_diagnosis\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bdiagnosis_description\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "clinical_orders",
+            "lab_results",
+            "order_diagnosis",
+            "procedure_orders",
+            "diagnostic_requests",
+            "test_orders",
+            "order_encounters",
+            "claim_line_items"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "string"
+          ],
+          "typical_length_range": [
+            3,
+            10
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (actDiagnosisCode ~ '^[A-Za-z0-9]{3,10}$')",
+            "FOREIGN KEY (actDiagnosisCode) REFERENCES diagnosis_codes(code)"
+          ],
+          "sample_values": [
+            "I203",
+            "I203.9",
+            "N39.0",
+            "Z86.19",
+            "F32.90",
+            "M54.16",
+            "J45.909",
+            "V72.89"
+          ],
+          "not_examples": [
+            "Primary Diagnosis: I203",
+            "Diagnosis Code I203",
+            "12345",
+            "ICD-10: I203",
+            "I203-Description",
+            "Patient has chest pain"
+          ],
+          "query_context": "This field is commonly used in JOIN operations with diagnosis code reference tables to retrieve the full description of the diagnosis associated with a clinical order. For example: JOIN diagnosis_codes d ON o.actDiagnosisCode = d.code. It's frequently used in WHERE clauses to filter clinical orders by specific diagnoses, such as: WHERE actDiagnosisCode = 'I203'. The field is also used in grouping operations to analyze patterns in clinical orders by diagnosis, like: GROUP BY actDiagnosisCode."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/orders",
+            "/api/v1/clinical_orders",
+            "/api/v1/patient_encounters",
+            "/api/v1/claims"
+          ],
+          "json_paths": [
+            "$.order.diagnosisCode",
+            "$.clinicalOrder.actDiagnosisCode",
+            "$.encounter.diagnosis.diagnosisCode"
+          ],
+          "fhir_mappings": [
+            "Order.code.coding.code",
+            "Claim.diagnosis.diagnosisCode"
+          ],
+          "hl7_segments": [
+            "DG1-3 for diagnosis code"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Z0-9]{3,15}\\b",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 3-15 characters",
+            "Uppercase letters only for alphabetic characters"
+          ],
+          "business_rules": [
+            "Must be a valid ICD-10 or SNOMED-CT code",
+            "Must match diagnosis code in associated claim",
+            "Required for all clinical orders with procedure codes",
+            "Cannot be null for inpatient orders"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "order_id",
+            "patient_id",
+            "order_date",
+            "provider_id",
+            "procedure_code"
+          ],
+          "required_for": [
+            "clinical_decision_support",
+            "billing_and_reimbursement",
+            "quality_reporting",
+            "research_and_analytics"
+          ],
+          "depends_on": [
+            "order_id",
+            "patient_id",
+            "org_id"
+          ],
+          "privacy_level": "restricted"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_41b688d4",
+        "mappings": [
+          {
+            "sql_table": "order_",
+            "sql_column": "actDiagnosisCode"
+          }
+        ],
+        "sql_query": "SELECT pd.icd9cm_code_id FROM patient_diagnosis pd JOIN claims c ON pd.person_id = c.person_id AND pd.enc_id = c.enc_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [order_.actDiagnosisCode, claims.diagnosis_code_id_1, claims.diagnosis_code_id_2, claims.diagnosis_code_id_3, claims.diagnosis_code_id_4]. Validation: The 'order_.actDiagnosisCode' column contains ICD-9-CM diagnosis codes (e.g., '414.01', '428.22', '785.9') that match the expected format for diagnosis codes associated with clinical orders. The other candidates are either diagnosis codes for claims (not specifically for clinical orders) or contain SNOMED-CT codes or pointers rather than actual diagnosis codes. Decision: 'order_.actDiagnosisCode' is the best match because it directly contains diagnosis codes that are associated with clinical orders as specified in the field definition."
+      }
+    },
+    "actStatus": {
+      "type": "string",
+      "description": "Activity status",
+      "x-discovery": {
+        "semantic_type": "order_status",
+        "alternative_names": [
+          "activity_status",
+          "clinical_activity_status",
+          "order_activity_status",
+          "lab_order_status",
+          "procedure_status",
+          "test_status",
+          "clinical_order_status",
+          "act_status",
+          "status_code",
+          "order_execution_status"
+        ],
+        "description_for_llm": "The 'actStatus' field represents the current status of a clinical activity or order, such as a lab test or medical procedure. This field is crucial for tracking the lifecycle of clinical orders, from initial request to completion, and is essential for both clinical care coordination and claim processing. In EHR systems, it typically indicates whether an order is active, completed, cancelled, or pending. This field should not be confused with result status or billing status, as it specifically refers to the status of the clinical activity itself. In EDI 837 context, similar status information might appear in the ORC (Common Order) segment with qualifiers indicating order status.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bactStatus\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclinical_activity_status\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bactivity_status\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclinical_order_status\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bact_status\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprocedure_status\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\btest_status\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*status_code.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*order_activity_status.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*execution_status.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_actStatus\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_actStatus\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bresult_status\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bbilling_status\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\b.*edi_837.*",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "orders",
+            "clinical_orders",
+            "lab_orders",
+            "radiology_orders",
+            "medication_orders",
+            "procedure_orders",
+            "order_entries",
+            "order_activities"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "string"
+          ],
+          "typical_length_range": [
+            2,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK constraint to ensure values are from a predefined set (e.g., 'active', 'completed', 'cancelled', 'pending', 'on-hold', 'stopped')"
+          ],
+          "sample_values": [
+            "'active'",
+            "'completed'",
+            "'cancelled'",
+            "'pending'",
+            "'on-hold'",
+            "'stopped'",
+            "'discontinued'",
+            "'verified'"
+          ],
+          "not_examples": [
+            "'positive' (this would be a result status, not an order status)",
+            "'billed' (this would be a billing status, not an order status)",
+            "'in-progress' (this might be a task status, not specifically an order status)",
+            "'approved' (this could be an authorization status, not the order's clinical status)",
+            "'received' (this might refer to specimen receipt, not the order status itself)",
+            "'final' (this would typically refer to result status, not order status)"
+          ],
+          "query_context": "The 'actStatus' field is commonly used in WHERE clauses to filter orders by their current status, such as finding all active orders or tracking completed procedures. It's often joined with a status code table to provide human-readable descriptions of the status codes. Queries might also use this field to calculate statistics like the number of pending orders or to identify orders that need follow-up based on their status."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/orders",
+            "/api/v1/order-statuses",
+            "/api/v1/prescriptions",
+            "/api/v1/laboratory-orders"
+          ],
+          "json_paths": [
+            "$.order.status",
+            "$.prescription.orderStatus",
+            "$.laboratoryOrder.actStatus"
+          ],
+          "fhir_mappings": [
+            "Order.status",
+            "MedicationRequest.status",
+            "ServiceRequest.status"
+          ],
+          "hl7_segments": [
+            "ORC-5 for order status",
+            "RXO-10 for prescription order status"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(active|completed|cancelled|suspended|on-hold|in-progress|draft|entered-in-error)\\b",
+          "format_rules": [
+            "Must be one of the defined status codes",
+            "Case-sensitive matching required",
+            "No additional characters allowed"
+          ],
+          "business_rules": [
+            "Must transition through valid status workflow",
+            "Cannot be changed once set to 'completed' or 'cancelled'",
+            "Required field for all order resources"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "order_id",
+            "patient_id",
+            "order_date",
+            "medication_name",
+            "service_type"
+          ],
+          "required_for": [
+            "order_fulfillment",
+            "billing_processing",
+            "status_tracking",
+            "inventory_management"
+          ],
+          "depends_on": [
+            "order_id"
+          ],
+          "privacy_level": "low"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "q_34944eaa",
+        "mappings": [
+          {
+            "sql_table": "order_",
+            "sql_column": "actStatus"
+          }
+        ],
+        "sql_query": "SELECT TOP 1 actStatus, modify_timestamp FROM order_ WHERE person_id = '1D73E076-2FF3-4531-81E7-4847AFCC45D0' AND actDescription = 'Ejection fraction' ORDER BY modify_timestamp DESC",
+        "note": "Triage: Selected [order_.actStatus, lab_nor.test_status, lab_nor.ngn_status, order_.completedReason, patient_medication.formu_status]. Validation: The 'order_.actStatus' column contains values that match the expected order status values (e.g., 'interpretation completed', 'Ext Service Completed') and has a data type of varchar. The other candidates either have values that don't match the expected order status values or have data types that don't match. Decision: 'order_.actStatus' is the best match for the 'order_status' field."
+      }
+    },
+    "actSubClass": {
+      "type": "string",
+      "description": "Activity sub-class",
+      "x-discovery": {
+        "semantic_type": "clinical_activity_subclass",
+        "alternative_names": [
+          "activity_subclass",
+          "procedure_subclass",
+          "order_type_subclass",
+          "clinical_service_subclass",
+          "activity_category",
+          "procedure_category",
+          "order_subclass",
+          "service_subclass",
+          "activity_classification",
+          "procedure_classification",
+          "order_category",
+          "clinical_activity_category"
+        ],
+        "description_for_llm": "The 'actSubClass' field represents a specific subclassification of clinical activities or procedures within a broader category of clinical orders and lab results. It provides a more detailed categorization of the type of clinical activity being performed, helping to specify the exact nature of the service or procedure ordered or performed. This field typically contains a string value that identifies a specific subclass of clinical activities, such as 'laboratory test', 'imaging study', 'prescription', or 'diagnostic procedure'. It follows a standardized classification system to ensure consistency across different healthcare systems and providers. The actSubClass is distinct from broader classification fields like 'actClass' which might categorize activities at a higher level (e.g., 'order', 'result', 'procedure'). It provides more specific information about the type of activity, which is critical for proper documentation, billing, and clinical interpretation. In EDI 837 context, this information might be represented in the 'Service Line' or 'Procedure' segments, helping to identify the specific type of service being billed. It's important for claim processing as it helps determine appropriate coding, reimbursement, and compliance with insurance requirements. This field is important for both clinical care and claim processing as it helps ensure that the correct procedures are being performed, documented, and billed, reducing errors and improving patient safety.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bactSubClass\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclinical_activity_subclass\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(activity_subclass|procedure_subclass|order_type_subclass|clinical_service_subclass)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(activity_category|procedure_category|order_subclass|service_subclass)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(activity_classification|procedure_classification|order_category|clinical_activity_category)\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bsubclass.*clinical.*activity\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bclinical.*activity.*subclass\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bsubclass.*procedure\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bprocedure.*subclass\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bservice.*subclass\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*actSubClass\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bactSubClass.*history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bactClass\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprocedure_type\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bservice_type\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bclinical_activity\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "order_details",
+            "clinical_orders",
+            "lab_results",
+            "procedure_orders",
+            "service_line_items",
+            "claim_procedures",
+            "encounter_procedures",
+            "prescription_orders"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char"
+          ],
+          "typical_length_range": [
+            2,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (actSubClass IN ('laboratory test', 'imaging study', 'prescription', 'diagnostic procedure', 'therapeutic procedure', 'consultation', 'follow-up', 'emergency treatment'))"
+          ],
+          "sample_values": [
+            "laboratory test",
+            "imaging study",
+            "prescription",
+            "diagnostic procedure",
+            "therapeutic procedure",
+            "consultation",
+            "follow-up",
+            "emergency treatment"
+          ],
+          "not_examples": [
+            "patient name",
+            "12345",
+            "2023-04-05",
+            "active",
+            "123.45"
+          ],
+          "query_context": "The actSubClass field is commonly used in WHERE clauses to filter specific types of clinical activities, such as selecting all 'laboratory test' orders for a patient. It's also frequently used in JOIN operations with reference tables that contain standardized classifications for clinical activities. In claims processing, this field helps determine appropriate coding and reimbursement by identifying the specific type of service provided."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/orders",
+            "/api/v1/prescriptions",
+            "/api/v1/clinical_activities"
+          ],
+          "json_paths": [
+            "$.order.actSubClass",
+            "$.clinicalActivity.subClass",
+            "$.prescription.orderDetails.actSubClass"
+          ],
+          "fhir_mappings": [
+            "Order.code.coding.code",
+            "Order.code.coding.display"
+          ],
+          "hl7_segments": [
+            "OBR-3",
+            "OBR-4",
+            "RXO-2"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z0-9_\\-]{3,50}$",
+          "format_rules": [
+            "Must be alphanumeric with underscores and hyphens",
+            "Length 3-50 characters",
+            "Case-insensitive",
+            "No leading/trailing whitespace"
+          ],
+          "business_rules": [
+            "Must be one of predefined clinical activity subclasses (e.g., imaging, lab, procedure)",
+            "Cannot be null for order resources",
+            "Must match corresponding code system (LOINC, SNOMED-CT)",
+            "Must be consistent with order type",
+            "Required for billing/claims processing"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "order_id",
+            "patient_id",
+            "actClass",
+            "order_date",
+            "provider_id"
+          ],
+          "required_for": [
+            "order_classification",
+            "clinical_decision_support",
+            "billing_and_coding",
+            "quality_reporting"
+          ],
+          "depends_on": [
+            "order_id",
+            "actClass"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_85c1baf7",
+        "mappings": [
+          {
+            "sql_table": "order_",
+            "sql_column": "actSubClass"
+          }
+        ],
+        "sql_query": "SELECT TOP 1 actSubClass FROM order_ WHERE person_id = '1D73E076-2FF3-4531-81E7-4847AFCC45D0' AND actSubClass IS NOT NULL ORDER BY seq_no DESC",
+        "note": "Triage: Selected [order_.actSubClass, patient_encounter.ud_billing_collections1, patient_encounter.ud_billing_collections2, patient_encounter.ud_billing_collections3, patient_encounter.ud_billing_collections4]. Validation: The 'order_.actSubClass' column contains values that match the expected clinical activity subclasses (e.g., 'Stress Test', 'Echo', 'Lab', 'Cath Lab'), has a varchar data type, and contains 44 unique values. The other candidates (ud_billing_collections fields) were ruled out as they contained no meaningful data. Decision: 'order_.actSubClass' is the best match for 'clinical_activity_subclass' as it contains the appropriate subclassifications of clinical activities."
+      }
+    },
+    "actText": {
+      "type": "string",
+      "description": "Activity text",
+      "x-discovery": {
+        "semantic_type": "clinical_activity_description",
+        "alternative_names": [
+          "activity_description",
+          "clinical_action_text",
+          "order_activity_text",
+          "lab_activity_description",
+          "procedure_description",
+          "test_description",
+          "service_description",
+          "activity_notes",
+          "clinical_activity_notes",
+          "order_details",
+          "lab_order_details",
+          "activity_instruction"
+        ],
+        "description_for_llm": "The 'actText' field represents a human-readable description of a clinical activity, order, or procedure in healthcare data. It contains free-text information that explains what specific clinical action was performed, such as a lab test, imaging study, or therapeutic intervention. This field is essential for both clinical documentation and claim processing, as it provides detailed context about the nature of the clinical activity that supports proper coding and billing. In EDI 837 claims, similar information might appear in the service line description field (e.g., in loop 240, segment SVD02). The field is distinct from structured code fields (like CPT or LOINC codes) as it provides a narrative description rather than standardized codes.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bactText\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclinical_activity_description\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bactivity_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclinical_action_text\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(order|lab|procedure|test|service)_description\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bactivity_notes\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclinical_activity_notes\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b.*_activity_text\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_description\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bclinical.*description\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*actText\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*actText\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\b(cpt|loinc|icd|snomed)_code\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bcode.*description\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprocedure_code\\b",
+                "weight": -3.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "orders",
+            "clinical_activities",
+            "procedures",
+            "interventions",
+            "service_orders",
+            "prescriptions",
+            "diagnostic_orders",
+            "treatment_plans"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            10,
+            500
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (actText IS NOT NULL AND actText <> '')",
+            "CHECK (CHAR_LENGTH(actText) BETWEEN 10 AND 500)"
+          ],
+          "sample_values": [
+            "CBC with differential",
+            "CT scan of the head without contrast",
+            "Administer 5mg of morphine sulfate IV",
+            "Insert urinary catheter, indwelling",
+            "Perform wound culture on left forearm",
+            "Schedule follow-up appointment for cardiac rehabilitation",
+            "Order 12-lead ECG",
+            "Initiate IV fluids with normal saline at 100ml/hr"
+          ],
+          "not_examples": [
+            "99213",
+            "123456",
+            "2023-04-15",
+            "123.45",
+            "Y",
+            "1"
+          ],
+          "query_context": "The 'actText' field is commonly used in WHERE clauses to filter specific clinical activities, such as: SELECT * FROM orders WHERE actText LIKE '%CBC%'. It's also used in JOIN conditions when matching against other tables that contain descriptions, and in SELECT statements to provide human-readable context about clinical actions in reports and dashboards."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/orders",
+            "/api/v1/prescriptions",
+            "/api/v1/clinical-requests"
+          ],
+          "json_paths": [
+            "$.order.actText",
+            "$.prescription.actText",
+            "$.clinicalRequest.actText"
+          ],
+          "fhir_mappings": [
+            "Order.code.text",
+            "Order.reasonCode.text"
+          ],
+          "hl7_segments": [
+            "ORC-4",
+            "OBR-5"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9\\s\\.\\,\\-\\(\\)]{1,255}\\b",
+          "format_rules": [
+            "Must be a string",
+            "Length 1-255 characters",
+            "May contain letters, numbers, spaces, and common punctuation"
+          ],
+          "business_rules": [
+            "Must match a valid clinical activity code or description",
+            "Should be consistent with the order type and context",
+            "Required for all active orders",
+            "Cannot contain sensitive patient information"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "order_id",
+            "patient_id",
+            "order_date",
+            "provider_id",
+            "diagnosis"
+          ],
+          "required_for": [
+            "clinical documentation review",
+            "quality assurance audits",
+            "billing and coding validation",
+            "treatment plan analysis"
+          ],
+          "depends_on": [
+            "order_id",
+            "patient_id"
+          ],
+          "privacy_level": "restricted"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "q_35016f69",
+        "mappings": [
+          {
+            "sql_table": "order_",
+            "sql_column": "actDescription"
+          }
+        ],
+        "sql_query": "SELECT o.actText FROM order_ o JOIN claims c ON o.person_id = c.person_id WHERE c.claim_id = {CLAIM_ID} AND o.actDescription = 'Ejection fraction'",
+        "note": "Triage: Selected [order_.actDescription, CARD_DAP_.Description, assessment_impression_plan_.txt_description, claim_detail.cpt4_description, CARD_DAP_.hx_Description]. Validation: The 'order_.actDescription' column contains free-text descriptions of clinical activities or orders, such as 'Ejection fraction', 'Venous Duplex', or '12 Lead ECG'. These values represent the nature or type of the clinical action or service being recorded, which matches the definition of 'clinical_activity_description'. The sample values show a variety of clinical activities, and the data is primarily textual, which aligns with the expected data types (varchar, nvarchar, text, ntext). Decision: The 'order_.actDescription' column is the best match for 'clinical_activity_description' as it directly contains human-readable descriptions of clinical activities, orders, or procedures."
+      }
+    },
+    "actTextDisplay": {
+      "type": "string",
+      "description": "Activity display text",
+      "x-discovery": {
+        "semantic_type": "clinical_activity_description",
+        "alternative_names": [
+          "activity_description",
+          "order_display_text",
+          "procedure_display_name",
+          "test_display_text",
+          "clinical_activity_label",
+          "lab_order_description",
+          "service_display_text",
+          "activity_label",
+          "order_text",
+          "procedure_text",
+          "test_name_display",
+          "service_description",
+          "activity_summary",
+          "clinical_action_description",
+          "diagnostic_test_description",
+          "therapeutic_procedure_description",
+          "clinical_service_description",
+          "medical_activity_description"
+        ],
+        "description_for_llm": "The 'actTextDisplay' field represents a human-readable description of a clinical activity or order, typically used to provide a clear and understandable representation of a specific clinical action or test. This field contains free text that describes what the clinical activity entails, making it easier for healthcare providers and patients to understand the nature of the order or result. It is distinct from more structured fields that might contain coded information (such as LOINC or CPT codes) about the same activity, as it provides a natural language explanation rather than a standardized code. In the context of EDI 837 claims, this type of information might appear in the service line description (e.g., in the LX loop with the DTP or SV1 segments) or procedure description segments, helping to clarify the specific services rendered. This field is important for clinical care as it ensures that all stakeholders have a clear understanding of the clinical activities being performed or reported, and for claim processing as it helps to identify and describe the services provided for billing purposes.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bactTextDisplay\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclinical_activity_description\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(activity_description|order_display_text|procedure_display_name|test_display_text)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(clinical_activity_label|lab_order_description|service_display_text)\\b",
+                "weight": 4.2
+              },
+              {
+                "pattern": "\\b(activity_label|order_text|procedure_text|test_name_display)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(service_description|activity_summary|clinical_action_description)\\b",
+                "weight": 3.8
+              },
+              {
+                "pattern": "\\b(diagnostic_test_description|therapeutic_procedure_description|clinical_service_description)\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b(medical_activity_description|clinical_activity)\\b",
+                "weight": 3.3
+              },
+              {
+                "pattern": "\\b.*description.*clinical.*activity.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*procedure.*description\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*actTextDisplay\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*actTextDisplay\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bcode.*description\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bloinc.*code\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bcpt.*code\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bcharge.*description\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bdiagnosis.*code\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\b.*_id\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\b.*_flag\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "order_activity",
+            "clinical_order",
+            "procedure_order",
+            "service_line",
+            "claim_procedure",
+            "test_order",
+            "treatment_plan",
+            "encounter_order"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            10,
+            255
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (LEN(actTextDisplay) >= 10)",
+            "CHECK (LEN(actTextDisplay) <= 1000)"
+          ],
+          "sample_values": [
+            "Administer 500mg of Amoxicillin orally every 8 hours for 10 days",
+            "Perform complete blood count (CBC) with differential",
+            "Schedule follow-up appointment with cardiologist in 2 weeks",
+            "Insert urinary catheter and monitor output hourly",
+            "Order chest X-ray to evaluate for pneumonia",
+            "Initiate intravenous fluids at 100ml/hr for hydration",
+            "Apply sterile dressing to left forearm laceration",
+            "Perform 12-lead electrocardiogram (ECG) to assess cardiac function"
+          ],
+          "not_examples": [
+            "12345",
+            "L",
+            "99213",
+            "270.4",
+            "123456789012345678901234567890",
+            "X"
+          ],
+          "query_context": "The actTextDisplay field is commonly used in WHERE clauses to filter for specific clinical activities, such as: SELECT * FROM clinical_order WHERE actTextDisplay LIKE '%chest X-ray%'; It's often used in JOIN operations to match descriptions across different systems or to link to reference tables that categorize clinical activities, for example: JOIN activity_codes ON actTextDisplay LIKE '%' + code_description + '%'; The field is also frequently used in SELECT statements to provide human-readable context in reports, especially when joined with coded fields for data analysis: SELECT actTextDisplay, cpt_code FROM claim_procedure WHERE cpt_code = '99213';"
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/orders",
+            "/api/v1/clinical_activities",
+            "/api/v1/prescriptions"
+          ],
+          "json_paths": [
+            "$.order.clinicalActivity.description",
+            "$.clinicalActivity.actTextDisplay",
+            "$.prescription.orderDetails.activityDescription"
+          ],
+          "fhir_mappings": [
+            "Order.code.text",
+            "ServiceRequest.note"
+          ],
+          "hl7_segments": [
+            "ORC-4 for order code",
+            "OBR-3 for service description"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9\\s.,;'-]{10,250}\\b",
+          "format_rules": [
+            "Must be alphanumeric with spaces and punctuation",
+            "Length 10-250 characters",
+            "No special characters except spaces, periods, commas, semicolons, and apostrophes"
+          ],
+          "business_rules": [
+            "Must describe a valid clinical activity or procedure",
+            "Should match standard terminology when possible",
+            "Required for all active orders",
+            "Cannot contain patient identifiers or PHI"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "order_id",
+            "patient_id",
+            "order_date",
+            "provider_id",
+            "order_status"
+          ],
+          "required_for": [
+            "clinical_decision_support",
+            "quality_assurance_reviews",
+            "billing_coding",
+            "patient_care_coordination"
+          ],
+          "depends_on": [
+            "order_id",
+            "patient_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "q_839f5540",
+        "mappings": [
+          {
+            "sql_table": "order_",
+            "sql_column": "actTextDisplay"
+          }
+        ],
+        "sql_query": "SELECT o.actTextDisplay FROM order_ o JOIN claims c ON o.person_id = c.person_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [order_.actTextDisplay, order_.actDescription, order_.actText, CARD_DAP_.Description, claims.clinc_rate_claim_ind]. Validation: The 'actTextDisplay' column in the 'order_' table contains human-readable descriptions of clinical activities that match the expected format. The sample values show clear clinical activity descriptions like 'Myocardial Perfusion Study / Adenosine protocol' and 'Have a Lipid Profile drawn before next visit', which align with the field definition. Decision: 'order_.actTextDisplay' is a strong match for the clinical_activity_description field."
+      }
+    },
+    "create_timestamp": {
+      "type": "string",
+      "description": "Record creation timestamp",
+      "x-discovery": {
+        "semantic_type": "record_creation_date_time",
+        "alternative_names": [
+          "created_at",
+          "timestamp",
+          "date_created",
+          "record_date",
+          "entry_date",
+          "system_time",
+          "order_creation_time",
+          "lab_result_timestamp",
+          "creation_datetime",
+          "initial_entry_time",
+          "record_creation_time",
+          "entry_timestamp"
+        ],
+        "description_for_llm": "The 'create_timestamp' field represents the exact date and time when a clinical order or lab result record was first created in the system. This timestamp is crucial for tracking the provenance of clinical data, establishing the chronological order of events, and ensuring data integrity. It should be distinguished from 'last_modified_timestamp' which indicates when the record was most recently updated. In EDI 837 claims, this information might be represented in the DTP (Date/Time) segment with a specific qualifier for creation date. The timestamp is important for claim processing to establish the timeline of care and for clinical care to understand when orders were placed and results became available.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bcreate_timestamp\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcreated_at\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcreation_datetime\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\brecord_creation_time\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bentry_timestamp\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bdate_created\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\brecord_date\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bentry_date\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_timestamp\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*_date\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bmodified_.*",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bupdate_.*",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\btime_.*",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "order_header",
+            "lab_result",
+            "prescription_order",
+            "radiology_order",
+            "procedure_order",
+            "clinical_order",
+            "order_detail",
+            "claim_line_item"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "datetime",
+            "timestamp",
+            "date",
+            "datetime2",
+            "timestamp with time zone"
+          ],
+          "typical_length_range": [
+            19,
+            30
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK constraint to ensure valid date/time format if stored as string",
+            "DEFAULT constraint with CURRENT_TIMESTAMP if stored as datetime/timestamp"
+          ],
+          "sample_values": [
+            "'2023-04-15 09:32:17'",
+            "'2023-04-15 09:32:17.123'",
+            "'2023-04-15T09:32:17Z'",
+            "'2023-04-15 09:32:17+00:00'",
+            "'2023-04-15 09:32:17.1234567'",
+            "'2023-04-15 09:32:17.1234567+00:00'",
+            "'2023-04-15 09:32:17.1234567Z'"
+          ],
+          "not_examples": [
+            "'2023-04-15' (missing time component)",
+            "'04/15/2023 09:32:17' (uses slashes instead of hyphens)",
+            "'15-04-2023 09:32:17' (day and month swapped)",
+            "'2023-04-15 09:32' (missing seconds)",
+            "'2023-04-15 09:32:17.123456789' (excessive precision)",
+            "'15 April 2023 09:32:17' (uses words instead of numbers)"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter records based on when they were created, such as finding all orders placed in the last 24 hours: `WHERE create_timestamp >= DATEADD(hour, -24, GETDATE())`. It's often used in JOIN operations to match related records across tables based on creation time, especially when synchronizing order records with lab results or claim line items. The field is frequently used in ORDER BY clauses to sort records chronologically by creation date. In claims processing, it helps establish the timeline of care: `SELECT * FROM claim_line_item WHERE create_timestamp BETWEEN '2023-04-01' AND '2023-04-30'`."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/orders",
+            "/api/v1/patients/{id}/orders",
+            "/api/v1/laboratory/orders",
+            "/api/v1/radiology/orders",
+            "/api/v1/pharmacy/orders"
+          ],
+          "json_paths": [
+            "$.order.create_timestamp",
+            "$.resource.create_timestamp",
+            "$.data.create_timestamp",
+            "$.meta.create_timestamp"
+          ],
+          "fhir_mappings": [
+            "Order.created"
+          ],
+          "hl7_segments": [
+            "MSH-7"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\\b",
+          "format_rules": [
+            "Must be in ISO 8601 format (YYYY-MM-DDTHH:MM:SSZ)",
+            "Must be a valid date and time",
+            "Must include timezone information (usually 'Z' for UTC)"
+          ],
+          "business_rules": [
+            "Must not be in the future",
+            "Must be earlier than any other timestamp fields in the same record",
+            "Required field - cannot be null",
+            "Must be unique for each order to prevent duplicates",
+            "Should match the timestamp of when the order was actually created in the system"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "order_id",
+            "patient_id",
+            "provider_id",
+            "order_status"
+          ],
+          "required_for": [
+            "order_tracking",
+            "audit_trail",
+            "time_based_analytics"
+          ],
+          "depends_on": [
+            "order_id"
+          ],
+          "privacy_level": "low"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "q_2e1bb82f",
+        "mappings": [
+          {
+            "sql_table": "claim_transactions",
+            "sql_column": "create_timestamp"
+          }
+        ],
+        "sql_query": "SELECT create_timestamp FROM claim_transactions WHERE practice_id = '0001'",
+        "note": "Triage: Selected claim_transactions.create_timestamp, claim_detail.create_timestamp, claim_payer_adjustments.create_timestamp, claim_charges.create_timestamp, and patient_encounter.create_timestamp as the top candidates based on column name, data type, and description. Validation: All candidates have 'create_timestamp' columns with datetime data types that store timestamps in ISO 8601 format (YYYY-MM-DD HH:MM:SS.MS). The claim_transactions.create_timestamp column stands out as the most likely match because it has a clear description about tracking the creation time of claim transactions, which directly relates to the 'record_creation_date_time' field mentioned in the requirements. The sample values match the expected format, and the column appears to be used specifically for tracking when claim records were created, which is consistent with the business rules provided."
+      }
+    },
+    "obsValue": {
+      "type": "string",
+      "description": "Observation value",
+      "x-discovery": {
+        "semantic_type": "lab_result_value",
+        "alternative_names": [
+          "obsValue",
+          "observation_value",
+          "lab_result",
+          "test_result",
+          "clinical_observation",
+          "diagnostic_value",
+          "measurement_value",
+          "result_value",
+          "obs_value",
+          "clinical_measurement",
+          "diagnostic_observation",
+          "test_measurement"
+        ],
+        "description_for_llm": "The 'obsValue' field represents the actual value of a clinical observation or laboratory test result. In healthcare context, this field contains the measured or observed data from a diagnostic test, such as blood pressure readings, lab test values, or other clinical measurements. It is crucial for both clinical care (to inform diagnosis and treatment decisions) and claim processing (to document services rendered and support billing). This field should not be confused with the observation code or identifier, which specifies what was measured, while 'obsValue' contains the actual measurement or result. In EDI 837 claims, similar information might appear in the OB segment with appropriate qualifiers to specify the type of observation value.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bobsValue\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bobervation_value\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\blab_result\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\btest_result\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclinical_observation\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bdiagnostic_value\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bmeasurement_value\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bresult_value\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bclinical_measurement\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*_value\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bobsCode\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bobservations\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bresult_type\\b",
+                "weight": -3.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "lab_results",
+            "clinical_observations",
+            "diagnostic_tests",
+            "patient_measurements",
+            "order_results",
+            "vitals",
+            "test_values",
+            "observation_data"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "float",
+            "decimal",
+            "date",
+            "datetime"
+          ],
+          "typical_length_range": [
+            2,
+            255
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (obsValue IS NOT NULL OR obsValue <> '')",
+            "CHECK (obsValue NOT IN ('N/A', 'Not Available', 'Pending'))"
+          ],
+          "sample_values": [
+            "120/80",
+            "15.6 mg/dL",
+            "Positive",
+            "38.5\u00b0C",
+            "WNL",
+            "142 mmHg",
+            "4.5 x 10^9/L",
+            "AB Negative"
+          ],
+          "not_examples": [
+            "CBC",
+            "12345",
+            "2023-04-05",
+            "Dr. Smith",
+            "LabCorp",
+            "837-OB-01"
+          ],
+          "query_context": "The 'obsValue' field is typically used in queries to filter or analyze specific clinical results, such as finding patients with abnormal lab values or tracking changes in vital signs over time. It is often used in WHERE clauses to identify specific results (e.g., WHERE obsValue > '100 mg/dL' for high blood sugar) and in JOINs with other tables that contain observation codes to provide context for the values. When querying numeric values, it's important to ensure proper data type conversion for accurate comparisons."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/orders",
+            "/api/v1/laboratory-results",
+            "/api/v1/diagnostic-orders"
+          ],
+          "json_paths": [
+            "$.order.labResults.value",
+            "$.diagnosticOrder.results.observation.value",
+            "$.laboratoryResult.obsValue"
+          ],
+          "fhir_mappings": [
+            "Observation.valueString",
+            "Observation.valueQuantity"
+          ],
+          "hl7_segments": [
+            "OBX-5"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[a-zA-Z0-9<>\\",
+          "format_rules": [
+            "Must be alphanumeric or contain common lab symbols",
+            "May include decimal points for numeric values",
+            "May include units of measurement (e.g., mg/dL)",
+            "Length 1-255 chars"
+          ],
+          "business_rules": [
+            "Must be accompanied by a valid observation code",
+            "Must be within expected value ranges for the specific test",
+            "Must match the expected data type for the test",
+            "Must not be null if the test was performed"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "lab_test_name",
+            "patient_id",
+            "order_date",
+            "provider_id",
+            "result_status"
+          ],
+          "required_for": [
+            "diagnosis_confirmation",
+            "treatment_planning",
+            "patient_monitoring",
+            "clinical_decision_support"
+          ],
+          "depends_on": [
+            "order_id",
+            "patient_id",
+            "lab_test_name"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After examining multiple tables and columns in the database, I couldn't find a clear match for the 'lab_result_value' field. The LabResults_ table contains columns with numeric data types (like Chol, cpk, HDL) that could potentially store lab values, but they appear to be empty in the sample data. The pathology_results_ table has a txt_report_rslts column that seems relevant, but it also appears to be empty. I checked other tables related to labs and clinical results, but none contained the expected lab result values. Without finding a column that contains the actual measured or observed data from diagnostic tests, I must conclude that the 'lab_result_value' field is not present in the database or is not populated with the expected data."
+      }
+    }
+  }
+}

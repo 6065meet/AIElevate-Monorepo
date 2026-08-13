@@ -1,0 +1,107 @@
+trigger: none
+pr: none
+
+name: build-gemma-4-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+  default: global_azdo_dev
+
+- name: location
+  displayName: Azure Region
+  values:
+    - eastus2
+  default: eastus2
+
+- name: image_tag
+  displayName: Image Tag (e.g. v1)
+  type: string
+
+variables:
+- name: rg
+  value: gemma-4-31b-playground
+- name: acr
+  value: acrgemma4playground
+- name: image_name
+  value: gemma4-vllm
+
+stages:
+  - stage: BuildGemma4
+    pool:
+      vmImage: Ubuntu-22.04
+    jobs:
+    - job: BuildGemma4
+      timeoutInMinutes: 60
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+
+      - task: AzureCLI@2
+        displayName: Validate image tag does not already exist
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            EXISTS=$(az acr repository show-tags \
+              --name $(acr) \
+              --repository $(image_name) \
+              --query "contains(@, '${{ parameters.image_tag }}')" \
+              -o tsv)
+
+            if [ "$EXISTS" = "true" ]; then
+              echo "ERROR: Image tag ${{ parameters.image_tag }} already exists in ACR."
+              echo "Choose a different tag to avoid overwriting an existing image."
+              exit 1
+            fi
+
+            echo "Tag ${{ parameters.image_tag }} is available. Proceeding with build."
+
+      - task: AzureCLI@2
+        displayName: Build and push container image to ACR
+        timeoutInMinutes: 45
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          workingDirectory: resource-sre/gemma4-init
+          inlineScript: |
+            az acr build \
+              --registry $(acr) \
+              --resource-group $(rg) \
+              --image $(image_name):${{ parameters.image_tag }} \
+              --file Dockerfile \
+              .
+
+      - task: AzureCLI@2
+        displayName: Verify image pushed successfully
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            EXISTS=$(az acr repository show-tags \
+              --name $(acr) \
+              --repository $(image_name) \
+              --query "contains(@, '${{ parameters.image_tag }}')" \
+              -o tsv)
+
+            if [ "$EXISTS" = "true" ]; then
+              echo "================================================="
+              echo "Build successful."
+              echo "Image: $(acr).azurecr.io/$(image_name):${{ parameters.image_tag }}"
+              echo "-------------------------------------------------"
+              echo "Next steps:"
+              echo "1. Update deployment.yml - change image tag to ${{ parameters.image_tag }}"
+              echo "2. Commit the change"
+              echo "3. Run stop-gemma-4 pipeline if currently running"
+              echo "4. Run start-gemma-4 pipeline"
+              echo "================================================="
+            else
+              echo "ERROR: Image tag ${{ parameters.image_tag }} not found in ACR after build."
+              exit 1
+            fi

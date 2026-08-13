@@ -1,0 +1,4 @@
+[submodule "service-ux-client-webapp/libraries/design-system"]
+	path = service-ux-client-webapp/libraries/design-system
+	url = ../design-system.git
+

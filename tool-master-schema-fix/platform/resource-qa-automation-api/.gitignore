@@ -1,0 +1,17 @@
+# Virtual Environment
+.venv
+
+# Local secrets
+.env.local
+
+# Local test output
+qa-*.log
+
+# .Editors settings directory
+.vscode
+.idea
+
+# Python Cache files
+__pycache__
+features/__pycache__
+steps/__pycache__

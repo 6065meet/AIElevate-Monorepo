@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "properties": {
+    "user": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "roles": {
+          "type": "array"
+        },
+        "groups": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": [
+            "string"
+          ]
+        },
+        "lastSignIn": {
+          "type": [
+            "string"
+          ]
+        },
+        "authTypes": {
+          "type": "array"
+        }
+      }
+    }
+  }
+}

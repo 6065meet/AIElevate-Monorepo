@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-ai-relational-data
+  namespace: ai
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-ai-relational-data
+  template:
+    metadata:
+      labels:
+        app: service-ai-relational-data
+        platform: <-platform->
+        azure.workload.identity/use: "true"
+    spec:
+      terminationGracePeriodSeconds: 90
+      serviceAccountName: uami-platform-sa
+      containers:
+      - name: service-ai-relational-data
+        image: ailevate.azurecr.io/service-ai-relational-data:<-tag->
+        imagePullPolicy: Always
+        env:
+        - name: AKV_MODE
+          value: "remote"
+        - name: AKV_VAULT_NAME
+          value: <-platform_kv->
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://otel-collector.monitoring.svc.cluster.local:4317
+        - name: OTEL_SERVICE_NAME
+          value: service-ai-relational-data
+        - name: PROMETHEUS_ENABLED
+          value: 'true'
+        - name: SERVICE_NAME
+          value: service-ai-relational-data
+        - name: ENVIRONMENT
+          value: <-environment->
+        - name: AILEVATE_CUSTOMER_ENVIRONMENT
+          value: <-environment->
+        - name: FEATURE_FLAG_SERVICE_URL
+          value: "http://service-ai-feature-flag:8000"
+        - name: REDIS_URL
+          value: "redis://redis:6379"
+        - name: REDIS_KEY_PREFIX
+          value: "service-ai-relational-data"
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-auth
+              key: REDIS_PASSWORD
+        - name: DISABLE_AUTH
+          value: 'false'
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            cpu: 200m
+            memory: 512Mi
+          limits:
+            cpu: 1000m
+            memory: 2048Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 15
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 10
+          failureThreshold: 60
+      nodeSelector:
+        pool: platform
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ai-relational-data
+  namespace: ai
+spec:
+  selector:
+    app: service-ai-relational-data
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP

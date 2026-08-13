@@ -1,0 +1,19 @@
+pydantic>=2.7.0
+PyYAML>=6.0.1
+typing_extensions>=4.12.2
+python-dotenv>=1.0.1
+# Core runtime dependencies for generator and DB connectivity (no dev/Jupyter)
+pandas>=2.2.0
+SQLAlchemy>=2.0.0
+pyodbc>=4.0.39
+faker>=18.0.0
+scipy>=1.10.0
+numpy>=1.24.0
+# Stability scoring (embedding similarity)
+sentence-transformers>=2.7.0
+# NOTE: sentence-transformers depends on torch; install a CUDA-enabled torch build separately if you want GPU.
+# Additional utilities
+pyyaml==6.0.2
+tqdm
+fastmcp
+openai

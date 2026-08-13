@@ -1,0 +1,130 @@
+trigger: none
+pr: none
+
+name: ${{ parameters.customer }}-${{ parameters.environment }}-wildcard-cert-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: namespace
+  displayName: Namespace
+  values:
+    - front
+  default: front
+
+variables:
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: namespace
+  value: ${{ parameters.namespace }}
+
+stages:       
+  - stage: UpdateWildcardAppCert
+    jobs:
+    - job: UpdateWildcardAppCert
+      workspace:
+        clean: all
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzureKeyVault@2
+        displayName: Fetch certs
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-certs
+          SecretsFilter: ${{ parameters.environment }}-fullchain-crt,${{ parameters.environment }}-wildcard-key
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          # Convert multi-line plain text strings to flat Base64 strings
+          $certBytes = [System.Text.Encoding]::UTF8.GetBytes($env:RAW_CERT)
+          $certBase64 = [Convert]::ToBase64String($certBytes, [Base64FormattingOptions]::None)
+          
+          $keyBytes = [System.Text.Encoding]::UTF8.GetBytes($env:RAW_KEY)
+          $keyBase64 = [Convert]::ToBase64String($keyBytes, [Base64FormattingOptions]::None)
+          
+          # Set output variables for the replacetokens task to consume
+          Write-Host "##vso[task.setvariable variable=base64-wildcard-app-cert;issecret=true]$certBase64"
+          Write-Host "##vso[task.setvariable variable=base64-wildcard-app-key;issecret=true]$keyBase64"
+        displayName: Base64 Encode Certificates
+        env:
+          RAW_CERT: $(${{ parameters.environment }}-fullchain-crt)
+          RAW_KEY: $(${{ parameters.environment }}-wildcard-key)
+
+      - task: replacetokens@6
+        displayName: Replace tokens in secret object
+        inputs:
+          targetFiles: wildcard-app-cert-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/${{ parameters.namespace }}
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f wildcard-app-cert-secret.yaml
+        workingDirectory: resource-sre/${{ parameters.namespace }}
+        displayName: Deploy secret object
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          Write-Host "Initiating rollout restart for Nginx Ingress Controller..."
+          kubectl rollout restart deployment ailevate-ingress-nginx-controller -n kube-system
+
+          $timeoutSeconds = 300
+          $intervalSeconds = 30
+          $elapsedSeconds = 0
+          $success = $false
+
+          Write-Host "Monitoring rollout progress..."
+
+          while ($elapsedSeconds -lt $timeoutSeconds) {
+              # Check the status immediately using a short 2-second command timeout
+              $statusOutput = kubectl rollout status deployment ailevate-ingress-nginx-controller -n kube-system --timeout=2s 2>&1
+              $exitCode = $LASTEXITCODE
+
+              if ($exitCode -eq 0) {
+                  Write-Host "===================================================="
+                  Write-Host "SUCCESS: Rollout restart completed successfully!"
+                  Write-Host $statusOutput
+                  Write-Host "===================================================="
+                  $success = $true
+                  break
+              }
+
+              # Log current progress status directly into the DevOps pipeline output
+              Write-Host "[Elapsed: ${elapsedSeconds}s / ${timeoutSeconds}s] - Progress: $statusOutput"
+              Write-Host "Sleeping for ${intervalSeconds} seconds before checking again..."
+              
+              Start-Sleep -Seconds $intervalSeconds
+              $elapsedSeconds += $intervalSeconds
+          }
+
+          if (-not $success) {
+              Write-Error "FATAL ERROR: Nginx rollout restart failed to stabilize within 5 minutes. Turning pipeline RED, please go investigate."
+              exit 1
+          }
+        workingDirectory: resource-sre/monitoring
+        displayName: Restart NginX
+        retryCountOnTaskFailure: 3

@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "indices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

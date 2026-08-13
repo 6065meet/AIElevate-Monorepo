@@ -1,0 +1,263 @@
+# !/usr/bin/python3
+"""
+Test-cases for the Connection Manager Service endpoints.
+"""
+import logging
+
+from behave import then, when
+
+from config.config import configure_logger
+
+configure_logger()
+
+invalid_connection_id = "abc"
+
+
+@when('I send a "GET" request to the endpoint "/api/v1/connections/<id>" with non-existent Connection id')
+def send_request_get_connections_connection_id_non_existent(context):
+    context.execute_steps('when I send a "GET" request to the endpoint "/api/v1/connections/{}"'
+                          .format(invalid_connection_id))
+
+
+@then('The response body of "GET" "/api/v1/connections/<id>" should contain error message for non-existent Connection id')
+def validate_response_get_connections_connection_id_non_existent(context):
+    response_json = context.response.json()
+    assert "detail" in response_json and response_json["detail"] == "Connection {} not found".format(
+        invalid_connection_id), \
+        ('Response of "POST" "/user_management/bulk/update" does not contain '
+         '"detail" field with proper value in case of invalid payload supplied.')
+
+
+@when('I send a "POST" request to the endpoint "/api/v1/connections" with "{scenario_type}" in the payload')
+def send_request_post_connections_invalid_payload(context, scenario_type: str):
+    if scenario_type == "no data":
+        context.execute_steps('when I send a "POST" request to the endpoint "/api/v1/connections" with "{}" json file '
+                              'in the "connection_manager_service" directory'
+                              .format("post_connections_request_no_data.json"))
+    elif scenario_type == "missing frequency field":
+        context.execute_steps('when I send a "POST" request to the endpoint "/api/v1/connections" with "{}" json file '
+                              'in the "connection_manager_service" directory'
+                              .format("post_connections_request_missing_frequency_field.json"))
+    elif scenario_type == "missing name field":
+        context.execute_steps('when I send a "POST" request to the endpoint "/api/v1/connections" with "{}" json file '
+                              'in the "connection_manager_service" directory'
+                              .format("post_connections_request_missing_name_field.json"))
+    elif scenario_type == "missing type field":
+        context.execute_steps('when I send a "POST" request to the endpoint "/api/v1/connections" with "{}" json file '
+                              'in the "connection_manager_service" directory'
+                              .format("post_connections_request_missing_type_field.json"))
+    elif scenario_type == "fields with empty strings":
+        context.execute_steps('when I send a "POST" request to the endpoint "/api/v1/connections" with "{}" json file '
+                              'in the "connection_manager_service" directory'
+                              .format("post_connections_request_fields_with_empty_string.json"))
+    elif scenario_type == "missing config field":
+        context.execute_steps('when I send a "POST" request to the endpoint "/api/v1/connections" with "{}" json file '
+                              'in the "connection_manager_service" directory'
+                              .format("post_connections_request_missing_config_field.json"))
+    elif scenario_type == "incorrect value of fields":
+        context.execute_steps('when I send a "POST" request to the endpoint "/api/v1/connections" with "{}" json file '
+                              'in the "connection_manager_service" directory'
+                              .format("post_connections_request_incorrect_value_of_fields.json"))
+    elif scenario_type == "port of config field with non-alphanumeric value":
+        context.execute_steps('when I send a "POST" request to the endpoint "/api/v1/connections" with "{}" json file '
+                              'in the "connection_manager_service" directory'
+                              .format("post_connections_request_port_field_with_non_alphanumeric_value.json"))
+    else:
+        raise NotImplementedError('Step is not implemented for Scenario - {}'.format(scenario_type))
+
+
+@then('The response body of "POST" "/api/v1/connections" should contain error message for "{scenario_type}" in the payload')
+def validate_response_post_connections_invalid_payload(context, scenario_type: str):
+    response_json = context.response.json()
+    assert "detail" in response_json and response_json["detail"], \
+        ('Response of "POST" "/api/v1/connections" does not contain '
+         '"detail" field with proper value in case of invalid payload supplied.')
+    validation_message_appears = 0
+    if scenario_type == "no data":
+        for detail in response_json["detail"]:
+            if detail["type"] == "value_error" and "body" in detail["loc"] and "msg" in detail:
+                assert detail["msg"] == "Value error, Missing required fields.", \
+                    "Validation message is incorrect for scenario - {}".format(scenario_type)
+                validation_message_appears += 1
+    elif scenario_type == "missing frequency field":
+        for detail in response_json["detail"]:
+            if detail["type"] == "missing" and "frequency" in detail["loc"] and "msg" in detail:
+                assert detail["msg"] == "Field required", \
+                    "Validation message is incorrect for scenario - {}".format(scenario_type)
+                validation_message_appears += 1
+    elif scenario_type == "missing name field":
+        for detail in response_json["detail"]:
+            if detail["type"] == "missing" and "name" in detail["loc"] and "msg" in detail:
+                assert detail["msg"] == "Field required", \
+                    "Validation message is incorrect for scenario - {}".format(scenario_type)
+                validation_message_appears += 1
+    elif scenario_type == "missing type field":
+        for detail in response_json["detail"]:
+            if detail["type"] == "value_error" and "msg" in detail:
+                assert detail["msg"] == "Value error, Missing required fields.", \
+                    "Validation message is incorrect for scenario - {}".format(scenario_type)
+                validation_message_appears += 1
+    elif scenario_type == "fields with empty strings":
+        for detail in response_json["detail"]:
+            if detail["type"] == "string_too_short" and "name" in detail["loc"] and "msg" in detail:
+                assert detail["msg"] == "String should have at least 1 character", \
+                    "Validation message is incorrect for scenario - {}".format(scenario_type)
+                validation_message_appears += 1
+            if detail["type"] == "literal_error" and "type" in detail["loc"] and "msg" in detail:
+                assert detail["msg"] == "Input should be 'sql' or 'api'", \
+                    "Validation message is incorrect for scenario - {}".format(scenario_type)
+                validation_message_appears += 1
+            if detail["type"] == "literal_error" and "frequency" in detail["loc"] and "msg" in detail:
+                assert detail["msg"] == "Input should be 'daily', 'hourly' or 'every 12 hours'", \
+                    "Validation message is incorrect for scenario - {}".format(scenario_type)
+                validation_message_appears += 1
+    elif scenario_type == "missing config field":
+        for detail in response_json["detail"]:
+            if detail["type"] == "value_error" and "msg" in detail:
+                assert detail["msg"] == "Value error, Missing required fields.", \
+                    "Validation message is incorrect for scenario - {}".format(scenario_type)
+                validation_message_appears += 1
+    elif scenario_type == "incorrect value of fields":
+        for detail in response_json["detail"]:
+            if detail["type"] == "literal_error" and "type" in detail["loc"] and "msg" in detail:
+                assert detail["msg"] == "Input should be 'sql' or 'api'", \
+                    "Validation message is incorrect for scenario - {}".format(scenario_type)
+                validation_message_appears += 1
+            if detail["type"] == "literal_error" and "frequency" in detail["loc"] and "msg" in detail:
+                assert detail["msg"] == "Input should be 'daily', 'hourly' or 'every 12 hours'", \
+                    "Validation message is incorrect for scenario - {}".format(scenario_type)
+                validation_message_appears += 1
+    elif scenario_type == "port of config field with non-alphanumeric value":
+        for detail in response_json["detail"]:
+            if detail["type"] == "int_parsing" and "config" in detail["loc"] and "port" in detail["loc"] \
+                    and "msg" in detail:
+                assert detail["msg"] == "Input should be a valid integer, unable to parse string as an integer", \
+                    "Validation message is incorrect for scenario - {}".format(scenario_type)
+                validation_message_appears += 1
+    assert validation_message_appears, "Validation message did not appear for scenario - {}".format(scenario_type)
+    if scenario_type == "fields with empty strings":
+        assert validation_message_appears == 3, \
+            "Validation message did not appear for all the fields for scenario - {}".format(scenario_type)
+    elif scenario_type == "incorrect value of fields":
+        assert validation_message_appears == 2, \
+            "Validation message did not appear for all the fields for scenario - {}".format(scenario_type)
+
+
+@when('I send a "POST" request to the endpoint "/api/v1/connections" with a valid payload')
+def send_request_post_connections_valid(context):
+    context.execute_steps('when I send a "POST" request to the endpoint "/api/v1/connections" with "{}" json file '
+                          'in the "connection_manager_service" directory'
+                          .format("post_connections_request_success.json"))
+
+
+@then('The "POST" "/api/v1/connections" endpoint should return code "201" and the response body should match the schema')
+def validate_response_post_connections_valid(context):
+    connection_id = None
+    try:
+        context.execute_steps('then The "POST" "/api/v1/connections" endpoint should return code "201"')
+        response_json = context.response.json()
+        assert "id" in response_json and response_json["id"], \
+            "Response of POST /api/v1/connections does not contain 'id' field."
+        connection_id = response_json["id"]
+        context.execute_steps('Then The response body of "POST" "/api/v1/connections" should matched with the '
+                              'schema "{0}" json file in the "connection_manager_service" directory'
+                              .format("connections_response_schema.json"))
+    except Exception as err:
+        raise err
+    finally:
+        context.execute_steps(
+            'when I send a "DELETE" request to the endpoint "/api/v1/connections/{}"'.format(connection_id))
+        if int(context.response.status_code) != 204:
+            logging.warning("Connection {} not deleted successfully. Please delete it manually.".format(connection_id))
+
+
+@when('I send a "PUT" request to the endpoint "/api/v1/connections/<id>" with a valid payload and valid connection id')
+def send_request_put_connections_connection_id_valid(context):
+    context.execute_steps('when I send a "PUT" request to the endpoint "/api/v1/connections/{}" with "{}" json file '
+                          'in the "connection_manager_service" directory'
+                          .format(context.connection_id, "put_connections_connection_id_request_success.json"))
+
+
+@then('The "PUT" "/api/v1/connections/<id>" endpoint should return code "200" and the response body should match the schema')
+def validate_response_put_connections_connection_id_valid(context):
+    context.execute_steps('then The "PUT" "/api/v1/connections/<id>" endpoint should return code "200"')
+    response_json = context.response.json()
+    assert "id" in response_json and response_json["id"] == context.connection_id, \
+        "Response of PUT /api/v1/connections/<id> does not contain 'id' field with proper value."
+    context.execute_steps('Then The response body of "PUT" "/api/v1/connections/<id>" should matched with the '
+                          'schema "{0}" json file in the "connection_manager_service" directory'
+                          .format("connections_response_schema.json"))
+
+
+@when('I send a "GET" request to the endpoint "/api/v1/connections/<id>" with valid Connection id')
+def send_request_get_connections_connection_id_valid(context):
+    context.execute_steps('when I send a "GET" request to the endpoint "/api/v1/connections/{}"'
+                          .format(context.connection_id))
+
+
+@then('The "GET" "/api/v1/connections/<id>" endpoint should return code "200" and the response body should match the schema')
+def validate_response_get_connections_connection_id_valid(context):
+    context.execute_steps('then The "GET" "/api/v1/connections/<id>" endpoint should return code "200"')
+    response_json = context.response.json()
+    assert "id" in response_json and response_json["id"] == context.connection_id, \
+        "Response of GET /api/v1/connections/<id> does not contain 'id' field with proper value."
+    context.execute_steps('Then The response body of "GET" "/api/v1/connections/<id>" should matched with the '
+                          'schema "{0}" json file in the "connection_manager_service" directory'
+                          .format("connections_response_schema.json"))
+
+
+@when('I send a "DELETE" request to the endpoint "/api/v1/connections/<id>" with valid Connection id')
+def send_request_delete_connections_connection_id_valid(context):
+    context.execute_steps('when I send a "DELETE" request to the endpoint "/api/v1/connections/{}"'
+                          .format(context.connection_id))
+
+
+@when('I send a "DELETE" request to the endpoint "/api/v1/connections/<id>" with non-existent Connection id')
+def send_request_delete_connections_connection_id_non_existent(context):
+    context.execute_steps('when I send a "DELETE" request to the endpoint "/api/v1/connections/{}"'
+                          .format(invalid_connection_id))
+
+
+@then('The response body of "DELETE" "/api/v1/connections/<id>" should contain error message for non-existent Connection id')
+def validate_response_delete_connections_connection_id_non_existent(context):
+    response_json = context.response.json()
+    assert "detail" in response_json and response_json["detail"] == "Document '{}' not found".format(
+        invalid_connection_id), \
+        ('Response of "DELETE" "/api/v1/connections/<id>" does not contain '
+         '"detail" field with proper value in case of invalid payload supplied.')
+
+
+@when('I send a "PUT" request to the endpoint "/api/v1/connections/<id>" with missing config object in the payload and valid Connection id')
+def send_request_put_connections_connection_id_missing_config(context):
+    context.execute_steps('when I send a "PUT" request to the endpoint "/api/v1/connections/{}" with "{}" json file '
+                          'in the "connection_manager_service" directory'
+                          .format(context.connection_id, "put_connections_request_missing_config_field.json"))
+
+
+@then('The response body of "PUT" "/api/v1/connections/<id>" should contain error message for missing config object in the payload')
+def validate_response_put_connections_connection_id_missing_config(context):
+    response_json = context.response.json()
+    assert "detail" in response_json and response_json["detail"], \
+        ('Response of "PUT" "/api/v1/connections/<id>" does not contain '
+         '"detail" field with proper value in case of invalid payload supplied.')
+    assert response_json["detail"][0]["msg"] == "Value error, Missing required fields.", \
+        "Validation message is incorrect for missing config object in the payload."
+
+
+@when('I send a "GET" request to the endpoint "/api/v1/connections/<id>" with valid Connection id to check password masking')
+def send_request_get_connections_connection_id_valid_password_masking(context):
+    context.global_variables["post_connection_request"] = context.payload
+    context.execute_steps('when I send a "GET" request to the endpoint "/api/v1/connections/{}"'
+                          .format(context.connection_id))
+
+
+@then('The response body of "GET" "/api/v1/connections/<id>" should contain password in plain text format')
+def validate_response_get_connections_connection_id_valid_password_masking(context):
+    response_json = context.response.json()
+    assert ("config" in response_json and "password" in response_json["config"] and
+            response_json["config"]["password"]), \
+        ('Response of "GET" "/api/v1/connections/<id>" does not contain '
+         '"password" field with proper value.')
+    assert (response_json["config"]["password"] ==
+            context.global_variables["post_connection_request"]["config"]["password"]), \
+        "Password returned in response does not match expected value."

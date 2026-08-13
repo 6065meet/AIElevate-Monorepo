@@ -1,0 +1,26 @@
+[tool.poetry]
+name = "library-ai-connections-client"
+version = "0.1.0"
+description = "Ailevate Connections Service Client"
+authors = ["Ankit Patel <ankit.patel@ailevate.com>"]
+readme = "README.md"
+
+packages = [
+  { include = "library_ai_connections_client" }
+]
+
+[tool.poetry.dependencies]
+python = ">=3.9"
+httpx = "^0.28.1"
+library-ai-api-client = { path = "../library_ai_api_client", develop = true }
+library-ai-logging = { path = "../library_ai_logging", develop = true }
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.5"
+pytest-asyncio = "^0.26.0"
+pytest-cov = "^5.0.0"
+pytest-mock = "^3.14.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

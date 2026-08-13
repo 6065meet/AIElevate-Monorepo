@@ -1,0 +1,88 @@
+steps:
+- pwsh: |
+    kubectl create namespace monitoring
+  displayName: Monitoring namespace init
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl create namespace ai
+  displayName: AI namespace init
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl create namespace front
+  displayName: Front namespace init
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl create namespace dify
+  displayName: Dify namespace init
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl label namespace ai monitor=enabled
+    kubectl label namespace front monitor=enabled
+    kubectl label namespace dify monitor=enabled
+  displayName: Enable namespace monitoring
+  retryCountOnTaskFailure: 3
+
+- task: replacetokens@6
+  displayName: Replace tokens in Grafana Alloy
+  inputs:
+    targetFiles: grafana-alloy-logs-configmap.yaml
+    tokenPattern: custom
+    tokenPrefix: '<-'
+    tokenSuffix: '->'
+    rootDirectory: resource-sre/monitoring
+  retryCountOnTaskFailure: 3
+
+- task: replacetokens@6
+  displayName: Replace tokens in Prometheus
+  inputs:
+    targetFiles: |
+      additional-scrape-configs.yaml
+      prometheus-secret.yaml
+      prometheus.yaml
+    tokenPattern: custom
+    tokenPrefix: '<-'
+    tokenSuffix: '->'
+    rootDirectory: resource-sre/monitoring
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl apply -f grafana-alloy-rbac.yaml
+  workingDirectory: resource-sre/monitoring
+  displayName: Deploy Alloy RBAC
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl apply -f grafana-alloy-logs-configmap.yaml
+  workingDirectory: resource-sre/monitoring
+  displayName: Deploy Alloy ConfigMap
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl apply -f grafana-alloy.yaml
+  workingDirectory: resource-sre/monitoring
+  displayName: Deploy Alloy Agent
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl apply -f prometheus-secret.yaml
+    kubectl apply -f additional-scrape-configs.yaml
+  workingDirectory: resource-sre/monitoring
+  displayName: Create Prometheus Secrets
+  retryCountOnTaskFailure: 3
+
+# Track versions here: https://github.com/prometheus-operator/prometheus-operator/releases
+- pwsh: |
+    kubectl apply -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/release-0.85/bundle.yaml --force-conflicts=true --server-side
+  displayName: Install Prometheus CRD bundle
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl apply -f prometheus.yaml
+    kubectl apply -f servicemonitor.yaml
+  workingDirectory: resource-sre/monitoring
+  displayName: Deploy Prometheus
+  retryCountOnTaskFailure: 3

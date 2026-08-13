@@ -1,0 +1,17 @@
+{
+  "$id": "file:///schemas/claim_log_events/entities/execution_metadata.json",
+  "title": "ExecutionMetadata",
+  "type": "object",
+  "description": "Metadata related to the execution of the claim log event",
+  "properties": {
+    "retries": {
+      "type": "number",
+      "description": "Number of retries attempted for this execution"
+    },
+    "run_id": {
+      "type": "string",
+      "description": "Unique identifier for the execution run"
+    }
+  },
+  "additionalProperties": true
+}

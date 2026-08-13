@@ -1,0 +1,59 @@
+{
+  "settings": {
+    "index": {
+      "routing": {
+        "allocation": {
+          "include": {
+            "_tier_preference": "data_content"
+          }
+        }
+      },
+      "number_of_shards": "1",
+      "number_of_replicas": "1"
+    }
+  },
+  "mappings": {
+    "dynamic": "true",
+    "properties": {
+      "id": {
+        "type": "keyword"
+      },
+      "scheduler_id": {
+        "type": "keyword"
+      },
+      "title": {
+        "type": "keyword"
+      },
+      "image_path": {
+        "type": "keyword"
+      },
+      "delete_date": {
+        "type": "date",
+        "format": "strict_date_time||epoch_millis"
+      },
+      "access_token": {
+        "type": "keyword"
+      },
+      "generated_at": {
+        "type": "date",
+        "format": "strict_date_time||epoch_millis"
+      },
+      "image_size": {
+        "type": "long"
+      },
+      "image_width": {
+        "type": "long"
+      },
+      "image_height": {
+        "type": "long"
+      },
+      "recipients_sent_to": {
+        "type": "keyword"
+      },
+      "email_sent_at": {
+        "type": "date",
+        "format": "strict_date_time||epoch_millis"
+      }
+    }
+  }
+}

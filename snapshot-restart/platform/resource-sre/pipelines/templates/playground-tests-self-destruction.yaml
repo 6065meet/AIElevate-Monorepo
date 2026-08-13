@@ -1,0 +1,78 @@
+# Template to self-destroy beta/playground runs if stable is running.
+steps:
+- pwsh: |
+    $ErrorActionPreference = "Stop"
+
+    # Only enforce the guard when targeting test environment.
+    # Beta pipelines running against dev have no conflict with stable pipelines.
+    if ($env:ENVIRONMENT -ne "test") {
+        Write-Host "[BetaGuard] environment=$($env:ENVIRONMENT) -> skipped, no guard needed."
+        return
+    }
+
+    $stablePipelines = @{
+        48 = "Stable tests"
+        93 = "Pre-merge sanity checks"
+    }
+
+    $orgUrl          = $env:SYSTEM_COLLECTIONURI
+    $project         = [uri]::EscapeDataString($env:SYSTEM_TEAMPROJECT)
+    $token           = $env:SYSTEM_ACCESSTOKEN
+    $buildId         = [int]$env:BUILD_BUILDID
+    $headers         = @{ Authorization = "Bearer $token" }
+    $maxQueryRetries = 5  # Max attempts for the stable-runs query before giving up
+    $retryDelaySec   = 5  # Seconds to wait between query retry attempts
+
+    Write-Host "[BetaGuard] Started — buildId=$buildId environment=test"
+
+    # Queries active stable runs with retries to guard against transient ADO API errors.
+    # notStarted is included intentionally — a queued stable pipeline is considered
+    # active and takes priority. Better to abort early than to race against it.
+    # Exclude self as a safeguard — a beta build ID cannot appear in a stable definition
+    # query under normal conditions, but this prevents self-abort if definition lists
+    # are ever misconfigured.
+    function Get-ActiveStableRuns {
+        $ids     = ($stablePipelines.Keys -join ",")
+        $url     = "$orgUrl$project/_apis/build/builds?definitions=$ids&statusFilter=inProgress,notStarted&api-version=7.1"
+        $attempt = 0
+
+        while ($attempt -lt $maxQueryRetries) {
+            $attempt++
+            try {
+                $resp = Invoke-RestMethod -Method Get -Uri $url -Headers $headers
+                return @($resp.value | Where-Object { [int]$_.id -ne $buildId })
+            } catch {
+                Write-Host "[BetaGuard] Query attempt $attempt/$maxQueryRetries failed : $_"
+                if ($attempt -lt $maxQueryRetries) {
+                    Start-Sleep -Seconds $retryDelaySec
+                } else {
+                    # Cannot determine whether stable is running — safest option is to
+                    # abort beta rather than risk both pipelines running on test concurrently.
+                    throw "[BetaGuard] FATAL: Could not query stable runs after $maxQueryRetries attempts. Aborting beta as a precaution."
+                }
+            }
+        }
+    }
+
+    $active = Get-ActiveStableRuns
+
+    if ($active.Count -eq 0) {
+        Write-Host "[BetaGuard] No stable runs active. Proceeding."
+        return
+    }
+
+    # Stable pipeline detected — beta must abort immediately.
+    # Stable always takes priority over beta on the test environment.
+    # Note: the stable guard will also actively cancel this beta run if it hasn't
+    # self-destructed yet — these two guards are complementary.
+    Write-Host "[BetaGuard] Stable run(s) detected — must abort:"
+    foreach ($run in $active) {
+        $defId = [int]$run.definition.id
+        $name  = $stablePipelines[$defId]
+        Write-Host "[BetaGuard]   -> '$name' (definitionId=$defId, runId=$($run.id), status=$($run.status))"
+    }
+
+    throw "[BetaGuard] Stable pipeline is running. Beta aborted."
+  displayName: "[BetaGuard] Check if stable is running"
+  env:
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)

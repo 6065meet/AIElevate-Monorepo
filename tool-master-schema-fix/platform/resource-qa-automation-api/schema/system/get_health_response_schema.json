@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string"
+    },
+    "service": {
+      "type": "string"
+    },
+    "uptime": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$id": "file:///schemas/claims/entities/provider.json",
+  "title": "Provider",
+  "description": "Rendering/billing provider information associated with a claim or service.",
+  "type": "object",
+  "properties": {
+    "firstname": {
+      "type": "string",
+      "description": "Provider given name."
+    },
+    "middlename": {
+      "type": "string",
+      "description": "Provider middle name(s)."
+    },
+    "lastname": {
+      "type": "string",
+      "description": "Provider family name."
+    },
+    "npi": {
+      "type": "string",
+      "description": "National Provider Identifier (NPI)."
+    }
+  },
+  "required": [
+    "lastname",
+    "firstname",
+    "npi"
+  ],
+  "additionalProperties": false
+}

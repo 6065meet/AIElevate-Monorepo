@@ -1,0 +1,87 @@
+trigger: none
+pr: none
+
+name: sanity-playground-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+  default: dev
+- name: namespace
+  displayName: Namespace
+  type: string
+  default: ai
+- name: app_url
+  displayName: App URL
+  type: string
+  default: https://app.dev-env.eng.ailevate.com
+- name: user_account_domain
+  displayName: User Account Domain
+  type: string
+  default: ailevate.com
+
+variables:
+- group: ailevate-${{ parameters.environment }}-config
+- name: environment
+  value: ${{ parameters.environment }}
+- name: namespace
+  value: ${{ parameters.namespace }}
+- name: app_url
+  value: ${{ parameters.app_url }}
+- name: user_account_domain
+  value: ${{ parameters.user_account_domain }}
+- name: platform
+  value: ailevate-${{ parameters.environment }}
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+stages:
+  - stage: RunSanityTests
+    displayName: Run Sanity Tests
+    pool:
+      name: qa-${{ parameters.environment }}-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-${{ parameters.environment }}
+    # IMPORTANT: `lockBehavior: sequential` alone does NOT serialize concurrent
+    # runs of this pipeline. To take effect it must be paired with an
+    # *exclusive lock check* on an Azure DevOps Environment that this stage
+    # depends on, which is configured in the ADO UI under
+    # Pipelines → Environments → <env> → Approvals and checks → Exclusive lock.
+    #
+    # WHY we want this: qa-dev-playground has 3 K8s pod agents that share the
+    # same Microsoft Entra tenant, internal API, and EHR DB. When 3 sanity
+    # runs landed in parallel, auth contention slowed the cy.session login in
+    # EHR/Dashboard Before hooks enough that the cucumber preprocessor's
+    # lifecycle emitted `cy.task()` calls outside an active Cypress queue,
+    # corrupting the state machine and producing the
+    # `Unexpected state in afterSpecHandler` failure at end of run.
+    #
+    # MITIGATIONS already in place (defence-in-depth, work even without the
+    # exclusive lock):
+    #   - softErrors: true               (package.json)
+    #   - shared cy.session id           (EHR + Dashboard step files)
+    #   - cy.session validate callback   (auto-relogin on expiry)
+    #   - apihelper refactor             (no cy.task in AfterAll)
+    #
+    # OPERATIONAL TODO: configure an Environment named `qa-dev-playground-lock`
+    # (or similar) in ADO and add an Exclusive lock check. Then convert the
+    # `RunSanityTests` job below into a deployment job that targets that
+    # environment, and `lockBehavior: sequential` will serialize concurrent
+    # runs end-to-end.
+    jobs:
+    - job: RunSanityTests
+      workspace:
+          clean: all
+      steps:
+      - template: ../resource-sre/pipelines/templates/playground-tests-self-destruction.yaml
+
+      - checkout: self
+
+      - template: ../resource-qa-automation-api/automated-sanity-api-test.yaml
+
+      - template: ../resource-qa-automation-web/automated-sanity-web-test.yaml
+
+      - template: ../resource-qa-automation-api/post_cleanup_test_data.yaml

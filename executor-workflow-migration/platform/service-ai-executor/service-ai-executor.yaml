@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: service-ai-executor
+  namespace: ai
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  schedule: "0 * * * *"  # Runs at minute 0 of every hour (hourly)
+  successfulJobsHistoryLimit: 1 # Keep only the most recent successful job. Feel free to set to 0.
+  failedJobsHistoryLimit: 1 # Keep only the most recent failed job. Feel free to set to 0.
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: service-ai-executor
+            platform: <-platform->
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: service-ai-executor
+            image: ailevate.azurecr.io/service-ai-executor:<-tag->
+            imagePullPolicy: Always
+            command: ["poetry", "run", "python", "-m", "app.main"]
+            env:
+              - name: DATA_URL
+                value: http://service-ai-data:8000
+              - name: WORKFLOW_URL
+                value: http://service-ai-workflow.ai.svc.cluster.local:8000
+              - name: CONNECTIONS_URL
+                value: http://service-ai-connection-manager.ai.svc.cluster.local:8000
+              - name: ELASTIC_INDEX
+                value: workflow_executions
+              - name: DIFY_USERNAME
+                valueFrom:
+                  secretKeyRef:
+                    name: dify-credentials
+                    key: dify-username
+              - name: DIFY_PASSWORD 
+                valueFrom:
+                  secretKeyRef:
+                    name: dify-credentials
+                    key: dify-password
+              - name: DIFY_URL
+                value: "http://dify-nginx.dify.svc.cluster.local:80"
+              - name: AILEVATE_CUSTOMER_NAME
+                value: <-customer->
+              - name: AILEVATE_CUSTOMER_ENVIRONMENT
+                value: <-environment->
+              - name: AILEVATE_CUSTOMER_BUILD_ID
+                value: "<-build_id->"
+          nodeSelector:
+            pool: platform

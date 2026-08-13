@@ -1,0 +1,95 @@
+import { Button, Dialog, Paragraph } from '@ailevate/design-system'
+import { useNavigate } from '@tanstack/react-router'
+import { ArrowRightIcon, PartyPopperIcon } from 'lucide-react'
+import { observer } from 'mobx-react-lite'
+import { TextWithOnPremTag } from '@/src/components/common'
+import { TypedTrans } from '@/src/components/common/TypedTrans'
+import { useStores } from '@/src/hooks/useStores'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+import { OnboardingStepsList } from '../OnboardingStepsList'
+import { OnboardingModalHeading } from './shared'
+
+export const CompletionDialog = observer(() => {
+  const { onboardingStore } = useStores()
+  const { t } = useTypedI18n()
+  const navigate = useNavigate()
+
+  if (!onboardingStore.showCompletionDialog) {
+    return null
+  }
+
+  const allSteps = onboardingStore.steps
+
+  // each step is 70px tall, so we can calculate the height of the dialog based on the number of steps
+  const stepHeight = 90
+  const baseHeight = 360
+  const maxDialogHeight = Math.floor(baseHeight + allSteps.length * stepHeight)
+
+  return (
+    <>
+      <title>
+        {t('routes.onboarding.documentTitleFormat', {
+          stepTitle: t('routes.onboarding.completion.documentTitle')
+        })}
+      </title>
+      <Dialog
+        data-testid="onboarding-completion-dialog"
+        aria-label={t('routes.onboarding.completion.title')}
+        className="w-[95vw] max-w-[40rem] h-[95vh] max-h-[95vh]"
+        style={{ maxHeight: `${maxDialogHeight}px` }}
+        isOpen={true}
+        closeButton={false}
+        isDismissable={false}
+        modal={true}
+        contentWrapper={{ className: 'flex flex-col overflow-auto h-full' }}
+        title={
+          <OnboardingModalHeading
+            icon={<PartyPopperIcon className="size-[2.08438rem]" />}
+            title={
+              <TextWithOnPremTag>
+                {t('routes.onboarding.completion.title')}
+              </TextWithOnPremTag>
+            }
+            description={t('routes.onboarding.completion.description')}
+          />
+        }
+        footerContent={
+          <div className="flex flex-col gap-4">
+            {/* Instructions */}
+            <Paragraph data-testid="onboarding-completion-instructions">
+              <TypedTrans i18nKey="routes.onboarding.completion.instructions" />
+            </Paragraph>
+            <div className="flex gap-4 justify-end">
+              <div>
+                {/* Go to Login Page button */}
+                <Button
+                  data-testid="onboarding-completion-go-to-login"
+                  onClick={async () => {
+                    const shouldNavigate =
+                      await onboardingStore.handleGoToLoginClick()
+                    if (shouldNavigate) {
+                      navigate({ to: '/login', replace: true })
+                    }
+                  }}
+                  variant="secondary"
+                  size="lg"
+                  className="w-full"
+                  iconAfter={<ArrowRightIcon />}
+                >
+                  {t('routes.onboarding.completion.goToLoginPage')}
+                </Button>
+              </div>
+            </div>
+          </div>
+        }
+      >
+        <OnboardingStepsList
+          steps={allSteps}
+          showDescriptions={false}
+          showCompletedState={true}
+          testId="onboarding-completion-steps"
+        />
+      </Dialog>
+    </>
+  )
+})

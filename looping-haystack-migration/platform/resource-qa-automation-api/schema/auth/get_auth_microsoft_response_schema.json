@@ -1,0 +1,15 @@
+{
+    "type" : "object",
+    "properties" : {
+        "name" : { "type" : "string" },
+        "description" : { "type" : "string" },
+        "active" : { "type" : "boolean" },
+        "type" : { "type" : "string" },
+        "protocol" : { "type" : "string" },
+        "signup_enabled" : { "type" : "boolean" },
+        "auto_login" : { "type" : "boolean" },
+        "activate_new_account" : { "type" : "boolean" },
+        "sortId": { "type" : "integer" },
+        "profiles" : { "type" : "array" }
+    }
+}

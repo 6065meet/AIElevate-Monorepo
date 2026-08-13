@@ -1,0 +1,56 @@
+{
+    "mappings": {
+        "dynamic": false,
+        "properties": {
+            "ehr_vendor_id": {
+                "type": "keyword"
+            },
+            "definition_name": {
+                "type": "text",
+                "fields": {
+                    "keyword": {
+                        "type": "keyword",
+                        "ignore_above": 256
+                    }
+                }
+            },
+            "status": {
+                "type": "keyword"
+            },
+            "version": {
+                "type": "integer"
+            },
+            "connection_roles": {
+                "type": "object",
+                "enabled": true
+            },
+            "lookup_methods": {
+                "type": "object",
+                "enabled": true
+            },
+            "lookup_plans": {
+                "type": "object",
+                "enabled": true
+            },
+            "created_at": {
+                "type": "date"
+            },
+            "updated_at": {
+                "type": "date"
+            }
+        }
+    },
+    "settings": {
+        "index": {
+            "routing": {
+                "allocation": {
+                    "include": {
+                        "_tier_preference": "data_content"
+                    }
+                }
+            },
+            "number_of_shards": "1",
+            "number_of_replicas": "1"
+        }
+    }
+}

@@ -1,0 +1,9 @@
+# Ignore everything by default
+**
+
+# Un-ignore the specific directories we need
+!/service-ai-mcp-tools-manager/**
+!/library-python-common/**
+
+# Final pixel-perfect and junk ignore
+.DS_Store

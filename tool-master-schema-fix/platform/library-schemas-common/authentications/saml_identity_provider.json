@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/authentications/saml_identity_provider.json",
+  "title": "SAML Identity Provider",
+  "description": "Identity Provider configuration for SAML authentication.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this identity provider."
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name for this identity provider (e.g., Okta, Entra ID)."
+    },
+    "enabled": {
+      "type": "boolean",
+      "description": "Whether this identity provider is currently enabled."
+    },
+    "entity_id": {
+      "type": "string",
+      "description": "IdP Entity ID from the IdP's metadata."
+    },
+    "sso_url": {
+      "type": "string",
+      "description": "Single Sign-On URL where AuthnRequests are redirected."
+    },
+    "slo_url": {
+      "type": "string",
+      "description": "Single Logout URL where LogoutRequests are sent (optional)."
+    },
+    "certificate": {
+      "type": "string",
+      "description": "IdP public certificate in PEM format for verifying assertion signatures."
+    },
+    "certificate_expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 date when the IdP certificate expires (optional)."
+    },
+    "ca_certificate": {
+      "type": "string",
+      "description": "Custom CA certificate for self-signed or air-gapped IdPs (optional)."
+    },
+    "role_overrides_enabled": {
+      "type": "boolean",
+      "description": "Whether role overrides are enabled for this IdP. When false, tenant defaults are used."
+    },
+    "profiles": {
+      "type": "array",
+      "description": "Role mapping profiles for this IdP (only used when role_overrides_enabled is true).",
+      "items": {
+        "$ref": "./entities/profile.json"
+      }
+    },
+    "default_role_id": {
+      "type": "string",
+      "description": "Default role assigned when no profile matches (only used when role_overrides_enabled is true)."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when this IdP was created."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when this IdP was last updated."
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "enabled",
+    "entity_id",
+    "sso_url",
+    "certificate",
+    "created_at",
+    "updated_at"
+  ],
+  "additionalProperties": false
+}

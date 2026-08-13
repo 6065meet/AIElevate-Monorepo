@@ -1,0 +1,1793 @@
+{
+  "name": "Performance Testing",
+  "description": "Large dataset for performance testing with many organizations and claims",
+  "loginMethods": [
+    {
+      "id": "microsoft",
+      "name": "Microsoft EntraID",
+      "description": "Microsoft Entra ID authentication",
+      "active": true,
+      "auto_login": true
+    },
+    {
+      "id": "email",
+      "name": "Email",
+      "description": "Use email for Magic Link",
+      "active": true,
+      "auto_login": false
+    }
+  ],
+  "profile": {
+    "user": {
+      "name": "Performance Test User",
+      "email": "perf@loadtest.com",
+      "active": true,
+      "roles": [
+        "role_admin"
+      ],
+      "groups": [
+        "Load Test Group"
+      ],
+      "createdAt": "2025-08-01T10:00:00.000Z",
+      "lastSignIn": "2025-08-26T09:30:00.000Z",
+      "authTypes": [
+        "MICROSOFT"
+      ]
+    }
+  },
+  "accounts": {
+    "accounts": [
+      {
+        "email": "perf@loadtest.com",
+        "roles": ["role_admin"],
+        "active": true,
+        "authTypes": ["MICROSOFT"],
+        "lastSignIn": "2025-08-26T09:30:00.000Z"
+      },
+      {
+        "email": "perf.user1@loadtest.com",
+        "roles": ["role_contributor"],
+        "active": true,
+        "authTypes": ["MICROSOFT"],
+        "lastSignIn": "2025-08-25T14:15:00.000Z"
+      },
+      {
+        "email": "perf.user2@loadtest.com",
+        "roles": ["role_viewer"],
+        "active": true,
+        "authTypes": ["MICROSOFT"],
+        "lastSignIn": "2025-08-24T16:45:00.000Z"
+      },
+      {
+        "email": "perf.inactive@loadtest.com",
+        "roles": ["role_viewer"],
+        "active": false,
+        "authTypes": ["MICROSOFT"],
+        "lastSignIn": "2025-08-20T10:00:00.000Z"
+      }
+    ]
+  },
+  "claim": "valid_claim.json",
+  "claims": [],
+  "claims_static": {
+    "totals": {
+        "count": 456
+    },
+    "docs": [
+        {
+            "id": "2447792",
+            "patient": {
+                "id": "d065aeb8-7858-471c-9d64-af353cc83bb8",
+                "firstname": "Comer",
+                "middlename": "W                        ",
+                "lastname": "Dickens",
+                "birthdate": "1935-08-31",
+                "address": "7900 N River Xing",
+                "city": "China Spring",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4707105"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "M9haDpkB1BUKJe680O00",
+            "status": "unsolvable",
+            "updated_at": "2025-08-28T22:24:45.085Z",
+            "potentialAmount": 60.19,
+            "allowedAmount": 6.59,
+            "billedAmount": 122.01,
+            "paidAmount": -6.59,
+            "deniedAmount": 128.6,
+            "has837": true
+        },
+        {
+            "id": "2471612",
+            "patient": {
+                "id": "93cca7c1-966e-4b2a-a636-2aae0a1b589f",
+                "firstname": "Donna",
+                "middlename": "                         ",
+                "lastname": "Neal",
+                "birthdate": "1948-08-26",
+                "address": "4775 CR 107",
+                "city": "Gatesville",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4758824"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "M9haDpkB1BUKJe680O00",
+            "status": "not_started",
+            "updated_at": "2025-08-28T22:22:00.116Z",
+            "potentialAmount": 0.01,
+            "allowedAmount": 0,
+            "billedAmount": 0.01,
+            "paidAmount": 0,
+            "deniedAmount": 0.01,
+            "has837": true
+        },
+        {
+            "id": "2455939",
+            "patient": {
+                "id": "0e89372c-66de-4f4e-9488-ae9db568d8ea",
+                "firstname": "Jo",
+                "middlename": "A                        ",
+                "lastname": "Garcia",
+                "birthdate": "1955-12-25",
+                "address": "3005 Gurley Ave",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4721176"
+            },
+            "payer": {
+                "id": "952688bf-004a-4bcb-a2e9-97d157d11971",
+                "name": "AARP Mcr Adv UHC TX-0012 (HMO-POS)"
+            },
+            "organization_id": "M9haDpkB1BUKJe680O00",
+            "status": "in_progress",
+            "updated_at": "2025-08-28T22:24:00.587Z",
+            "potentialAmount": 235,
+            "allowedAmount": 0,
+            "billedAmount": 235,
+            "paidAmount": 0,
+            "deniedAmount": 235,
+            "has837": true
+        },
+        {
+            "id": "2474996",
+            "patient": {
+                "id": "55d8e703-74f7-4e98-814c-83e257060dad",
+                "firstname": "Bradford",
+                "middlename": "L                        ",
+                "lastname": "Henley",
+                "birthdate": "1940-10-21",
+                "address": "Po Box 175",
+                "city": "Malone",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4705598"
+            },
+            "payer": {
+                "id": "9bfa266e-6f12-4977-91bf-bb2ab574138c",
+                "name": "Blue Cross Blue Shield Medicare PPO"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T13:52:12.449Z",
+            "potentialAmount": 40,
+            "allowedAmount": 0,
+            "billedAmount": 40,
+            "paidAmount": 0,
+            "deniedAmount": 40,
+            "has837": true
+        },
+        {
+            "id": "2474752",
+            "patient": {
+                "id": "50a26942-6f31-443c-a636-b5a636800314",
+                "firstname": "Diana",
+                "middlename": "T                        ",
+                "lastname": "Yale",
+                "birthdate": "1947-05-04",
+                "address": "PO BOX 1672",
+                "city": "Hillsboro",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4745472"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-28T23:29:20.159Z",
+            "potentialAmount": 46.31,
+            "allowedAmount": 46.31,
+            "billedAmount": 130,
+            "paidAmount": 0,
+            "deniedAmount": 130,
+            "has837": true
+        },
+        {
+            "id": "2473160",
+            "patient": {
+                "id": "6b15750f-3b9d-4f16-833f-1a92def3f6fd",
+                "firstname": "Filigonio",
+                "middlename": "                         ",
+                "lastname": "Reyna",
+                "birthdate": "1953-02-02",
+                "address": "104 Ausborn",
+                "city": "Eddy",
+                "country": "",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4763702"
+            },
+            "payer": {
+                "id": "fdaa423f-d86f-4d62-940e-7a595eca1f6a",
+                "name": "Aetna Medicare Choice PPO"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-31T02:11:39.628Z",
+            "potentialAmount": 0.01,
+            "allowedAmount": 0,
+            "billedAmount": 0.01,
+            "paidAmount": 0,
+            "deniedAmount": 0.01,
+            "has837": true
+        },
+        {
+            "id": "2472839",
+            "patient": {
+                "id": "73e8e039-0773-4230-99ef-e38cfd58f85e",
+                "firstname": "Jiamie",
+                "middlename": "                         ",
+                "lastname": "Cortez",
+                "birthdate": "1952-10-26",
+                "address": "1104 N 15th Street",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4761867"
+            },
+            "payer": {
+                "id": "0bb0aca5-d863-4dcd-9b55-cba04adebf24",
+                "name": "Humana Full Access (PPO)"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T14:18:27.172Z",
+            "potentialAmount": 0.01,
+            "allowedAmount": 0,
+            "billedAmount": 0.01,
+            "paidAmount": 0,
+            "deniedAmount": 0.01,
+            "has837": true
+        },
+        {
+            "id": "2472833",
+            "patient": {
+                "id": "2485baaf-2595-4105-96e4-511800842d2d",
+                "firstname": "Bessie",
+                "middlename": "                         ",
+                "lastname": "Whiteside",
+                "birthdate": "1948-11-15",
+                "address": "1019 S 12th Street",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4760390"
+            },
+            "payer": {
+                "id": "7e8bbab8-b26e-4610-b02f-49b66afda062",
+                "name": "UHC Dual Complete HMO SNP"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T21:04:39.179Z",
+            "potentialAmount": 235,
+            "allowedAmount": 0,
+            "billedAmount": 235,
+            "paidAmount": 0,
+            "deniedAmount": 235,
+            "has837": true
+        },
+        {
+            "id": "2472782",
+            "patient": {
+                "id": "be600084-4eeb-4feb-a696-a81c7e25b7fe",
+                "firstname": "Jerry",
+                "middlename": "W                        ",
+                "lastname": "Coffee",
+                "birthdate": "1947-08-05",
+                "address": "3257 Village Park Drive",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4761195"
+            },
+            "payer": {
+                "id": "743465ae-142f-490d-8566-3c772f68a760",
+                "name": "Blue Cross Mcr Adv Choice PPO 66006 PI"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T20:30:35.273Z",
+            "potentialAmount": 255,
+            "allowedAmount": 0,
+            "billedAmount": 255,
+            "paidAmount": 0,
+            "deniedAmount": 255,
+            "has837": true
+        },
+        {
+            "id": "2472757",
+            "patient": {
+                "id": "5b3041bf-7f26-4216-a7f1-d9e2c1e09ccc",
+                "firstname": "Ricky",
+                "middlename": "L                        ",
+                "lastname": "Coffelt",
+                "birthdate": "1953-05-27",
+                "address": "2233 Charboneau Drive",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4762482"
+            },
+            "payer": {
+                "id": "054188f9-890a-4fbb-af92-cd3b35375375",
+                "name": "Cigna Healthcare"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T13:08:14.264Z",
+            "potentialAmount": 235,
+            "allowedAmount": 0,
+            "billedAmount": 235,
+            "paidAmount": 0,
+            "deniedAmount": 235,
+            "has837": true
+        },
+        {
+            "id": "2472709",
+            "patient": {
+                "id": "8940b574-a3be-4f98-b4b5-8afe9409b1ed",
+                "firstname": "Dottie",
+                "middlename": "                         ",
+                "lastname": "Johnson",
+                "birthdate": "1972-05-22",
+                "address": "Homeless",
+                "city": "Fairfield",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4760748"
+            },
+            "payer": {
+                "id": "ae1099da-f09d-4817-b135-0ce6621448cf",
+                "name": "UHC Community Plan"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T03:09:16.079Z",
+            "potentialAmount": 1432,
+            "allowedAmount": 0,
+            "billedAmount": 1432,
+            "paidAmount": 0,
+            "deniedAmount": 1432,
+            "has837": true
+        },
+        {
+            "id": "2472167",
+            "patient": {
+                "id": "1c6feede-fde7-4382-aaa9-6f76b3ce735c",
+                "firstname": "Carolyn",
+                "middlename": "B                        ",
+                "lastname": "Smith",
+                "birthdate": "1955-06-28",
+                "address": "1807 Pryor Dr",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4761787"
+            },
+            "payer": {
+                "id": "fdaa423f-d86f-4d62-940e-7a595eca1f6a",
+                "name": "Aetna Medicare Choice PPO"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T02:50:16.443Z",
+            "potentialAmount": 235,
+            "allowedAmount": 0,
+            "billedAmount": 235,
+            "paidAmount": 0,
+            "deniedAmount": 235,
+            "has837": true
+        },
+        {
+            "id": "2472132",
+            "patient": {
+                "id": "aa3c2a8b-557e-4984-a86c-1facd311938a",
+                "firstname": "Katie",
+                "middlename": "E                        ",
+                "lastname": "Neason",
+                "birthdate": "1944-03-03",
+                "address": "411 W 11th Street",
+                "city": "Thornton",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4760167"
+            },
+            "payer": {
+                "id": "fdaa423f-d86f-4d62-940e-7a595eca1f6a",
+                "name": "Aetna Medicare Choice PPO"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-28T23:42:01.395Z",
+            "potentialAmount": 122.00999999999999,
+            "allowedAmount": 0,
+            "billedAmount": 122.00999999999999,
+            "paidAmount": 0,
+            "deniedAmount": 122.00999999999999,
+            "has837": true
+        },
+        {
+            "id": "2472057",
+            "patient": {
+                "id": "aa3c2a8b-557e-4984-a86c-1facd311938a",
+                "firstname": "Katie",
+                "middlename": "E                        ",
+                "lastname": "Neason",
+                "birthdate": "1944-03-03",
+                "address": "411 W 11th Street",
+                "city": "Thornton",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4760168"
+            },
+            "payer": {
+                "id": "fdaa423f-d86f-4d62-940e-7a595eca1f6a",
+                "name": "Aetna Medicare Choice PPO"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-28T23:19:51.769Z",
+            "potentialAmount": 0.01,
+            "allowedAmount": 0,
+            "billedAmount": 0.01,
+            "paidAmount": 0,
+            "deniedAmount": 0.01,
+            "has837": true
+        },
+        {
+            "id": "2472041",
+            "patient": {
+                "id": "46bb7581-1137-436e-896e-0f02625db911",
+                "firstname": "Gordon",
+                "middlename": "                         ",
+                "lastname": "Joslin",
+                "birthdate": "1956-06-03",
+                "address": "6000 Fairview Dr",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4762697"
+            },
+            "payer": {
+                "id": "0bb0aca5-d863-4dcd-9b55-cba04adebf24",
+                "name": "Humana Full Access (PPO)"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T12:13:07.340Z",
+            "potentialAmount": 235,
+            "allowedAmount": 0,
+            "billedAmount": 235,
+            "paidAmount": 0,
+            "deniedAmount": 235,
+            "has837": true
+        },
+        {
+            "id": "2472025",
+            "patient": {
+                "id": "3891990a-c6f3-40c3-be4d-803d1c7ea27f",
+                "firstname": "Wanda",
+                "middlename": "S                        ",
+                "lastname": "Souders",
+                "birthdate": "1937-08-23",
+                "address": "921 Kirkland Hill Road",
+                "city": "Axtell",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4760835"
+            },
+            "payer": {
+                "id": "fdaa423f-d86f-4d62-940e-7a595eca1f6a",
+                "name": "Aetna Medicare Choice PPO"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T12:25:18.908Z",
+            "potentialAmount": 235,
+            "allowedAmount": 0,
+            "billedAmount": 235,
+            "paidAmount": 0,
+            "deniedAmount": 235,
+            "has837": true
+        },
+        {
+            "id": "2471915",
+            "patient": {
+                "id": "0db1879e-dee2-4ec8-8c87-446d8f26b74c",
+                "firstname": "Andre",
+                "middlename": "D                        ",
+                "lastname": "Langrum",
+                "birthdate": "1960-06-28",
+                "address": "1620 Summer Street",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4761653"
+            },
+            "payer": {
+                "id": "66cd65d5-6559-4ba5-8cdf-2b56f2f73779",
+                "name": "Humana Honor PPO"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T14:01:12.954Z",
+            "potentialAmount": 0.01,
+            "allowedAmount": 0,
+            "billedAmount": 0.01,
+            "paidAmount": 0,
+            "deniedAmount": 0.01,
+            "has837": true
+        },
+        {
+            "id": "2471738",
+            "patient": {
+                "id": "ed549629-3499-4042-88bd-914ceda7fd49",
+                "firstname": "Linda",
+                "middlename": "J                        ",
+                "lastname": "Insall",
+                "birthdate": "1955-03-05",
+                "address": "6432 N Lonestar Pkwy",
+                "city": "Crawford",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4761926"
+            },
+            "payer": {
+                "id": "5f9880fd-ff9f-4e2c-a8a7-91d8c4f7defd",
+                "name": "UHC Dual Comp. HMO- POS D-S"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T13:33:55.177Z",
+            "potentialAmount": 206,
+            "allowedAmount": 0,
+            "billedAmount": 206,
+            "paidAmount": 0,
+            "deniedAmount": 206,
+            "has837": true
+        },
+        {
+            "id": "2471694",
+            "patient": {
+                "id": "23a63fdf-c7f9-4e0a-bd72-67946d6608a8",
+                "firstname": "J",
+                "middlename": "L                        ",
+                "lastname": "Harris",
+                "birthdate": "1940-07-18",
+                "address": "3850 HWY 2486",
+                "city": "Gustine",
+                "country": "",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4761974"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T15:26:27.977Z",
+            "potentialAmount": 206,
+            "allowedAmount": 0,
+            "billedAmount": 206,
+            "paidAmount": 0,
+            "deniedAmount": 206,
+            "has837": true
+        },
+        {
+            "id": "2471524",
+            "patient": {
+                "id": "181826bd-237c-4674-a942-5d8e73a0bded",
+                "firstname": "Earl",
+                "middlename": "B                        ",
+                "lastname": "Patrick",
+                "birthdate": "1944-06-03",
+                "address": "8927 Raven Dr",
+                "city": "Woodway",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4758984"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T14:14:39.086Z",
+            "potentialAmount": 197,
+            "allowedAmount": 0,
+            "billedAmount": 197,
+            "paidAmount": 0,
+            "deniedAmount": 197,
+            "has837": true
+        },
+        {
+            "id": "2471104",
+            "patient": {
+                "id": "de950edb-0d67-438d-a0c1-1e3355c61424",
+                "firstname": "Patricia",
+                "middlename": "S                        ",
+                "lastname": "Scarborough",
+                "birthdate": "1951-10-10",
+                "address": "PO Box 176",
+                "city": "Kirvin",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4758836"
+            },
+            "payer": {
+                "id": "d65ff150-cf57-4183-8801-dbede8d43198",
+                "name": "Humana Choice PPO Medicare"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T20:25:11.656Z",
+            "potentialAmount": 0.01,
+            "allowedAmount": 0,
+            "billedAmount": 0.01,
+            "paidAmount": 0,
+            "deniedAmount": 0.01,
+            "has837": true
+        },
+        {
+            "id": "2470860",
+            "patient": {
+                "id": "9eb5b952-3c77-4fdd-80f8-119fa9afacc7",
+                "firstname": "Monica",
+                "middlename": "B                        ",
+                "lastname": "Atkins",
+                "birthdate": "1951-11-24",
+                "address": "105 Laurel Lane",
+                "city": "Mc Gregor",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4757594"
+            },
+            "payer": {
+                "id": "0bb0aca5-d863-4dcd-9b55-cba04adebf24",
+                "name": "Humana Full Access (PPO)"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-30T02:38:06.062Z",
+            "potentialAmount": 235,
+            "allowedAmount": 0,
+            "billedAmount": 235,
+            "paidAmount": 0,
+            "deniedAmount": 235,
+            "has837": true
+        },
+        {
+            "id": "2470842",
+            "patient": {
+                "id": "087e7321-7cc1-4d88-ae6f-1c33509bb753",
+                "firstname": "Dorothy",
+                "middlename": "                         ",
+                "lastname": "Campbell",
+                "birthdate": "1943-03-27",
+                "address": "619 Richland Dr",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4758918"
+            },
+            "payer": {
+                "id": "0bb0aca5-d863-4dcd-9b55-cba04adebf24",
+                "name": "Humana Full Access (PPO)"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-30T02:17:01.907Z",
+            "potentialAmount": 520,
+            "allowedAmount": 0,
+            "billedAmount": 520,
+            "paidAmount": 0,
+            "deniedAmount": 520,
+            "has837": true
+        },
+        {
+            "id": "2470802",
+            "patient": {
+                "id": "d5673de6-6ff5-4b72-b6b7-84c80c54ab8f",
+                "firstname": "Josefina",
+                "middlename": "                         ",
+                "lastname": "Trejo",
+                "birthdate": "1955-04-17",
+                "address": "114 Line St",
+                "city": "Hillsboro",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4757699"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T21:02:21.566Z",
+            "potentialAmount": 122.01,
+            "allowedAmount": 0,
+            "billedAmount": 122.01,
+            "paidAmount": 0,
+            "deniedAmount": 122.01,
+            "has837": true
+        },
+        {
+            "id": "2470738",
+            "patient": {
+                "id": "d5673de6-6ff5-4b72-b6b7-84c80c54ab8f",
+                "firstname": "Josefina",
+                "middlename": "                         ",
+                "lastname": "Trejo",
+                "birthdate": "1955-04-17",
+                "address": "114 Line St",
+                "city": "Hillsboro",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4757708"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-28T23:24:48.071Z",
+            "potentialAmount": 0.01,
+            "allowedAmount": 0,
+            "billedAmount": 0.01,
+            "paidAmount": 0,
+            "deniedAmount": 0.01,
+            "has837": true
+        },
+        {
+            "id": "2470715",
+            "patient": {
+                "id": "30427581-5c3c-490c-967a-c341ab6b25d7",
+                "firstname": "Charles",
+                "middlename": "                         ",
+                "lastname": "Riley",
+                "birthdate": "1960-06-29",
+                "address": "405 N Brazos St",
+                "city": "Whitney",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4759749"
+            },
+            "payer": {
+                "id": "ae1099da-f09d-4817-b135-0ce6621448cf",
+                "name": "UHC Community Plan"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T20:05:17.801Z",
+            "potentialAmount": 280,
+            "allowedAmount": 0,
+            "billedAmount": 280,
+            "paidAmount": 0,
+            "deniedAmount": 280,
+            "has837": true
+        },
+        {
+            "id": "2470607",
+            "patient": {
+                "id": "b37cf212-b80f-4484-b54f-d501f6e32f39",
+                "firstname": "Michael",
+                "middlename": "W                        ",
+                "lastname": "Rousey",
+                "birthdate": "1961-10-23",
+                "address": "218 PR 335",
+                "city": "Hubbard",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4757387"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T00:00:39.408Z",
+            "potentialAmount": 114,
+            "allowedAmount": 0,
+            "billedAmount": 114,
+            "paidAmount": 0,
+            "deniedAmount": 114,
+            "has837": true
+        },
+        {
+            "id": "2470574",
+            "patient": {
+                "id": "9eb5b952-3c77-4fdd-80f8-119fa9afacc7",
+                "firstname": "Monica",
+                "middlename": "B                        ",
+                "lastname": "Atkins",
+                "birthdate": "1951-11-24",
+                "address": "105 Laurel Lane",
+                "city": "Mc Gregor",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4757588"
+            },
+            "payer": {
+                "id": "0bb0aca5-d863-4dcd-9b55-cba04adebf24",
+                "name": "Humana Full Access (PPO)"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T15:01:13.263Z",
+            "potentialAmount": 122.01,
+            "allowedAmount": 0,
+            "billedAmount": 122.01,
+            "paidAmount": 0,
+            "deniedAmount": 122.01,
+            "has837": true
+        },
+        {
+            "id": "2470373",
+            "patient": {
+                "id": "0a7bdb52-d25f-4ac4-924c-47c29263c01e",
+                "firstname": "William",
+                "middlename": "V                        ",
+                "lastname": "Shiller",
+                "birthdate": "1955-04-12",
+                "address": "502 Armadillo Drive",
+                "city": "Lorena",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4757568"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T22:53:11.048Z",
+            "potentialAmount": 114,
+            "allowedAmount": 0,
+            "billedAmount": 114,
+            "paidAmount": 0,
+            "deniedAmount": 114,
+            "has837": true
+        },
+        {
+            "id": "2470317",
+            "patient": {
+                "id": "815043d8-f845-495f-b3dc-dda3f2b19d99",
+                "firstname": "James",
+                "middlename": "T                        ",
+                "lastname": "Rupert III",
+                "birthdate": "1956-09-23",
+                "address": "733 Arliss Dr",
+                "city": "Woodway",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4758808"
+            },
+            "payer": {
+                "id": "44e75727-3ea4-4707-8f1c-d127a3bee017",
+                "name": "Aetna Mcr Dual Complete HMO D-SNP  \"00N\""
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T02:38:38.263Z",
+            "potentialAmount": 235,
+            "allowedAmount": 0,
+            "billedAmount": 235,
+            "paidAmount": 0,
+            "deniedAmount": 235,
+            "has837": true
+        },
+        {
+            "id": "2470246",
+            "patient": {
+                "id": "00447243-c91f-4f08-a849-7ace7e81fb2b",
+                "firstname": "Don",
+                "middlename": "L                        ",
+                "lastname": "Thompson",
+                "birthdate": "1945-08-31",
+                "address": "PO Box 3 106 South Weaver",
+                "city": "Itasca",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4759004"
+            },
+            "payer": {
+                "id": "fdaa423f-d86f-4d62-940e-7a595eca1f6a",
+                "name": "Aetna Medicare Choice PPO"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-28T23:03:22.454Z",
+            "potentialAmount": 122.01,
+            "allowedAmount": 0,
+            "billedAmount": 122.01,
+            "paidAmount": 0,
+            "deniedAmount": 122.01,
+            "has837": true
+        },
+        {
+            "id": "2470133",
+            "patient": {
+                "id": "1ee38ddb-f702-41e1-8516-1b684e5422cb",
+                "firstname": "Essie",
+                "middlename": "J                        ",
+                "lastname": "Amos",
+                "birthdate": "1944-10-25",
+                "address": "PO Box 4",
+                "city": "Buffalo",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4758654"
+            },
+            "payer": {
+                "id": "a7a58e3b-565d-462a-aabc-94faf7adf03e",
+                "name": "Humana Gold Plus HMO"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T15:46:30.383Z",
+            "potentialAmount": 122,
+            "allowedAmount": 0,
+            "billedAmount": 122,
+            "paidAmount": 0,
+            "deniedAmount": 122,
+            "has837": true
+        },
+        {
+            "id": "2470031",
+            "patient": {
+                "id": "800e4120-514d-4bfc-a275-678f7b522284",
+                "firstname": "Alan",
+                "middlename": "                         ",
+                "lastname": "Hopewell",
+                "birthdate": "1955-12-23",
+                "address": "500 E Hayes Ave Apt 104",
+                "city": "Whitney",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4759078"
+            },
+            "payer": {
+                "id": "5cd5a872-bc27-45e1-be19-088f8ffd3f13",
+                "name": "Aetna Medicare Plan PPO"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-31T00:32:04.272Z",
+            "potentialAmount": 293,
+            "allowedAmount": 0,
+            "billedAmount": 293,
+            "paidAmount": 0,
+            "deniedAmount": 293,
+            "has837": true
+        },
+        {
+            "id": "2469920",
+            "patient": {
+                "id": "dd706e36-56e4-473f-a0da-6d1735486d16",
+                "firstname": "Coquessia",
+                "middlename": "F                        ",
+                "lastname": "Lawson",
+                "birthdate": "1952-03-18",
+                "address": "101 Tapley Street",
+                "city": "Riesel",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4757990"
+            },
+            "payer": {
+                "id": "0bb0aca5-d863-4dcd-9b55-cba04adebf24",
+                "name": "Humana Full Access (PPO)"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T00:14:38.697Z",
+            "potentialAmount": 163,
+            "allowedAmount": 0,
+            "billedAmount": 163,
+            "paidAmount": 0,
+            "deniedAmount": 163,
+            "has837": true
+        },
+        {
+            "id": "2469822",
+            "patient": {
+                "id": "3b3ee3b0-c2f9-48b1-a32a-8537d1cfb2de",
+                "firstname": "Katie",
+                "middlename": "L                        ",
+                "lastname": "Simmons",
+                "birthdate": "1940-07-14",
+                "address": "306 SW 3rd Street",
+                "city": "Hubbard",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4758120"
+            },
+            "payer": {
+                "id": "d65ff150-cf57-4183-8801-dbede8d43198",
+                "name": "Humana Choice PPO Medicare"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T03:29:02.558Z",
+            "potentialAmount": 0.01,
+            "allowedAmount": 0,
+            "billedAmount": 0.01,
+            "paidAmount": 0,
+            "deniedAmount": 0.01,
+            "has837": true
+        },
+        {
+            "id": "2469800",
+            "patient": {
+                "id": "9eb5b952-3c77-4fdd-80f8-119fa9afacc7",
+                "firstname": "Monica",
+                "middlename": "B                        ",
+                "lastname": "Atkins",
+                "birthdate": "1951-11-24",
+                "address": "105 Laurel Lane",
+                "city": "Mc Gregor",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4757592"
+            },
+            "payer": {
+                "id": "0bb0aca5-d863-4dcd-9b55-cba04adebf24",
+                "name": "Humana Full Access (PPO)"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T14:22:44.901Z",
+            "potentialAmount": 0.01,
+            "allowedAmount": 0,
+            "billedAmount": 0.01,
+            "paidAmount": 0,
+            "deniedAmount": 0.01,
+            "has837": true
+        },
+        {
+            "id": "2469768",
+            "patient": {
+                "id": "00447243-c91f-4f08-a849-7ace7e81fb2b",
+                "firstname": "Don",
+                "middlename": "L                        ",
+                "lastname": "Thompson",
+                "birthdate": "1945-08-31",
+                "address": "PO Box 3 106 South Weaver",
+                "city": "Itasca",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4759011"
+            },
+            "payer": {
+                "id": "fdaa423f-d86f-4d62-940e-7a595eca1f6a",
+                "name": "Aetna Medicare Choice PPO"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T12:09:23.005Z",
+            "potentialAmount": 0.01,
+            "allowedAmount": 0,
+            "billedAmount": 0.01,
+            "paidAmount": 0,
+            "deniedAmount": 0.01,
+            "has837": true
+        },
+        {
+            "id": "2469634",
+            "patient": {
+                "id": "f62f34fe-0378-4174-974d-838fcee3d941",
+                "firstname": "Lenard",
+                "middlename": "W                        ",
+                "lastname": "Gore",
+                "birthdate": "1943-06-21",
+                "address": "149 CR 1255",
+                "city": "Fairfield",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4757164"
+            },
+            "payer": {
+                "id": "d65ff150-cf57-4183-8801-dbede8d43198",
+                "name": "Humana Choice PPO Medicare"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T15:30:48.666Z",
+            "potentialAmount": 4269,
+            "allowedAmount": 0,
+            "billedAmount": 4269,
+            "paidAmount": 0,
+            "deniedAmount": 4269,
+            "has837": true
+        },
+        {
+            "id": "2469285",
+            "patient": {
+                "id": "6833baca-e280-40cb-98c1-e187186f1b8e",
+                "firstname": "Margaret",
+                "middlename": "L                        ",
+                "lastname": "Kilpatrick",
+                "birthdate": "1940-07-21",
+                "address": "9117 Darby Lane",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4755873"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-30T23:36:47.788Z",
+            "potentialAmount": 114,
+            "allowedAmount": 0,
+            "billedAmount": 114,
+            "paidAmount": 0,
+            "deniedAmount": 114,
+            "has837": true
+        },
+        {
+            "id": "2469111",
+            "patient": {
+                "id": "d1ab5f93-7170-466f-b729-5b52270a365a",
+                "firstname": "Peter",
+                "middlename": "                         ",
+                "lastname": "Lafond",
+                "birthdate": "1968-10-25",
+                "address": "5820 E US Hwy 79",
+                "city": "Buffalo",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4754224"
+            },
+            "payer": {
+                "id": "d65ff150-cf57-4183-8801-dbede8d43198",
+                "name": "Humana Choice PPO Medicare"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T13:55:07.513Z",
+            "potentialAmount": 2751,
+            "allowedAmount": 0,
+            "billedAmount": 2751,
+            "paidAmount": 0,
+            "deniedAmount": 2751,
+            "has837": true
+        },
+        {
+            "id": "2469086",
+            "patient": {
+                "id": "9a10c619-6177-4812-a910-5a86225a74f7",
+                "firstname": "Gene",
+                "middlename": "M                        ",
+                "lastname": "Freel",
+                "birthdate": "1949-03-17",
+                "address": "2752 LCR 758",
+                "city": "Thornton",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4754204"
+            },
+            "payer": {
+                "id": "9844ad5e-a596-41d8-abcb-8035bdc67f3c",
+                "name": "BSW SeniorCare Adv HMO-POS"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T11:55:22.319Z",
+            "potentialAmount": 537,
+            "allowedAmount": 0,
+            "billedAmount": 537,
+            "paidAmount": 0,
+            "deniedAmount": 537,
+            "has837": true
+        },
+        {
+            "id": "2468438",
+            "patient": {
+                "id": "910306f8-089b-4763-bc68-84f05af7cbdb",
+                "firstname": "Rosalyn",
+                "middlename": "G                        ",
+                "lastname": "Bishop",
+                "birthdate": "1941-09-02",
+                "address": "7719 Chadwick Rd",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4754267"
+            },
+            "payer": {
+                "id": "9844ad5e-a596-41d8-abcb-8035bdc67f3c",
+                "name": "BSW SeniorCare Adv HMO-POS"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-30T02:13:39.859Z",
+            "potentialAmount": 3099,
+            "allowedAmount": 0,
+            "billedAmount": 3099,
+            "paidAmount": 0,
+            "deniedAmount": 3099,
+            "has837": true
+        },
+        {
+            "id": "2468432",
+            "patient": {
+                "id": "c2f53361-0beb-4a4b-9a96-e4b3834d713f",
+                "firstname": "James",
+                "middlename": "E                        ",
+                "lastname": "Beckworth",
+                "birthdate": "1968-02-10",
+                "address": "1025 W Yeagua St Windsor",
+                "city": "Groesbeck",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4754297"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T00:23:43.986Z",
+            "potentialAmount": 4395,
+            "allowedAmount": 0,
+            "billedAmount": 4395,
+            "paidAmount": 0,
+            "deniedAmount": 4395,
+            "has837": true
+        },
+        {
+            "id": "2468409",
+            "patient": {
+                "id": "222767b1-f43b-40d5-899a-b6a2da518134",
+                "firstname": "Sam",
+                "middlename": "L                        ",
+                "lastname": "Musia",
+                "birthdate": "1943-12-02",
+                "address": "796 Winding Oaks Drive",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4754741"
+            },
+            "payer": {
+                "id": "9844ad5e-a596-41d8-abcb-8035bdc67f3c",
+                "name": "BSW SeniorCare Adv HMO-POS"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-30T02:14:28.871Z",
+            "potentialAmount": 4337.17,
+            "allowedAmount": 703.17,
+            "billedAmount": 13347,
+            "paidAmount": 0,
+            "deniedAmount": 13347,
+            "has837": true
+        },
+        {
+            "id": "2468291",
+            "patient": {
+                "id": "160e24b1-b15c-401b-a7c3-d82de22e60f6",
+                "firstname": "Barbara",
+                "middlename": "M                        ",
+                "lastname": "Buice",
+                "birthdate": "1934-12-19",
+                "address": "107 Elmore Drive",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4721139"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T13:03:28.129Z",
+            "potentialAmount": 235,
+            "allowedAmount": 0,
+            "billedAmount": 235,
+            "paidAmount": 0,
+            "deniedAmount": 235,
+            "has837": true
+        },
+        {
+            "id": "2468288",
+            "patient": {
+                "id": "e9650da9-1293-45b2-a0f3-40cdf8c91b17",
+                "firstname": "Baldomero",
+                "middlename": "                         ",
+                "lastname": "Calderon",
+                "birthdate": "1965-12-12",
+                "address": "4128 St Hwy 6",
+                "city": "Marlin",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4734747"
+            },
+            "payer": {
+                "id": "2875928f-463a-47a7-a2dd-ab0bf60d51e9",
+                "name": "Cigna"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T00:42:29.152Z",
+            "potentialAmount": 2751,
+            "allowedAmount": 0,
+            "billedAmount": 2751,
+            "paidAmount": 0,
+            "deniedAmount": 2751,
+            "has837": true
+        },
+        {
+            "id": "2468233",
+            "patient": {
+                "id": "d05d3759-710a-4a43-94a5-a034082c2b7c",
+                "firstname": "Willie",
+                "middlename": "R                        ",
+                "lastname": "Reed",
+                "birthdate": "1937-03-08",
+                "address": "305 W 18th Street",
+                "city": "Thornton",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4747846"
+            },
+            "payer": {
+                "id": "d65ff150-cf57-4183-8801-dbede8d43198",
+                "name": "Humana Choice PPO Medicare"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T13:02:47.771Z",
+            "potentialAmount": 537,
+            "allowedAmount": 0,
+            "billedAmount": 537,
+            "paidAmount": 0,
+            "deniedAmount": 537,
+            "has837": true
+        },
+        {
+            "id": "2467972",
+            "patient": {
+                "id": "06abbbe9-811f-4a72-966a-a12d19b5e249",
+                "firstname": "Maggie",
+                "middlename": "M                        ",
+                "lastname": "Matyastik",
+                "birthdate": "1934-11-17",
+                "address": "PO Box 189",
+                "city": "Lorena",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4752268"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-30T23:07:32.264Z",
+            "potentialAmount": 206,
+            "allowedAmount": 0,
+            "billedAmount": 206,
+            "paidAmount": 0,
+            "deniedAmount": 206,
+            "has837": true
+        },
+        {
+            "id": "2467879",
+            "patient": {
+                "id": "eb93d1dd-63a0-4f6b-bb2d-93f599591c10",
+                "firstname": "Ronnie",
+                "middlename": "D                        ",
+                "lastname": "Hendricks",
+                "birthdate": "1946-04-12",
+                "address": "22031 Raintree Ct",
+                "city": "Whitney",
+                "country": "USA",
+                "sex": "M"
+            },
+            "encounter": {
+                "id": "4744508"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-29T12:10:15.294Z",
+            "potentialAmount": 100,
+            "allowedAmount": 0,
+            "billedAmount": 100,
+            "paidAmount": 0,
+            "deniedAmount": 100,
+            "has837": true
+        },
+        {
+            "id": "2467863",
+            "patient": {
+                "id": "076053b8-b1e9-49b0-bcea-6b3a252ebe48",
+                "firstname": "Vicky",
+                "middlename": "L                        ",
+                "lastname": "ODell",
+                "birthdate": "1957-03-26",
+                "address": "576 Dogwood Lane",
+                "city": "Waco",
+                "country": "USA",
+                "sex": "F"
+            },
+            "encounter": {
+                "id": "4744660"
+            },
+            "payer": {
+                "id": "6c818699-78f2-4af2-9a58-fd8f28c8925b",
+                "name": "Medicare Part B"
+            },
+            "organization_id": "Q3OPzpgB-31yztVSU9Ro",
+            "status": "complete",
+            "updated_at": "2025-08-30T23:10:56.189Z",
+            "potentialAmount": 100,
+            "allowedAmount": 0,
+            "billedAmount": 100,
+            "paidAmount": 0,
+            "deniedAmount": 100,
+            "has837": true
+        }
+    ],
+    "searchAfter": [
+        "complete",
+        "2467863",
+        0
+    ]
+},
+  "organizations-ehr-vendors": [
+    {
+      "id": "epic",
+      "name": "Epic",
+      "active": true
+    },
+    {
+      "id": "cerner",
+      "name": "Cerner",
+      "active": true
+    },
+    {
+      "id": "allscripts",
+      "name": "Allscripts",
+      "active": false
+    }
+  ],
+  "organizations-status-check": {
+    "message": "100 organizations configured",
+    "totalOrganizations": 100
+  },
+  "organizations": {
+    "docs": []
+  },
+  "_generateLargeDataset": true,
+  "_organizationCount": 100,
+  "_claimsPerOrg": 50,
+  "kpiData": {
+    "welcome": {
+      "messageType": "highest_claim",
+      "data": {
+        "highestClaim": {
+          "claimId": "PERF-001-050",
+          "claimAmount": 250000
+        },
+        "potentialRevenue": {
+          "lastMonthAmount": {
+            "dateRange": {
+              "start": "2025-07-01",
+              "end": "2025-07-31"
+            },
+            "amount": 2500000
+          },
+          "lastYearAmount": {
+            "dateRange": {
+              "start": "2024-01-01",
+              "end": "2024-12-31"
+            },
+            "amount": 25000000
+          }
+        }
+      }
+    },
+    "total_revenue": {
+      "currentValue": {
+        "unit": "currency",
+        "value": 15000000
+      }
+    },
+    "potential_revenue": {
+      "currentValue": {
+        "unit": "currency",
+        "value": 10000000
+      }
+    },
+    "denied_claims": {
+      "currentValue": {
+        "unit": "count",
+        "value": 1250
+      }
+    },
+    "claim_value": {
+      "currentValue": {
+        "unit": "currency",
+        "value": 8500
+      }
+    },
+    "revenue_recollection_rate": {
+      "currentValue": {
+        "unit": "percentage",
+        "value": 65
+      }
+    },
+    "accounts_receivable": {
+      "currentValue": {
+        "unit": "currency",
+        "value": 8500000
+      }
+    },
+    "write_off_ratio": {
+      "currentValue": {
+        "unit": "percentage",
+        "value": 12
+      }
+    }
+  },
+  "onboardingSteps": {
+    "steps": [
+      {
+        "step": "magiclink",
+        "completed": true
+      },
+      {
+        "step": "security_settings",
+        "completed": true
+      },
+      {
+        "step": "create_organization",
+        "completed": true
+      },
+      {
+        "step": "invite_users",
+        "completed": true
+      }
+    ],
+    "completed": true
+  },
+
+  "microsoft": {
+    "config": {
+      "name": "Microsoft EntraID",
+      "description": "Microsoft Entra ID authentication",
+      "active": true,
+      "type": "login_method",
+      "protocol": "OAUTH",
+      "signup_enabled": true,
+      "auto_login": true,
+      "activate_new_account": false,
+      "profiles": [],
+      "sortId": 2
+    },
+    "savedConfig": {
+      "signup_enabled": false,
+      "auto_login": true,
+      "activate_new_account": false,
+      "profiles": [
+        {
+          "group_name": "Radiology",
+          "role_id": "role_contributor"
+        }
+      ]
+    },
+    "grantAccess": {
+      "url": "https://microsoft.com"
+    }
+  },
+  "magicLink": {
+    "config": {
+      "name": "Test Magic Link",
+      "description": "Some fake setting",
+      "active": true,
+      "type": "magiclink",
+      "protocol": "Ailevate",
+      "signupEnabled": true,
+      "activateNewAccount": false,
+      "linkExpiryTime": 3600,
+      "emailSubject": "",
+      "defaultRoleId": "",
+      "sortId": 2
+    },
+    "savedConfig": {
+      "signup_enabled": true,
+      "activate_new_account": false,
+      "link_expiry_time": 300,
+      "email_subject": "Login to Revenue Recovery",
+      "default_role_id": "role_contributor"
+    },
+    "requestEmail": {
+      "success": true,
+      "message": "Magic link requested for (email)"
+    },
+    "verifyToken": {
+      "success": true
+    }
+  },
+  "securitySettings": {
+    "properties": {
+      "domainSettings": {
+        "active": false,
+        "domains": [
+          {
+            "domain": "ailevate.com",
+            "description": "some description",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          },
+          {
+            "domain": "ankura.com",
+            "description": "some description",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          }
+        ]
+      },
+      "ipSettings": {
+        "active": true,
+        "ips": [
+          {
+            "ip": "127.0.0.1",
+            "description": "localhost",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          },
+          {
+            "ip": "192.168.86.0/24",
+            "description": "ankura user",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          }
+        ]
+      }
+    }
+  }
+}

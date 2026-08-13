@@ -1,0 +1,33 @@
+{
+  "name": "platform",
+  "version": "1.0.0",
+  "description": "Ailevate Platform",
+  "scripts": {
+    "install:deps": "./install.sh",
+    "check:code": "concurrently --raw \"npm run check:code:ux-api\" \"npm run check:code:ux-client\" \"npm run check:code:ux-report\" \"npm run check:code:library-common-resources\"",
+    "check:code:ux-client": "npm run check:code --prefix ../service-ux-client-webapp",
+    "check:code:ux-api": "npm run check:code --prefix ../service-ux-api-webapp",
+    "check:code:ux-report": "npm run check:code --prefix ../service-ux-report-generator",
+    "check:code:library-common-resources": "npm run check:code --prefix ../library-nodejs-common/library-common-resources",
+    "check:code:library-common-metrics": "npm run check:code --prefix ../library-nodejs-common/library-common-metrics",
+    "build:resources": "npm run build --prefix ../library-nodejs-common/library-common-resources",
+    "test": "concurrently --raw --max-processes 1 \"npm run test:run --prefix ../service-ux-client-webapp\" \"npm run test --prefix ../service-ux-api-webapp\" \"npm run test --prefix ../library-nodejs-common/library-common-resources\" \"npm run test --prefix ../library-nodejs-common/library-common-metrics\""
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.7",
+    "concurrently": "^9.2.1",
+    "vite": "^8.0.16",
+    "vitest": "^4.1.8"
+  },
+  "dependencies": {
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "shell-quote": "^1.9.0"
+  }
+}

@@ -1,0 +1,1174 @@
+{
+    "docs": [
+        {
+            "id": "nextgen.default",
+            "ehr_vendor_id": "nextgen",
+            "definition_name": "Default NextGen EHR lookup definition",
+            "status": "active",
+            "version": 2,
+            "connection_roles": {
+                "primary_sql": {
+                    "connection_type": "sql",
+                    "resolution": "organization_connection_ids",
+                    "required": true
+                },
+                "clinical_smb": {
+                    "connection_type": "smb",
+                    "resolution": "organization_connection_ids",
+                    "required": false
+                }
+            },
+            "lookup_methods": {
+                "nextgen.misc.denied_claims": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "misc.denied_claims",
+                        "source_metadata": "master_schema.x-collection.sql",
+                        "sql": "WITH DeniedServiceLines AS ( SELECT td.charge_id, td.trans_id, td.create_timestamp FROM trans_detail td WHERE td.paid_amt = 0 AND td.allowed_amt = 0 AND td.create_timestamp > '{RUN_BY_TIMESTAMP}' ), UnresolvedDeniedLines AS ( SELECT dsl.* FROM DeniedServiceLines dsl WHERE NOT EXISTS ( SELECT 1 FROM trans_detail td2 WHERE td2.charge_id = dsl.charge_id AND td2.rebill_ind = 'Y' ) ), LatestDeniedPerCharge AS ( SELECT *, ROW_NUMBER() OVER (PARTITION BY charge_id ORDER BY create_timestamp DESC) AS rn FROM UnresolvedDeniedLines ), LatestUnresolvedDeniedLines AS ( SELECT charge_id, trans_id, create_timestamp FROM LatestDeniedPerCharge WHERE rn = 1 ), DeniedWithClaimTransID AS ( SELECT lud.charge_id, lud.trans_id, ctd.claim_trans_id, lud.create_timestamp AS denial_timestamp FROM LatestUnresolvedDeniedLines lud JOIN claim_trans_detail ctd ON ctd.trans_id = lud.trans_id ), FinalResult AS ( SELECT dwc.claim_trans_id, cc.claim_id, cc.create_timestamp AS claim_create_timestamp, dwc.denial_timestamp, dwc.trans_id FROM DeniedWithClaimTransID dwc CROSS APPLY ( SELECT TOP 1 claim_id, create_timestamp FROM claim_charges WHERE charge_id = dwc.charge_id AND create_timestamp < dwc.denial_timestamp ORDER BY create_timestamp DESC ) cc ), DedupedFinal AS ( SELECT *, ROW_NUMBER() OVER (PARTITION BY claim_id ORDER BY denial_timestamp DESC) AS rn FROM FinalResult ) SELECT claim_id, claim_create_timestamp, denial_timestamp, trans_id FROM DedupedFinal WHERE rn = 1;",
+                        "parameters": [
+                            {
+                                "name": "run_by_timestamp",
+                                "placeholder": "RUN_BY_TIMESTAMP",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.misc.encounter_bootstrap": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "misc.encounter_bootstrap",
+                        "source_metadata": "master_schema.x-collection.sql",
+                        "sql": "SELECT person_id, enc_id FROM dbo.claims WHERE claim_id = '{CLAIM_ID}'",
+                        "parameters": [
+                            {
+                                "name": "claim_id",
+                                "placeholder": "CLAIM_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.misc.trans_detail": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "misc.trans_detail",
+                        "source_metadata": "master_schema.x-collection.query",
+                        "sql": "SELECT *\nFROM dbo.trans_detail\nWHERE trans_id = '{TRANS_ID}'",
+                        "parameters": [
+                            {
+                                "name": "trans_id",
+                                "placeholder": "TRANS_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.misc.adjustments": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "misc.adjustments",
+                        "source_metadata": "master_schema.x-collection.sql",
+                        "sql": "SELECT cta.*, rcm.description FROM dbo.claim_trans_adjustments cta LEFT JOIN ( SELECT reazon_code, library_id, description, ROW_NUMBER() OVER ( PARTITION BY reazon_code, library_id ORDER BY modify_timestamp DESC ) AS rn FROM dbo.reason_code_mstr ) rcm ON rcm.reazon_code = cta.group_code + CAST(cta.reason_code AS varchar(10)) AND rcm.library_id = '2AAEE60D-DA9F-4A24-8572-7BCEC26D9500' AND rcm.rn = 1 WHERE cta.trans_id = '{TRANS_ID}'",
+                        "parameters": [
+                            {
+                                "name": "trans_id",
+                                "placeholder": "TRANS_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.misc.loop_2300_2000a": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "misc.loop_2300_2000a",
+                        "source_metadata": "master_schema.x-collection.sql",
+                        "sql": "SELECT c.claim_id, c.diagnosis_code_id_1, c.diagnosis_code_id_2, c.diagnosis_code_id_3, c.diagnosis_code_id_4, c.diagnosis_code_id_5, c.diagnosis_code_id_6, c.diagnosis_code_id_7, c.diagnosis_code_id_8, c.diagnosis_code_id_9, c.diagnosis_code_id_10, c.diagnosis_code_id_11, c.diagnosis_code_id_12, c.refer_provider_last, c.refer_provider_first, c.refer_provider_mi, c.refer_phys_npi_nbr, c.phys_last_name, c.phys_first_name, c.phys_mi, c.rend_phys_npi_nbr, c.taxonomy_code, c.phys_tax_id, c.fac_entity_id, c.phys_org_name, c.service_fac_npi_nbr, c.facility_lab_address_line_1, c.facility_lab_city, c.facility_lab_state, c.facility_lab_zip, c.facility_lab_nbr, c.bill_to_name, c.bill_to_address_line_1, c.bill_to_address_line_2, c.bill_to_city, c.bill_to_state, c.bill_to_zip, c.phys_address_line_1, c.phys_address_line_2, c.phys_city, c.phys_state, c.phys_zip, pe.enc_nbr, claim_totals.total_line_charges, claim_totals.extra_narrative_data FROM dbo.claims c LEFT JOIN dbo.patient_encounter pe ON c.enc_id = pe.enc_id LEFT JOIN ( SELECT claim_id, SUM(line_charges) as total_line_charges, CONCAT('[', STRING_AGG(CONCAT('{\"extra_narrative_data\":\"', ISNULL(extra_narrative_data, ''), '\"}'), ',') WITHIN GROUP (ORDER BY sequence_nbr), ']') as extra_narrative_data FROM dbo.claim_detail WHERE claim_id = '{CLAIM_ID}' GROUP BY claim_id ) claim_totals ON c.claim_id = claim_totals.claim_id WHERE c.claim_id = '{CLAIM_ID}'",
+                        "parameters": [
+                            {
+                                "name": "claim_id",
+                                "placeholder": "CLAIM_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.misc.loop_2000b": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "misc.loop_2000b",
+                        "source_metadata": "master_schema.x-collection.sql",
+                        "sql": "SELECT c.claim_id, c.resp_party_entity_type, c.claim_type, c.patient_last_name, c.patient_first_name, c.patient_mi, c.resp_party_address_line_1, c.resp_party_address_line_2, c.resp_party_city, c.resp_party_state, c.resp_party_zip, c.patient_birthdate, c.patient_sex, c.patient_country, c.claim_payer_name, c.payer_alias_name, c.patient_control_nbr, c.create_timestamp, c.modify_timestamp, c.claim_id_nbr, pp.group_nbr, pp.policy_nbr, pm.payer_nbr, pm.address_line_1 as payer_address_line_1, pm.address_line_2 as payer_address_line_2, pm.city as payer_city, pm.state as payer_state, pm.zip as payer_zip FROM dbo.claims c LEFT JOIN dbo.person_payer pp ON pp.person_payer_id = c.person_payer_id AND pp.person_id = c.person_id LEFT JOIN dbo.payer_mstr pm ON pm.payer_id = c.payer_id WHERE c.claim_id = '{CLAIM_ID}'",
+                        "parameters": [
+                            {
+                                "name": "claim_id",
+                                "placeholder": "CLAIM_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.misc.loop_2400": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "misc.loop_2400",
+                        "source_metadata": "master_schema.x-collection.sql",
+                        "sql": "SELECT cd.sequence_nbr, cd.hcpcs_procedure_code, cd.hcpcs_modifier_1, sm.description AS hcpcs_procedure_description, cd.line_charges, cd.units_of_service, cd.diag_code_pointer_1, cd.diag_code_pointer_2, cd.diag_code_pointer_3, cd.diag_code_pointer_4, cd.service_from_date, cd.charge_payer_link_id, cd.national_drug_code, cd.national_drug_units, cc.charge_id FROM dbo.claim_detail cd JOIN dbo.claim_charges cc ON cd.charge_payer_link_id = cc.charge_payer_link_id OUTER APPLY ( SELECT TOP 1 description FROM dbo.service_item_mstr sm WHERE sm.service_item_id = cd.hcpcs_procedure_code ORDER BY sm.modify_timestamp DESC ) sm WHERE cd.claim_id = '{CLAIM_ID}' ORDER BY sequence_nbr ASC",
+                        "parameters": [
+                            {
+                                "name": "claim_id",
+                                "placeholder": "CLAIM_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.misc.encounter_timestamp": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "misc.encounter_timestamp",
+                        "source_metadata": "master_schema.x-collection.query",
+                        "sql": "SELECT TOP 1 create_timestamp\nFROM dbo.patient_encounter\nWHERE enc_id = '{ENC_ID}'\nORDER BY create_timestamp DESC",
+                        "parameters": [
+                            {
+                                "name": "enc_id",
+                                "placeholder": "ENC_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.clinical.historical.physical_exam_history": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "clinical.historical.physical_exam_history",
+                        "source_metadata": "master_schema.x-collection.query",
+                        "sql": "SELECT create_timestamp,\n    ExamFindings,\n    ExamResult,\n    ExamName\nFROM dbo.[PhysExamExtPop_]\nWHERE person_id = '{PERSON_ID}' AND create_timestamp <= CAST('{ENCOUNTER_TIMESTAMP}' AS DATETIME2) AND create_timestamp > CAST('2016-01-01 00:00:00' AS DATETIME2) AND ExamResult != 'Neg' AND ExamFindings IS NOT NULL\nORDER BY create_timestamp DESC",
+                        "parameters": [
+                            {
+                                "name": "encounter_timestamp",
+                                "placeholder": "ENCOUNTER_TIMESTAMP",
+                                "required": true
+                            },
+                            {
+                                "name": "person_id",
+                                "placeholder": "PERSON_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.clinical.historical.dap": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "clinical.historical.dap",
+                        "source_metadata": "master_schema.x-collection.query",
+                        "sql": "SELECT enc_id,\n    DAP,\n    Description,\n    diagnosis_code_id,\n    PriorityDisplay,\n    DiagnosisPriority,\n    EncounterDate,\n    create_timestamp\nFROM dbo.[CARD_DAP_]\nWHERE person_id = '{PERSON_ID}' AND create_timestamp <= CAST('{ENCOUNTER_TIMESTAMP}' AS DATETIME2) AND create_timestamp > CAST('2016-01-01 00:00:00' AS DATETIME2)",
+                        "parameters": [
+                            {
+                                "name": "encounter_timestamp",
+                                "placeholder": "ENCOUNTER_TIMESTAMP",
+                                "required": true
+                            },
+                            {
+                                "name": "person_id",
+                                "placeholder": "PERSON_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.clinical.historical.orders": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "clinical.historical.orders",
+                        "source_metadata": "master_schema.x-collection.query",
+                        "sql": "SELECT create_timestamp,\n    actClass,\n    actComments,\n    actDescription,\n    actDiagnosis,\n    actDiagnosisCode,\n    actStatus,\n    actText,\n    actTextDisplay,\n    obsValue,\n    actSubClass\nFROM dbo.[order_]\nWHERE person_id = '{PERSON_ID}' AND create_timestamp <= CAST('{ENCOUNTER_TIMESTAMP}' AS DATETIME2) AND create_timestamp > CAST('2016-01-01 00:00:00' AS DATETIME2)\nORDER BY create_timestamp DESC",
+                        "parameters": [
+                            {
+                                "name": "encounter_timestamp",
+                                "placeholder": "ENCOUNTER_TIMESTAMP",
+                                "required": true
+                            },
+                            {
+                                "name": "person_id",
+                                "placeholder": "PERSON_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.clinical.historical.hopi": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "clinical.historical.hopi",
+                        "source_metadata": "master_schema.x-collection.query",
+                        "sql": "SELECT create_timestamp,\n    txt_chief_complaint AS ChiefComplaint,\n    txt_note AS Note\nFROM dbo.[hopi_ex_]\nWHERE person_id = '{PERSON_ID}' AND create_timestamp <= CAST('{ENCOUNTER_TIMESTAMP}' AS DATETIME2) AND create_timestamp > CAST('2016-01-01 00:00:00' AS DATETIME2)\nORDER BY create_timestamp DESC",
+                        "parameters": [
+                            {
+                                "name": "encounter_timestamp",
+                                "placeholder": "ENCOUNTER_TIMESTAMP",
+                                "required": true
+                            },
+                            {
+                                "name": "person_id",
+                                "placeholder": "PERSON_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.misc.patient_encounter": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "misc.patient_encounter",
+                        "source_metadata": "master_schema.x-collection.query",
+                        "sql": "SELECT checkin_datetime,\n    checkout_datetime,\n    enc_nbr,\n    practice_id,\n    person_id\nFROM dbo.patient_encounter\nWHERE enc_id = '{ENC_ID}'",
+                        "parameters": [
+                            {
+                                "name": "enc_id",
+                                "placeholder": "ENC_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.misc.clinical_note_exists": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "misc.clinical_note_exists",
+                        "source_metadata": "master_schema.x-collection.sql",
+                        "sql": "SELECT 1 FROM dbo.patient_encounter WHERE enc_id = '{ENC_ID}'",
+                        "parameters": [
+                            {
+                                "name": "enc_id",
+                                "placeholder": "ENC_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "nextgen.misc.clinical_note_metadata": {
+                    "source_type": "sql",
+                    "connection_role": "primary_sql",
+                    "request": {
+                        "kind": "sql",
+                        "schema_path": "misc.clinical_note_metadata",
+                        "source_metadata": "master_schema.x-collection.sql",
+                        "sql": "SELECT enc_id, image_id, create_timestamp, image_file AS image_filepath, person_id, image_desc FROM dbo.patient_images WHERE enc_id = '{ENC_ID}' ORDER BY create_timestamp DESC",
+                        "parameters": [
+                            {
+                                "name": "enc_id",
+                                "placeholder": "ENC_ID",
+                                "required": true
+                            }
+                        ]
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                }
+            },
+            "created_at": "2026-06-30T00:00:00+00:00",
+            "updated_at": "2026-06-30T00:00:00+00:00"
+        },
+        {
+            "id": "athena.default",
+            "ehr_vendor_id": "athena",
+            "definition_name": "Default Athena EHR lookup definition",
+            "status": "active",
+            "version": 1,
+            "connection_roles": {
+                "athena_rest": {
+                    "connection_type": "api",
+                    "resolution": "organization_connection_ids",
+                    "required": true,
+                    "description": "Athena REST/FHIR API connection. FHIR uses the same shared AthenaApiClient transport."
+                }
+            },
+            "lookup_methods": {
+                "athena.rest.claim.by_id": {
+                    "source_type": "athena_api",
+                    "connection_role": "athena_rest",
+                    "description": "Fetch one Athena claim by claim id through AthenaApiClient.get_claim.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "get_claim",
+                        "args": {
+                            "claim_id": "{CLAIM_ID}"
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$",
+                        "shape": "object"
+                    },
+                    "extract": {
+                        "claim_id": "$.claimid",
+                        "claim_id_nbr": "$.claimid",
+                        "person_id": "$.patientid",
+                        "patient_id": "$.patientid",
+                        "appointment_id": "$.appointmentid",
+                        "department_id": "$.departmentid",
+                        "provider_id": "$.providerid",
+                        "rendering_provider_id": "$.renderingproviderid",
+                        "billed_provider_id": "$.billedproviderid",
+                        "scheduling_provider_id": "$.schedulingproviderid",
+                        "supervising_provider_id": "$.supervisingproviderid",
+                        "claim_create_timestamp": "$.claimcreateddate",
+                        "claim_modified_timestamp": "$.lastmodified",
+                        "create_timestamp": "$.claimcreateddate",
+                        "modify_timestamp": "$.lastmodified",
+                        "encounter_timestamp": "$.billedservicedate",
+                        "billed_service_date": "$.billedservicedate",
+                        "charge_amount": "$.chargeamount",
+                        "total_line_charges": "$.chargeamount",
+                        "transaction_id": "$.transactionid",
+                        "diagnoses": "$.diagnoses",
+                        "procedures": "$.procedures",
+                        "primary_insurance_payer": "$.primaryinsurancepayer",
+                        "secondary_insurance_payer": "$.secondaryinsurancepayer",
+                        "patient_payer": "$.patientpayer",
+                        "diagnosis_code_id_1": "$.diagnoses[0].diagnosisrawcode",
+                        "diagnosis_code_id_2": "$.diagnoses[1].diagnosisrawcode",
+                        "diagnosis_code_id_3": "$.diagnoses[2].diagnosisrawcode",
+                        "diagnosis_code_id_4": "$.diagnoses[3].diagnosisrawcode",
+                        "diagnosis_code_id_5": "$.diagnoses[4].diagnosisrawcode",
+                        "diagnosis_code_id_6": "$.diagnoses[5].diagnosisrawcode",
+                        "diagnosis_code_id_7": "$.diagnoses[6].diagnosisrawcode",
+                        "diagnosis_code_id_8": "$.diagnoses[7].diagnosisrawcode",
+                        "diagnosis_code_id_9": "$.diagnoses[8].diagnosisrawcode",
+                        "diagnosis_code_id_10": "$.diagnoses[9].diagnosisrawcode",
+                        "diagnosis_code_id_11": "$.diagnoses[10].diagnosisrawcode",
+                        "diagnosis_code_id_12": "$.diagnoses[11].diagnosisrawcode"
+                    }
+                },
+                "athena.rest.claim.service_lines.by_id": {
+                    "source_type": "athena_api",
+                    "connection_role": "athena_rest",
+                    "description": "Fetch Athena claim procedures and normalize them to the existing Loop 2400 source contract.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "get_claim",
+                        "args": {
+                            "claim_id": "{CLAIM_ID}"
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.procedures",
+                        "shape": "rows"
+                    },
+                    "extract": {
+                        "hcpcs_procedure_code": "$.procedurecode",
+                        "hcpcs_procedure_description": "$.proceduredescription",
+                        "line_charges": "$.chargeamount",
+                        "units_of_service": "$.units",
+                        "service_from_date": "$.servicedate",
+                        "charge_id": "$.transactionid"
+                    }
+                },
+                "athena.rest.claims.search": {
+                    "source_type": "athena_api",
+                    "connection_role": "athena_rest",
+                    "description": "Search Athena claims through AthenaApiClient.list_claims. Phase 2 can use this as a patient/date supplement; denied-claim enumeration remains out of scope.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "list_claims",
+                        "args": {
+                            "query": {
+                                "patientid": "{PATIENT_ID}",
+                                "departmentid": "{DEPARTMENT_ID}",
+                                "showcustomfields": true,
+                                "showlocalpatientid": true,
+                                "showservicetypeaddons": true,
+                                "limit": 100,
+                                "offset": 0
+                            }
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    },
+                    "extract": {
+                        "claim_id": "$.claimid",
+                        "patient_id": "$.patientid",
+                        "department_id": "$.departmentid",
+                        "provider_id": "$.providerid",
+                        "billed_service_date": "$.billedservicedate",
+                        "claim_create_timestamp": "$.claimcreateddate",
+                        "procedures": "$.procedures",
+                        "diagnoses": "$.diagnoses"
+                    }
+                },
+                "athena.rest.claim_transactions.by_claim_id": {
+                    "source_type": "athena_api",
+                    "connection_role": "athena_rest",
+                    "description": "Fetch claim-level transaction/remittance rows through AthenaApiClient.list_claim_transactions.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "list_claim_transactions",
+                        "args": {
+                            "claim_id": "{CLAIM_ID}"
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    },
+                    "extract": {
+                        "claim_id": "$.claimid",
+                        "trans_id": "$.transactionid",
+                        "transaction_id": "$.transactionid",
+                        "parent_transaction_id": "$.parenttransactionid",
+                        "transaction_date": "$.transactiondate",
+                        "transaction_type": "$.transactiontype",
+                        "amount": "$.amount",
+                        "payments": "$.payments",
+                        "adjustments": "$.adjustments",
+                        "outstanding_amount": "$.outstandingamount",
+                        "payer": "$.payer",
+                        "procedure_code": "$.procedurecode",
+                        "custom_transaction_code": "$.customtransactioncode",
+                        "units": "$.units"
+                    }
+                },
+                "athena.rest.claim_notes.by_claim_id": {
+                    "source_type": "athena_api",
+                    "connection_role": "athena_rest",
+                    "description": "Fetch Athena claim notes through AthenaApiClient.list_claim_notes.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "list_claim_notes",
+                        "args": {
+                            "claim_id": "{CLAIM_ID}",
+                            "query": {
+                                "pendingflags": true,
+                                "showholdonly": false
+                            }
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    },
+                    "extract": {
+                        "claim_note_id": "$.claimnoteid",
+                        "document_desc": "$.claimnote",
+                        "claim_note": "$.claimnote",
+                        "status": "$.status",
+                        "pending_flag": "$.pendingflag",
+                        "kick_code": "$.kickcode",
+                        "kick_code_name": "$.kickcodename",
+                        "kick_code_next_steps": "$.kickcodenextsteps",
+                        "fix_text": "$.fixtext"
+                    }
+                },
+                "athena.rest.departments.list": {
+                    "source_type": "athena_api",
+                    "connection_role": "athena_rest",
+                    "description": "List Athena departments through AthenaApiClient.list_departments and filter locally by department id when provided.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "list_departments",
+                        "args": {
+                            "query": {
+                                "showalldepartments": true,
+                                "providerlist": true,
+                                "limit": 1000,
+                                "offset": 0
+                            }
+                        },
+                        "post_filter": {
+                            "field": "departmentid",
+                            "equals": "{DEPARTMENT_ID}"
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    },
+                    "extract": {
+                        "department_id": "$.departmentid",
+                        "facility_name": "$.name",
+                        "facility_address_1": "$.address",
+                        "facility_address_2": "$.address2",
+                        "facility_city": "$.city",
+                        "facility_state": "$.state",
+                        "facility_zip": "$.zip",
+                        "facility_phone": "$.phone",
+                        "provider_group_id": "$.providergroupid",
+                        "provider_group_name": "$.providergroupname",
+                        "place_of_service_type_id": "$.placeofservicetypeid",
+                        "place_of_service_type_name": "$.placeofservicetypename",
+                        "phys_org_name": "$.name",
+                        "facility_lab_address_line_1": "$.address",
+                        "facility_lab_city": "$.city",
+                        "facility_lab_state": "$.state",
+                        "facility_lab_zip": "$.zip"
+                    }
+                },
+                "athena.rest.provider.by_id": {
+                    "source_type": "athena_api",
+                    "connection_role": "athena_rest",
+                    "description": "Fetch provider details through AthenaApiClient.get_provider.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "get_provider",
+                        "args": {
+                            "provider_id": "{PROVIDER_ID}",
+                            "query": {
+                                "showallproviderids": 1,
+                                "showdeletedproviders": 1,
+                                "showfederalidnumber": 1
+                            }
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$",
+                        "shape": "object"
+                    },
+                    "extract": {
+                        "provider_id": "$.providerid",
+                        "rendering_provider_name": "$.displayname",
+                        "rendering_provider_first_name": "$.firstname",
+                        "rendering_provider_last_name": "$.lastname",
+                        "rendering_provider_middle_initial": "$.middleinitial",
+                        "rendering_provider_npi": "$.npi",
+                        "rendering_provider_tax_id": "$.federalidnumber",
+                        "rendering_provider_taxonomy_code": "$.ansispecialtycode",
+                        "rendering_provider_specialty": "$.specialty",
+                        "rendering_provider_specialty_id": "$.specialtyid",
+                        "provider_type": "$.providertype",
+                        "provider_type_id": "$.providertypeid",
+                        "usual_department_id": "$.usualdepartmentid",
+                        "phys_first_name": "$.firstname",
+                        "phys_last_name": "$.lastname",
+                        "phys_mi": "$.middleinitial",
+                        "rend_phys_npi_nbr": "$.npi",
+                        "taxonomy_code": "$.ansispecialtycode"
+                    }
+                },
+                "athena.rest.patient_insurances.by_patient": {
+                    "source_type": "athena_api",
+                    "connection_role": "athena_rest",
+                    "description": "Fetch patient insurance rows through AthenaApiClient.list_patient_insurances.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "list_patient_insurances",
+                        "args": {
+                            "patient_id": "{PATIENT_ID}",
+                            "query": {
+                                "departmentid": "{DEPARTMENT_ID}",
+                                "showcancelled": false,
+                                "limit": 100,
+                                "offset": 0
+                            }
+                        },
+                        "post_filter": {
+                            "field": "insuranceid",
+                            "equals": "{PRIMARY_INSURANCE_ID}"
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    },
+                    "extract": {
+                        "insurance_id": "$.insuranceid",
+                        "insurance_package_id": "$.insurancepackageid",
+                        "insurance_payer_id": "$.insurancepackagepayerid",
+                        "insurance_payer_name": "$.insurancepayername",
+                        "insurance_plan_name": "$.insuranceplanname",
+                        "insurance_plan_display_name": "$.insuranceplandisplayname",
+                        "policy_number": "$.policynumber",
+                        "insurance_id_number": "$.insuranceidnumber",
+                        "insurance_group_number": "$.groupnumber",
+                        "sequence_number": "$.sequencenumber",
+                        "relationship_to_insured": "$.relationshiptoinsured",
+                        "eligibility_status": "$.eligibilitystatus",
+                        "claim_payer_name": "$.insurancepayername",
+                        "payer_alias_name": "$.insuranceplanname",
+                        "payer_nbr": "$.insurancepackagepayerid",
+                        "group_nbr": "$.groupnumber"
+                    }
+                },
+                "athena.rest.patient.by_id": {
+                    "source_type": "athena_api",
+                    "connection_role": "athena_rest",
+                    "description": "Fetch patient demographics by the Athena REST patient ID returned on the claim.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "get_patient",
+                        "args": {
+                            "patient_id": "{PATIENT_ID}"
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$",
+                        "shape": "object"
+                    },
+                    "extract": {
+                        "patient_id": "$.patientid",
+                        "policy_nbr": "$.patientid",
+                        "patient_last_name": "$.lastname",
+                        "patient_first_name": "$.firstname",
+                        "patient_mi": "$.middlename",
+                        "patient_birthdate": "$.dob",
+                        "patient_sex": "$.sex",
+                        "patient_country": "$.countrycode",
+                        "resp_party_address_line_1": "$.address1",
+                        "resp_party_address_line_2": "$.address2",
+                        "resp_party_city": "$.city",
+                        "resp_party_state": "$.state",
+                        "resp_party_zip": "$.zip"
+                    }
+                },
+                "athena.rest.patient_outstanding_claims.by_patient": {
+                    "source_type": "athena_api",
+                    "connection_role": "athena_rest",
+                    "description": "Fetch patient outstanding claims through AthenaApiClient.list_patient_outstanding_claims.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "list_patient_outstanding_claims",
+                        "args": {
+                            "patient_id": "{PATIENT_ID}",
+                            "query": {
+                                "departmentid": "{DEPARTMENT_ID}",
+                                "ignorerestrictions": true
+                            }
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.openclaims",
+                        "shape": "rows"
+                    },
+                    "extract": {
+                        "provider_group_id": "$.providergroupid",
+                        "claims": "$.claims"
+                    }
+                },
+                "athena.fhir.encounter.search_by_patient": {
+                    "source_type": "athena_fhir",
+                    "connection_role": "athena_rest",
+                    "description": "Search FHIR Encounter resources for the patient through AthenaFHIRClient.search.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "search",
+                        "args": {
+                            "resource_type": "Encounter",
+                            "params": {
+                                "patient": "{PATIENT_ID}",
+                                "_count": 25
+                            }
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.entry[*].resource",
+                        "shape": "rows",
+                        "resource_type": "Encounter"
+                    },
+                    "extract": {
+                        "encounter_fhir_id": "$.id",
+                        "status": "$.status",
+                        "class": "$.class",
+                        "period": "$.period",
+                        "type": "$.type",
+                        "reason_code": "$.reasonCode",
+                        "service_provider": "$.serviceProvider"
+                    }
+                },
+                "athena.fhir.condition.search_by_patient": {
+                    "source_type": "athena_fhir",
+                    "connection_role": "athena_rest",
+                    "description": "Search FHIR Condition resources for the patient through AthenaFHIRClient.search.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "search",
+                        "args": {
+                            "resource_type": "Condition",
+                            "params": {
+                                "patient": "{PATIENT_ID}",
+                                "_count": 50
+                            }
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.entry[*].resource",
+                        "shape": "rows",
+                        "resource_type": "Condition"
+                    },
+                    "extract": {
+                        "condition_fhir_id": "$.id",
+                        "clinical_status": "$.clinicalStatus",
+                        "verification_status": "$.verificationStatus",
+                        "category": "$.category",
+                        "code": "$.code",
+                        "onset": "$.onsetDateTime",
+                        "recorded_date": "$.recordedDate"
+                    }
+                },
+                "athena.fhir.procedure.search_by_patient": {
+                    "source_type": "athena_fhir",
+                    "connection_role": "athena_rest",
+                    "description": "Search FHIR Procedure resources for the patient through AthenaFHIRClient.search.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "search",
+                        "args": {
+                            "resource_type": "Procedure",
+                            "params": {
+                                "patient": "{PATIENT_ID}",
+                                "_count": 50
+                            }
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.entry[*].resource",
+                        "shape": "rows",
+                        "resource_type": "Procedure"
+                    },
+                    "extract": {
+                        "procedure_fhir_id": "$.id",
+                        "status": "$.status",
+                        "code": "$.code",
+                        "performed": "$.performedDateTime",
+                        "encounter": "$.encounter"
+                    }
+                },
+                "athena.fhir.observation.search_by_patient": {
+                    "source_type": "athena_fhir",
+                    "connection_role": "athena_rest",
+                    "description": "Search FHIR Observation resources for the patient through AthenaFHIRClient.search.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "search",
+                        "args": {
+                            "resource_type": "Observation",
+                            "params": {
+                                "patient": "{PATIENT_ID}",
+                                "_count": 50
+                            }
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.entry[*].resource",
+                        "shape": "rows",
+                        "resource_type": "Observation"
+                    },
+                    "extract": {
+                        "observation_fhir_id": "$.id",
+                        "status": "$.status",
+                        "category": "$.category",
+                        "code": "$.code",
+                        "value": "$.valueQuantity",
+                        "effective": "$.effectiveDateTime",
+                        "encounter": "$.encounter"
+                    }
+                },
+                "athena.fhir.document_reference.search_by_patient": {
+                    "source_type": "athena_fhir",
+                    "connection_role": "athena_rest",
+                    "description": "Search FHIR DocumentReference resources for the patient through AthenaFHIRClient.search.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "search",
+                        "args": {
+                            "resource_type": "DocumentReference",
+                            "params": {
+                                "patient": "{PATIENT_ID}",
+                                "_count": 50
+                            }
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.entry[*].resource",
+                        "shape": "rows",
+                        "resource_type": "DocumentReference"
+                    },
+                    "extract": {
+                        "document_reference_fhir_id": "$.id",
+                        "status": "$.status",
+                        "type": "$.type",
+                        "category": "$.category",
+                        "date": "$.date",
+                        "description": "$.description",
+                        "content": "$.content"
+                    }
+                },
+                "athena.fhir.coverage.search_by_patient": {
+                    "source_type": "athena_fhir",
+                    "connection_role": "athena_rest",
+                    "description": "Search FHIR Coverage resources for the patient through AthenaFHIRClient.search_coverage.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "search_coverage",
+                        "args": {
+                            "params": {
+                                "patient": "{PATIENT_ID}",
+                                "_count": 50
+                            }
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.entry[*].resource",
+                        "shape": "rows",
+                        "resource_type": "Coverage"
+                    },
+                    "extract": {
+                        "coverage_fhir_id": "$.id",
+                        "status": "$.status",
+                        "type": "$.type",
+                        "subscriber": "$.subscriber",
+                        "beneficiary": "$.beneficiary",
+                        "payor": "$.payor",
+                        "class": "$.class"
+                    }
+                },
+                "athena.static.empty_rows": {
+                    "source_type": "static",
+                    "connection_role": "athena_rest",
+                    "description": "Intentional empty result for phase-2 schema paths with no supported Athena library method yet.",
+                    "request": {
+                        "kind": "static",
+                        "body": []
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                },
+                "athena.rest.claims.changed": {
+                    "source_type": "athena_api",
+                    "connection_role": "athena_rest",
+                    "status": "draft",
+                    "description": "Phase-1 changed-claim enumeration placeholder. Not mapped for phase 2 in this ticket.",
+                    "request": {
+                        "kind": "client_method",
+                        "client_method": "list_changed_claims",
+                        "args": {
+                            "query": {
+                                "showprocessedstartdatetime": "{RUN_BY_TIMESTAMP}",
+                                "leaveunprocessed": true,
+                                "limit": 1000,
+                                "offset": 0
+                            }
+                        }
+                    },
+                    "response": {
+                        "rows_path": "$.rows",
+                        "shape": "rows"
+                    }
+                }
+            },
+            "lookup_plans": {
+                "athena.plan.encounter_bootstrap": {
+                    "schema_path": "misc.encounter_bootstrap",
+                    "description": "Start Athena phase 2 from claim_id and derive patient, encounter, department, provider, dates, service lines, diagnoses, and transaction context.",
+                    "steps": [
+                        {
+                            "id": "claim",
+                            "lookup_method": "athena.rest.claim.by_id"
+                        }
+                    ],
+                    "response": {
+                        "rows_path": "$steps.claim.rows",
+                        "shape": "rows"
+                    }
+                },
+                "athena.plan.trans_detail": {
+                    "schema_path": "misc.trans_detail",
+                    "description": "Use claim_id with list_claim_transactions; trans_id remains accepted from legacy callers but is not required for Athena.",
+                    "steps": [
+                        {
+                            "id": "transactions",
+                            "lookup_method": "athena.rest.claim_transactions.by_claim_id"
+                        }
+                    ],
+                    "response": {
+                        "rows_path": "$steps.transactions.rows",
+                        "shape": "rows"
+                    }
+                },
+                "athena.plan.adjustments": {
+                    "schema_path": "misc.adjustments",
+                    "description": "Represent Athena adjustment/payment details from the claim transaction feed.",
+                    "steps": [
+                        {
+                            "id": "transactions",
+                            "lookup_method": "athena.rest.claim_transactions.by_claim_id"
+                        }
+                    ],
+                    "response": {
+                        "rows_path": "$steps.transactions.rows",
+                        "shape": "rows"
+                    }
+                },
+                "athena.plan.loop_2300_2000a": {
+                    "schema_path": "misc.loop_2300_2000a",
+                    "description": "Combine claim, explicit rendering provider, and service department context without substituting other provider roles.",
+                    "steps": [
+                        {
+                            "id": "claim",
+                            "lookup_method": "athena.rest.claim.by_id"
+                        },
+                        {
+                            "id": "rendering_provider",
+                            "lookup_method": "athena.rest.provider.by_id",
+                            "optional": true,
+                            "inputs": {
+                                "provider_id": "$steps.claim.rows[0].rendering_provider_id"
+                            }
+                        },
+                        {
+                            "id": "department",
+                            "lookup_method": "athena.rest.departments.list",
+                            "optional": true,
+                            "inputs": {
+                                "department_id": "$steps.claim.rows[0].department_id"
+                            }
+                        }
+                    ],
+                    "response": {
+                        "merge_strategy": "first_row"
+                    }
+                },
+                "athena.plan.loop_2000b": {
+                    "schema_path": "misc.loop_2000b",
+                    "description": "Combine claim context with REST patient demographics and insurance data for subscriber/patient segments.",
+                    "steps": [
+                        {
+                            "id": "claim",
+                            "lookup_method": "athena.rest.claim.by_id"
+                        },
+                        {
+                            "id": "patient",
+                            "lookup_method": "athena.rest.patient.by_id",
+                            "inputs": {
+                                "patient_id": "$steps.claim.rows[0].patient_id"
+                            }
+                        },
+                        {
+                            "id": "insurances",
+                            "lookup_method": "athena.rest.patient_insurances.by_patient",
+                            "optional": true,
+                            "inputs": {
+                                "patient_id": "$steps.claim.rows[0].patient_id",
+                                "department_id": "$steps.claim.rows[0].department_id",
+                                "primary_insurance_id": "$steps.claim.rows[0].primary_insurance_payer.primarypatientinsuranceid"
+                            }
+                        }
+                    ],
+                    "response": {
+                        "merge_strategy": "first_row"
+                    }
+                },
+                "athena.plan.loop_2400": {
+                    "schema_path": "misc.loop_2400",
+                    "description": "Return Athena procedures normalized to the existing Loop 2400 source contract.",
+                    "steps": [
+                        {
+                            "id": "service_lines",
+                            "lookup_method": "athena.rest.claim.service_lines.by_id"
+                        }
+                    ],
+                    "response": {
+                        "rows_path": "$steps.service_lines.rows",
+                        "shape": "rows"
+                    }
+                },
+                "athena.plan.encounter_timestamp": {
+                    "schema_path": "misc.encounter_timestamp",
+                    "description": "Use the billed service date and claim created date from get_claim as the best supported Athena encounter timestamp source.",
+                    "steps": [
+                        {
+                            "id": "claim",
+                            "lookup_method": "athena.rest.claim.by_id"
+                        }
+                    ],
+                    "response": {
+                        "rows_path": "$steps.claim.rows",
+                        "shape": "rows"
+                    }
+                },
+                "athena.plan.patient_encounter": {
+                    "schema_path": "misc.patient_encounter",
+                    "description": "Use claim context and FHIR Encounter search to populate frontend encounter data where supported.",
+                    "steps": [
+                        {
+                            "id": "claim",
+                            "lookup_method": "athena.rest.claim.by_id"
+                        },
+                        {
+                            "id": "encounters",
+                            "lookup_method": "athena.fhir.encounter.search_by_patient",
+                            "optional": true,
+                            "inputs": {
+                                "patient_id": "$steps.claim.rows[0].patient_id"
+                            }
+                        }
+                    ],
+                    "response": {
+                        "merge_strategy": "first_row"
+                    }
+                },
+                "athena.plan.clinical_dap": {
+                    "schema_path": "clinical.historical.dap",
+                    "description": "Use FHIR Condition resources as supported clinical evidence instead of unsupported raw chart endpoints.",
+                    "steps": [
+                        {
+                            "id": "conditions",
+                            "lookup_method": "athena.fhir.condition.search_by_patient",
+                            "optional": true,
+                            "inputs": {
+                                "patient_id": "$inputs.person_id"
+                            }
+                        }
+                    ],
+                    "response": {
+                        "rows_path": "$steps.conditions.rows",
+                        "shape": "rows"
+                    }
+                },
+                "athena.plan.clinical_orders": {
+                    "schema_path": "clinical.historical.orders",
+                    "description": "Use FHIR Procedure resources as the supported library-backed order/procedure source.",
+                    "steps": [
+                        {
+                            "id": "procedures",
+                            "lookup_method": "athena.fhir.procedure.search_by_patient",
+                            "optional": true,
+                            "inputs": {
+                                "patient_id": "$inputs.person_id"
+                            }
+                        }
+                    ],
+                    "response": {
+                        "rows_path": "$steps.procedures.rows",
+                        "shape": "rows"
+                    }
+                },
+                "athena.plan.physical_exam": {
+                    "schema_path": "clinical.historical.physical_exam_history",
+                    "description": "Use FHIR Observation resources as the supported library-backed physical exam source.",
+                    "steps": [
+                        {
+                            "id": "observations",
+                            "lookup_method": "athena.fhir.observation.search_by_patient",
+                            "optional": true,
+                            "inputs": {
+                                "patient_id": "$inputs.person_id"
+                            }
+                        }
+                    ],
+                    "response": {
+                        "rows_path": "$steps.observations.rows",
+                        "shape": "rows"
+                    }
+                },
+                "athena.plan.clinical_note_metadata": {
+                    "schema_path": "misc.clinical_note_metadata",
+                    "description": "Use claim notes and FHIR DocumentReference metadata where supported; no file-content retrieval is changed in this ticket.",
+                    "steps": [
+                        {
+                            "id": "claim_notes",
+                            "lookup_method": "athena.rest.claim_notes.by_claim_id",
+                            "optional": true
+                        }
+                    ],
+                    "response": {
+                        "rows_path": "$steps.claim_notes.rows",
+                        "shape": "rows"
+                    }
+                }
+            },
+            "created_at": "2026-07-06T00:00:00+00:00",
+            "updated_at": "2026-07-06T00:00:00+00:00"
+        }
+    ]
+}

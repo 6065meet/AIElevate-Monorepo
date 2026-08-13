@@ -1,0 +1,4 @@
+{
+	"type": "ValidationError",
+	"error": "Invalid claimId: must be a non-empty numeric string"
+}

@@ -1,0 +1,81 @@
+[tool.poetry]
+name = "service-ai-connection-manager"
+version = "0.1.0"
+description = "An Orchestrating service for The EHR Connection Configuration"
+authors = ["Ankit Patel <ankit.patel@ailevate.com>"]
+readme = "README.md"
+
+# Move this line here
+packages = [{ include = "app" }]
+
+[tool.poetry.dependencies]
+python = ">=3.14,<4.0"
+fastapi = "~0.136.0"
+starlette = ">=1.3.1"
+uvicorn = "^0.34.0"
+pytest-asyncio = "^1.3.0"
+filelock = ">=3.20.1"
+
+# Local libraries
+library-ai-logging = { path = "../library-python-common/library_ai_logging", develop = true }
+library-ai-tracing = { path = "../library-python-common/library_ai_tracing", develop = true }
+library-ai-lifecycle-management = { path = "../library-python-common/library_ai_lifecycle_management", develop = true }
+library-ai-api-client = { path = "../library-python-common/library_ai_api_client", develop = true }
+library-ai-data-client = { path = "../library-python-common/library_ai_data_client", develop = true }
+library-ai-relational-data-client = { path = "../library-python-common/library_ai_relational_data_client", develop = true }
+library-ai-feature-flags = { path = "../library-python-common/library_ai_feature_flags", develop = true }
+prometheus-client = "^0.21.1"
+pydantic-settings = ">=2.14.2,<3.0"
+cryptography = "^46.0.5"
+idna = ">=3.15"
+setuptools = "^83.0.0"
+pytest-env = "^1.1.5"
+sqlalchemy = "^2.0.41"
+bcrypt = "^4.3.0"
+aioodbc = "^0.5.0"
+pre-commit = "^4.3.0"
+pathspec = ">=1.0.0"
+black = "^26.3.1"
+greenlet = "^3.2.4"
+protobuf = "^6.33.5"
+smbprotocol = ">=1.0.0"
+
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "^9.0.3"
+pre-commit = "*"
+pytest-mock = "^3.14.0"
+pytest-asyncio = "^1.3.0"
+pytest-cov = "^6.0.0"
+debugpy = "^1.8.20"
+
+[tool.ruff]
+line-length = 88
+
+
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle
+  "F",   # Pyflakes
+  "UP",  # pyupgrade
+  "B",   # flake8-bugbear
+  "SIM", # flake8-simplify
+  "I",   # isort
+  "D",   # pydocstyle
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core"]
+
+[tool.pytest.ini_options]
+addopts = "--verbose -q --disable-warnings"
+testpaths = [
+    "tests"
+]
+asyncio_default_fixture_loop_scope = "function"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

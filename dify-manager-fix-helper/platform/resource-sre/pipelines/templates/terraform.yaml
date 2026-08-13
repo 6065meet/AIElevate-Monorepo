@@ -1,0 +1,60 @@
+parameters:
+- name: arm_connection
+- name: working_directory
+- name: terraform_state_key
+- name: keep_state
+
+steps:
+- task: replacetokens@6
+  displayName: Replace tokens in tfvars
+  inputs:
+    targetFiles: '**/*.tfvars'
+    tokenPattern: custom
+    tokenPrefix: '<-'
+    tokenSuffix: '->'
+    rootDirectory: ${{ parameters.working_directory }}
+  retryCountOnTaskFailure: 3
+
+- ${{ if eq(parameters.keep_state, true) }}:
+  - task: TerraformTaskV4@4
+    displayName: terraform init state
+    inputs:
+      provider: azurerm
+      command: init
+      workingDirectory: ${{ parameters.working_directory }}
+      backendServiceArm: global_azdo_sre
+      backendAzureRmResourceGroupName: sre-store
+      backendAzureRmStorageAccountName: platformtfstate
+      backendAzureRmContainerName: state
+      backendAzureRmKey: ${{ parameters.terraform_state_key }}.tfstate
+
+- ${{ if eq(parameters.keep_state, false) }}:
+  - task: TerraformTaskV4@4
+    displayName: terraform init
+    inputs:
+      provider: azurerm
+      command: init
+      workingDirectory: ${{ parameters.working_directory }}
+      backendServiceArm: global_azdo_sre
+      backendAzureRmResourceGroupName: "notexist"
+      backendAzureRmStorageAccountName: "notexist"
+      backendAzureRmContainerName: "notexist"
+      backendAzureRmKey: "notexist"
+
+- task: TerraformTaskV4@4
+  displayName: terraform plan
+  inputs:
+    provider: azurerm
+    command: plan
+    workingDirectory: ${{ parameters.working_directory }}
+    commandOptions: --var-file=terraform.tfvars -out=run.plan
+    environmentServiceNameAzureRM: ${{ parameters.arm_connection }}
+
+- task: TerraformTaskV4@4
+  displayName: terraform apply
+  inputs:
+    provider: azurerm
+    command: apply
+    workingDirectory: ${{ parameters.working_directory }}
+    commandOptions: run.plan
+    environmentServiceNameAzureRM: ${{ parameters.arm_connection }}

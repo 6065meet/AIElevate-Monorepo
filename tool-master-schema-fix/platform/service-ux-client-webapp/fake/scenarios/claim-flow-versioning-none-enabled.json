@@ -1,0 +1,20 @@
+{
+  "_sourceScenario": "claim-flow-v2",
+  "name": "Claim Flow Versioning None Enabled",
+  "description": "Claim Flow scenario with no enabled route versions so /claim-flow resolves to not found.",
+  "feature-flags": {
+    "release-ux-ai-8166-enable-claimflow-version": {
+      "versions": [
+        {
+          "value": 1,
+          "enabled": false
+        },
+        {
+          "value": 2,
+          "enabled": false
+        }
+      ],
+      "defaultVersion": 2
+    }
+  }
+}

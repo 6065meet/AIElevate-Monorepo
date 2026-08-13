@@ -1,0 +1,319 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "actions": {
+            "Init_AzDO_API_Version": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "apiVersion",
+                            "type": "string",
+                            "value": "7.1"
+                        }
+                    ]
+                },
+                "runAfter": {}
+            },
+            "Init_branch": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "branch",
+                            "type": "string",
+                            "value": "refs/heads/main"
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Init_AzDO_API_Version": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Init_Pipeline_ID": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "pipelineId",
+                            "type": "string",
+                            "value": "53"
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Init_branch": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "status": {
+                "type": "If",
+                "expression": {
+                    "and": [
+                        {
+                            "equals": [
+                                "@triggerBody()?['status']",
+                                "Succeeded"
+                            ]
+                        },
+                        {
+                            "not": {
+                                "equals": [
+                                    "@triggerBody()?['environment']",
+                                    "none"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                "actions": {
+                    "AzDoPayload": {
+                        "type": "Compose",
+                        "inputs": {
+                            "service": "@{triggerBody()?['service']}",
+                            "build_id": "@{triggerBody()?['ciBuildId']}",
+                            "commit": "@{triggerBody()?['commit']}"
+                        }
+                    },
+                    "Get_AAD_Token": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                            "method": "POST",
+                            "headers": {
+                                "Content-Type": "application/x-www-form-urlencoded"
+                            },
+                            "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=499b84ac-1321-427f-aa17-267ca6975798/.default')"
+                        },
+                        "runAfter": {
+                            "AzDoPayload": [
+                                "SUCCEEDED"
+                            ]
+                        },
+                        "runtimeConfiguration": {
+                            "contentTransfer": {
+                                "transferMode": "Chunked"
+                            }
+                        }
+                    },
+                    "Trigger_approval_gate": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                            "method": "POST",
+                            "headers": {
+                                "Authorization": "Bearer @{body('Get_AAD_Token')?['access_token']}",
+                                "Content-Type": "application/json"
+                            },
+                            "body": {
+                                "resources": {
+                                    "repositories": {
+                                        "self": {
+                                            "refName": "@{variables('branch')}"
+                                        }
+                                    }
+                                },
+                                "templateParameters": "@outputs('AzDoPayload')"
+                            }
+                        },
+                        "runAfter": {
+                            "Get_AAD_Token": [
+                                "SUCCEEDED"
+                            ]
+                        },
+                        "runtimeConfiguration": {
+                            "contentTransfer": {
+                                "transferMode": "Chunked"
+                            }
+                        }
+                    },
+                    "Log_e2e_green": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "appsetting('Log2Loki')",
+                            "method": "POST",
+                            "body": {
+                                "service": "@{triggerBody()?['service']}",
+                                "platform": "ailevate-test",
+                                "tag": "main",
+                                "commit": "@{triggerBody()?['commit']}",
+                                "buildId": "@{triggerBody()?['ciBuildId']}",
+                                "status": "success",
+                                "deployedBy": "e2e-test"
+                            }
+                        },
+                        "runAfter": {
+                            "Trigger_approval_gate": [
+                                "SUCCEEDED"
+                            ]
+                        },
+                        "runtimeConfiguration": {
+                            "contentTransfer": {
+                                "transferMode": "Chunked"
+                            }
+                        }
+                    },
+                    "Upload_blob_to_storage_container": {
+                        "type": "ServiceProvider",
+                        "inputs": {
+                            "parameters": {
+                                "containerName": "deploy-queue",
+                                "blobName": " desired/@{triggerBody()?['service']}",
+                                "content": {
+                                    "service": "@{triggerBody()?['service']}",
+                                    "build_id": "@{triggerBody()?['ciBuildId']}",
+                                    "commit": "@{triggerBody()?['commit']}"
+                                },
+                                "overrideIfExists": "true"
+                            },
+                            "serviceProviderConfiguration": {
+                                "connectionName": "AzureBlob",
+                                "operationId": "uploadBlob",
+                                "serviceProviderId": "/serviceProviders/AzureBlob"
+                            }
+                        }
+                    }
+                },
+                "else": {
+                    "actions": {
+                        "Compose": {
+                            "type": "Compose",
+                            "inputs": "@{triggerBody()?['status']}\n@{triggerBody()?['environment']}"
+                        },
+                        "Log_e2e_red": {
+                            "type": "Http",
+                            "inputs": {
+                                "uri": "appsetting('Log2Loki')",
+                                "method": "POST",
+                                "body": {
+                                    "service": "@{triggerBody()?['service']}",
+                                    "platform": "ailevate-test",
+                                    "tag": "main",
+                                    "commit": "@{triggerBody()?['commit']}",
+                                    "buildId": "@{triggerBody()?['ciBuildId']}",
+                                    "status": "fail",
+                                    "deployedBy": "e2e-test"
+                                }
+                            },
+                            "runAfter": {
+                                "Compose": [
+                                    "SUCCEEDED"
+                                ]
+                            },
+                            "runtimeConfiguration": {
+                                "contentTransfer": {
+                                    "transferMode": "Chunked"
+                                }
+                            }
+                        },
+                        "Slack_E2E_error": {
+                            "type": "Http",
+                            "inputs": {
+                                "uri": "https://slack.com/api/chat.postMessage",
+                                "method": "POST",
+                                "headers": {
+                                    "Authorization": "@{concat('Bearer ', appsetting('SlackBotUserOAuthToken'))}",
+                                    "Content-Type": "application/json"
+                                },
+                                "body": "@outputs('Compose_E2E_error')"
+                            },
+                            "runAfter": {
+                                "Compose_E2E_error": [
+                                    "SUCCEEDED"
+                                ]
+                            },
+                            "runtimeConfiguration": {
+                                "contentTransfer": {
+                                    "transferMode": "Chunked"
+                                }
+                            }
+                        },
+                        "Compose_E2E_error": {
+                            "type": "Compose",
+                            "inputs": {
+                                "channel": "#notify-qa-auto-tests",
+                                "blocks": [
+                                    {
+                                        "type": "header",
+                                        "text": {
+                                            "type": "plain_text",
+                                            "text": "🚨 E2E Tests Failed",
+                                            "emoji": true
+                                        }
+                                    },
+                                    {
+                                        "type": "section",
+                                        "text": {
+                                            "type": "mrkdwn",
+                                            "text": " 🧪💥 *Red alert from the test frontier!*\nOur E2E checks didn’t make it for *`@{triggerBody()?['service']}`*. This threatens the stability of main and the reliability of what we ship next."
+                                        }
+                                    },
+                                    {
+                                        "type": "section",
+                                        "text": {
+                                            "type": "mrkdwn",
+                                            "text": "🔗 *View Report:* <https://dev.azure.com/ailevate/Platform/_build/results?buildId=@{triggerBody()?['testBuildId']}|Review the failure>"
+                                        }
+                                    },
+                                    {
+                                        "type": "context",
+                                        "elements": [
+                                            {
+                                                "type": "mrkdwn",
+                                                "text": "🧠 <!subteam^S09K89EPJMB> Take a look and tame the red before it spreads."
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "runAfter": {
+                                "Compose": [
+                                    "SUCCEEDED"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "runAfter": {
+                    "Init_Pipeline_ID": [
+                        "SUCCEEDED"
+                    ]
+                }
+            }
+        },
+        "contentVersion": "1.0.0.0",
+        "outputs": {},
+        "triggers": {
+            "cd-trigger-staging-production": {
+                "type": "Request",
+                "kind": "Http",
+                "inputs": {
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "service": {
+                                "type": "string"
+                            },
+                            "ciBuildId": {
+                                "type": "string"
+                            },
+                            "testBuildId": {
+                                "type": "string"
+                            },
+                            "commit": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "kind": "Stateful"
+}

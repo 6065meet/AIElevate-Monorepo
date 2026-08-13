@@ -1,0 +1,14 @@
+/* Ensure the toast portal container (created by the Toaster component)
+   remains interactive even when marked as inert by modals */
+#toast-container {
+  pointer-events: none;
+  > * {
+    pointer-events: auto;
+  }
+
+  &[inert],
+  &[inert] * {
+    /* Ensure toast container remains interactive even when marked as inert by modals */
+    pointer-events: auto !important;
+  }
+}

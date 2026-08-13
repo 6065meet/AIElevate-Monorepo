@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/virgo/architecture.json",
+  "title": "Architecture",
+  "description": "Technical architecture configuration for a tenant deployment.",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Reference to the tenant (Primary Key and Foreign Key)",
+      "x-primary-key": true,
+      "x-foreign-key": {
+        "table": "tenant",
+        "column": "id",
+        "onDelete": "CASCADE"
+      }
+    },
+    "architecture_name": {
+      "type": "string",
+      "description": "Name of the architecture configuration",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "elasticsearch": {
+      "type": "string",
+      "enum": ["Standard", "Premium", "Enterprise"],
+      "description": "Elasticsearch tier/configuration",
+      "x-postgresql-enum-type": "elasticsearch_tier"
+    },
+    "tenstorrent": {
+      "type": "string",
+      "enum": ["Enabled", "Disabled"],
+      "description": "Tenstorrent AI accelerator configuration",
+      "x-postgresql-enum-type": "tenstorrent_config"
+    },
+    "relay": {
+      "type": "boolean",
+      "description": "Whether relay service is enabled",
+      "default": false
+    },
+    "lab": {
+      "type": "boolean",
+      "description": "Whether lab environment features are enabled",
+      "default": false
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this architecture configuration was created"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this architecture configuration was last updated"
+    }
+  },
+  "required": ["tenant_id", "architecture_name", "elasticsearch", "tenstorrent", "relay", "lab", "created_at", "updated_at"],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "tenant_id": "c50e8400-e29b-41d4-a716-446655440000",
+      "architecture_name": "Production SaaS",
+      "elasticsearch": "Enterprise",
+      "tenstorrent": "Enabled",
+      "relay": true,
+      "lab": false,
+      "created_at": "2025-01-15T10:00:00Z",
+      "updated_at": "2025-10-27T12:00:00Z"
+    }
+  ]
+}

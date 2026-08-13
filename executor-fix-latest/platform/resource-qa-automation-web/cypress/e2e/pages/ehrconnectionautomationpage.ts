@@ -1,0 +1,549 @@
+import { TestSelectors } from '@/library-common-resources/testing'
+
+type SelectorTuple =
+  | string
+  | [string, string]
+  | ['agGridCell', string, string]
+  | ['agGridHeader', string]
+  | ['agGridRow', string]
+
+class EhrConnectionPage {
+  private createOrgPassword = Cypress.env('CREATE_ORG_PASSWORD')
+  private withTokenOrgName: string
+  private url = Cypress.env('baseUrl')
+
+  clickEHRConnectionSection() {
+    cy.getFromSelectors([
+      [TestSelectors.components.LinkSelectors.container, 'side-menu-ehr-connection']
+    ]).click()
+  }
+
+  verifyEHRConnectionUrl() {
+    cy.url().should('eq', 'https://app.test-env.eng.ailevate.com/ehr-connection')
+  }
+
+  verifyEHRConnectionTitle(expectedTitle: string) {
+    cy.getFromSelectors([TestSelectors.components.TypographySelectors.pageTitle.root])
+      .should('be.visible')
+      .invoke('text')
+      .then(text => {
+        expect(text.trim()).to.eq(expectedTitle)
+      })
+  }
+
+  verifyPageInstructions(expectedText: string) {
+    cy.getFromSelectors([
+      TestSelectors.webapp.PageContentSelectors.container,
+      TestSelectors.webapp.PageInstructionsSelectors.container
+    ])
+      .should('be.visible')
+      .and('have.text', expectedText)
+  }
+
+  clickCreateOrganizationButton() {
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.ButtonSelectors.container,
+        'ehr-connection-route-create-organization-button'
+      ]
+    ])
+      .should('be.visible')
+      .click()
+  }
+
+  verifyCreateOrganizationDialogTitle(expectedTitle: string) {
+    cy.getFromSelectors([
+      TestSelectors.pages.EhrConnectionRouteSelectors.editOrganizationModal.create.title
+    ])
+      .should('be.visible')
+      .and('have.text', expectedTitle)
+  }
+
+  verifyCreateOrganizationDialogDescription(expectedDescription: string) {
+    cy.getFromSelectors([
+      TestSelectors.pages.EhrConnectionRouteSelectors.editOrganizationModal.create.description
+    ]).should('have.text', expectedDescription)
+  }
+
+  clickCancelButton() {
+    cy.getFromSelectors([
+      TestSelectors.components.DialogSelectors.overlay,
+      [TestSelectors.components.ButtonSelectors.container, 'Cancel']
+    ]).click()
+  }
+
+  clickTransferFrequencyDropdown() {
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.SelectSelectors.trigger,
+        'edit-organization-modal-transfer-frequency-select'
+      ]
+    ]).click()
+  }
+
+  verifyTransferFrequencyOptions(expectedOptions: string) {
+    cy.getFromSelectors([
+      TestSelectors.components.SelectSelectors.popover,
+      TestSelectors.components.SelectSelectors.listbox,
+      [TestSelectors.components.ListBoxSelectors.item, expectedOptions]
+    ]).should('be.visible')
+  }
+
+  enterInvalidOrganizationName() {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.input, 'edit-organization-modal-name-field']
+    ])
+      .clear()
+      .type(' ')
+  }
+
+  verifyOrganizationNameError(expectedMessage: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.container, 'edit-organization-modal-name-field'],
+      TestSelectors.components.InputSelectors.errorMessage
+    ])
+      .scrollIntoView()
+      .should('exist')
+      .and('contain.text', expectedMessage)
+  }
+
+  verifyColumnShouldNotBeEmpty(locator: SelectorTuple[]) {
+    cy.getFromSelectors(locator)
+      .should('have.length.greaterThan', 0)
+      .each($cell => {
+        const text = $cell.text().trim()
+        expect(text).to.have.length.greaterThan(0)
+      })
+  }
+
+  verifyLastUpdatedColumnNotEmpty(connectionId: string) {
+    this.verifyColumnShouldNotBeEmpty([
+      [
+        'agGridCell',
+        TestSelectors.pages.EhrConnectionRouteSelectors.columns.frequency,
+        connectionId
+      ]
+    ])
+  }
+
+  verifyStatusColumnNotEmpty(connectionId: string) {
+    this.verifyColumnShouldNotBeEmpty([
+      ['agGridCell', TestSelectors.pages.EhrConnectionRouteSelectors.columns.status, connectionId],
+      TestSelectors.components.TagSelectors.group.container,
+      [TestSelectors.components.TagSelectors.container, 'healthy']
+    ])
+  }
+
+  randomAlpha(len = 5): string {
+    let out = ''
+    for (let i = 0; i < len; i++) {
+      const code = Math.floor(Math.random() * 26) + 97 // 'a'..'z'
+      out += String.fromCharCode(code)
+    }
+    return out
+  }
+
+  enterOrganizationName(name: string) {
+    this.withTokenOrgName = `${name}_${this.randomAlpha(5)}`
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.input, 'edit-organization-modal-name-field']
+    ]).type(this.withTokenOrgName)
+
+    cy.writeFile('cypress/fixtures/runtime/org.json', {
+      withTokenOrgName: this.withTokenOrgName
+    }).then(() => {
+      cy.task('log', `Created org name: ${this.withTokenOrgName}`)
+    })
+  }
+
+  enterDuplicateOrganizationName(name: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.input, 'edit-organization-modal-name-field']
+    ]).type(name)
+  }
+
+  enterDescription(desc: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.input, 'edit-organization-modal-description-field']
+    ]).type(desc)
+  }
+
+  selectTransferFrequency(freq: string) {
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.SelectSelectors.trigger,
+        'edit-organization-modal-transfer-frequency-select'
+      ]
+    ]).click()
+    cy.getFromSelectors([
+      TestSelectors.components.SelectSelectors.popover,
+      TestSelectors.components.SelectSelectors.listbox,
+      [TestSelectors.components.ListBoxSelectors.item, freq]
+    ]).click()
+  }
+
+  selectAdmin(email: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.PickerSelectors.button, 'edit-organization-modal-admins-select']
+    ]).click()
+    cy.getFromSelectors([[TestSelectors.components.PickerSelectors.gridlistitem, email]]).click({
+      force: true
+    })
+    cy.getFromSelectors([
+      [TestSelectors.components.DialogSelectors.overlay, 'edit-organization-modal-dialog']
+    ]).click({ force: true, multiple: true })
+  }
+
+  selectVendor(vendor: string) {
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.SelectSelectors.trigger,
+        'edit-organization-modal-ehr-vendor-select'
+      ]
+    ]).click()
+    cy.getFromSelectors([[TestSelectors.components.ListBoxSelectors.item, vendor]]).click()
+  }
+
+  clickNext() {
+    cy.getFromSelectors([
+      [TestSelectors.components.ButtonSelectors.container, 'edit-organization-modal-next-button']
+    ]).click()
+  }
+
+  verifyEhrDialogVisible() {
+    cy.contains('Connect to EHR System').should('be.visible')
+  }
+
+  enterDomainOrIp(value: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.input, 'edit-organization-modal-domain-field']
+    ])
+      .clear()
+      .type(value)
+  }
+
+  enterPort(value: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.wrapper, 'edit-organization-modal-port-field'],
+      [TestSelectors.components.InputSelectors.container, 'edit-organization-modal-port-field'],
+      [TestSelectors.components.InputSelectors.input, 'edit-organization-modal-port-field']
+    ])
+      .clear()
+      .type(value)
+  }
+
+  enterDatabase(value: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.container, 'edit-organization-modal-database-field'],
+      TestSelectors.components.FieldSelectors.group,
+      [TestSelectors.components.InputSelectors.input, 'edit-organization-modal-database-field']
+    ])
+      .clear()
+      .type(value)
+  }
+
+  enterUsername(value: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.container, 'edit-organization-modal-username-field'],
+      TestSelectors.components.FieldSelectors.group,
+      [TestSelectors.components.InputSelectors.input, 'edit-organization-modal-username-field']
+    ])
+      .clear()
+      .type(value)
+  }
+
+  enterPasswordFromEnv() {
+    cy.getFromSelectors([
+      [TestSelectors.components.InputSelectors.container, 'edit-organization-modal-password-field'],
+      TestSelectors.components.FieldSelectors.group,
+      [TestSelectors.components.InputSelectors.input, 'edit-organization-modal-password-field']
+    ])
+      .clear()
+      .type(this.createOrgPassword, { parseSpecialCharSequences: false })
+  }
+
+  clickTestConnection() {
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.ButtonSelectors.container,
+        'edit-organization-modal-test-connection-button'
+      ]
+    ])
+      .should('not.be.disabled')
+      .click()
+  }
+
+  clickBack() {
+    cy.getFromSelectors([
+      [TestSelectors.components.ButtonSelectors.container, 'edit-organization-modal-back-button']
+    ]).click()
+  }
+
+  verifyConnectionSuccess() {
+    cy.getFromSelectors([
+      TestSelectors.pages.EhrConnectionRouteSelectors.editOrganizationModal.connect
+        .connectionSuccessMessage
+    ])
+      .should('be.visible')
+      .and('contain.text', 'Connection Success')
+  }
+
+  clickCompleteSetupButton() {
+    cy.intercept('POST', '**/api/organizations/create**').as('createOrg')
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.ButtonSelectors.container,
+        'edit-organization-modal-complete-setup-button'
+      ]
+    ])
+      .scrollIntoView()
+      .should('be.enabled')
+      .click()
+
+    cy.wait('@createOrg').then(interception => {
+      const body = interception.response?.body as any
+
+      const id = body?.id
+
+      expect(id, 'org id present').to.be.ok
+      const createdAtCET = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Paris' }) + ' CET'
+
+      cy.writeFile(
+        'cypress/fixtures/runtime/connection.json',
+        { id, createdAtCET },
+        { log: true }
+      ).then(() => {
+        cy.task('log', `Organization created with id=${id} at ${createdAtCET}`)
+      })
+    })
+  }
+
+  // verifySuccessToasterVisible() {
+  //   cy.get(pageSelectors.messages.successToaster)
+  //     .should('be.visible')
+  //     .and('contain.text', 'Organization Successfully Created!')
+  // }
+
+  verifyDuplicateOrganizationError(expectedMessage: string) {
+    cy.getFromSelectors([TestSelectors.components.InputSelectors.errorMessage])
+      .scrollIntoView()
+      .should('be.visible')
+      .and('have.text', expectedMessage)
+  }
+
+  openActionsMenuFor() {
+    cy.wait(3000)
+    cy.url().as('before')
+
+    cy.window().then(win => {
+      cy.stub(win.history, 'pushState').as('push')
+      cy.stub(win.history, 'replaceState').as('replace')
+    })
+
+    cy.readFile('cypress/fixtures/runtime/connection.json')
+      .then(({ id }) => {
+        expect(id).to.be.a('string')
+
+        return cy
+          .getFromSelectors([
+            [TestSelectors.webapp.PageContentSelectors.container, 'ehr-connection-route'],
+            [TestSelectors.webapp.DataGridSelectors.container, 'ehr-connection-route-data-grid'],
+            ['agGridCell', TestSelectors.pages.EhrConnectionRouteSelectors.columns.actions, id],
+            [TestSelectors.pages.EhrConnectionRouteSelectors.rowActionsMenuContainer, id],
+            [
+              TestSelectors.components.MenuSelectors.basic.trigger,
+              'ehr-connection-route-row-actions-menu'
+            ],
+            TestSelectors.components.ButtonSelectors.iconBefore
+          ])
+          .click()
+      })
+      .then(() => {
+        cy.get('section[aria-label="Edit Organization"]').then($dialog => {
+          if ($dialog.length) {
+            cy.wrap($dialog).find('button[aria-label="Cancel"]').click()
+            cy.log(`Edit Organization dialog appeared for ${this.withTokenOrgName}, clicked Cancel`)
+          }
+        })
+      })
+  }
+
+  // openActionsMenuForTestConnection(connectionName: string) {
+  //   cy.wait(3000)
+  //   cy.url().as('before')
+
+  //   cy.window().then(win => {
+  //     cy.stub(win.history, 'pushState').as('push')
+  //     cy.stub(win.history, 'replaceState').as('replace')
+  //   })
+
+  //   cy.get(pageSelectors.table.gridContainer)
+  //     .contains(pageSelectors.table.orgNameCell, connectionName)
+  //     .parents(pageSelectors.table.rowLocator)
+  //     .find(pageSelectors.table.menuButton)
+  //     .click()
+  // }
+
+  selectDeleteAction() {
+    cy.readFile('cypress/fixtures/runtime/connection.json')
+      .then(({ id }) => {
+        expect(id).to.be.a('string')
+        cy.getFromSelectors([
+          [TestSelectors.webapp.PageContentSelectors.container, 'ehr-connection-route'],
+          [TestSelectors.webapp.DataGridSelectors.container, 'ehr-connection-route-data-grid'],
+          ['agGridCell', TestSelectors.pages.EhrConnectionRouteSelectors.columns.actions, id],
+          [TestSelectors.pages.EhrConnectionRouteSelectors.rowActionsMenuContainer, id],
+          [
+            TestSelectors.components.MenuSelectors.basic.trigger,
+            'ehr-connection-route-row-actions-menu'
+          ],
+          TestSelectors.components.ButtonSelectors.iconBefore
+        ]).click()
+      })
+      .should('be.visible')
+
+      .within(() => {
+        cy.getFromSelectors([
+          [TestSelectors.components.MenuSelectors.item, 'ehr-connection-route-delete-menu-item']
+        ])
+          .filter(':visible')
+          .click({ force: true })
+      })
+  }
+
+  verifyDeleteOrganizationDialogVisible() {
+    cy.getFromSelectors([
+      [TestSelectors.components.DialogSelectors.content, 'delete-organization-modal-dialog']
+    ]).should('be.visible')
+  }
+
+  confirmDeleteNext() {
+    cy.getFromSelectors([
+      [TestSelectors.components.ButtonSelectors.container, 'delete-organization-modal-next-button']
+    ]).click()
+  }
+
+  verifyDeleteButtonDisabled() {
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.ButtonSelectors.container,
+        'delete-organization-modal-delete-button'
+      ]
+    ]).should('be.disabled')
+  }
+
+  verifyDeleteButtonEnabled() {
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.ButtonSelectors.container,
+        'delete-organization-modal-delete-button'
+      ]
+    ]).should('not.be.disabled')
+  }
+
+  enterDeleteConfirmationText(deleteText: string) {
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.InputSelectors.container,
+        'delete-organization-modal-confirm-text-field'
+      ],
+      TestSelectors.components.FieldSelectors.group,
+      [
+        TestSelectors.components.InputSelectors.input,
+        'delete-organization-modal-confirm-text-field'
+      ]
+    ])
+      .clear()
+      .type(deleteText)
+  }
+
+  clickDeleteOrganizationButton() {
+    cy.getFromSelectors([
+      [
+        TestSelectors.components.ButtonSelectors.container,
+        'delete-organization-modal-delete-button'
+      ]
+    ]).click()
+  }
+
+  // verifyDeleteSuccessToast() {
+  //   cy.get(pageSelectors.messages.toastMessage(this.withTokenOrgName)).should('be.visible')
+  // }
+
+  verifyColorForHealthyStatus() {
+    cy.get('div.' + Cypress.$.escapeSelector('bg-[#DDF8DE]')).should('be.visible')
+  }
+
+  clickOnOrgDropdown() {
+    cy.getFromSelectors([
+      [TestSelectors.components.PickerSelectors.button, 'organization-picker']
+    ]).click()
+  }
+
+  enterOrgNameinFilterTextbox(orgName: string) {
+    cy.getFromSelectors([
+      TestSelectors.components.PopoverSelectors.content,
+      TestSelectors.components.PickerSelectors.dialog,
+      TestSelectors.components.InputSelectors.wrapper,
+      TestSelectors.components.FieldSelectors.group,
+      TestSelectors.components.InputSelectors.input
+    ])
+      .click()
+      .type(orgName)
+  }
+
+  clickOnCheckbox() {
+    cy.get('[data-testid="show-all-option"]').click()
+    cy.get('div[data-selection-mode="multiple"] label > div').click()
+    cy.get('body').click(0, 0)
+  }
+
+  verifyOrgNameInList(orgName: string) {
+    cy.get('[data-testid="basic-picker--gridlistitem"] > div').then($cells => {
+      const cellTexts = $cells.map((i, el) => Cypress.$(el).text().trim()).get()
+
+      expect(cellTexts.includes(orgName.trim()), `User "${orgName}" found in the list`).to.be.true
+    })
+  }
+
+  verifyErrorMessage(errorMessage: string) {
+    cy.getFromSelectors([TestSelectors.components.PickerSelectors.noResults])
+      .should('be.visible')
+      .and('have.text', errorMessage)
+  }
+
+  verifyInvalidDeleteErrorText(expected: string) {
+    cy.getFromSelectors([TestSelectors.components.InputSelectors.errorMessage])
+      .should('be.visible')
+      .and('have.text', expected)
+  }
+
+  clickOnEhrConnection(connectionName: string) {
+    cy.getFromSelectors([
+      ['agGridCell', TestSelectors.pages.EhrConnectionRouteSelectors.columns.name, connectionName]
+    ]).click()
+  }
+
+  deleteEhrFromAPI() {
+    cy.readFile('cypress/fixtures/runtime/connection.json')
+      .should(Cypress._.noop)
+      .then((jsonMaybe: { id?: string } | null) => {
+        if (!jsonMaybe || !jsonMaybe.id) {
+          cy.log('connection.json missing or no id, skipping delete')
+          return
+        }
+
+        return cy.request({
+          method: 'DELETE',
+          url: `${this.url}/api/organizations/${jsonMaybe.id}`,
+          headers: { 'Content-Type': 'application/json' },
+          failOnStatusCode: false
+        })
+      })
+      .then(() => {
+        return cy.writeFile('cypress/fixtures/runtime/connection.json', {})
+      })
+  }
+}
+
+export default EhrConnectionPage

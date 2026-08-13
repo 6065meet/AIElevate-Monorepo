@@ -1,0 +1,127 @@
+@layer base {
+  :root {
+    /* Existing light green - preserved for non-stacked charts and first color for stacked */
+    --chart-series-1-fill: 173 58% 75%;
+    --chart-series-1-stroke: 173 58% 39%;
+    /* Light blue/cyan - matches the top layer in the screenshot */
+    --chart-series-2-fill: 198 93% 85%;
+    --chart-series-2-stroke: 198 93% 60%;
+    /* Light purple/lavender - matches the middle layer */
+    --chart-series-3-fill: 270 75% 85%;
+    --chart-series-3-stroke: 270 75% 60%;
+    /* Light pink/rose - matches the lower layer */
+    --chart-series-4-fill: 320 70% 85%;
+    --chart-series-4-stroke: 320 70% 60%;
+    /* Light orange/peach - additional color */
+    --chart-series-5-fill: 25 85% 85%;
+    --chart-series-5-stroke: 25 85% 60%;
+    /* Light teal - additional color */
+    --chart-series-6-fill: 180 80% 85%;
+    --chart-series-6-stroke: 180 80% 60%;
+    /* Light indigo - additional color */
+    --chart-series-7-fill: 240 75% 85%;
+    --chart-series-7-stroke: 240 75% 60%;
+    /* Light mint green - additional color */
+    --chart-series-8-fill: 140 75% 85%;
+    --chart-series-8-stroke: 140 75% 60%;
+    /* Light coral - additional color */
+    --chart-series-9-fill: 10 85% 85%;
+    --chart-series-9-stroke: 10 85% 60%;
+    /* Light yellow/amber */
+    --chart-series-10-fill: 45 85% 85%;
+    --chart-series-10-stroke: 45 85% 60%;
+    /* Light emerald */
+    --chart-series-11-fill: 160 75% 85%;
+    --chart-series-11-stroke: 160 75% 60%;
+    /* Light sky blue */
+    --chart-series-12-fill: 200 85% 85%;
+    --chart-series-12-stroke: 200 85% 60%;
+    /* Light violet */
+    --chart-series-13-fill: 260 75% 85%;
+    --chart-series-13-stroke: 260 75% 60%;
+    /* Light magenta */
+    --chart-series-14-fill: 300 75% 85%;
+    --chart-series-14-stroke: 300 75% 60%;
+    /* Light lime */
+    --chart-series-15-fill: 80 75% 85%;
+    --chart-series-15-stroke: 80 75% 60%;
+    /* Light salmon */
+    --chart-series-16-fill: 15 85% 85%;
+    --chart-series-16-stroke: 15 85% 60%;
+    /* Light turquoise */
+    --chart-series-17-fill: 175 80% 85%;
+    --chart-series-17-stroke: 175 80% 60%;
+    /* Light periwinkle */
+    --chart-series-18-fill: 220 75% 85%;
+    --chart-series-18-stroke: 220 75% 60%;
+    /* Light gold */
+    --chart-series-19-fill: 50 85% 85%;
+    --chart-series-19-stroke: 50 85% 60%;
+    /* Light lavender */
+    --chart-series-20-fill: 280 70% 85%;
+    --chart-series-20-stroke: 280 70% 60%;
+  }
+
+  .dark {
+    /* Dark green - preserved for non-stacked charts and first color for stacked */
+    --chart-series-1-fill: 173 45% 35%;
+    --chart-series-1-stroke: 173 58% 55%;
+    /* Dark blue/cyan - matches the top layer in dark mode */
+    --chart-series-2-fill: 198 70% 45%;
+    --chart-series-2-stroke: 198 80% 65%;
+    /* Dark purple/lavender - matches the middle layer */
+    --chart-series-3-fill: 270 55% 45%;
+    --chart-series-3-stroke: 270 65% 65%;
+    /* Dark pink/rose - matches the lower layer */
+    --chart-series-4-fill: 320 50% 45%;
+    --chart-series-4-stroke: 320 60% 65%;
+    /* Dark orange/peach - additional color */
+    --chart-series-5-fill: 25 65% 45%;
+    --chart-series-5-stroke: 25 75% 65%;
+    /* Dark teal - additional color */
+    --chart-series-6-fill: 180 60% 45%;
+    --chart-series-6-stroke: 180 70% 65%;
+    /* Dark indigo - additional color */
+    --chart-series-7-fill: 240 55% 45%;
+    --chart-series-7-stroke: 240 65% 65%;
+    /* Dark mint green - additional color */
+    --chart-series-8-fill: 140 55% 45%;
+    --chart-series-8-stroke: 140 65% 65%;
+    /* Dark coral - additional color */
+    --chart-series-9-fill: 10 65% 45%;
+    --chart-series-9-stroke: 10 75% 65%;
+    /* Dark yellow/amber */
+    --chart-series-10-fill: 45 65% 45%;
+    --chart-series-10-stroke: 45 75% 65%;
+    /* Dark emerald */
+    --chart-series-11-fill: 160 55% 45%;
+    --chart-series-11-stroke: 160 65% 65%;
+    /* Dark sky blue */
+    --chart-series-12-fill: 200 65% 45%;
+    --chart-series-12-stroke: 200 75% 65%;
+    /* Dark violet */
+    --chart-series-13-fill: 260 55% 45%;
+    --chart-series-13-stroke: 260 65% 65%;
+    /* Dark magenta */
+    --chart-series-14-fill: 300 55% 45%;
+    --chart-series-14-stroke: 300 65% 65%;
+    /* Dark lime */
+    --chart-series-15-fill: 80 55% 45%;
+    --chart-series-15-stroke: 80 65% 65%;
+    /* Dark salmon */
+    --chart-series-16-fill: 15 65% 45%;
+    --chart-series-16-stroke: 15 75% 65%;
+    /* Dark turquoise */
+    --chart-series-17-fill: 175 60% 45%;
+    --chart-series-17-stroke: 175 70% 65%;
+    /* Dark periwinkle */
+    --chart-series-18-fill: 220 55% 45%;
+    --chart-series-18-stroke: 220 65% 65%;
+    /* Dark gold */
+    --chart-series-19-fill: 50 65% 45%;
+    --chart-series-19-stroke: 50 75% 65%;
+    /* Dark lavender */
+    --chart-series-20-fill: 280 50% 45%;
+    --chart-series-20-stroke: 280 60% 65%;
+  }
+}

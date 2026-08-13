@@ -1,0 +1,5 @@
+{
+    "open_ai": "langgenius/openai:0.0.30@1f5ecdef108418a467e54da2dcf5de2cf22b47632abc8633194ac9fb96317ede",
+    "xorbits_inference": "langgenius/xinference:0.0.5@f24040a5f10ca2d2724b1b345faf7a2a178a56ef9a7ad3faf9833bc1321f499b",
+    "confluence": "langgenius/confluence:0.0.2@d286bf38b90ffd4e6e381a1e5a0108e42e51041ca2c718e5e9bffd958d619ced"
+}

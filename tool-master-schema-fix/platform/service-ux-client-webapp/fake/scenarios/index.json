@@ -1,0 +1,187 @@
+{
+  "scenarios": [
+    {
+      "id": "empty-database",
+      "file": "empty-database.json",
+      "name": "Empty Database",
+      "description": "New installation with no organizations, minimal data",
+      "useCase": "Testing first-time setup flows, onboarding"
+    },
+    {
+      "id": "single-organization",
+      "file": "single-organization.json",
+      "name": "Single Organization",
+      "description": "Basic setup with one organization for testing core functionality",
+      "useCase": "Testing basic CRUD operations, simple workflows"
+    },
+    {
+      "id": "full-production",
+      "file": "full-production.json",
+      "name": "Full Production Sample",
+      "description": "Full dataset similar to production with multiple organizations and claims",
+      "useCase": "Testing with realistic data volumes, integration testing"
+    },
+    {
+      "id": "accounts-e2e",
+      "file": "accounts-e2e.json",
+      "name": "Accounts E2E",
+      "description": "Deterministic Accounts route data for fake-mode Playwright coverage of CRUD, DataGrid state, column preferences, bulk actions, and CSV export",
+      "useCase": "Testing /config/accounts front-end behavior in isolated fake mode"
+    },
+    {
+      "id": "performance-testing",
+      "file": "performance-testing.json",
+      "name": "Performance Testing",
+      "description": "Large dataset for performance testing",
+      "useCase": "Load testing, performance optimization"
+    },
+    {
+      "id": "empty-database-on-prem",
+      "file": "empty-database-on-prem.json",
+      "name": "Empty Database On-Prem",
+      "description": "Allows testing of on-prem onboarding process",
+      "useCase": "Custom testing scenario"
+    },
+    {
+      "id": "reconnection-on-prem-from-full-production",
+      "file": "reconnection-on-prem-from-full-production.json",
+      "name": "Reconnection on-prem from full production",
+      "description": "Custom scenario created from template scenario 'full-production'",
+      "useCase": "Custom testing scenario"
+    },
+    {
+      "id": "reconnect-on-prem-with-empty-database",
+      "file": "reconnect-on-prem-with-empty-database.json",
+      "name": "Reconnect On-Prem with empty database",
+      "description": "Custom scenario created from template scenario 'empty-database-on-prem'",
+      "useCase": "Custom testing scenario"
+    },
+    {
+      "id": "empty-tables",
+      "file": "empty-tables.json",
+      "name": "Empty Tables",
+      "description": "Logged-in with no organizations, no contracts, no payers, no charges, and no email digest schedulers",
+      "useCase": "Testing empty-state placeholder messages (AI-11865)"
+    },
+    {
+      "id": "claim-flow-v2",
+      "file": "claim-flow-v2.json",
+      "name": "Claim Flow v2",
+      "description": "Single organization with Claim Flow v2 flag enabled, v1 disabled",
+      "useCase": "Developing and testing Claim Flow v2 route (AI-12371)"
+    },
+    {
+      "id": "claim-flow-versioning-both-enabled",
+      "file": "claim-flow-versioning-both-enabled.json",
+      "name": "Claim Flow Versioning Both Enabled",
+      "description": "Uses the claim-flow fixture with both versions enabled and v2 selected as the default route.",
+      "useCase": "Testing /claim-flow default routing when both claim-flow versions are enabled"
+    },
+    {
+      "id": "claim-flow-versioning-v1-only",
+      "file": "claim-flow-versioning-v1-only.json",
+      "name": "Claim Flow Versioning V1 Only",
+      "description": "Uses the claim-flow fixture with only version 1 enabled and selected as the default route.",
+      "useCase": "Testing /claim-flow default routing when only claim-flow v1 is enabled"
+    },
+    {
+      "id": "claim-flow-versioning-v2-only",
+      "file": "claim-flow-versioning-v2-only.json",
+      "name": "Claim Flow Versioning V2 Only",
+      "description": "Uses the claim-flow fixture with only version 2 enabled and selected as the default route.",
+      "useCase": "Testing /claim-flow default routing when only claim-flow v2 is enabled"
+    },
+    {
+      "id": "claim-flow-versioning-none-enabled",
+      "file": "claim-flow-versioning-none-enabled.json",
+      "name": "Claim Flow Versioning None Enabled",
+      "description": "Uses the claim-flow fixture with no enabled versions so /claim-flow resolves to not found.",
+      "useCase": "Testing /claim-flow error handling when no claim-flow versions are enabled"
+    },
+    {
+      "id": "auth-e2e-baseline",
+      "file": "auth-e2e-baseline.json",
+      "name": "Auth E2E Baseline",
+      "description": "Baseline for login e2e tests covering logout, auto-login recovery, and internal endpoint availability",
+      "useCase": "Testing auth flows safely in isolated local fake mode"
+    },
+    {
+      "id": "auth-e2e-openid-access-denied",
+      "file": "auth-e2e-openid-access-denied.json",
+      "name": "Auth E2E OpenID Access Denied",
+      "description": "Forces Entra/OpenID callback errors to validate disableAutoLogin and redirect-loop prevention",
+      "useCase": "Testing Entra auto-login error handling"
+    },
+    {
+      "id": "auth-e2e-profile-missing-user",
+      "file": "auth-e2e-profile-missing-user.json",
+      "name": "Auth E2E Missing Profile User",
+      "description": "Returns a profile payload without a valid user to exercise unknown callback error handling",
+      "useCase": "Testing error-code-less callback failures"
+    },
+    {
+      "id": "auth-e2e-manual-methods",
+      "file": "auth-e2e-manual-methods.json",
+      "name": "Auth E2E Manual Methods",
+      "description": "Disables Entra auto-login so Magic Link and Internal Login flows can be tested manually",
+      "useCase": "Testing Magic Link and Internal Login interactions"
+    },
+    {
+      "id": "missing-connections",
+      "file": "missing-connections.json",
+      "name": "Missing Connections",
+      "description": "Multiple organizations with SQL/SMB connection gaps for drawer repair testing",
+      "useCase": "Testing EHR connection repair flows for missing SQL, missing SMB, and missing both"
+    },
+    {
+      "id": "ehr-connection-v1-v2-synthetic-missing-smb",
+      "file": "ehr-connection-v1-v2-synthetic-missing-smb.json",
+      "name": "EHR Connection V1/V2 Synthetic Missing SMB",
+      "description": "Single healthy NextGen org with only a SQL connection to prove the client-side missing SMB projection in v2 while v1 stays row-healthy",
+      "useCase": "Testing synthetic missing SMB banner, side menu, v2 table/drawer behavior, and v1 row-level absence"
+    },
+    {
+      "id": "organizations-all-fails-once",
+      "file": "organizations-all-fails-once.json",
+      "name": "Organizations API Fails Once",
+      "description": "Injects a one-time organizations list failure for EHR connection recovery validation",
+      "useCase": "Testing front-end recovery after a transient /organizations/all failure"
+    },
+    {
+      "id": "organizations-all-fails-always",
+      "file": "organizations-all-fails-always.json",
+      "name": "Organizations API Fails Repeatedly",
+      "description": "Injects repeated organizations list failures for EHR connection failure-state validation",
+      "useCase": "Testing front-end behavior when /organizations/all repeatedly fails"
+    },
+    {
+      "id": "ehr-email-digest-error-status-tooltips",
+      "file": "ehr-email-digest-error-status-tooltips.json",
+      "name": "EHR + Email Digest Error Status Tooltips",
+      "description": "Demonstrates standardized error status pills with tooltip icons on EHR Connection and Email Digest routes",
+      "useCase": "Visual QA for error-pill tooltip behavior on /ehr-connection/2 and /email-digest"
+    },
+    {
+      "id": "ehr-connection-missing-connection-actions",
+      "file": "ehr-connection-missing-connection-actions.json",
+      "name": "EHR Connection Missing Connection Actions",
+      "description": "NextGen and Athena organizations with a vendor-required connection absent alongside healthy counterparts",
+      "useCase": "Testing that the test-connection row actions show per vendor and report a missing connection"
+    },
+    {
+      "id": "ehr-connection-api-secret-preservation",
+      "file": "ehr-connection-api-secret-preservation.json",
+      "name": "EHR Connection API Secret Preservation",
+      "description": "Athena organization with a stored OAuth2 API connection whose client secret lives server-side",
+      "useCase": "Testing that Client ID / Base URL edits test-and-save without re-entering the Client Secret (AI-15058)"
+    },
+    {
+      "id": "ehr-connection-missing-connections-all-vendors",
+      "file": "ehr-connection-missing-connections-all-vendors.json",
+      "name": "EHR Connection Missing Connections (All Vendors)",
+      "description": "Organizations of every EHR vendor type (NextGen, athenahealth, Paragon Denali) missing one or more required connections",
+      "useCase": "Testing the edit-drawer repair flow for missing/orphaned connections across all vendor types"
+    }
+  ],
+  "default": "full-production"
+}

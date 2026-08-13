@@ -1,0 +1,439 @@
+{
+  "name": "Single Organization",
+  "description": "Basic setup with one organization for testing core functionality",
+  "loginMethods": [
+    {
+      "id": "microsoft",
+      "name": "Microsoft EntraID",
+      "description": "Microsoft Entra ID authentication",
+      "active": true,
+      "auto_login": true
+    },
+    {
+      "id": "email",
+      "name": "Email",
+      "description": "Use email for Magic Link",
+      "active": true,
+      "auto_login": false
+    }
+  ],
+  "profile": {
+    "user": {
+      "name": "Test Manager",
+      "email": "manager@testorg.com",
+      "active": true,
+      "roles": [
+        "role_admin"
+      ],
+      "groups": [
+        "Test Organization"
+      ],
+      "createdAt": "2025-08-01T10:00:00.000Z",
+      "lastSignIn": "2025-08-26T09:30:00.000Z",
+      "authTypes": [
+        "MICROSOFT",
+        "MAGICLINK"
+      ]
+    }
+  },
+  "claims": [
+    {
+      "claimId": "TEST-001",
+      "encounter": {
+        "id": "ENC-001"
+      },
+      "payer": {
+        "name": "Test Insurance Co"
+      },
+      "patientName": "Test Patient",
+      "patientId": "test-patient-001",
+      "allowedAmount": 1000,
+      "billedAmount": 1500,
+      "paidAmount": 800,
+      "deniedAmount": 0,
+      "potentialAmount": 700,
+      "claimStatus": "in_progress",
+      "lastUpdated": "2025-08-26T08:00:00.000Z"
+    }
+  ],
+  "accounts": {
+    "accounts": [
+      {
+        "email": "test@singleorg.com",
+        "roles": [
+          "role_admin"
+        ],
+        "active": true,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-08-26T10:00:00.000Z"
+      },
+      {
+        "email": "doctor@singleorg.com",
+        "roles": [
+          "role_contributor"
+        ],
+        "active": true,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-08-25T09:30:00.000Z"
+      }
+    ]
+  },
+  "claim": "valid_claim.json",
+  "organizations-ehr-vendors": [
+    {
+      "id": "epic",
+      "name": "Epic",
+      "active": true
+    }
+  ],
+  "organizations-status-check": {
+    "message": "1 organization configured",
+    "totalOrganizations": 1
+  },
+  "organizations_all": [
+    {
+      "id": "ZkRjzpgBH08jQQ4I4Jz3",
+      "name": "Dev Organization",
+      "description": "Dev Organization",
+      "ehr_vendor_id": "nextgen",
+      "connection_id": "IUFjzpgBtv3XHPi-4Jy3",
+      "administrators": [
+        "admin1@test.com"
+      ],
+      "notes": true,
+      "status": "healthy",
+      "created_at": "2024-12-01T10:00:00Z",
+      "updated_at": "2025-06-15T10:00:00Z",
+      "last_processed_at": null,
+      "frequency": "daily",
+      "time": "Unknown",
+      "connection_ids": [
+        "IUFjzpgBtv3XHPi-4Jy3",
+        "smb-dev-conn-001"
+      ],
+      "connections": [
+        {
+          "id": "IUFjzpgBtv3XHPi-4Jy3",
+          "name": "Next Gen Connection",
+          "type": "sql",
+          "frequency": "daily",
+          "config": {
+            "type": "sql",
+            "host": "db.dev.example.com",
+            "port": 1433,
+            "user": "devuser",
+            "database": "ehr_dev"
+          }
+        },
+        {
+          "id": "smb-dev-conn-001",
+          "name": "File Share Connection",
+          "type": "smb",
+          "frequency": "daily",
+          "config": {
+            "type": "smb",
+            "host": "nextgen-files.dev.example.com",
+            "port": 445,
+            "user": "smbuser",
+            "share": "ehr_share"
+          }
+        }
+      ]
+    }
+  ],
+  "kpiData": {
+    "welcome": {
+      "messageType": "highest_claim",
+      "data": {
+        "highestClaim": {
+          "claimId": "TEST-001",
+          "claimEsId": "es-TEST-001",
+          "claimAmount": 1500
+        },
+        "potentialRevenue": {
+          "lastMonthAmount": {
+            "dateRange": {
+              "start": "2025-07-01",
+              "end": "2025-07-31"
+            },
+            "amount": 1500
+          },
+          "lastYearAmount": {
+            "dateRange": {
+              "start": "2024-01-01",
+              "end": "2024-12-31"
+            },
+            "amount": 12000
+          }
+        }
+      }
+    },
+    "total_revenue": {
+      "currentValue": {
+        "unit": "currency",
+        "value": 800
+      }
+    },
+    "potential_revenue": {
+      "currentValue": {
+        "unit": "currency",
+        "value": 700
+      }
+    },
+    "denied_claims": {
+      "currentValue": {
+        "unit": "count",
+        "value": 9
+      },
+      "chartData": {
+        "data": [
+          {
+            "label": "Medicare Part B",
+            "currentValue": {
+              "unit": "count",
+              "value": 2
+            },
+            "data": [
+              {
+                "key": "2025-09-01T00:00:00Z",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "label": "AARP MCR Advantage",
+            "currentValue": {
+              "unit": "count",
+              "value": 1
+            },
+            "data": [
+              {
+                "key": "2025-09-01T00:00:00Z",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "breakdownData": {
+        "data": [
+          {
+            "label": "total_denied_claims",
+            "currentValue": {
+              "unit": "count",
+              "value": 9
+            },
+            "data": [
+              {
+                "key": "Medicare Part B",
+                "value": 2
+              },
+              {
+                "key": "AARP MCR Advantage",
+                "value": 1
+              },
+              {
+                "key": "AARP Mcr Adv UHC TX-0012 (HMO-POS)",
+                "value": 1
+              },
+              {
+                "key": "AARP Mcr Adv UHC TX-2 (PPO)",
+                "value": 1
+              },
+              {
+                "key": "BSW SeniorCare Adv HMO-POS",
+                "value": 1
+              },
+              {
+                "key": "UHC Dual Comp TX-D007 (HMO-POS D-SNP)",
+                "value": 1
+              },
+              {
+                "key": "UHC Dual Comp. TX-D007 (HMO-POS D-SNP)",
+                "value": 1
+              },
+              {
+                "key": "UHC MCR Advantage Choice",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "claim_value": {
+      "currentValue": {
+        "unit": "currency",
+        "value": 1500
+      }
+    },
+    "revenue_recollection_rate": {
+      "currentValue": {
+        "unit": "percentage",
+        "value": 53
+      }
+    },
+    "accounts_receivable": {
+      "currentValue": {
+        "unit": "currency",
+        "value": 700
+      }
+    },
+    "write_off_ratio": {
+      "currentValue": {
+        "unit": "percentage",
+        "value": 0
+      }
+    }
+  },
+  "onboardingSteps": {
+    "steps": [
+      {
+        "step": "magiclink",
+        "completed": true
+      },
+      {
+        "step": "security_settings",
+        "completed": true
+      },
+      {
+        "step": "create_organization",
+        "completed": true
+      },
+      {
+        "step": "invite_users",
+        "completed": true
+      }
+    ],
+    "completed": true
+  },
+  "productSetup": {
+    "config": {
+      "datastore": {
+        "type": "elasticsearch",
+        "host": "localhost",
+        "port": 9200,
+        "username": "elastic",
+        "password": "changeme",
+        "index": "medical-claims"
+      },
+      "processing": {
+        "batchSize": 1000,
+        "parallelProcessing": true,
+        "maxRetries": 3
+      }
+    },
+    "status": {
+      "elastic_connected": true,
+      "on_prem": true,
+      "has_config": true,
+      "hosts": [
+        "https://localhost:9200",
+        "https://elasticsearch-node-2:9200"
+      ],
+      "bootstrap_status": "complete",
+      "bootstrap_error": null,
+      "egress_ip": "192.168.1.100"
+    },
+    "ping": {
+      "timestamp": "2025-10-08T10:35:00.000Z",
+      "status": "healthy",
+      "responseTime": 45
+    }
+  },
+  "microsoft": {
+    "config": {
+      "name": "Microsoft EntraID",
+      "description": "Microsoft Entra ID authentication",
+      "active": true,
+      "type": "login_method",
+      "protocol": "OAUTH",
+      "signup_enabled": true,
+      "auto_login": true,
+      "activate_new_account": false,
+      "profiles": [],
+      "sortId": 2
+    },
+    "savedConfig": {
+      "signup_enabled": false,
+      "auto_login": true,
+      "activate_new_account": false,
+      "profiles": [
+        {
+          "group_name": "Radiology",
+          "role_id": "role_contributor"
+        }
+      ]
+    },
+    "grantAccess": {
+      "url": "https://microsoft.com"
+    }
+  },
+  "magicLink": {
+    "config": {
+      "name": "Test Magic Link",
+      "description": "Some fake setting",
+      "active": true,
+      "type": "magiclink",
+      "protocol": "Ailevate",
+      "signupEnabled": true,
+      "activateNewAccount": false,
+      "linkExpiryTime": 3600,
+      "emailSubject": "",
+      "defaultRoleId": "",
+      "sortId": 2
+    },
+    "savedConfig": {
+      "signup_enabled": true,
+      "activate_new_account": false,
+      "link_expiry_time": 300,
+      "email_subject": "Login to Revenue Recovery",
+      "default_role_id": "role_contributor"
+    },
+    "requestEmail": {
+      "success": true,
+      "message": "Magic link requested for (email)"
+    },
+    "verifyToken": {
+      "success": true
+    }
+  },
+  "securitySettings": {
+    "properties": {
+      "domainSettings": {
+        "active": false,
+        "domains": [
+          {
+            "domain": "ailevate.com",
+            "description": "some description",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          },
+          {
+            "domain": "ankura.com",
+            "description": "some description",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          }
+        ]
+      },
+      "ipSettings": {
+        "active": true,
+        "ips": [
+          {
+            "ip": "127.0.0.1",
+            "description": "localhost",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          },
+          {
+            "ip": "192.168.86.1",
+            "description": "ankura user",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          }
+        ]
+      }
+    }
+  }
+}

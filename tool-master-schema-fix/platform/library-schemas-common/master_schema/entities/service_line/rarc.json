@@ -1,0 +1,417 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/rarc.json",
+  "title": "RARC",
+  "description": "Remittance Advice Remark Code",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_f8cb79a1": "SELECT rarc_desc FROM era_carc_rarc WHERE claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "RARC code",
+      "x-discovery": {
+        "semantic_type": "remittance_advice_remark_code",
+        "alternative_names": [
+          "rarc_code",
+          "remittance_advice_code",
+          "remark_code",
+          "payer_remark_code",
+          "claim_remark_code",
+          "remittance_code",
+          "ra_remark_code",
+          "rarc",
+          "remark",
+          "note_code",
+          "claim_note_code",
+          "payer_note_code"
+        ],
+        "description_for_llm": "The Remittance Advice Remark Code (RARC) is a standardized code used in healthcare claims processing to convey specific messages or notes from payers to providers regarding claim adjudication. These codes appear on remittance advices (explanations of benefits) to indicate the status, issues, or additional information about claims. In EDI 837 context, RARC codes typically appear in the REM (Remark) segment with a qualifier indicating their specific type. The field contains a string value representing the specific code, which must be interpreted according to payer-specific or industry-standard codebooks. This field is critical for claim processing as it helps providers understand why claims were accepted, denied, or require additional information, enabling appropriate follow-up actions.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bremittance_advice_remark_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\brarc_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bremittance_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bremark_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpayer_remark_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclaim_remark_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bra_remark_code\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bnote_code\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bclaim_note_code\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bremittance.*code\\b",
+                "weight": 3.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*rarc\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*rarc\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bremittance_date\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bclaim_status\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bnote_text\\b",
+                "weight": -3.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "rarc_codes",
+            "claim_remarks",
+            "remittance_advice",
+            "claim_status_details",
+            "payer_remark_codes",
+            "claim_line_remarks",
+            "edi_remarks",
+            "remark_code_mappings"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "string"
+          ],
+          "typical_length_range": [
+            2,
+            10
+          ],
+          "constraints": [
+            "NOT NULL",
+            "Must be 2-10 alphanumeric characters",
+            "FOREIGN KEY (if this field references a code table)"
+          ],
+          "sample_values": [
+            "CO12",
+            "AB34",
+            "R3",
+            "N56",
+            "P001",
+            "K99",
+            "X1",
+            "Z999"
+          ],
+          "not_examples": [
+            "This is a remark description",
+            "2023-04-15",
+            "123456789012",
+            "123.45",
+            "Patient Name",
+            "1000.00"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter claims by specific remark codes, such as \"SELECT * FROM claim_remarks WHERE code = 'CO12'\". It's also frequently joined with code lookup tables to translate the codes into human-readable descriptions, like \"JOIN rarc_codebook ON claim_remarks.code = rarc_codebook.code\". Analysts often use this field to identify patterns in claim denials or issues by grouping results by code value."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims/remittance",
+            "/api/v1/claims/processing",
+            "/api/v1/remittance/advice"
+          ],
+          "json_paths": [
+            "$.remittanceAdvice.remarkCode",
+            "$.claimProcessing.remarks.code",
+            "$.payment.remarkCodes[0].code"
+          ],
+          "fhir_mappings": [
+            "ClaimResponse.adjudication.code",
+            "ExplanationOfBenefit.communication.code"
+          ],
+          "hl7_segments": [
+            "RA1-3 (Remittance Advice Remark Code)",
+            "RA1-4 (Remittance Advice Remark Code)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Z0-9]{3,5}\\b",
+          "format_rules": [
+            "Must be 3-5 alphanumeric characters",
+            "Must be uppercase",
+            "Must be a valid RARC code from payer's code system"
+          ],
+          "business_rules": [
+            "Must be a valid code from the payer's allowed remark code list",
+            "Must correspond to a specific remittance message",
+            "Cannot be used with conflicting remark codes",
+            "Required for certain types of claim adjustments"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "payment_date",
+            "remittance_advice_id",
+            "remark_description",
+            "payment_amount"
+          ],
+          "required_for": [
+            "claims_payment_analysis",
+            "remittance_advice_processing",
+            "payment_issue_resolution",
+            "coding_compliance_check"
+          ],
+          "depends_on": [
+            "remittance_advice_id",
+            "claim_id"
+          ],
+          "privacy_level": "none"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.95,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [patient_encounter.pwk_report_type_cd, patient_encounter.pwk_report_trans_cd, patient_encounter.special_program_code, patient_encounter.epsdt_ref_cond_code, claims.patient_generation]. Validation: All candidates either had empty values or did not match the expected pattern of a remittance advice remark code. Decision: None of the top 5 candidates contained data that matched the expected format of a remittance advice remark code (e.g., 'CO12', 'AB34', 'R3', 'N56', 'P001', 'K99', 'X1', 'Z999'). The columns either contained empty values or values that did not match the alphanumeric code pattern specified in the validation criteria."
+      }
+    },
+    "description": {
+      "type": "string",
+      "description": "RARC description",
+      "x-discovery": {
+        "semantic_type": "remittance_advice_remark_code_description",
+        "alternative_names": [
+          "rarc_description",
+          "remittance_advice_remark_description",
+          "payment_remark_code_description",
+          "claim_remark_code_description",
+          "remark_code_explanation",
+          "remittance_advice_code_description",
+          "payment_advice_remark_description",
+          "rarc_text",
+          "remark_code_text",
+          "remittance_code_description",
+          "claim_payment_remark_description",
+          "rarc_explanation"
+        ],
+        "description_for_llm": "The 'description' field represents the human-readable explanation of a Remittance Advice Remark Code (RARC) in healthcare claims processing. It provides context for a specific RARC code, which is used by payers to communicate payment decisions, issues, or additional information about a claim. This field is typically found in the REM segment of EDI 837 transactions, where it pairs with the numeric/alphanumeric RARC code to explain the reason for a payment adjustment, denial, or other claim-related action. The description is usually free text but may follow specific formatting rules depending on the payer. It's important to distinguish this from the RARC code itself, which serves as the identifier. This field is critical for claim processing as it helps providers understand payment decisions, identify claim issues, and take corrective actions when needed.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bdescription\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\brarc_description\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bremittance_advice_remark_code_description\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(rarc|remittance_advice_remark|payment_remark|claim_remark)_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(remark_code|remittance_code|claim_payment_remark)_text\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(remark_code|remittance_code|claim_payment_remark)_explanation\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_description\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*_remark_.*\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*_code_.*\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bcode\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b(rarc|remark_code)\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bnote\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "rarc_remark_codes",
+            "claim_remit_remarks",
+            "remittance_advice_remarks",
+            "claim_payment_details",
+            "rarc_code_descriptions",
+            "edi_837_remarks",
+            "claim_adjustment_reasons",
+            "payment_remark_codes"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            1,
+            255
+          ],
+          "constraints": [
+            "NOT NULL"
+          ],
+          "sample_values": [
+            "CLAIM PAID IN FULL",
+            "PATIENT RESPONSIBILITY AMOUNT DUE",
+            "INSUFFICIENT DOCUMENTATION FOR SERVICE",
+            "MEDICAL NECESSITY NOT ESTABLISHED",
+            "DUPLICATE CLAIM SUBMITTED",
+            "SERVICE DATE OUT OF POLICY PERIOD",
+            "COINSURANCE APPLIED - 20% PATIENT RESPONSIBILITY",
+            "CLAIM ADJUSTED DUE TO CONTRACTUAL OBLIGATIONS"
+          ],
+          "not_examples": [
+            "AB12",
+            "123456789",
+            "2023-04-15",
+            "100.00",
+            "Y",
+            "01"
+          ],
+          "query_context": "The 'description' field is commonly used in SELECT statements to provide context for RARC codes when analyzing claim payment issues. It's often joined with the RARC code field to link the code to its explanation, and filtered in WHERE clauses to identify specific types of claim adjustments or denials. For example: SELECT claim_id, rarc_code, description FROM claim_remit_remarks WHERE description LIKE '%INSUFFICIENT DOCUMENTATION%';"
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/remittance-advice",
+            "/api/v1/claims/remittance",
+            "/api/v1/remark-codes",
+            "/api/v1/claims/payment-remarks"
+          ],
+          "json_paths": [
+            "$.remittanceAdvice.remarkCodes[0].description",
+            "$.claim.payment.remarks[0].description",
+            "$.remarkCode.description",
+            "$.payment.remarks.description"
+          ],
+          "fhir_mappings": [
+            "ClaimResponse.communication.note.text",
+            "Claim.communication.note.text"
+          ],
+          "hl7_segments": [
+            "NTE-3 (Note/Comment) for remittance advice",
+            "RAR-7 (Remark Code Description)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[a-zA-Z0-9\\s\\.,;:()\\-'\"\\/]+?\\b",
+          "format_rules": [
+            "Must be alphanumeric with spaces and common punctuation",
+            "Length 10-200 characters",
+            "Cannot be null or empty"
+          ],
+          "business_rules": [
+            "Must match standard description for corresponding remark code",
+            "Should be consistent with remark code's category (e.g., payment adjustment, claim issue)",
+            "Cannot be null for remittance advice with remark codes",
+            "Must follow HIPAA guidelines for remittance advice descriptions"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "remittance_advice_remark_code",
+            "remittance_advice_id",
+            "claim_id",
+            "remittance_date",
+            "payment_amount"
+          ],
+          "required_for": [
+            "claims_reconciliation",
+            "payment_processing",
+            "audit_trail_generation",
+            "claims_analytics_reporting"
+          ],
+          "depends_on": [
+            "remittance_advice_remark_code",
+            "remittance_advice_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "q_f8cb79a1",
+        "mappings": [
+          {
+            "sql_table": "era_carc_rarc",
+            "sql_column": "rarc_desc"
+          }
+        ],
+        "sql_query": "SELECT rarc_desc FROM era_carc_rarc WHERE claim_id = {CLAIM_ID}",
+        "note": "Based on the analysis, I found that the 'era_carc_rarc' table contains a column named 'rarc_desc' which matches the pattern of a Remittance Advice Remark Code Description. The 'rarc' prefix clearly indicates it's related to Remittance Advice Remark Codes, and the '_desc' suffix indicates it's a description field. This matches the definition of 'remittance_advice_remark_code_description' which is a human-readable explanation of a RARC code used by payers to communicate payment decisions or issues about a claim."
+      }
+    }
+  }
+}

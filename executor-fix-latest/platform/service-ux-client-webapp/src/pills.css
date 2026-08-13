@@ -1,0 +1,14 @@
+.ag-cell:has(.pill-group) {
+  display: inline-flex;
+  align-items: center;
+}
+.ag-cell .pill-group {
+  overflow: hidden;
+  display: inline-block;
+}
+.ag-cell .pill-group [role="grid"] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/user-preferences/user_preference.json",
+  "title": "User Preferences",
+  "description": "User preferences",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "Foreign key reference to the User's _id field."
+    },
+    "name": {
+      "type": "string",
+      "description": "Name/key of the preference setting."
+    },
+    "value": {
+      "type": "string",
+      "description": "JSON stringified value of the preference."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this preference was created."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this preference was last updated."
+    }
+  },
+  "required": [
+    "user_id",
+    "name",
+    "value"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src-onboarding",
+    "vite.onboarding.config.ts",
+    "../library-nodejs-common/library-common-resources/src",
+    "./libraries/design-system/service-design-system/src"
+  ],
+  "exclude": [
+    "src",
+    "./libraries/design-system/service-design-system/src/vite.config.ts",
+    "./libraries/design-system/service-design-system/src/lib/testing.tsx",
+    "./libraries/design-system/service-design-system/**/*.stories.tsx"
+  ]
+}

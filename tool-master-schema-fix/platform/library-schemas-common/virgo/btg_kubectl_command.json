@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/virgo/btg_kubectl_command.json",
+  "title": "BtgKubectlCommand",
+  "description": "Catalogue of pre-approved kubectl command templates available for selection in Break-the-Glass access requests. Seeded from btg_kubectl_commands.json on every data service startup.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for the kubectl command template"
+    },
+    "command": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "The kubectl command template string (may include placeholders such as {namespace} or {pod_name})"
+    },
+    "description": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Optional human-readable explanation of what this command does"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this record was created"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this record was last updated"
+    }
+  },
+  "required": ["id", "command", "created_at", "updated_at"],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "id": "b1c2d3e4-f5a6-7890-abcd-ef1234567891",
+      "command": "kubectl get pods -n {namespace}",
+      "description": "List all pods in a namespace",
+      "created_at": "2026-03-09T00:00:00Z",
+      "updated_at": "2026-03-09T00:00:00Z"
+    }
+  ]
+}

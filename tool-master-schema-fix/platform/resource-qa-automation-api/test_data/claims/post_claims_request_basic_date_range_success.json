@@ -1,0 +1,10 @@
+{
+  "pageSize": 20,
+  "dateRange": {
+    "start": "2025-01-01",
+    "end": "2026-12-31"
+  },
+  "organizationIds": [
+    "<organization_id>"
+  ]
+}

@@ -1,0 +1,349 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - service-sre-virgo-data
+      - library-schemas-common
+      - library-python-common
+pr:
+  autoCancel: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - service-sre-virgo-data
+      - library-python-common
+
+variables:
+  - name: vmImage
+    value: Ubuntu-22.04
+  - name: serviceName
+    value: service-sre-virgo-data
+  - name: containerRegistry
+    value: ailevate
+  - name: DOCKER_BUILDKIT
+    value: 1
+  - name: basePath
+    value: $(Build.SourcesDirectory)/service-sre-virgo-data
+  - name: tagOrigin
+    ${{ if eq(variables['Build.Reason'],'PullRequest') }}:
+      value: pr$(System.PullRequest.PullRequestNumber)
+    ${{ elseif eq(variables['Build.Reason'],'BatchedCI') }}:
+      value: main
+    ${{ else }}:
+      value: manual
+
+# =====================
+# Stage 1: Build & Test
+# =====================
+stages:
+- stage: Build_Test
+  displayName: Build and Test
+  jobs:
+    - job: BuildAndTest
+      pool:
+        vmImage: $(vmImage)
+      steps:
+        - checkout: self
+          fetchDepth: 1
+          fetchTags: false
+
+        - pwsh: |
+            Write-Host '$(Build.SourceBranch)'
+          displayName: Print branch
+
+        - task: UsePythonVersion@0
+          inputs:
+            versionSpec: '3.11'
+            addToPath: true
+
+        - script: |
+            python -m pip install --upgrade pip
+            pip install poetry
+            cd $(basePath)
+            poetry install
+          displayName: Install dependencies
+
+        - script: |
+            cd $(basePath)
+            poetry run generate-pydantic-models
+          displayName: Generate Pydantic models from JSON schemas
+
+        - script: |
+            cd $(basePath)
+            poetry run generate-sqlalchemy-models
+          displayName: Generate SQLAlchemy models from JSON schemas
+
+        - script: |
+            cd $(basePath)
+            poetry run ruff check .
+          displayName: Run linter
+
+        - script: |
+            cd $(basePath)
+            poetry run pytest --maxfail=1 --disable-warnings --junitxml=pytest-results.xml
+          displayName: Run tests
+
+        - task: PublishTestResults@2
+          inputs:
+            testResultsFiles: '**/pytest-results.xml'
+            failTaskOnFailedTests: true
+          condition: succeededOrFailed()
+          displayName: Publish Test Results
+
+    - job: Docker
+      pool:
+        vmImage: $(vmImage)
+      dependsOn: BuildAndTest
+      steps:
+        - checkout: self
+          fetchDepth: 1
+          fetchTags: false
+
+        - task: Docker@2
+          displayName: Build $(serviceName) image
+          inputs:
+            containerRegistry: $(containerRegistry)
+            repository: $(serviceName)
+            command: build
+            Dockerfile: $(serviceName)/Dockerfile
+            buildContext: .
+            tags: |
+              latest
+              $(Build.BuildId)
+              $(tagOrigin)
+              $(Build.SourceVersion)
+
+        - task: Docker@2
+          displayName: Push $(serviceName) image
+          inputs:
+            containerRegistry: $(containerRegistry)
+            repository: $(serviceName)
+            command: push
+            tags: |
+              latest
+              $(Build.BuildId)
+              $(tagOrigin)
+              $(Build.SourceVersion)
+
+# ======================
+# Stage 2: Deploy to Dev
+# ======================
+- stage: Deploy_Dev
+  displayName: Deploy to Dev
+  pool:
+    name: platform-aks
+    demands:
+      - AI_PLATFORM -equals sre-virgo
+  dependsOn: Build_Test
+  condition: and(
+              succeeded(),
+              eq(variables['Build.SourceBranch'], 'refs/heads/main')
+             )
+  variables:
+  - group: virgo-dev
+  - name: environment
+    value: dev
+  - name: commit
+    value: $(Build.SourceVersion)
+  - name: build_id
+    value: $(Build.BuildId)
+  - name: tag
+    value: $(Build.BuildId)
+  - name: namespace
+    value: dev
+  jobs:
+    - deployment: DeployToDev
+      displayName: Deploy to Virgo dev
+      environment: virgo-dev
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+              - checkout: self
+                fetchDepth: 1
+                fetchTags: false
+
+              - pwsh: |
+                  "Deploying to dev"
+                  "Commit - $(commit)"
+                  "Build Id - $(build_id)"
+                  "Tag - $(tag)"
+                  "Namespace - $(namespace)"
+                displayName: Print metadata
+
+              - task: AzureKeyVault@2
+                displayName: Fetch SRE vault secrets
+                inputs:
+                  azureSubscription: global_azdo_sre
+                  KeyVaultName: ailevate-sre-vault
+                  SecretsFilter: virgo-admin-password,send-grid-api-key,base64-wildcard-app-cert-prod,base64-wildcard-app-key-prod
+                retryCountOnTaskFailure: 3
+
+              - task: replacetokens@6
+                displayName: Replace virgo secret
+                inputs:
+                  targetFiles: |
+                    resource-sre/virgo/virgo-secret.yaml
+                  tokenPattern: custom
+                  tokenPrefix: '<-'
+                  tokenSuffix: '->'
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  kubectl apply -f virgo-secret.yaml
+                displayName: Deploy virgo-secret
+                workingDirectory: resource-sre/virgo
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  Write-Host "##vso[task.setvariable variable=base64-wildcard-app-cert]$(base64-wildcard-app-cert-prod)"
+                  Write-Host "##vso[task.setvariable variable=base64-wildcard-app-key]$(base64-wildcard-app-key-prod)"
+                displayName: Wildcard Cert Transform
+
+              - task: replacetokens@6
+                displayName: Replace wildcard tokens
+                inputs:
+                  targetFiles: |
+                    resource-sre/virgo/wildcard-app-cert-secret.yaml
+                  tokenPattern: custom
+                  tokenPrefix: '<-'
+                  tokenSuffix: '->'
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  kubectl apply -f wildcard-app-cert-secret.yaml
+                displayName: Deploy app-cert-secret
+                workingDirectory: resource-sre/virgo
+                retryCountOnTaskFailure: 3
+
+              - task: replacetokens@6
+                displayName: Replace sre-virgo-data tokens
+                inputs:
+                  targetFiles: |
+                    service-sre-virgo-data.yaml
+                  tokenPattern: custom
+                  tokenPrefix: '<-'
+                  tokenSuffix: '->'
+                  rootDirectory: service-sre-virgo-data
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  kubectl apply -f service-sre-virgo-data.yaml
+                  kubectl rollout status deployment service-sre-virgo-data -n '$(namespace)'
+                displayName: Update sre-virgo-data
+                workingDirectory: service-sre-virgo-data
+                retryCountOnTaskFailure: 3
+
+# ========================
+# Stage 3: Deploy to Prod 
+# ========================
+- stage: Deploy_Prod
+  displayName: Deploy to Prod
+  pool:
+    name: platform-aks
+    demands:
+      - AI_PLATFORM -equals sre-virgo
+  dependsOn: Deploy_Dev
+  condition: and(
+              succeeded(),
+              eq(variables['Build.SourceBranch'], 'refs/heads/main')
+             )
+  variables:
+  - group: virgo-prod
+  - name: environment
+    value: prod
+  - name: commit
+    value: $(Build.SourceVersion)
+  - name: build_id
+    value: $(Build.BuildId)
+  - name: tag
+    value: $(Build.BuildId)
+  - name: namespace
+    value: prod
+  jobs:
+    - deployment: DeployToProd
+      displayName: Deploy to Virgo prod
+      environment: virgo-prod
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+              - checkout: self
+                fetchDepth: 1
+                fetchTags: false
+
+              - pwsh: |
+                  "Deploying to prod"
+                  "Commit - $(commit)"
+                  "Build Id - $(build_id)"
+                  "Tag - $(tag)"
+                  "Namespace - $(namespace)"
+                displayName: Print metadata
+
+              - task: AzureKeyVault@2
+                displayName: Fetch SRE vault secrets
+                inputs:
+                  azureSubscription: global_azdo_sre
+                  KeyVaultName: ailevate-sre-vault
+                  SecretsFilter: virgo-admin-password,send-grid-api-key,base64-wildcard-app-cert-prod,base64-wildcard-app-key-prod
+                retryCountOnTaskFailure: 3
+
+              - task: replacetokens@6
+                displayName: Replace virgo secret
+                inputs:
+                  targetFiles: |
+                    resource-sre/virgo/virgo-secret.yaml
+                  tokenPattern: custom
+                  tokenPrefix: '<-'
+                  tokenSuffix: '->'
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  kubectl apply -f virgo-secret.yaml
+                displayName: Deploy virgo-secret
+                workingDirectory: resource-sre/virgo
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  Write-Host "##vso[task.setvariable variable=base64-wildcard-app-cert]$(base64-wildcard-app-cert-prod)"
+                  Write-Host "##vso[task.setvariable variable=base64-wildcard-app-key]$(base64-wildcard-app-key-prod)"
+                displayName: Wildcard Cert Transform
+
+              - task: replacetokens@6
+                displayName: Replace wildcard tokens
+                inputs:
+                  targetFiles: |
+                    resource-sre/virgo/wildcard-app-cert-secret.yaml
+                  tokenPattern: custom
+                  tokenPrefix: '<-'
+                  tokenSuffix: '->'
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  kubectl apply -f wildcard-app-cert-secret.yaml
+                displayName: Deploy app-cert-secret
+                workingDirectory: resource-sre/virgo
+                retryCountOnTaskFailure: 3
+
+              - task: replacetokens@6
+                displayName: Replace sre-virgo-data tokens
+                inputs:
+                  targetFiles: |
+                    service-sre-virgo-data.yaml
+                  tokenPattern: custom
+                  tokenPrefix: '<-'
+                  tokenSuffix: '->'
+                  rootDirectory: service-sre-virgo-data
+                retryCountOnTaskFailure: 3
+
+              - pwsh: |
+                  kubectl apply -f service-sre-virgo-data.yaml
+                  kubectl rollout status deployment service-sre-virgo-data -n '$(namespace)'
+                displayName: Update sre-virgo-data
+                workingDirectory: service-sre-virgo-data
+                retryCountOnTaskFailure: 3

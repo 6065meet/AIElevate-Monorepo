@@ -1,0 +1,215 @@
+import { Button, useDarkMode } from '@ailevate/design-system'
+import { useNavigate } from '@tanstack/react-router'
+import { Copy, Download } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import ReactMarkdown from 'react-markdown'
+import remarkBreaks from 'remark-breaks'
+import type { Schemas } from '@/library-common-resources/schemas'
+import type { ClaimEntity } from '@/src/entities/ClaimEntity'
+import { ExportType, usePageExport } from '@/src/hooks/usePageExport'
+import { useToast } from '@/src/hooks/useToast'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+import { getDebugLogger } from '@/src/libs/logger'
+import { UnresolvableClaimMessage } from './ClaimDetailsModal'
+import { PrintTabEnum } from './ClaimDetailsRecommendationPrint'
+import { ServiceHeader } from './ClaimDetailsServices'
+import MetricTag from './MetricTag'
+
+interface ServiceRecommendationListProps {
+  services: Schemas.Service[]
+  claimEntity: ClaimEntity
+}
+
+export function ServiceRecommendationList({
+  services,
+  claimEntity
+}: ServiceRecommendationListProps) {
+  return (
+    <>
+      {services.map((service, index) => (
+        <div key={`${index}-${service.id}`} className="flex flex-col">
+          {/* Service header */}
+          <ServiceHeader
+            key={`${service.id}-${index}`}
+            service={service}
+            claimEntity={claimEntity}
+            hidePotentialAmount={true}
+          />
+
+          {/* Denial Reason */}
+          <div>
+            <ReactMarkdown remarkPlugins={[remarkBreaks]}>
+              {service.recommendation?.summary || '-'}
+            </ReactMarkdown>
+          </div>
+        </div>
+      ))}
+    </>
+  )
+}
+
+interface ClaimDetailsRecommendationProps {
+  claimEntity: ClaimEntity
+  printTab?: PrintTabEnum
+}
+
+export default function ClaimDetailsRecommendation({
+  claimEntity,
+  printTab
+}: ClaimDetailsRecommendationProps) {
+  const { t } = useTypedI18n()
+  const navigate = useNavigate()
+  const { toast } = useToast()
+  const { exportPage, isExporting, isExportingType } = usePageExport()
+  const logger = getDebugLogger(true)
+  const isDarkMode = useDarkMode()
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
+
+  // Handle print detection
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (printTab) return
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'p') {
+        event.preventDefault()
+        // Redirect to the print page with the recommendation tab
+        navigate({
+          to: '/claim-flow/$id/$tab',
+          params: {
+            id: claimEntity.id,
+            tab: PrintTabEnum.RECOMMENDATION
+          },
+          search: {
+            print: true
+          }
+        })
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown, { capture: true })
+
+    // Remove event listeners on cleanup
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, { capture: true })
+    }
+  }, [window.location, navigate])
+
+  // Reset scroll position when cycling claims
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current?.scrollTo({ top: 0 })
+    }
+  }, [claimEntity.id])
+
+  // Handler to copy 837Analysis to clipboard
+  const handleCopyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        claimEntity.services
+          .map(
+            service => `
+${service?.procedure?.description || '-'} (${service?.procedure?.value})
+${(Array.isArray(service?.adjustments)
+  ? claimEntity.extractDenialCodes(service.adjustments)
+  : []
+)
+  .map((code: string) =>
+    t('routes.claimFlow.claim.services.denialCode', { code })
+  )
+  .join('\n')}
+${service.recommendation.summary || '-'}
+`
+          )
+          .join('')
+      )
+      toast({
+        title: t('routes.claimFlow.claim.recommendation.copySuccess.title'),
+        description: t(
+          'routes.claimFlow.claim.recommendation.copySuccess.description'
+        ),
+        variant: 'success'
+      })
+    } catch (err) {
+      logger.error('Failed to copy recommendation to clipboard:', err)
+      toast({
+        title: t('routes.claimFlow.claim.recommendation.copyFailure.title'),
+        description: t(
+          'routes.claimFlow.claim.recommendation.copyFailure.description'
+        ),
+        variant: 'destructive'
+      })
+    }
+  }
+
+  // Handler to download recommendation as PDF
+  const handleDownloadRecommendation = async () => {
+    const url = new URL(window.location.origin)
+    url.pathname = `/claim-flow/${claimEntity.id}/${PrintTabEnum.RECOMMENDATION}`
+    url.searchParams.set('print', 'true')
+    await exportPage({
+      url: url.toString(),
+      type: ExportType.PDF,
+      fileName: t('routes.claimFlow.claim.recommendation.downloadFilename', {
+        id: claimEntity.id
+      })
+    })
+  }
+
+  if (claimEntity.isUnsolvable()) {
+    return (
+      <div className="px-6">
+        <UnresolvableClaimMessage />
+      </div>
+    )
+  }
+
+  return (
+    <div className="px-6 pb-0 h-full flex flex-col">
+      {/* Fixed header */}
+      <div className="flex items-center gap-2 pb-4 mb-4 sticky top-0 z-10 border-b border-gray-200 dark:border-gray-500">
+        <span className="font-semibold text-base">
+          {t('routes.claimFlow.claim.recommendation.confidenceScore')}
+        </span>
+        <MetricTag
+          value={`${claimEntity.confidenceScore}%`}
+          variant="positive"
+        />
+        {!printTab && (
+          <div className="ml-auto flex gap-4">
+            <Button
+              variant="outline"
+              subVariant="primary"
+              iconBefore={<Copy />}
+              onClick={handleCopyToClipboard}
+              aria-label={t('common.labels.copy')}
+            >
+              {t('common.labels.copy')}
+            </Button>
+            <Button
+              variant="outline"
+              subVariant="primary"
+              iconBefore={<Download />}
+              onClick={handleDownloadRecommendation}
+              aria-label={t('common.labels.download')}
+            >
+              {t('common.labels.download')}
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* Services list */}
+      <div
+        className="flex-1 -mr-6 pr-6 screen:overflow-y-auto"
+        ref={scrollContainerRef}
+      >
+        <div
+          className={`prose prose-sm max-w-none list-decimal list-inside space-y-6 text-inherit ${!printTab && isDarkMode ? 'prose-invert' : ''}`}
+        >
+          <ServiceRecommendationList
+            services={claimEntity.services}
+            claimEntity={claimEntity}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}

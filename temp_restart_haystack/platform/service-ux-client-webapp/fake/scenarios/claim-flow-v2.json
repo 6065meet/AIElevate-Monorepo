@@ -1,0 +1,146 @@
+{
+  "name": "Claim Flow v2",
+  "description": "Single organization with Claim Flow v2 feature flag enabled (v1 disabled). Used to test and develop the v2 route.",
+  "feature-flags": {
+    "experimental-features": true,
+    "release-plat-ai-10081-nuke-claims": false,
+    "release-plat-ai-7442-reset-claim-processing": true,
+    "release-ux-ai-1853-trusted-domains": true,
+    "release-ux-ai-2184-security-settings": true,
+    "release-ux-ai-3957-export-dashboard-pdf": true,
+    "release-ux-ai-4019-ehr-connection": true,
+    "release-ux-ai-4380-initial-user-onboarding-saas": true,
+    "release-ux-ai-5377-claim-flow": false,
+    "release-ux-ai-5457-claim-note": true,
+    "release-ux-ai-570-login-documentation": true,
+    "release-ux-ai-5953-ai-agent-logs": true,
+    "release-ux-ai-8170-show-true-pay": true,
+    "release-ux-ai-8960-bypass-onboarding": true,
+    "release-ux-ai-9413-use-source-modified-date": true,
+    "release-ux-ai-4020-show-daily-digest-reports": true,
+    "release-ux-ai-11210-enable-clinical-notes": true,
+    "release-ux-ai-8166-show-claimflowv-2": true
+  },
+  "loginMethods": [
+    {
+      "id": "microsoft",
+      "name": "Microsoft EntraID",
+      "description": "Microsoft Entra ID authentication",
+      "active": true,
+      "auto_login": true
+    },
+    {
+      "id": "email",
+      "name": "Email",
+      "description": "Use email for Magic Link",
+      "active": true,
+      "auto_login": false
+    }
+  ],
+  "profile": {
+    "user": {
+      "name": "Test Manager",
+      "email": "manager@testorg.com",
+      "active": true,
+      "roles": [
+        "role_admin"
+      ],
+      "groups": [
+        "Test Organization"
+      ],
+      "createdAt": "2025-08-01T10:00:00.000Z",
+      "lastSignIn": "2025-08-26T09:30:00.000Z",
+      "authTypes": [
+        "MICROSOFT",
+        "MAGICLINK"
+      ]
+    }
+  },
+  "onboardingSteps": {
+    "completed": true,
+    "steps": [
+      {
+        "step": "magiclink",
+        "completed": true
+      },
+      {
+        "step": "security_settings",
+        "completed": true
+      },
+      {
+        "step": "create_organization",
+        "completed": true
+      },
+      {
+        "step": "invite_users",
+        "completed": true
+      }
+    ]
+  },
+  "magicLink": {
+    "config": {
+      "name": "Test Magic Link",
+      "description": "Some fake setting",
+      "active": true,
+      "type": "magiclink",
+      "protocol": "Ailevate",
+      "signupEnabled": true,
+      "activateNewAccount": false,
+      "linkExpiryTime": 3600,
+      "emailSubject": "",
+      "defaultRoleId": "",
+      "sortId": 2
+    },
+    "savedConfig": {
+      "signup_enabled": true,
+      "activate_new_account": false,
+      "link_expiry_time": 300,
+      "email_subject": "Login to Revenue Recovery",
+      "default_role_id": "role_contributor"
+    },
+    "requestEmail": {
+      "success": true,
+      "message": "Magic link requested for (email)"
+    },
+    "verifyToken": {
+      "success": true
+    }
+  },
+  "organizations_all": [
+    {
+      "id": "org-claimflow-v2",
+      "name": "Claim Flow Test Organization",
+      "description": "Organization for claim flow v2 fake scenario",
+      "ehr_vendor_id": "nextgen",
+      "connection_id": "conn-claimflow-v2",
+      "administrators": [
+        "manager@testorg.com"
+      ],
+      "notes": true,
+      "status": "healthy",
+      "created_at": "2025-08-01T10:00:00.000Z",
+      "updated_at": "2025-08-26T09:30:00.000Z"
+    }
+  ],
+  "claims": [
+    {
+      "claimId": "TEST-001",
+      "organization_id": "org-claimflow-v2",
+      "encounter": {
+        "id": "ENC-001"
+      },
+      "payer": {
+        "name": "Test Insurance Co"
+      },
+      "patientName": "Test Patient",
+      "patientId": "test-patient-001",
+      "allowedAmount": 1000,
+      "billedAmount": 1500,
+      "paidAmount": 800,
+      "deniedAmount": 0,
+      "potentialAmount": 700,
+      "claimStatus": "in_progress",
+      "lastUpdated": "2025-08-26T08:00:00.000Z"
+    }
+  ]
+}

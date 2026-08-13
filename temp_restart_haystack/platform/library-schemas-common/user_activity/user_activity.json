@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/user_activity/user_activity.json",
+  "title": "User Activity",
+  "description": "Tracks user interaction events used by email digest and usage analytics widgets.",
+  "type": "object",
+  "properties": {
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "user_login",
+        "claims_viewed",
+        "file_837_downloaded"
+      ]
+    },
+    "user_id": {
+      "type": "string"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "organization_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "claim_id": {
+      "type": "string"
+    },
+    "auth_method": {
+      "type": "string",
+      "enum": [
+        "microsoft",
+        "magic_link",
+        "unknown"
+      ]
+    },
+    "source": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_type",
+    "occurred_at"
+  ],
+  "additionalProperties": false
+}

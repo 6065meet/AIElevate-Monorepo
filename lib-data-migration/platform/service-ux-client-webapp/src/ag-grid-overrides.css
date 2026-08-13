@@ -1,0 +1,46 @@
+:root {
+  /* Force ag-grid font to avoid fallback on the system font */
+  --ag-cell-font-family: "Inter", sans-serif;
+  --ag-header-font-family: "Inter", sans-serif;
+}
+.ag-cell .auth-tag-group {
+  overflow: hidden;
+}
+.ag-cell .auth-tag-group [role="grid"] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  text-overflow: ellipsis;
+}
+.ag-cell-focus:not(.ag-cell-range-selected):focus-within:not(:focus-visible) {
+  border: none;
+  outline: none;
+}
+.fancy-data-table .ag-cell {
+  font-weight: 500;
+}
+.fancy-data-table .ag-header-cell-text {
+  font-weight: 700;
+}
+.ag-cell:has(.ag-grid-cell-contents--middle),
+.ag-grid-cell-contents--middle {
+  display: flex;
+  align-items: center;
+}
+
+.ag-cell:has(.ag-grid-cell-contents--bottom),
+.ag-grid-cell-contents--bottom {
+  display: flex;
+  align-items: flex-end;
+}
+
+.ag-cell:has(.ag-grid-cell-contents--center),
+.ag-grid-cell-contents--center {
+  display: flex;
+  justify-content: center;
+}
+.ag-cell:has(.ag-grid-cell-contents--right),
+.ag-grid-cell-contents--right {
+  display: flex;
+  justify-content: flex-end;
+}

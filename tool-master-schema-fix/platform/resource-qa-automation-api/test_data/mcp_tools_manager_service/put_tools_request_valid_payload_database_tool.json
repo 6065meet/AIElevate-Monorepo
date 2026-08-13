@@ -1,0 +1,68 @@
+{
+  "name": "Test Automation Tool Updated <unique_string>",
+  "description": "This tool is updated for the testing purpose.",
+  "type": "database",
+  "connection_id": "<connection_id>",
+  "params": {
+    "from": {
+      "name": "from",
+      "type": "string",
+      "description": "This from parameter is updated for the testing purpose.",
+      "value": "roles",
+      "dynamic": true,
+      "required": false
+    },
+    "select": {
+      "name": "select",
+      "type": "array",
+      "value": [
+        "id",
+        "name"
+      ],
+      "description": "This select parameter is updated for the testing purpose.",
+      "dynamic": true,
+      "required": false
+    },
+    "where": {
+      "field": {
+        "name": "name",
+        "type": "string",
+        "description": "This where field parameter is updated for the testing purpose.",
+        "value": "name",
+        "dynamic": true,
+        "required": false
+      },
+      "condition": {
+        "name": "equals",
+        "type": "string",
+        "description": "This where condition parameter is updated for the testing purpose.",
+        "value": "equals",
+        "dynamic": true,
+        "required": false
+      },
+      "value": {
+        "name": "value",
+        "type": "string",
+        "description": "This where value parameter is updated for the testing purpose.",
+        "value": "role_contributor",
+        "dynamic": true,
+        "required": false
+      }
+    },
+    "limit": {
+      "name": "limit",
+      "type": "integer",
+      "description": "This limit parameter is updated for the testing purpose.",
+      "value": 100,
+      "dynamic": true,
+      "required": true
+    }
+  },
+  "metadata": {
+    "version": "1.0.1",
+    "tags": [
+      "string"
+    ],
+    "enabled": false
+  }
+}

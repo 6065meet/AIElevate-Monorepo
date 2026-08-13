@@ -1,0 +1,419 @@
+parameters:
+- name: arm_connection
+- name: customer
+- name: environment
+
+stages:
+  - stage: ConfigureNightly
+    displayName: Configure Nightly Environment
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ parameters.customer }}-${{ parameters.environment }}
+    variables:
+      namespace: ai
+      nightly_db_port: 1433
+      nightly_db_name: NGProd
+      nightly_lab_rg: nightly-prod-lab-tmp
+      nightly_lab_vm: nightly-prod-lab-tmp-sql-vm
+      nightly_lab_kv: nightly-prod-lab-lrc
+    jobs:
+    - job: ConfigureNightly
+      workspace:
+        clean: all
+      steps:
+      - checkout: none
+
+      - task: AzurePowerShell@5
+        displayName: Fetch KeyVault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+            Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzureKeyVault@2
+        displayName: Fetch Nightly Lab secrets
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          KeyVaultName: '$(platform_kv)'
+          SecretsFilter: es-user,es-password,es-url,es-http-ca
+        retryCountOnTaskFailure: 3
+
+      - task: AzureKeyVault@2
+        displayName: Fetch Nightly Lab secrets
+        inputs:
+          azureSubscription: global_azdo_production # For the moment we are using one lab for all nightly post-checks, so subscription is hardcoded here
+          KeyVaultName: '$(nightly_lab_kv)'
+          SecretsFilter: sql-sa-username,sql-sa-password
+        retryCountOnTaskFailure: 3
+
+      - task: AzureCLI@2
+        displayName: Get VM Public IP
+        inputs:
+          azureSubscription: global_azdo_production # For the moment we are using one lab for all nightly post-checks, so subscription is hardcoded here
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            $vmPublicIp = az vm list-ip-addresses --resource-group "$(nightly_lab_rg)" --name "$(nightly_lab_vm)" --query "[0].virtualMachine.network.publicIpAddresses[0].ipAddress" -o tsv
+            if ([string]::IsNullOrEmpty($vmPublicIp)) {
+              throw "Failed to get public IP for VM $(nightly_lab_vm)"
+            }
+            Write-Host "Found VM public IP: $vmPublicIp"
+            Write-Host "##vso[task.setvariable variable=nightly_db_host]$vmPublicIp"
+
+      - pwsh: |
+          $podName = kubectl get pods -n ai -l app=service-ai-gateway -o jsonpath="{.items[0].metadata.name}"
+          if ([string]::IsNullOrEmpty($podName)) {
+            Write-Output "❌ No service-ai-gateway pod found"
+            exit 1
+          }
+          Write-Output "Found service-ai-gateway pod: $podName"
+          Write-Host "##vso[task.setvariable variable=gateway_pod]$podName"
+        displayName: Get service-ai-gateway pod name
+
+      - pwsh: |
+          $podName = kubectl get pods -n front -l app=service-ux-api-webapp -o jsonpath="{.items[0].metadata.name}"
+          if ([string]::IsNullOrEmpty($podName)) {
+            Write-Output "❌ No service-ux-api-webapp pod found"
+            exit 1
+          }
+          Write-Output "Found service-ux-api-webapp pod: $podName"
+          Write-Host "##vso[task.setvariable variable=webapp_pod]$podName"
+        displayName: Get service-ux-api-webapp pod name
+
+      - pwsh: |
+          for ($i = 1; $i -le 3; $i++) {
+              Write-Output "Attempt $i`: Installing packages on $(gateway_pod)..."
+              try {
+                  kubectl exec $(gateway_pod) -n ai -- bash -c "apt-get update && apt-get install -y curl"
+                  if ($LASTEXITCODE -eq 0) {
+                      Write-Output "✓ Packages installed successfully"
+                      exit 0
+                  } else {
+                      Write-Output "✗ Failed to install packages"
+                  }
+              } catch {
+                  Write-Output "✗ Failed to install packages: $($_.Exception.Message)"
+              }
+
+              if ($i -lt 3) {
+                  Write-Output "Retrying in 20 seconds..."
+                  Start-Sleep -Seconds 20
+              }
+          }
+          Write-Output "❌ Package installation failed after 3 attempts"
+          exit 1
+        displayName: Install packages on service-ai-gateway
+
+      - pwsh: |
+          for ($i = 1; $i -le 20; $i++) {
+            Write-Output "Attempt $i`: Checking service-ai-data readiness..."
+            $output = kubectl exec $(gateway_pod) -n ai -- bash -c 'curl -sw "\nHTTP_CODE:%{http_code}" ${DATA_SERVICE_URL}/api/v1/data/indices' 2>&1 | Out-String
+            if ($output -match "HTTP_CODE:(\d+)") {
+              $statusCode = $matches[1]
+              if ($statusCode -eq "200") {
+                Write-Output "✓ service-ai-data is ready"
+                exit 0
+              }
+              Write-Output "✗ Not ready (HTTP $statusCode)"
+            } else {
+              Write-Output "✗ Request failed or unexpected response format"
+              Write-Output "Output: $output"
+            }
+            if ($i -lt 20) { Start-Sleep -Seconds 60 }
+          }
+          Write-Output "❌ Readiness check failed after 20 minutes"
+          exit 1
+        displayName: Wait for service-ai-data readiness
+
+      - pwsh: |
+          $esHost = "$(es-url)"
+          $esUser = "$(es-user)"
+          $esPassword = "$(es-password)"
+
+          for ($i = 1; $i -le 20; $i++) {
+              Write-Output "Attempt $i`: Checking workflows index..."
+              try {
+                  $response = curl -s -k -u "$esUser`:$esPassword" "$esHost/workflows/_count"
+                  if ($LASTEXITCODE -eq 0) {
+                      Write-Output "✓ Workflows index is accessible"
+                      $count = ($response | ConvertFrom-Json).count
+                      if ($count -gt 0) {
+                          Write-Output "✓ Workflows index has $count documents"
+                          exit 0
+                      } else {
+                          Write-Output "✗ Workflows index is empty"
+                      }
+                  } else {
+                      Write-Output "✗ Failed to access workflows index"
+                  }
+              } catch {
+                  Write-Output "✗ Failed to query workflows index: $($_.Exception.Message)"
+              }
+
+              if ($i -lt 20) {
+                  Write-Output "Retrying in 60 seconds..."
+                  Start-Sleep -Seconds 60
+              }
+          }
+          Write-Output "❌ Workflows index verification failed after 20 attempts"
+          exit 1
+        displayName: Verify workflows index
+
+      - pwsh: |
+          for ($i = 1; $i -le 3; $i++) {
+              Write-Output "Attempt $i`: Activating email authentication..."
+              try {
+                  $response = kubectl exec $(gateway_pod) -n ai -- curl -s -X 'PUT' `
+                      'http://localhost:8000/data/api/v1/data/indices/authentication_configurations/email' `
+                      -H 'accept: application/json' `
+                      -H 'Content-Type: application/json' `
+                      -d '{"active": true, "signup_enabled": true, "activate_new_account": true}' 2>$null
+
+                  if ($LASTEXITCODE -eq 0 -and $response -and $response -ne "ERROR") {
+                      Write-Output "✓ Email authentication activated successfully"
+                      Write-Output "Response: $response"
+                      exit 0
+                  } else {
+                      Write-Output "✗ Failed to activate email authentication"
+                  }
+              } catch {
+                  Write-Output "✗ Failed to activate email authentication: $($_.Exception.Message)"
+              }
+
+              if ($i -lt 3) {
+                  Write-Output "Retrying in 20 seconds..."
+                  Start-Sleep -Seconds 20
+              }
+          }
+          Write-Output "❌ Email authentication activation failed after 3 attempts"
+          exit 1
+        displayName: Activate email authentication
+
+      - pwsh: |
+          for ($i = 1; $i -le 3; $i++) {
+              Write-Output "Attempt $i`: Creating SQL connection..."
+              try {
+                  $response = kubectl exec $(gateway_pod) -n ai -- curl -s -X 'POST' `
+                      'http://localhost:8000/connection-manager/api/v1/connections' `
+                      -H 'accept: application/json' `
+                      -H 'Content-Type: application/json' `
+                      -d '{
+                        "name": "Nightly NextGen Lab",
+                        "type": "sql",
+                        "frequency": "every 12 hours",
+                        "time": "01:00:00",
+                        "config": {
+                          "type": "sql",
+                          "host": "$(nightly_db_host)",
+                          "port": $(nightly_db_port),
+                          "user": "$(sql-sa-username)",
+                          "password": "$(sql-sa-password)",
+                          "database": "$(nightly_db_name)"
+                        }
+                      }'
+
+                  if ($LASTEXITCODE -eq 0 -and ![string]::IsNullOrEmpty($response)) {
+                      # Extract connection ID from response
+                      $connectionData = $response | ConvertFrom-Json
+                      $connectionId = $connectionData.id
+
+                      if (![string]::IsNullOrEmpty($connectionId)) {
+                          Write-Output "✓ SQL connection created successfully with ID: $connectionId"
+                          Write-Host "##vso[task.setvariable variable=connection_id]$connectionId"
+                          exit 0
+                      } else {
+                          Write-Output "✗ Connection created but no ID returned in response: $response"
+                      }
+                  } else {
+                      Write-Output "✗ Failed to create SQL connection"
+                  }
+              } catch {
+                  Write-Output "✗ Failed to create connection: $($_.Exception.Message)"
+              }
+
+              if ($i -lt 3) {
+                  Write-Output "Retrying in 20 seconds..."
+                  Start-Sleep -Seconds 20
+              }
+          }
+          Write-Output "❌ Connection creation failed after 3 attempts"
+          exit 1
+        displayName: Create SQL connection
+
+      - pwsh: |
+          Write-Output "Using connection ID: $(connection_id)"
+
+          # Build the JSON in PowerShell to avoid quoting issues
+          $now = Get-Date -Format "yyyy-MM-ddTHH:mm:ssK"  # ISO8601 with offset, no fractions
+          $date = Get-Date -Format "yyyy-MM-dd"  # Extract just the date part
+          $frequencyStartTime = "${date}T01:00:00Z"  # Combine date with 01:00:00 time in UTC (ISO8601)
+          $body = @{
+              document_body = @{
+                  name                 = "Nightly NextGen Lab"
+                  description          = "Infrastructure connected to the Nightly Lab"
+                  created_at           = $now
+                  updated_at           = $now
+                  ehr_vendor_id        = "nextgen"
+                  administrators       = @("luc@ailevate.com")
+                  status               = "Healthy"
+                  notes                = $true
+                  connection_id        = "$(connection_id)"
+              }
+          } | ConvertTo-Json -Depth 5
+
+          for ($i = 1; $i -le 3; $i++) {
+              Write-Output "Attempt $i`: Creating organization..."
+              try {
+                  # -f makes curl return nonzero on HTTP >= 400; -S shows errors with -s
+                  kubectl exec $(gateway_pod) -n ai -- `
+                      curl -sSf -X POST `
+                          "http://localhost:8000/data/api/v1/data/indices/organizations" `
+                          -H "accept: application/json" `
+                          -H "Content-Type: application/json" `
+                          --data "$body" | Out-Null
+
+                  if ($LASTEXITCODE -eq 0) {
+                      Write-Output "✓ Organization created successfully with connection ID: $(connection_id)"
+                      exit 0
+                  } else {
+                      Write-Output "✗ Failed to create organization (exit $LASTEXITCODE)"
+                  }
+              } catch {
+                  Write-Output "✗ Failed to create organization: $($_.Exception.Message)"
+              }
+
+              if ($i -lt 3) {
+                  Write-Output "Retrying in 20 seconds..."
+                  Start-Sleep -Seconds 20
+              }
+          }
+
+          Write-Output "❌ Organization creation failed after 3 attempts"
+          exit 1
+        displayName: Create organization
+
+      - pwsh: |
+          $randomSuffix = -join ((97..122) + (48..57) | Get-Random -Count 4 | % {[char]$_})
+          $jobName = "force-initial-claim-collection-$randomSuffix"
+
+          for ($i = 1; $i -le 3; $i++) {
+              Write-Output "Attempt $i`: Creating job $jobName from cronjob..."
+              try {
+                  kubectl create job --from=cronjob/service-ai-executor $jobName -n ai
+                  if ($LASTEXITCODE -eq 0) {
+                      Write-Output "✓ Job $jobName created successfully from cronjob"
+                      exit 0
+                  } else {
+                      Write-Output "✗ Failed to create job from cronjob"
+                  }
+              } catch {
+                  Write-Output "✗ Failed to create job from cronjob: $($_.Exception.Message)"
+              }
+
+              if ($i -lt 3) {
+                  Write-Output "Retrying in 20 seconds..."
+                  Start-Sleep -Seconds 20
+              }
+          }
+          Write-Output "❌ Job creation failed after 3 attempts"
+          exit 1
+        displayName: Force CronJob execution
+
+      - pwsh: |
+          $esHost = "$(es-url)"
+          $esUser = "$(es-user)"
+          $esPassword = "$(es-password)"
+
+          $attempt = 0
+          do {
+              $response = curl -s -k -u "$esUser`:$esPassword" "$esHost/claims/_count"
+              if ($LASTEXITCODE -eq 0) {
+                  $count = ($response | ConvertFrom-Json).count
+                  if ($count -gt 0) {
+                      Write-Output "✓ Claims index has $count documents"
+                      exit 0
+                  } else {
+                      Write-Output "✗ Claims index is empty"
+                  }
+              }
+
+              $attempt++
+              Write-Output "Waiting 5 minutes for claims processing..."
+              Start-Sleep -Seconds 300
+          } while ($attempt -le 2)
+
+          Write-Output "❌ No claims found"
+          exit 1
+        displayName: Verify claims index after processing
+
+      - pwsh: |
+          for ($i = 1; $i -le 3; $i++) {
+              Write-Output "Attempt $i`: Installing packages on $(webapp_pod)..."
+              try {
+                  kubectl exec $(webapp_pod) -n front -- apk add curl
+                  if ($LASTEXITCODE -eq 0) {
+                      Write-Output "✓ Packages installed successfully"
+                      exit 0
+                  } else {
+                      Write-Output "✗ Failed to install packages"
+                  }
+              } catch {
+                  Write-Output "✗ Failed to install packages: $($_.Exception.Message)"
+              }
+
+              if ($i -lt 3) {
+                  Write-Output "Retrying in 20 seconds..."
+                  Start-Sleep -Seconds 20
+              }
+          }
+          Write-Output "❌ Package installation failed after 3 attempts"
+          exit 1
+        displayName: Install curl on frontend pod
+
+      - pwsh: |
+          $response = kubectl exec $(webapp_pod) -n front -- curl -s 'http://localhost:3000/organizations/all'
+          $organizations = $response | ConvertFrom-Json
+          $healthyOrgs = $organizations | Where-Object { $_.status -eq "Healthy" }
+          if ($healthyOrgs.Count -eq 0) { 
+              Write-Output "❌ No healthy organizations found"
+              exit 1 
+          }
+          Write-Output "✓ Found $($healthyOrgs.Count) healthy organization(s)"
+        displayName: Test organizations API endpoint
+
+      - pwsh: |
+          $payload = '{"pageSize":50,"sort":{"field":"lastUpdated","order":"desc"}}'
+          $response = kubectl exec $(webapp_pod) -n front -- curl -s -X POST 'http://localhost:3000/claims' -H 'Content-Type: application/json' --data "$payload"
+          $claimsData = $response | ConvertFrom-Json
+          if ($claimsData.totals.count -eq 0) {
+              Write-Output "❌ No claims found"
+              exit 1
+          }
+          $validDocs = $claimsData.docs | Where-Object { $_.id -and $_.patient -and $_.encounter -and $_.payer }
+          if ($validDocs.Count -eq 0) {
+              Write-Output "❌ No valid claims documents found"
+              exit 1
+          }
+          Write-Output "✓ Found $($claimsData.totals.count) claims with $($validDocs.Count) valid document(s)"
+        displayName: Test claims API endpoint
+
+      - pwsh: |
+          $today = Get-Date
+          $currentStart = $today.AddMonths(-66).ToString("yyyy-MM-dd")
+          $currentEnd = $today.AddMonths(1).ToString("yyyy-MM-dd")
+          $payload = "{`"dateRange`":{`"start`":`"$currentStart`",`"end`":`"$currentEnd`"},`"organizationIds`":[],`"series`":{},`"operation`":`"sum`",`"breakdown`":false}"
+          $response = kubectl exec $(webapp_pod) -n front -- curl -s -X POST 'http://localhost:3000/kpi/potential_revenue' -H 'Content-Type: application/json' --data "$payload"
+          $kpiData = $response | ConvertFrom-Json
+          if ($kpiData.currentValue.value -le 0) {
+              Write-Output "❌ KPI potential revenue value is 0 or not found"
+              exit 1
+          }
+          Write-Output "✓ KPI potential revenue: $($kpiData.currentValue.value) $($kpiData.currentValue.unit)"
+        displayName: Test KPI potential revenue endpoint
+
+      - template: ../templates/notify-deployment-error.yaml

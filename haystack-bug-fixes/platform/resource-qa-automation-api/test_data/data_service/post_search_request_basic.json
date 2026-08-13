@@ -1,0 +1,5 @@
+{
+  "path": "connections",
+  "operator": "term",
+  "value": "abc"
+}

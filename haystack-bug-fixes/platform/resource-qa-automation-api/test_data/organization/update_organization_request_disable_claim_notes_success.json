@@ -1,0 +1,20 @@
+{
+  "name": "API Automation Organization Updated <unique_string>",
+  "description": "This is a test organization updated by API Automation",
+  "ehr_vendor_id": "nextgen",
+  "administrators": ["api_automation_user2@ailevatetest.onmicrosoft.com", "apiautomationadmin@ailevatetest.onmicrosoft.com"],
+  "notes": false,
+  "connection": {
+    "name": "API Automation Connection Updated <unique_string>",
+    "type": "sql",
+    "frequency": "hourly",
+    "config": {
+      "type": "sql",
+      "host": "172.200.99.231",
+      "port": 1433, 
+      "user":"sa",
+      "password": "<ehr_connection_password>",
+      "database":"NGProd_small"
+      }
+  }
+}

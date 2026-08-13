@@ -1,0 +1,120 @@
+"""API endpoints for pipelines."""
+
+import json
+
+from fastapi import APIRouter, HTTPException
+from library_ai_logging.logging_config import setup_logging
+
+from app.models.pipelines import PipelineRequest, PipelineResponse
+from app.pipelines.chargemaster import ChargemasterPipeline
+from app.pipelines.registry import get_pipeline
+from app.pipelines.writeoff_ratio import get_writeoff_ratio_pipeline
+
+router = APIRouter(tags=["pipelines"])
+
+logger = setup_logging()
+
+
+@router.post("/workflows/{pipeline_name}", response_model=PipelineResponse)
+async def run_rag_pipeline(pipeline_name: str, body: PipelineRequest):
+    """Run a RAG-style pipeline (e.g. claims_summary) with the given query.
+
+    This endpoint is intended for LLM/RAG pipelines that follow the
+    pattern of:
+      - components: retriever, prompt, generator
+      - output shape: result["generator"]["reply"]
+    """
+    try:
+        pipeline = get_pipeline(pipeline_name)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Unknown workflow") from KeyError
+
+    result = await pipeline.run(
+        data={
+            "retriever": {"query": body.query},
+            "prompt": {"query": body.query},
+        }
+    )
+
+    # Match rag_claims_summary output shape
+    try:
+        answer = result["generator"]["reply"]
+    except Exception as exc:  # pragma: no cover - defensive
+        raise HTTPException(
+            status_code=500,
+            detail=f"Pipeline '{pipeline_name}' returned unexpected shape: {exc}",
+        ) from exc
+
+    return PipelineResponse(pipeline=pipeline_name, answer=answer)
+
+
+@router.post("/workflows/compute/writeoff_ratio", response_model=PipelineResponse)
+def run_writeoff_workflow():
+    """Run the compute-style write-off ratio workflow.
+
+    This endpoint is explicitly for non-RAG, compute-only workflows
+    that still use Haystack Pipelines under the hood. For the POC, we
+    assume the write-off pipeline:
+
+      - Uses a retriever node to pull candidate claims from ES
+      - Uses a compute node to emit:
+          {"writeoff_ratios": {claim_id: ratio, ...}}
+
+    We return that map JSON-encoded in `PipelineResponse.answer`.
+    """
+    pipeline_name = "writeoff_ratio"
+
+    # Build the pipeline. Internally this uses AKV-backed ES connection
+    # details via ElasticAKVConnectionManager + get_es_document_store_for_index.
+    pipeline = get_writeoff_ratio_pipeline()
+
+    # The write-off pipeline does not require a user query; it knows how
+    # to fetch the right documents itself (filters, scripts, etc.).
+    result = pipeline.run(data={})
+
+    # Expect the compute node to be registered as "writeoff_compute"
+    # and to return {"writeoff_ratios": {...}}.
+    node_output = result.get("writeoff_compute")
+    if not isinstance(node_output, dict):
+        # Fallback for unexpected shapes
+        return PipelineResponse(
+            pipeline=pipeline_name,
+            answer=json.dumps(result),
+        )
+
+    ratios = node_output.get("writeoff_ratios", {})
+    # For this endpoint, we expose the ratios as JSON text.
+    return PipelineResponse(
+        pipeline=pipeline_name,
+        answer=json.dumps(ratios),
+    )
+
+
+@router.post("/workflows/compute/chargemaster", response_model=PipelineResponse)
+async def run_chargemaster(body: PipelineRequest):
+    """Run the chargemaster compute pipeline with a path to a CSV file."""
+    pipeline_name = "chargemaster"
+
+    if not isinstance(body.params, dict) or "csv_file_path" not in body.params:
+        raise HTTPException(status_code=400, detail="Missing or invalid parameters")
+
+    csv_path = body.params.get("csv_file_path")
+
+    pipeline = ChargemasterPipeline().get_pipeline()
+
+    result = pipeline.run({"csv_converter": {"sources": [csv_path]}})
+
+    node_output = result.get("chargemaster_data")
+    if not isinstance(node_output, dict):
+        # Fallback for unexpected shapes
+        return PipelineResponse(
+            pipeline=pipeline_name,
+            answer=json.dumps(result),
+        )
+
+    charges = node_output.get("chargemaster_data", {})
+
+    return PipelineResponse(
+        pipeline=pipeline_name,
+        answer=json.dumps(charges),
+    )

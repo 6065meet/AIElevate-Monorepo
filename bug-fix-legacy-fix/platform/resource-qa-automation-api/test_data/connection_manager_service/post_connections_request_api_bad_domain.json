@@ -1,0 +1,14 @@
+ {
+  "name": "API Automation Connection <unique_string>",
+  "type": "api",
+  "frequency": "daily",
+  "time": "10:30:00",
+  "config": {
+    "type": "api",
+    "url": "https://api.example.com",
+    "auth_type": "basic",
+    "headers": {
+      "Accept": "application/json"
+    }
+  }
+}

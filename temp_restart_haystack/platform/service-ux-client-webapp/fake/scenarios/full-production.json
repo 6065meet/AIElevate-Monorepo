@@ -1,0 +1,3030 @@
+{
+  "name": "Full Production Sample",
+  "description": "Full dataset similar to production with multiple organizations and claims",
+  "loginMethods": [
+    {
+      "id": "microsoft",
+      "name": "Microsoft EntraID",
+      "description": "Microsoft Entra ID authentication",
+      "active": true,
+      "auto_login": true
+    },
+    {
+      "id": "email",
+      "name": "Email",
+      "description": "Use email for Magic Link",
+      "active": true,
+      "auto_login": false
+    }
+  ],
+  "profile": {
+    "user": {
+      "name": "John Doe",
+      "email": "john.doe@example.com",
+      "active": true,
+      "roles": [
+        "role_admin"
+      ],
+      "groups": [
+        "Engineering Developers"
+      ],
+      "createdAt": "2025-05-17T23:37:05.355Z",
+      "lastSignIn": "2025-07-02T14:16:26.742Z",
+      "authTypes": [
+        "MICROSOFT",
+        "MAGICLINK"
+      ]
+    }
+  },
+  "email_digest_schedulers": [
+    {
+      "id": "c8f60b42-71d6-4761-aa60-b381b79b398f",
+      "title": "Btest1_updated",
+      "email_subject": "Your Revenue Digest",
+      "recipients": [
+        "bhumika.solanki.ext@ailevate.com"
+      ],
+      "start_on": "2026-03-27T07:30:00.000Z",
+      "frequency": "daily",
+      "status": "active",
+      "crontab": "30 7 * * *",
+      "next_send_date": "2026-03-28T07:30:00.000Z"
+    },
+    {
+      "id": "96c8f741-f261-4ca8-9f1e-e5b4f8371f56",
+      "title": "Btest_sparse_leading_empty_pages",
+      "email_subject": "Sparse Leading Pages",
+      "recipients": [
+        "bhumika.solanki.ext@ailevate.com"
+      ],
+      "start_on": "2026-03-27T06:00:00.000Z",
+      "frequency": "daily",
+      "status": "active",
+      "crontab": "0 6 * * *",
+      "next_send_date": "2026-03-28T06:00:00.000Z"
+    },
+    {
+      "id": "2f2d3f94-c8eb-47c8-9e3b-a6fdd5d871c1",
+      "title": "Btest_sparse_middle_gap_pages",
+      "email_subject": "Sparse Middle Gap Pages",
+      "recipients": [
+        "bhumika.solanki.ext@ailevate.com"
+      ],
+      "start_on": "2026-03-27T08:00:00.000Z",
+      "frequency": "daily",
+      "status": "active",
+      "crontab": "0 8 * * *",
+      "next_send_date": "2026-03-28T08:00:00.000Z"
+    }
+  ],
+  "email_digest_reports_seed": {
+    "baseNowIso": "2026-03-27T07:30:10.587Z",
+    "schedulerSeeds": [
+      {
+        "schedulerId": "c8f60b42-71d6-4761-aa60-b381b79b398f",
+        "title": "Btest1_updated",
+        "frequency": "daily",
+        "count": 120,
+        "pageSize": 50,
+        "validCountOnFirstPage": 16,
+        "cadenceMinutes": 360
+      },
+      {
+        "schedulerId": "96c8f741-f261-4ca8-9f1e-e5b4f8371f56",
+        "title": "Btest_sparse_leading_empty_pages",
+        "frequency": "daily",
+        "count": 180,
+        "pageSize": 50,
+        "validStartIndex": 100,
+        "validCount": 24,
+        "cadenceMinutes": 180
+      },
+      {
+        "schedulerId": "2f2d3f94-c8eb-47c8-9e3b-a6fdd5d871c1",
+        "title": "Btest_sparse_middle_gap_pages",
+        "frequency": "daily",
+        "count": 340,
+        "pageSize": 50,
+        "validRanges": [
+          {
+            "start": 0,
+            "count": 100
+          },
+          {
+            "start": 250,
+            "count": 24
+          }
+        ],
+        "cadenceMinutes": 120
+      }
+    ]
+  },
+  "claims": [
+    {
+      "_id": "TST-MISSING-001",
+      "id": "TST-MISSING-001",
+      "claimId": "TST-MISSING-001",
+      "patient": { "firstname": "Alex", "lastname": "Rivera", "id": "missing_from_source" },
+      "encounter": { "id": "enc-test-001" },
+      "payer": { "name": "Aetna", "id": "aetna" },
+      "organization_id": "org-001",
+      "status": "not_started",
+      "source_modified_at": "2025-10-15T14:30:00.000Z",
+      "potentialAmount": 15000,
+      "allowedAmount": 12000,
+      "billedAmount": 18000,
+      "paidAmount": 6000,
+      "deniedAmount": 9000,
+      "lastUpdated": "2025-10-15T14:30:00.000Z"
+    },
+    {
+      "_id": "TST-MISSING-002",
+      "id": "TST-MISSING-002",
+      "claimId": "TST-MISSING-002",
+      "patient": { "firstname": "Sam", "lastname": "Patel", "id": "" },
+      "encounter": { "id": "enc-test-002" },
+      "payer": { "name": "Medicare", "id": "medicare" },
+      "organization_id": "org-001",
+      "status": "complete",
+      "source_modified_at": "2025-10-15T14:30:00.000Z",
+      "potentialAmount": 8500,
+      "allowedAmount": 6800,
+      "billedAmount": 10200,
+      "paidAmount": 3400,
+      "deniedAmount": 5100,
+      "lastUpdated": "2025-10-15T14:30:00.000Z"
+    },
+    {
+      "_id": "TST-MISSING-003",
+      "id": "TST-MISSING-003",
+      "claimId": "TST-MISSING-003",
+      "patient": { "firstname": "Morgan", "lastname": "Lee", "id": "missing_from_source" },
+      "encounter": { "id": "enc-test-003" },
+      "payer": { "name": "Cigna", "id": "cigna" },
+      "organization_id": "org-001",
+      "status": "unsolvable",
+      "source_modified_at": "2025-10-15T14:30:00.000Z",
+      "potentialAmount": 22000,
+      "allowedAmount": 17600,
+      "billedAmount": 26400,
+      "paidAmount": 8800,
+      "deniedAmount": 13200,
+      "lastUpdated": "2025-10-15T14:30:00.000Z"
+    },
+    {
+      "id": "2399736",
+      "encounter": {
+        "id": "4596762"
+      },
+      "payer": {
+        "name": "Humana Full Access (PPO)",
+        "id": "humana-full-access-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Dovie",
+        "lastname": "Coleman",
+        "id": "49004b91-acf8-4dec-bfe4-c0ddf431751e"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 6291,
+      "paidAmount": 0,
+      "deniedAmount": 6291,
+      "potentialAmount": 6291,
+      "status": "complete",
+      "has837": true,
+      "source_modified_at": "2025-10-15T14:30:00.000Z",
+      "denialCodes": [
+        "CO97",
+        "CO97",
+        "PR3",
+        "02",
+        "CO4"
+      ]
+    },
+    {
+      "id": "2451077",
+      "encounter": {
+        "id": "4697576",
+        "checkin": "2025-04-29T13:22:36Z",
+        "checkout": "2025-04-29T16:30:12Z"
+      },
+      "payer": {
+        "name": "Medicare Part B",
+        "id": "04412"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Ludy",
+        "middlename": "C",
+        "lastname": "Hanes",
+        "id": "9QF1CX0JU98",
+        "birthdate": "1945-03-12",
+        "address": "410 NW CR 2005",
+        "city": "Corsicana",
+        "sex": "F"
+      },
+      "provider": {
+        "firstname": "Harvey",
+        "middlename": "Robert",
+        "lastname": "Chen",
+        "npi": "1144245374"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 100,
+      "paidAmount": 0,
+      "deniedAmount": 0,
+      "potentialAmount": 100,
+      "status": "complete",
+      "has837": true,
+      "source_modified_at": "2025-05-08T18:02:37.000Z",
+      "source_created_at": "2025-05-08T18:02:37Z",
+      "denialCodes": [
+        "COB15",
+        "M80"
+      ],
+      "services": [
+        {
+          "id": "7a735480-0bd3-44ed-a1c3-1a8997734bf7",
+          "line_number": 1,
+          "dates": {
+            "service": "2025-04-29",
+            "start": "2025-04-29T00:00:00Z",
+            "end": "2025-04-29T00:00:00Z",
+            "created_at": "2025-05-08T18:02:37.000Z",
+            "updated_at": "2025-05-08T18:02:37.000Z"
+          },
+          "payment": {
+            "billed_amount": 100,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 0,
+            "potential_amount": 100
+          },
+          "diagnosis": [
+            {
+              "value": "R94.31",
+              "type": "ICD-10",
+              "description": "Abnormal electrocardiogram [ECG] [EKG]"
+            }
+          ],
+          "procedure": {
+            "value": "93000",
+            "type": "CPT-4",
+            "description": "EKG Global"
+          },
+          "adjustments": [
+            {
+              "nature": "paid-or-adjusted",
+              "type": "payment-adjustment",
+              "created_at": "2025-05-20T09:59:08Z",
+              "amount": 0,
+              "carc_code": "COB15",
+              "rarc_code": "M80",
+              "description": "Adjusted-submitted author # incorrect; Noncov Same DOS As Prev Processed Claim"
+            }
+          ]
+        }
+      ],
+      "recommendation": {
+        "created_at": "2025-11-24T08:44:03Z",
+        "confidence_score": 0.85,
+        "summary": "The EKG (93000) is medically necessary due to the patient's complex cardiac history and ongoing symptoms. The denial is likely due to administrative errors (COB15) and duplicate DOS (M80). Resubmit the claim with the correct authorization number and ensure the DOS is not overlapping. Attach clinical documentation to support medical necessity. If the denial persists, contact the payer for clarification."
+      }
+    },
+    {
+      "id": "2413194",
+      "encounter": {
+        "id": "4599886"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage Walgreens PPO",
+        "id": "aarp-mcr-advantage-walgreens-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Brenda",
+        "lastname": "Francis",
+        "id": "dcf76864-266f-4280-9e79-3b4c4bd4877b"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": false,
+      "source_modified_at": "2025-10-14T10:15:00.000Z",
+      "denialCodes": [
+        "PR3",
+        "CO4",
+        "CO4",
+        "CO4",
+        "CO97"
+      ]
+    },
+    {
+      "id": "2413263",
+      "encounter": {
+        "id": "4619065"
+      },
+      "payer": {
+        "name": "AARP Mcr Adv Giveback UHC TX-32 (PPO)",
+        "id": "aarp-mcr-adv-giveback-uhc-tx-32-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Jo",
+        "lastname": "Waldrop",
+        "id": "273ffaad-08c5-4730-9fb3-8fe96df99082"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": true,
+      "source_modified_at": "2025-10-13T16:45:00.000Z",
+      "denialCodes": [
+        "02",
+        "02",
+        "02",
+        "PR3",
+        "CO16",
+        "CO97"
+      ]
+    },
+    {
+      "id": "2413263-001",
+      "encounter": {
+        "id": "4619065"
+      },
+      "payer": {
+        "name": "AARP Mcr Adv Giveback UHC TX-32 (PPO)",
+        "id": "aarp-mcr-adv-giveback-uhc-tx-32-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Jo",
+        "lastname": "Waldrop",
+        "id": "273ffaad-08c5-4730-9fb3-8fe96df99082"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": false,
+      "source_modified_at": "2025-10-12T09:20:00.000Z",
+      "denialCodes": [
+        "CO97",
+        "PR3",
+        "PR3",
+        "PR3",
+        "PR3",
+        "CO22",
+        "CO45",
+        "B13",
+        "CO151"
+      ]
+    },
+    {
+      "id": "2413263-002",
+      "encounter": {
+        "id": "4619065"
+      },
+      "payer": {
+        "name": "AARP Mcr Adv Giveback UHC TX-32 (PPO)",
+        "id": "aarp-mcr-adv-giveback-uhc-tx-32-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Jo",
+        "lastname": "Waldrop",
+        "id": "273ffaad-08c5-4730-9fb3-8fe96df99082"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": true,
+      "source_modified_at": "2025-10-11T14:30:00.000Z",
+      "denialCodes": [
+        "CO4",
+        "CO4",
+        "CO50",
+        "CO27",
+        "PR1"
+      ]
+    },
+    {
+      "id": "2413266",
+      "encounter": {
+        "id": "4598688"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage",
+        "id": "aarp-mcr-advantage"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Preston",
+        "lastname": "Dennis",
+        "id": "8d43212d-b619-417e-b5a3-8730cf4da479"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": false,
+      "denialCodes": [
+        "02",
+        "CO97",
+        "PR3",
+        "CO16",
+        "CO45",
+        "CO119",
+        "B15"
+      ]
+    },
+    {
+      "id": "2413271",
+      "encounter": {
+        "id": "4618574"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage",
+        "id": "aarp-mcr-advantage"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Mertha",
+        "lastname": "Lewis",
+        "id": "72570ef1-353c-485d-8624-99dd196b05c6"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": true,
+      "source_modified_at": "2025-10-09T08:15:00.000Z",
+      "denialCodes": [
+        "CO97",
+        "CO97",
+        "CO97",
+        "CO4",
+        "CO4",
+        "CO22",
+        "CO45",
+        "CO50",
+        "CO16",
+        "PR3",
+        "PR3",
+        "02",
+        "05",
+        "B13",
+        "CO119",
+        "CO151"
+      ]
+    },
+    {
+      "id": "2413306",
+      "encounter": {
+        "id": "4550074"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage",
+        "id": "aarp-mcr-advantage"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Candy",
+        "lastname": "Perkins",
+        "id": "a0cd7e10-58cb-4c27-84f6-653af7ecd68a"
+      },
+      "allowedAmount": 21.71,
+      "billedAmount": 284,
+      "paidAmount": 0,
+      "deniedAmount": 284,
+      "potentialAmount": 314.71,
+      "status": "complete",
+      "has837": false,
+      "source_modified_at": "2025-10-08T13:25:00.000Z",
+      "denialCodes": [
+        "CO45",
+        "CO45",
+        "CO16",
+        "CO16",
+        "CO16",
+        "CO22",
+        "PR3",
+        "B13",
+        "CO50",
+        "CO27",
+        "CO119",
+        "CO151",
+        "02"
+      ]
+    },
+    {
+      "id": "2413417",
+      "encounter": {
+        "id": "4616528"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage Choice (PPO)",
+        "id": "aarp-mcr-advantage-choice-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Sandra",
+        "lastname": "Duwe Hoskisson",
+        "id": "84681bcc-7144-4936-91ac-cf961519a732"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-09T01:34:21.4900Z",
+      "has837": true,
+      "denialCodes": [
+        "CO4",
+        "CO97",
+        "CO16",
+        "PR3",
+        "02"
+      ]
+    },
+    {
+      "id": "2413418",
+      "encounter": {
+        "id": "4613788"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO",
+        "id": "aarp-mcr-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Ben",
+        "lastname": "Donnell",
+        "id": "b9c786c2-e1cb-4e37-a4f4-d0a62d203c31"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-01T22:59:02.4520Z",
+      "has837": false,
+      "denialCodes": [
+        "CO97",
+        "CO22",
+        "B13",
+        "B15",
+        "B16",
+        "CO50",
+        "CO27",
+        "05",
+        "17",
+        "18",
+        "22"
+      ]
+    },
+    {
+      "id": "2413419",
+      "encounter": {
+        "id": "4617594"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO",
+        "id": "aarp-mcr-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Patricia",
+        "lastname": "Hall",
+        "id": "f0026234-e6eb-4731-8212-428284274a79"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-19T19:16:18.3540Z",
+      "has837": true
+    },
+    {
+      "id": "2413423",
+      "encounter": {
+        "id": "4618279"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO",
+        "id": "aarp-mcr-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Iva",
+        "lastname": "Kilgore",
+        "id": "8c5693c9-88be-4cc8-bb18-4760ec53f4e9"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": false
+    },
+    {
+      "id": "2413425",
+      "encounter": {
+        "id": "4600021"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO",
+        "id": "aarp-mcr-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Edgar",
+        "lastname": "Llorens",
+        "id": "218f7283-7ffa-4cab-9ee2-f15ae09568f1"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-07-30T14:16:20.8560Z",
+      "has837": true
+    },
+    {
+      "id": "2413428",
+      "encounter": {
+        "id": "4599704"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO",
+        "id": "aarp-mcr-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Robert",
+        "lastname": "Mullins",
+        "id": "68b3f3a0-14eb-4eb6-9431-2e9fa2006033"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-07-31T15:19:04.2740Z",
+      "has837": false
+    },
+    {
+      "id": "2413430",
+      "encounter": {
+        "id": "4618947"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO",
+        "id": "aarp-mcr-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Steven",
+        "lastname": "Northrup",
+        "id": "62daafb1-7e6e-4bfa-b66b-d558ca46cfbb"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-10T03:28:14.6590Z",
+      "has837": true
+    },
+    {
+      "id": "2413431",
+      "encounter": {
+        "id": "4597611"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO",
+        "id": "aarp-mcr-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Salvador",
+        "lastname": "Perez Garcia",
+        "id": "cf191705-89ad-4bf0-95da-5dc0da821906"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": false
+    },
+    {
+      "id": "2413434",
+      "encounter": {
+        "id": "4597786"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO",
+        "id": "aarp-mcr-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Cindy",
+        "lastname": "Stone",
+        "id": "648b9f64-78dc-473f-86b0-fd10ec613668"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-23T18:28:09.0640Z",
+      "has837": true
+    },
+    {
+      "id": "2413849",
+      "encounter": {
+        "id": "4612680"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Elvira",
+        "lastname": "Alonso",
+        "id": "5b00f3c1-523d-43cc-b48e-8b09173cb791"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-07-27T14:43:05.2590Z",
+      "has837": false
+    },
+    {
+      "id": "2413852",
+      "encounter": {
+        "id": "4599577"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "J",
+        "lastname": "Cox",
+        "id": "bf34ca31-f05a-4cad-98fd-b58f052b8755"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-23T12:36:54.4210Z",
+      "has837": true
+    },
+    {
+      "id": "2413852-001",
+      "encounter": {
+        "id": "4599577"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "J",
+        "lastname": "Cox",
+        "id": "bf34ca31-f05a-4cad-98fd-b58f052b8755"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": false
+    },
+    {
+      "id": "2413854",
+      "encounter": {
+        "id": "4600220"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Teresa",
+        "lastname": "Gonzales",
+        "id": "7dc085bf-f1bb-42fb-8b34-edf5f91ed4f7"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 411,
+      "paidAmount": 0,
+      "deniedAmount": 411,
+      "potentialAmount": 411,
+      "status": "complete",
+      "source_modified_at": "2025-07-26T11:03:25.8260Z",
+      "has837": true
+    },
+    {
+      "id": "2413860",
+      "encounter": {
+        "id": "4597695"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Gwendolyn",
+        "lastname": "Shaw",
+        "id": "1ece9e27-246d-430c-be96-5dff30578abc"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-24T03:41:49.3620Z",
+      "has837": false
+    },
+    {
+      "id": "2413862",
+      "encounter": {
+        "id": "4614733"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Patricia",
+        "lastname": "Smith",
+        "id": "526cd5dc-359d-4fe7-bc35-3a8c576c2338"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-20T17:11:21.0930Z",
+      "has837": true
+    },
+    {
+      "id": "2413862-001",
+      "encounter": {
+        "id": "4614733"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Patricia",
+        "lastname": "Smith",
+        "id": "526cd5dc-359d-4fe7-bc35-3a8c576c2338"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": false
+    },
+    {
+      "id": "2413863",
+      "encounter": {
+        "id": "4614828"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Teresa",
+        "lastname": "Stevenson",
+        "id": "7e74c502-a5b2-473e-808b-bc386096e53a"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-15T09:04:31.6000Z",
+      "has837": true
+    },
+    {
+      "id": "2413864",
+      "encounter": {
+        "id": "4621717"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Lisa",
+        "lastname": "Thomas",
+        "id": "3c377e1a-f334-4805-af9d-91017c62beb8"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-03T11:58:22.2230Z",
+      "has837": false
+    },
+    {
+      "id": "2413865",
+      "encounter": {
+        "id": "4614281"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Dumitru",
+        "lastname": "Tiprigan",
+        "id": "c9f523fa-e60e-4de6-9ae6-b61a40ca2b7e"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-07T07:37:25.7290Z",
+      "has837": true
+    },
+    {
+      "id": "2413865-001",
+      "encounter": {
+        "id": "4614281"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Dumitru",
+        "lastname": "Tiprigan",
+        "id": "c9f523fa-e60e-4de6-9ae6-b61a40ca2b7e"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": false
+    },
+    {
+      "id": "2413868",
+      "encounter": {
+        "id": "4620625"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Stella",
+        "lastname": "Williams",
+        "id": "e07fd196-2c73-44c6-9880-28a0dc6c5f48"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-07-28T03:09:05.4550Z",
+      "has837": true
+    },
+    {
+      "id": "2413869",
+      "encounter": {
+        "id": "4616538"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO-POS",
+        "id": "aarp-mcr-advantage-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "JoAnn",
+        "lastname": "Woodard",
+        "id": "b85bd649-9e06-4719-a781-1013fdb466dc"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-14T04:22:51.0750Z",
+      "has837": false
+    },
+    {
+      "id": "2413874",
+      "encounter": {
+        "id": "4598641"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage Walgreens PPO",
+        "id": "aarp-mcr-advantage-walgreens-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Scott",
+        "lastname": "Byrne",
+        "id": "01d42826-9255-419e-b1a0-8b7eee5fa160"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-23T21:21:10.7300Z",
+      "has837": true
+    },
+    {
+      "id": "2413875",
+      "encounter": {
+        "id": "4618025"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage Walgreens PPO",
+        "id": "aarp-mcr-advantage-walgreens-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Bettye",
+        "lastname": "Chappell",
+        "id": "a03b55be-3576-4b3e-ada6-6dd9a521f028"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "has837": false
+    },
+    {
+      "id": "2413886",
+      "encounter": {
+        "id": "4614220"
+      },
+      "payer": {
+        "name": "AARP Mcr Adv (HMO-POS) WEST",
+        "id": "aarp-mcr-adv-hmo-pos-west"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Alan",
+        "lastname": "Hammar",
+        "id": "6c82cc53-f44b-4b51-aaf1-6d51e06c2a7c"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 331,
+      "paidAmount": 0,
+      "deniedAmount": 331,
+      "potentialAmount": 331,
+      "status": "complete",
+      "source_modified_at": "2025-08-18T04:13:10.1710Z",
+      "has837": true
+    },
+    {
+      "id": "2422072",
+      "encounter": {
+        "id": "4648297"
+      },
+      "payer": {
+        "name": "BSW SeniorCare Adv HMO-POS",
+        "id": "bsw-seniorcare-adv-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Eugene",
+        "lastname": "Dulock",
+        "id": "cef8e8de-3ccb-4ee4-aaee-a42d286b95f1"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 371,
+      "status": "complete",
+      "source_modified_at": "2025-08-15T19:28:13.1660Z",
+      "has837": false
+    },
+    {
+      "id": "2422095",
+      "encounter": {
+        "id": "4599624"
+      },
+      "payer": {
+        "name": "Humana Choice PPO Medicare",
+        "id": "humana-choice-ppo-medicare"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Catherine",
+        "lastname": "Morris",
+        "id": "45254a31-75c8-4164-bf99-db7bf3dd2699"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": -40,
+      "deniedAmount": 411,
+      "potentialAmount": 451,
+      "status": "complete",
+      "source_modified_at": "2025-08-17T15:47:25.0030Z",
+      "has837": true
+    },
+    {
+      "id": "2422108",
+      "encounter": {
+        "id": "4648485"
+      },
+      "payer": {
+        "name": "Blue Advantage HMO",
+        "id": "blue-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "David",
+        "lastname": "Reid",
+        "id": "1e56ffe8-edf5-4b87-ae6b-9ab3fb1672a6"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 371,
+      "status": "complete",
+      "has837": false
+    },
+    {
+      "id": "2422108-001",
+      "encounter": {
+        "id": "4648485"
+      },
+      "payer": {
+        "name": "Blue Advantage HMO",
+        "id": "blue-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "David",
+        "lastname": "Reid",
+        "id": "1e56ffe8-edf5-4b87-ae6b-9ab3fb1672a6"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 371,
+      "status": "complete",
+      "source_modified_at": "2025-08-14T11:59:20.9780Z",
+      "has837": true
+    },
+    {
+      "id": "2422135",
+      "encounter": {
+        "id": "4597635"
+      },
+      "payer": {
+        "name": "Humana Full Access (PPO)",
+        "id": "humana-full-access-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Leroy",
+        "lastname": "Campbell",
+        "id": "7ae89f6b-6eb1-4e1c-b43f-2116a7775485"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 411,
+      "status": "complete",
+      "source_modified_at": "2025-07-30T22:10:08.6770Z",
+      "has837": false
+    },
+    {
+      "id": "2422135-001",
+      "encounter": {
+        "id": "4597635"
+      },
+      "payer": {
+        "name": "Humana Full Access (PPO)",
+        "id": "humana-full-access-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Leroy",
+        "lastname": "Campbell",
+        "id": "7ae89f6b-6eb1-4e1c-b43f-2116a7775485"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 411,
+      "status": "complete",
+      "source_modified_at": "2025-08-14T01:55:59.0320Z",
+      "has837": true
+    },
+    {
+      "id": "2422140",
+      "encounter": {
+        "id": "4612895"
+      },
+      "payer": {
+        "name": "Humana Full Access (PPO)",
+        "id": "humana-full-access-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Mike",
+        "lastname": "Ochoa",
+        "id": "e910479a-4cd5-4198-b739-d7b10eddcdfc"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 411,
+      "status": "complete",
+      "has837": false
+    },
+    {
+      "id": "2422160",
+      "encounter": {
+        "id": "4633472"
+      },
+      "payer": {
+        "name": "United Healthcare",
+        "id": "united-healthcare"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Paul",
+        "lastname": "Nowell",
+        "id": "d3afe675-33f9-4bf2-b90d-3d33ae9aec91"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 411,
+      "status": "complete",
+      "source_modified_at": "2025-07-31T08:53:00.3720Z",
+      "has837": true
+    },
+    {
+      "id": "2422160-001",
+      "encounter": {
+        "id": "4633472"
+      },
+      "payer": {
+        "name": "United Healthcare",
+        "id": "united-healthcare"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Paul",
+        "lastname": "Nowell",
+        "id": "d3afe675-33f9-4bf2-b90d-3d33ae9aec91"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 411,
+      "status": "complete",
+      "source_modified_at": "2025-07-30T16:53:09.0700Z",
+      "has837": false
+    },
+    {
+      "id": "2422163",
+      "encounter": {
+        "id": "4597679"
+      },
+      "payer": {
+        "name": "UMR",
+        "id": "umr"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Mary",
+        "lastname": "Runkel",
+        "id": "d60dcca7-ea01-45bf-98ec-05f374267095"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 411,
+      "status": "complete",
+      "source_modified_at": "2025-08-11T08:19:52.8180Z",
+      "has837": true
+    },
+    {
+      "id": "2422241",
+      "encounter": {
+        "id": "4618475"
+      },
+      "payer": {
+        "name": "UHC MCR Advantage Choice",
+        "id": "uhc-mcr-advantage-choice"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Wanda",
+        "lastname": "Moore",
+        "id": "abf09d93-462a-46bd-8634-2a0994293515"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 411,
+      "status": "complete",
+      "has837": false
+    },
+    {
+      "id": "2422250",
+      "encounter": {
+        "id": "4630406"
+      },
+      "payer": {
+        "name": "UHC Mcr Adv (Regional PPO)",
+        "id": "uhc-mcr-adv-regional-ppo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Gloria",
+        "lastname": "Young",
+        "id": "1cb9a2d6-9bc5-432c-ad4f-25d977dc7e25"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": -2.48,
+      "deniedAmount": 373.48,
+      "potentialAmount": 413.48,
+      "status": "complete",
+      "source_modified_at": "2025-08-01T07:11:40.5520Z",
+      "has837": true
+    },
+    {
+      "id": "2423817",
+      "encounter": {
+        "id": "4598682"
+      },
+      "payer": {
+        "name": "UHC Dual Complete TX-V010 (HMO-POS D-SNP",
+        "id": "uhc-dual-complete-tx-v010-hmo-pos-d-snp"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Joan",
+        "lastname": "Anderson",
+        "id": "5bd6b29f-b5f1-44bf-9946-a5921e274839"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 411,
+      "status": "complete",
+      "source_modified_at": "2025-07-31T16:24:47.7090Z",
+      "has837": false
+    },
+    {
+      "id": "2423818",
+      "encounter": {
+        "id": "4630803"
+      },
+      "payer": {
+        "name": "UHC Dual Complete TX-V010 (HMO-POS D-SNP",
+        "id": "uhc-dual-complete-tx-v010-hmo-pos-d-snp"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Yangsheng",
+        "lastname": "Dong",
+        "id": "02ade897-acb5-41ff-b9fe-f2ac8043f3f4"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 411,
+      "status": "complete",
+      "source_modified_at": "2025-07-26T02:26:41.1480Z",
+      "has837": true
+    },
+    {
+      "id": "2423829",
+      "encounter": {
+        "id": "4649732"
+      },
+      "payer": {
+        "name": "AARP Mcr Adv Extras UHC TX-27 (HMO-POS)",
+        "id": "aarp-mcr-adv-extras-uhc-tx-27-hmo-pos"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Connie",
+        "lastname": "Baccus",
+        "id": "3509639b-5b07-4df5-b07f-ef64b74fa9f5"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 371,
+      "status": "complete",
+      "has837": false
+    },
+    {
+      "id": "2423830",
+      "encounter": {
+        "id": "4649988"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO",
+        "id": "aarp-mcr-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Janice",
+        "lastname": "Maxwell",
+        "id": "d63e4fab-0e6c-4af3-8577-9ce45df52522"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 371,
+      "status": "complete",
+      "source_modified_at": "2025-07-30T22:52:29.9630Z",
+      "has837": true
+    },
+    {
+      "id": "2423832",
+      "encounter": {
+        "id": "4649939"
+      },
+      "payer": {
+        "name": "AARP MCR Advantage HMO",
+        "id": "aarp-mcr-advantage-hmo"
+      },
+      "organization_id": "org-001",
+      "patient": {
+        "firstname": "Darleen",
+        "lastname": "Johnson",
+        "id": "67100835-6d62-414a-83b6-7716416522ae"
+      },
+      "allowedAmount": 0,
+      "billedAmount": 371,
+      "paidAmount": 0,
+      "deniedAmount": 371,
+      "potentialAmount": 371,
+      "status": "complete",
+      "source_modified_at": "2025-08-14T14:51:57.7270Z",
+      "has837": false
+    }
+  ],
+  "claimLogs": [
+    {
+      "id": "trace-001",
+      "workflow_id": "wf1",
+      "claim_id": "8bjhdZgBfcs7EKh5xl1N",
+      "title": "Insurance Verification",
+      "status": "success",
+      "started_at": "2025-07-01T12:00:00Z",
+      "ended_at": "2025-07-01T12:00:05Z",
+      "inputs": "{\"patient_id\": \"12345\"}",
+      "outputs": "{\"verified\": true}",
+      "process_data": {
+        "step": "verification"
+      },
+      "error": "",
+      "elapsed_time": 5
+    },
+    {
+      "id": "trace-002",
+      "workflow_id": "wf2",
+      "claim_id": "8bjhdZgBfcs7EKh5xl1N",
+      "title": "Pre-Authorization",
+      "status": "failed",
+      "started_at": "2025-07-02T09:15:00Z",
+      "ended_at": "2025-07-02T09:15:03Z",
+      "inputs": "{\"patient_id\": \"67890\"}",
+      "outputs": "{}",
+      "process_data": {
+        "step": "auth-check"
+      },
+      "error": "TimeoutError: Execution exceeded limit",
+      "elapsed_time": 3
+    }
+  ],
+  "organizations-ehr-vendors": [
+    {
+      "name": "NextGen",
+      "id": "5UHzZJcBtv3XHPi-O3ag"
+    }
+  ],
+  "organizations-status-check": {
+    "hasErrors": false,
+    "errorCount": 0,
+    "totalOrganizations": 23
+  },
+  "organizations_all": [
+    {
+      "id": "krh75ZgBfcs7EKh5Bnhv",
+      "name": "E2E Test Organization",
+      "description": "End to end test",
+      "ehr_vendor_id": "nextgen",
+      "connection_id": "n7gL55gBfcs7EKh5THgX",
+      "administrators": [
+        "testtest@adf.com",
+        "admin1@test.com",
+        "admin3@test.com",
+        "newadmin@domain.com",
+        "demo1@admin.com",
+        "me@here.now",
+        "newadmin@test.com",
+        "danny.diaz@ankura.com",
+        "matthew.shortall@ailevate.com",
+        "test@testexample.com",
+        "ilya.safro@ailevate.com",
+        "ted.omeara@ailevate.com",
+        "jesse.voogt@ailevate.com",
+        "danny.diaz@ailevate.com",
+        "alexis.mineaud@ailevate.com",
+        "saya.hart@ailevate.com"
+      ],
+      "notes": false,
+      "status": "healthy",
+      "created_at": "2024-12-01T10:00:00Z",
+      "updated_at": "2025-07-01T10:00:00Z",
+      "last_processed_at": "2025-07-03T02:00:00Z",
+      "frequency": "hourly",
+      "time": "00:00:00",
+      "connection_ids": [
+        "n7gL55gBfcs7EKh5THgX",
+        "smb-e2e-conn-001"
+      ],
+      "connections": [
+        {
+          "id": "n7gL55gBfcs7EKh5THgX",
+          "name": "Next Gen Connection",
+          "type": "sql",
+          "frequency": "hourly",
+          "config": {
+            "type": "sql",
+            "host": "db.e2e.example.com",
+            "port": 1433,
+            "user": "dbuser",
+            "database": "ehr_e2e"
+          }
+        },
+        {
+          "id": "smb-e2e-conn-001",
+          "name": "File Share Connection",
+          "type": "smb",
+          "frequency": "hourly",
+          "config": {
+            "type": "smb",
+            "host": "nextgen-files.e2e.example.com",
+            "port": 445,
+            "user": "smbuser",
+            "share": "ehr_share"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ZkRjzpgBH08jQQ4I4Jz3",
+      "name": "Dev Organization",
+      "description": "Dev Organization",
+      "ehr_vendor_id": "nextgen",
+      "connection_id": "IUFjzpgBtv3XHPi-4Jy3",
+      "administrators": [
+        "admin1@test.com"
+      ],
+      "notes": true,
+      "status": "healthy",
+      "created_at": "2024-12-01T10:00:00Z",
+      "updated_at": "2025-06-15T10:00:00Z",
+      "last_processed_at": null,
+      "frequency": "daily",
+      "time": "Unknown",
+      "connection_ids": [
+        "IUFjzpgBtv3XHPi-4Jy3",
+        "smb-dev-conn-001"
+      ],
+      "connections": [
+        {
+          "id": "IUFjzpgBtv3XHPi-4Jy3",
+          "name": "Next Gen Connection",
+          "type": "sql",
+          "frequency": "daily",
+          "config": {
+            "type": "sql",
+            "host": "db.dev.example.com",
+            "port": 1433,
+            "user": "devuser",
+            "database": "ehr_dev"
+          }
+        },
+        {
+          "id": "smb-dev-conn-001",
+          "name": "File Share Connection",
+          "type": "smb",
+          "frequency": "daily",
+          "config": {
+            "type": "smb",
+            "host": "nextgen-files.dev.example.com",
+            "port": 445,
+            "user": "smbuser",
+            "share": "ehr_share"
+          }
+        }
+      ]
+    }
+  ],
+  "dashboard": {
+    "deniedClaims": 23,
+    "deniedClaimsFixed": 20,
+    "deniedClaimsResubmitted": 14
+  },
+  "configurationSubMenu": {
+    "configuration": [
+      {
+        "authentication": [
+          {
+            "name": "Status",
+            "id": "status"
+          },
+          {
+            "name": "Microsoft EntraID",
+            "id": "microsoft"
+          },
+          {
+            "name": "Email",
+            "id": "email"
+          }
+        ]
+      },
+      {
+        "userManagement": [
+          {
+            "name": "TEMP",
+            "id": "Temp_UM"
+          }
+        ]
+      },
+      {
+        "technicalIntegration": [
+          {
+            "name": "TEMP",
+            "id": "Temp_TI"
+          }
+        ]
+      }
+    ]
+  },
+  "microsoft": {
+    "config": {
+      "name": "Microsoft EntraID",
+      "description": "Microsoft Entra ID authentication",
+      "active": true,
+      "type": "login_method",
+      "protocol": "OAUTH",
+      "signup_enabled": true,
+      "auto_login": true,
+      "activate_new_account": false,
+      "profiles": [],
+      "sortId": 2
+    },
+    "savedConfig": {
+      "signup_enabled": false,
+      "auto_login": true,
+      "activate_new_account": false,
+      "profiles": [
+        {
+          "group_name": "Radiology",
+          "role_id": "role_contributor"
+        }
+      ]
+    },
+    "grantAccess": {
+      "url": "https://microsoft.com"
+    }
+  },
+  "magicLink": {
+    "config": {
+      "name": "Test Magic Link",
+      "description": "Some fake setting",
+      "active": true,
+      "type": "magiclink",
+      "protocol": "Ailevate",
+      "signupEnabled": true,
+      "activateNewAccount": false,
+      "linkExpiryTime": 3600,
+      "emailSubject": "",
+      "defaultRoleId": "",
+      "sortId": 2
+    },
+    "savedConfig": {
+      "signup_enabled": true,
+      "activate_new_account": false,
+      "link_expiry_time": 300,
+      "email_subject": "Login to Revenue Recovery",
+      "default_role_id": "role_contributor"
+    },
+    "requestEmail": {
+      "success": true,
+      "message": "Magic link requested for (email)"
+    },
+    "verifyToken": {
+      "success": true
+    }
+  },
+  "securitySettings": {
+    "properties": {
+      "domainSettings": {
+        "active": false,
+        "domains": [
+          {
+            "domain": "ailevate.com",
+            "description": "some description",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          },
+          {
+            "domain": "ankura.com",
+            "description": "some description",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          }
+        ]
+      },
+      "ipSettings": {
+        "active": true,
+        "ips": [
+          {
+            "ip": "127.0.0.1",
+            "description": "localhost",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          },
+          {
+            "ip": "192.168.86.0/24",
+            "description": "ankura user",
+            "createdAt": "2025-05-05T22:42:57.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "dashboardWelcomeMessages": [
+    {
+      "index": 0,
+      "value": [
+        432
+      ],
+      "message": "Fantastic news, {userName}! Your team recovered {0} in denied claims this month\u2014an all-time high. Let\u2019s keep it growing!"
+    },
+    {
+      "index": 1,
+      "value": [
+        67,
+        32
+      ],
+      "message": "Good news, {userName}! Our AI\u2019s success rate is now at {0}% (up {1}% since your last visit)."
+    },
+    {
+      "index": 2,
+      "value": [
+        32,
+        5
+      ],
+      "message": "Hello, {userName}. We noticed our AI success rate dipped to {0}% (down {1}% since your last visit). Explore recommended actions to address any bottlenecks."
+    },
+    {
+      "index": 3,
+      "value": [
+        44
+      ],
+      "message": "Welcome back, {userName}! Since your last visit, we\u2019ve successfully resolved {0} denied claims. Great job keeping the momentum going!"
+    },
+    {
+      "index": 4,
+      "value": [
+        33
+      ],
+      "message": "Welcome back, {userName}! We resolved {0} denied claims since your last visit. Let\u2019s keep pushing forward!"
+    },
+    {
+      "index": 5,
+      "value": [
+        22
+      ],
+      "message": "Welcome back, {userName}! We resolved {0} denied claims since your last visit. Every bit adds up\u2014check out recommended actions to keep improving."
+    },
+    {
+      "index": 6,
+      "value": [
+        11
+      ],
+      "message": "Hello, {userName}! We\u2019ve identified {0} new actions you can take to optimize claim resolution. Check them out under \u2018Recommended Actions.\u2019"
+    },
+    {
+      "index": 7,
+      "value": [
+        "Fancy New Feature"
+      ],
+      "message": "Welcome back, {userName}! We\u2019ve rolled out a new {0} to further streamline your claim resolution process. Learn more in \u2018What\u2019s New.\u2019"
+    },
+    {
+      "index": 8,
+      "value": [
+        null
+      ],
+      "message": "Welcome back, {userName}! All systems are stable since your last visit."
+    },
+    {
+      "index": 9,
+      "value": [
+        2,
+        34
+      ],
+      "message": "We\u2019ve missed you, {userName}! While you were away ({0} days), {1} claims were resolved. Here\u2019s a quick overview of what\u2019s new."
+    },
+    {
+      "index": 10,
+      "value": [
+        3,
+        132
+      ],
+      "message": "Happy anniversary, {userName}! It\u2019s been {0} year(s) since you joined, and you\u2019ve reclaimed over ${1} in revenue!"
+    }
+  ],
+  "accounts": {
+    "accounts": [
+      {
+        "email": "johnnoaccess@example.com",
+        "roles": [
+          "role_no_access"
+        ],
+        "active": true,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-04-02T09:00:00Z"
+      },
+      {
+        "email": "john.doe@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": true,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-04-02T09:00:00Z"
+      },
+      {
+        "email": "test.delete.failure@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": true,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-05-02T09:00:00Z"
+      },
+      {
+        "email": "someone.else@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": false,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-04-02T09:00:00Z"
+      },
+      {
+        "email": "new.user@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": true
+      },
+      {
+        "email": "new.user2@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": true
+      },
+      {
+        "email": "new.user3@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": true
+      },
+      {
+        "email": "alice.smith@example.com",
+        "roles": [
+          "role_contributor"
+        ],
+        "active": true,
+        "authTypes": [
+          "MAGICLINK"
+        ],
+        "lastSignIn": "2025-04-03T10:15:00Z"
+      },
+      {
+        "email": "bob.jones@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": false,
+        "authTypes": [
+          "GOOGLE"
+        ],
+        "lastSignIn": "2025-03-28T08:45:00Z"
+      },
+      {
+        "email": "carol.white@example.com",
+        "roles": [
+          "role_admin"
+        ],
+        "active": true,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-04-01T12:00:00Z"
+      },
+      {
+        "email": "dave.brown@example.com",
+        "roles": [
+          "role_contributor"
+        ],
+        "active": true,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-03-30T14:30:00Z"
+      },
+      {
+        "email": "eve.miller@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": true,
+        "authTypes": [
+          "MAGICLINK"
+        ],
+        "lastSignIn": "2025-04-02T16:20:00Z"
+      },
+      {
+        "email": "frank.wilson@example.com",
+        "roles": [
+          "role_contributor"
+        ],
+        "active": false,
+        "authTypes": [
+          "GOOGLE"
+        ],
+        "lastSignIn": "2025-03-25T09:10:00Z"
+      },
+      {
+        "email": "grace.moore@example.com",
+        "roles": [
+          "role_admin"
+        ],
+        "active": true,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-04-04T11:05:00Z"
+      },
+      {
+        "email": "henry.taylor@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": true,
+        "authTypes": [
+          "MAGICLINK"
+        ],
+        "lastSignIn": "2025-04-01T13:40:00Z"
+      },
+      {
+        "email": "irene.anderson@example.com",
+        "roles": [
+          "role_contributor"
+        ],
+        "active": true,
+        "authTypes": [
+          "GOOGLE"
+        ],
+        "lastSignIn": "2025-03-29T15:55:00Z"
+      },
+      {
+        "email": "jack.thomas@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": false,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-03-27T17:25:00Z"
+      },
+      {
+        "email": "karen.jackson@example.com",
+        "roles": [
+          "role_admin"
+        ],
+        "active": true,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-04-03T18:35:00Z"
+      },
+      {
+        "email": "leo.martin@example.com",
+        "roles": [
+          "role_contributor"
+        ],
+        "active": true,
+        "authTypes": [
+          "MAGICLINK"
+        ],
+        "lastSignIn": "2025-04-02T19:50:00Z"
+      },
+      {
+        "email": "mia.lee@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": true,
+        "authTypes": [
+          "GOOGLE"
+        ],
+        "lastSignIn": "2025-03-31T20:10:00Z"
+      },
+      {
+        "email": "nathan.harris@example.com",
+        "roles": [
+          "role_contributor"
+        ],
+        "active": false,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-03-26T21:30:00Z"
+      },
+      {
+        "email": "olivia.clark@example.com",
+        "roles": [
+          "role_admin"
+        ],
+        "active": true,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-04-04T22:45:00Z"
+      },
+      {
+        "email": "paul.lewis@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": true,
+        "authTypes": [
+          "MAGICLINK"
+        ],
+        "lastSignIn": "2025-04-01T23:55:00Z"
+      },
+      {
+        "email": "quinn.walker@example.com",
+        "roles": [
+          "role_contributor"
+        ],
+        "active": true,
+        "authTypes": [
+          "GOOGLE"
+        ],
+        "lastSignIn": "2025-03-30T07:05:00Z"
+      },
+      {
+        "email": "rachel.hall@example.com",
+        "roles": [
+          "role_viewer"
+        ],
+        "active": false,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-03-28T06:15:00Z"
+      },
+      {
+        "email": "samuel.allen@example.com",
+        "roles": [
+          "role_admin"
+        ],
+        "active": true,
+        "authTypes": [
+          "MICROSOFT"
+        ],
+        "lastSignIn": "2025-04-03T05:25:00Z"
+      },
+      {
+        "email": "tina.young@example.com",
+        "roles": [
+          "role_contributor"
+        ],
+        "active": true,
+        "authTypes": [
+          "MAGICLINK"
+        ],
+        "lastSignIn": "2025-04-02T04:35:00Z"
+      },
+      {
+        "email": "someone.fancy@example.com",
+        "roles": [
+          "role_contributor"
+        ],
+        "active": true,
+        "authTypes": [
+          "MAGICLINK"
+        ],
+        "lastSignIn": "2000-04-02T04:35:00Z"
+      },
+      {
+        "email": "user20@test.com",
+        "roles": [
+          "role_contributor"
+        ],
+        "active": false,
+        "authTypes": []
+      }
+    ]
+  },
+  "roles": {
+    "roles": [
+      {
+        "role_id": "role_admin",
+        "user_count": 19
+      },
+      {
+        "role_id": "role_contributor",
+        "user_count": 33
+      },
+      {
+        "roleId": "role_viewer",
+        "user_count": 48
+      },
+      {
+        "roleId": "role_no_access",
+        "user_count": 1
+      }
+    ],
+    "users": [
+      {
+        "email": "noaccess@example.com",
+        "role_id": "role_no_access"
+      },
+      {
+        "email": "user1@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user2@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user3@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user4@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user5@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user6@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user7@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user8@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user9@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user10@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user11@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user12@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user13@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user14@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user15@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user16@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user17@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user18@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user19@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user20@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user21@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user22@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user23@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user24@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user25@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user26@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user27@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user28@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user29@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user30@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user31@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user32@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user33@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user34@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user35@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user36@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user37@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user38@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user39@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user40@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user41@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user42@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user43@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user44@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user45@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user46@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user47@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user48@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user49@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user50@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user51@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user52@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user53@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user54@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user55@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user56@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user57@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user58@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user59@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user60@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user61@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user62@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user63@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user64@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user65@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user66@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user67@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user68@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user69@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user70@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user71@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user72@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user73@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user74@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user75@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user76@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user77@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user78@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user79@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user80@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user81@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user82@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user83@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user84@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user85@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user86@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user87@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user88@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user89@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user90@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user91@example.com",
+        "role_id": "role_admin"
+      },
+      {
+        "email": "user92@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user93@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user94@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user95@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user96@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user97@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user98@example.com",
+        "role_id": "role_contributor"
+      },
+      {
+        "email": "user99@example.com",
+        "role_id": "role_viewer"
+      },
+      {
+        "email": "user100@example.com",
+        "role_id": "role_viewer"
+      }
+    ]
+  },
+  "onboardingSteps": {
+    "steps": [
+      {
+        "step": "magiclink",
+        "completed": true
+      },
+      {
+        "step": "security_settings",
+        "completed": true
+      },
+      {
+        "step": "create_organization",
+        "completed": true
+      },
+      {
+        "step": "invite_users",
+        "completed": true
+      }
+    ],
+    "completed": true
+  },
+  "kpiData": {
+    "denial_code": {
+      "chartData": {
+        "data": [
+          {
+            "key": "CO96",
+            "value": 280470.02999999933,
+            "count": 1323
+          },
+          {
+            "key": "CO197",
+            "value": 150827.91999816895,
+            "count": 64
+          },
+          {
+            "key": "CO16",
+            "value": 128155.43994140625,
+            "count": 424
+          },
+          {
+            "key": "CO234",
+            "value": 60603.7799987793,
+            "count": 207
+          },
+          {
+            "key": "CO97",
+            "value": 59113.5,
+            "count": 251
+          }
+        ]
+      }
+    },
+    "denial_code_by_payer": {
+      "chartData": {
+        "data": [
+          {
+            "label": "Medicare Part B",
+            "currentValue": {
+              "unit": "count",
+              "value": 149
+            },
+            "data": [
+              {
+                "key": "CO97",
+                "value": 23876.5,
+                "count": 64
+              },
+              {
+                "key": "CO151",
+                "value": 6546,
+                "count": 5
+              },
+              {
+                "key": "OA18",
+                "value": 6188,
+                "count": 30
+              },
+              {
+                "key": "CO234",
+                "value": 2718,
+                "count": 1
+              },
+              {
+                "key": "CO109",
+                "value": 2519,
+                "count": 8
+              }
+            ]
+          },
+          {
+            "label": "AARP MCR Advantage HMO",
+            "currentValue": {
+              "unit": "count",
+              "value": 17
+            },
+            "data": [
+              {
+                "key": "CO197",
+                "value": 23113,
+                "count": 5
+              },
+              {
+                "key": "CO243",
+                "value": 9609,
+                "count": 2
+              },
+              {
+                "key": "PR2",
+                "value": 1910.3500127792358,
+                "count": 5
+              },
+              {
+                "key": "CO96",
+                "value": 1273,
+                "count": 7
+              },
+              {
+                "key": "CO97",
+                "value": 476,
+                "count": 3
+              }
+            ]
+          },
+          {
+            "label": "UMR",
+            "currentValue": {
+              "unit": "count",
+              "value": 8
+            },
+            "data": [
+              {
+                "key": "(unknown)",
+                "value": 7227.149913787842,
+                "count": 2
+              },
+              {
+                "key": "M15",
+                "value": 7136,
+                "count": 2
+              },
+              {
+                "key": "D6",
+                "value": 6941,
+                "count": 2
+              },
+              {
+                "key": "PI150",
+                "value": 3392,
+                "count": 1
+              },
+              {
+                "key": "PI18",
+                "value": 3392,
+                "count": 1
+              }
+            ]
+          },
+          {
+            "label": "Blue Cross",
+            "currentValue": {
+              "unit": "count",
+              "value": 19
+            },
+            "data": [
+              {
+                "key": "CO252",
+                "value": 9868,
+                "count": 5
+              },
+              {
+                "key": "CO29",
+                "value": 3639,
+                "count": 1
+              },
+              {
+                "key": "CO16",
+                "value": 3367,
+                "count": 6
+              },
+              {
+                "key": "CO27",
+                "value": 2751,
+                "count": 1
+              },
+              {
+                "key": "OA18",
+                "value": 984,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "label": "BSW Premier HMO",
+            "currentValue": {
+              "unit": "count",
+              "value": 5
+            },
+            "data": [
+              {
+                "key": "CO197",
+                "value": 7868,
+                "count": 2
+              },
+              {
+                "key": "CO45",
+                "value": 5914.999805450439,
+                "count": 1
+              },
+              {
+                "key": "(unknown)",
+                "value": 2861.9500732421875,
+                "count": 1
+              },
+              {
+                "key": "CO236",
+                "value": 396,
+                "count": 1
+              },
+              {
+                "key": "02",
+                "value": 332.0799865722656,
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "denied_claims_expanded": {
+      "chartData": {
+        "dateRangeBucketType": "FULL_YEAR",
+        "data": [
+          {
+            "bucketLabel": "2022-01-01T00:00:00Z",
+            "bucketLabelStartDate": "2022-01-01T00:00:00Z",
+            "bucketLabelEndDate": "2022-12-31T23:59:59Z",
+            "data": [
+              {
+                "payer": "Medicare Part B",
+                "amount": 45000,
+                "deniedClaims": 150
+              },
+              {
+                "payer": "AARP MCR Advantage HMO",
+                "amount": 38000,
+                "deniedClaims": 120
+              },
+              {
+                "payer": "AARP MCR Advantage HMO-POS",
+                "amount": 32000,
+                "deniedClaims": 110
+              },
+              {
+                "payer": "BSW SeniorCare Adv HMO-POS",
+                "amount": 28000,
+                "deniedClaims": 95
+              },
+              {
+                "payer": "AARP MCR Advantage",
+                "amount": 22000,
+                "deniedClaims": 80
+              }
+            ]
+          },
+          {
+            "bucketLabel": "2023-01-01T00:00:00Z",
+            "bucketLabelStartDate": "2023-01-01T00:00:00Z",
+            "bucketLabelEndDate": "2023-12-31T23:59:59Z",
+            "data": [
+              {
+                "payer": "Medicare Part B",
+                "amount": 67000,
+                "deniedClaims": 210
+              },
+              {
+                "payer": "AARP MCR Advantage HMO",
+                "amount": 55000,
+                "deniedClaims": 185
+              },
+              {
+                "payer": "AARP MCR Advantage HMO-POS",
+                "amount": 48000,
+                "deniedClaims": 165
+              },
+              {
+                "payer": "BSW SeniorCare Adv HMO-POS",
+                "amount": 41000,
+                "deniedClaims": 140
+              },
+              {
+                "payer": "AARP MCR Advantage",
+                "amount": 35000,
+                "deniedClaims": 125
+              }
+            ]
+          },
+          {
+            "bucketLabel": "2024-01-01T00:00:00Z",
+            "bucketLabelStartDate": "2024-01-01T00:00:00Z",
+            "bucketLabelEndDate": "2024-12-31T23:59:59Z",
+            "data": [
+              {
+                "payer": "Medicare Part B",
+                "amount": 89000,
+                "deniedClaims": 280
+              },
+              {
+                "payer": "AARP MCR Advantage HMO",
+                "amount": 72000,
+                "deniedClaims": 245
+              },
+              {
+                "payer": "AARP MCR Advantage HMO-POS",
+                "amount": 65000,
+                "deniedClaims": 225
+              },
+              {
+                "payer": "BSW SeniorCare Adv HMO-POS",
+                "amount": 54000,
+                "deniedClaims": 190
+              },
+              {
+                "payer": "AARP MCR Advantage",
+                "amount": 48000,
+                "deniedClaims": 170
+              }
+            ]
+          },
+          {
+            "bucketLabel": "2025-01-01T00:00:00Z",
+            "bucketLabelStartDate": "2025-01-01T00:00:00Z",
+            "bucketLabelEndDate": "2025-12-31T23:59:59Z",
+            "data": [
+              {
+                "payer": "Medicare Part B",
+                "amount": 97978.2,
+                "deniedClaims": 324
+              },
+              {
+                "payer": "AARP MCR Advantage HMO",
+                "amount": 97606,
+                "deniedClaims": 350
+              },
+              {
+                "payer": "AARP MCR Advantage HMO-POS",
+                "amount": 95451,
+                "deniedClaims": 349
+              },
+              {
+                "payer": "BSW SeniorCare Adv HMO-POS",
+                "amount": 51157.28,
+                "deniedClaims": 152
+              },
+              {
+                "payer": "AARP MCR Advantage",
+                "amount": 48101,
+                "deniedClaims": 185
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

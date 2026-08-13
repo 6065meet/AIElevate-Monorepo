@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "properties": {
+    "chartData": {
+      "type": "object",
+      "properties": {
+        "dateRangeBucketType": {
+          "type": "string"
+        },
+        "data": {
+          "type": "array"
+        },
+        "items": {
+          "type": "object",
+          "properties": {
+            "bucketLabel": {
+              "type": "string"
+            },
+            "bucketLabelStartDate": {
+              "type": "string"
+            },
+            "bucketLabelEndDate": {
+              "type": "string"
+            },
+            "data": {
+              "type": "array"
+            },
+            "items": {
+              "type": "object",
+              "properties": {
+                "payer": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "deniedClaims": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+import type { ColDef } from 'ag-grid-community'
+import { z } from 'zod'
+import { SortOrderEnumSchema } from '@/library-common-resources/validators/domains/Common/entities/sort'
+import {
+  type EmailDigestSchedulersAllColumnIds,
+  type EmailDigestSchedulersFilterableColumnIds,
+  EmailDigestSchedulersSortableColumnIds
+} from '@/library-common-resources/validators/domains/EmailDigest/EmailDigestSchedulersGet'
+import type { EmailDigestSchedulerEntity } from '@/src/entities/EmailDigestSchedulerEntity'
+
+/**
+ * Union type of valid column field names for EmailDigestSchedulerEntity
+ * These are the actual properties that should be used as grid columns
+ * Derived from the common library column definitions
+ */
+export type EmailDigestSchedulerColumnField =
+  (typeof EmailDigestSchedulersAllColumnIds)[number]
+
+/**
+ * Type for column definitions with restricted field names
+ */
+export type EmailDigestSchedulerColDef = ColDef<EmailDigestSchedulerEntity> & {
+  field?: EmailDigestSchedulerColumnField
+}
+
+/**
+ * TypeScript type for email digest scheduler filter keys
+ * Derived from the common library filter keys
+ */
+export type EmailDigestSchedulerFilterKey =
+  (typeof EmailDigestSchedulersFilterableColumnIds)[number]
+
+/**
+ * Enum of sortable fields for email digest schedulers
+ * Derived from the common library sortable columns
+ */
+export const EmailDigestSchedulerSortFieldEnumSchema = z.enum(
+  EmailDigestSchedulersSortableColumnIds
+)
+
+/**
+ * URL search parameter schema for email digest route
+ * These parameters are used for server-side filtering and sorting
+ */
+export const emailDigestSchedulersSearchSchema = z.object({
+  // Sorting - server-side, uses common SortOrderEnumSchema
+  // No defaults to allow saved state restoration
+  sort: EmailDigestSchedulerSortFieldEnumSchema.optional(),
+  sortOrder: SortOrderEnumSchema.optional(),
+
+  // Filters - arrays to allow multi-select
+  title: z.array(z.string()).optional(),
+  frequency: z.array(z.string()).optional(),
+  status: z.array(z.string()).optional()
+})
+
+export type EmailDigestSchedulersUrlState = z.infer<
+  typeof emailDigestSchedulersSearchSchema
+>
+
+/**
+ * Union type of sortable column field names
+ * Derived directly from the sort enum in the search schema
+ */
+export type SortableEmailDigestSchedulerColumn = NonNullable<
+  EmailDigestSchedulersUrlState['sort']
+>

@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sql-envoy
+  namespace: relay
+  labels: { app: sql-envoy }
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector: { matchLabels: { app: sql-envoy } }
+  template:
+    metadata:
+      labels: { app: sql-envoy, platform: <-platform-> }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10101
+        fsGroup: 10101
+      containers:
+      - name: envoy
+        image: envoyproxy/envoy:v1.35.0
+        args: ["-c", "/etc/envoy/envoy.yaml", "--log-level", "info"]
+        ports:
+        - containerPort: 1433
+        - containerPort: 9901
+        readinessProbe:
+          httpGet: { path: /ready, port: 9901 }
+          periodSeconds: 5
+        livenessProbe:
+          httpGet: { path: /ready, port: 9901 }
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        resources:
+          requests: { cpu: "100m", memory: "128Mi" }
+          limits:   { cpu: "1", memory: "512Mi" }
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+        volumeMounts:
+        - name: config
+          mountPath: /etc/envoy
+          readOnly: true
+        lifecycle:
+          preStop:
+            exec: { command: ["sh","-c","sleep 5"] }
+      terminationGracePeriodSeconds: 20
+      volumes:
+      - name: config
+        configMap: { name: sql-envoy-config }
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchLabels: { app: sql-envoy }
+              topologyKey: kubernetes.io/hostname
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sql-envoy
+  namespace: relay
+  labels: { app: sql-envoy, platform: <-platform-> }
+spec:
+  type: ClusterIP
+  selector: { app: sql-envoy }
+  ports:
+  - name: sql
+    port: 1433
+    targetPort: 1433
+  - name: admin
+    port: 9901
+    targetPort: 9901

@@ -1,0 +1,253 @@
+{
+    "id": "1234567890",
+    "encounter_id": "enc-12345",
+    "organization_id": "org-12345",
+    "service_dates": {
+        "start": "2025-05-23T16:19:23Z",
+        "end": "2025-05-23T16:19:23Z"
+    },
+    "summary": "The original claim used CPT code 99203, which understated the visit's complexity. The service date was incorrectly listed in the future. Key orders such as an EKG, lab panels, and behavioral health services were missing. Supporting documentation, including clinical notes and the physician’s signature, was also incomplete, resulting in denial.",
+    "patient": {
+        "id": "PT-54321",
+        "name": "Jane Doe"
+    },
+    "provider": {
+        "name": "Dr. John Smith",
+        "npi": "1234567890"
+    },
+    "payer": {
+        "id": "MC",
+        "name": "Medicare"
+    },
+    "status": "in_progress",
+    "services": [
+        {
+            "id": "57a428ef-8ad3-40ea-b379-f4f3f3c38e0c",
+            "dates": {
+                "start": "2025-05-23T16:19:23Z",
+                "end": "2025-05-23T16:19:23Z"
+            },
+            "payment": {
+                "original_billed_amount": 600.00
+            },
+            "diagnosis": [
+                {
+                    "value": "A00.0",
+                    "type": "ICD-9",
+                    "description": "Chronic pain, unspecified"
+                },
+                {
+                    "value": "I48.91",
+                    "type": "ICD-9",
+                    "description": "Unspecified atrial fibrillation"
+                },
+                {
+                    "value": "R60.0",
+                    "type": "ICD-9",
+                    "description": "Localized edema"
+                }
+            ],
+            "procedure": {
+                "value": "99203",
+                "type": "CPT-4",
+                "description": "X-Ray"
+            },
+            "adjustments": [
+                {
+                    "nature": "denial",
+                    "type": "coding-error",
+                    "created_at": "2025-05-23T16:19:23Z",
+                    "amount": 1.00,
+                    "carc_code": "C0-251",
+                    "rarc_code": "N706",
+                    "description": "Prior Authorization Required"
+                }
+            ],
+            "transactions": [
+                {
+                    "id": "57a428ef-8ad3-40ea-b379-f4f3f3c38e0c",
+                    "type": "charge",
+                    "created_at": "2025-05-23T16:19:23Z",
+                    "payment": {
+                        "billed_amount": 600.00
+                    }
+                },
+                {
+                    "id": "57a428ef-8ad3-40ea-b379-f4f3f3c38e0c",
+                    "type": "adjustment",
+                    "created_at": "2025-05-23T16:19:23Z",
+                    "payment": {
+                        "billed_amount": 600.00,
+                        "allowed_amount": 550.00,
+                        "paid_amount": 0,
+                        "denied_amount": 550.00
+                    }
+                },
+                {
+                    "id": "57a428ef-8ad3-40ea-b379-f4f3f3c38e0c",
+                    "type": "payment",
+                    "created_at": "2025-05-23T16:19:23Z",
+                    "payment": {
+                        "billed_amount": 600.00,
+                        "allowed_amount": 550.00,
+                        "paid_amount": 500.00,
+                        "denied_amount": 50.00
+                    }
+                }
+            ],
+            "recommendation": {
+                "created_at": "2025-05-23T16:19:23Z",
+                "payment": {
+                    "potential_amount": 600.00
+                },
+                "diagnosis": [
+                    {
+                        "type": "ICD-9",
+                        "value": "A00.0",
+                        "original_value": "A00.0",
+                        "description": "Chronic pain, unspecified",
+                        "change_type": "none"
+                    },
+                    {
+                        "type": "ICD-9",
+                        "value": "I55.55",
+                        "original_value": "I48.91",
+                        "description": "New diagnosis description",
+                        "change_type": "modified",
+                        "citation": {
+                            "id": "icd9-I55_55"
+                        }
+                    },
+                    {
+                        "type": "ICD-9",
+                        "value": null,
+                        "original_value": "R60.0",
+                        "change_type": "removed",
+                        "citation": {
+                            "id": "icd9-R60_0"
+                        }
+                    },
+                    {
+                        "type": "ICD-9",
+                        "value": "R06.02",
+                        "original_value": null,
+                        "description": "Shortness of breath",
+                        "change_type": "added",
+                        "citation": {
+                            "id": "icd9-R06_02"
+                        }
+                    }
+                ],
+                "procedure": {
+                    "type": "CPT-4",
+                    "value": "99203",
+                    "original_value": "99203",
+                    "description": "X-Ray",
+                    "change_type": "none"
+                }
+            }
+        },
+        {
+            "id": "57a428ef-8ad3-40ea-b379-f4f3f3c38e0c",
+            "dates": {
+                "start": "2025-05-23T16:19:23Z",
+                "end": "2025-05-23T16:19:23Z"
+            },
+            "payment": {
+                "original_billed_amount": 10.00
+            },
+            "diagnosis": [
+                {
+                    "code": "A00.0",
+                    "description": "Chronic pain, unspecified"
+                },
+                {
+                    "code": "I48.91",
+                    "description": "Unspecified atrial fibrillation"
+                }
+            ],
+            "procedure": {
+                "code": "99203",
+                "description": "X-Ray"
+            },
+            "adjustments": [],
+            "transactions": [
+                {
+                    "id": "57a428ef-8ad3-40ea-b379-f4f3f3c38e0c",
+                    "type": "charge",
+                    "created_at": "2025-05-23T16:19:23Z",
+                    "payment": {
+                        "billed_amount": 10.00
+                    }
+                },
+                {
+                    "id": "57a428ef-8ad3-40ea-b379-f4f3f3c38e0c",
+                    "type": "payment",
+                    "created_at": "2025-05-23T16:19:23Z",
+                    "payment": {
+                        "billed_amount": 10.00,
+                        "allowed_amount": 10.00,
+                        "paid_amount": 10.00,
+                        "denied_amount": 0
+                    }
+                }
+            ]
+        }
+    ],
+    "recommendation": {
+        "created_at": "2025-05-23T17:33:23Z",
+        "confidence_score": 0.9,
+        "payment": {
+            "billed_amount": 500.00,
+            "allowed_amount": 450.00,
+            "paid_amount": 50.00,
+            "denied_amount": 450.00,
+            "potential_amount": 450.00
+        },
+        "summary": [
+            "Update the procedure code from 99203 to 99204 to reflect the comprehensive nature of the visit.",
+            "Correct the service date from 20250520 to 20230712 as the original date is invalid.",
+            "Include all missing orders: EKG, lab tests, and behavioral health services.",
+            "Ensure complete supporting documentation is attached, including medical records and the physician's signature.",
+            "If needed, add a detailed SOAP note before resubmitting the claim for processing."
+        ],
+        "citations": [
+            {
+                "id": "cpt-99204",
+                "type": "CPT",
+                "value": "99204",
+                "description": "Office or other outpatient visit for the evaluation and management of a new patient, which requires a medically appropriate history and/or examination and moderate complexity medical decision making...",
+                "page": null,
+                "link": "https://www.ama-assn.org/practice-management/cpt/cpt-code-99204-new-patient-office-visit-45-59-minutes"
+            },
+            {
+                "id": "icd-10-h40_00",
+                "type": "ICD-10",
+                "code": "H40.00",
+                "description": "Chronic pain, unspecified",
+                "page": 40,
+                "link": "https://www.cms.gov/files/document/fy-2024-icd-10-cm-coding-guidelines-updated-02/01/2024.pdf"
+            }
+        ],
+        "analysis": {
+            "instructions": "### Instructions to Resolve the Denied Claim\n\n1. **Update the Procedure Code:**\n   - **Change the procedure code from 99203 to 99204.**\n   - **Rationale:** The original claim used CPT code 99203, which is for a new patient visit with a low level of medical decision-making. However, based on the detailed visit information, the encounter involved a comprehensive evaluation and management, which is more accurately represented by CPT code 99204.\n\n2. **Correct the Service Date:**\n   - **Change the service date from 20250520 to 20230712.**\n   - **Rationale:** The original claim has an incorrect service date (20250520), which is in the future. The correct service date, as indicated in the visit information, is 20230712.\n\n3. **Provide Complete and Valid Orders:**\n   - **Include the following orders in the claim documentation:**\n     - **EKG, 12-lead**\n     - **Basic Metabolic Panel**\n     - **TSH**\n     - **Complete Blood Count**\n     - **Behavioral Health - Cognitive Behavioral Therapy**\n   - **Rationale:** The claim was denied due to incomplete or invalid orders. Ensuring that all orders are complete and valid will meet the payer's requirements for processing the claim.\n\n4. **Verify and Include All Supporting Documentation:**\n   - **Ensure that all supporting documentation, such as medical records, treatment notes, and any other relevant reports, is complete and accurately reflects the services provided.**\n   - **Rationale:** The payer requires complete and accurate documentation to process the claim. This includes all relevant medical records and notes that support the services provided.\n\n### Supporting Information and Rationale\n\n#### 1. **Procedure Code Error:**\n   - The original claim used CPT code 99203, which is for a new patient visit with a low level of medical decision-making. However, the visit information clearly indicates a comprehensive evaluation and management, which is more accurately represented by CPT code 99204. This change will ensure that the claim accurately reflects the level of service provided.\n\n#### 2. **Service Date Error:**\n   - The original claim has a service date of 20250520, which is in the future. The correct service date, as indicated in the visit information, is 20230712. Using the correct service date is crucial for the payer to process the claim accurately and timely.\n\n#### 3. **Incomplete or Invalid Orders:**\n   - The claim was denied because the documentation submitted, particularly the orders, was incomplete or invalid. The payer requires specific and complete orders to process the claim accurately. By including all the necessary orders (EKG, 12-lead; Basic Metabolic Panel; TSH; Complete Blood Count; Behavioral Health - Cognitive Behavioral Therapy), the claim will meet the payer's requirements.\n\n#### 4. **Supporting Documentation:**\n   - The payer requires complete and accurate supporting documentation to process the claim. This includes all relevant medical records, treatment notes, and any other reports that support the services provided. Ensuring that all documentation is complete and accurate will help prevent further denials and ensure proper payment.\n\n### Additional Information Needed\n\nIf the above changes are not sufficient to resolve the claim, the following additional information may be needed:\n- **Detailed Progress Note:** A detailed progress note from the visit, including the subjective, objective, assessment, and plan (SOAP) format, to provide a comprehensive overview of the patient's condition and the services provided.\n- **Physician's Signature and Date:** Ensure that all orders and documentation are signed and dated by the treating physician, Dr. Fatima Kazemi, to validate the authenticity and completeness of the information.\n\nBy making these changes and providing the necessary documentation, the claim can be resubmitted for proper processing and payment.",
+            "rationale": "Based on the analysis of the claim data, this appears to be a comprehensive evaluation and management visit that was initially coded incorrectly. The claim shows evidence of a detailed patient encounter with multiple chronic conditions requiring ongoing management. The original CPT code 99203 was insufficient for the level of service documented, and the future service date indicates a data entry error. The denial was likely due to these coding inaccuracies combined with incomplete supporting documentation, particularly missing diagnostic orders that are typically required for comprehensive chronic disease management visits."
+        }
+    },
+    "files": [
+        {
+            "type": "ERA",
+            "filename": "edi_file.edi",
+            "url": "https://www.ailevate.com/medical-record/1234567890",
+            "uploaded_at": "2025-05-23T16:19:23Z"
+        },
+        {
+            "type": "EDI",
+            "filename": "edi_file.edi",
+            "url": "https://www.ailevate.com/medical-record/1234567890",
+            "uploaded_at": "2025-05-23T16:19:23Z"
+        }
+    ],
+    "created_at": "2025-01-01T00:00:00Z",
+    "updated_at": "2025-01-01T00:00:00Z"
+}

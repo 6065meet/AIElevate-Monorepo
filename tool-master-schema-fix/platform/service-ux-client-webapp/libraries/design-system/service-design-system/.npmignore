@@ -1,0 +1,2 @@
+# Prevent npm using .gitignore - use this file instead
+*.local

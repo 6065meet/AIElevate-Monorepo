@@ -1,0 +1,49 @@
+{
+  "name": "service-ux-client-slack",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node dist/index.js",
+    "dev": "npx tsx src/index.ts",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "test:coverage:ci": "jest --coverage",
+    "check:code": "tsc --noEmit",
+    "format:code": "biome format --write ./src",
+    "format:code:ci": "biome format ./src",
+    "lint:code": "biome check --fix ./src",
+    "lint:code:ci": "biome check ./src",
+    "docker:stop": "docker ps -q --filter \"name=^service-ux-client-slack$\" | xargs -r docker stop",
+    "docker:remove": "docker ps -aq --filter \"name=^service-ux-client-slack$\" | xargs -r docker rm",
+    "docker:build": "docker build -t service-ux-client-slack:dev .",
+    "docker:run": "npm run docker:stop && docker run --rm -d -p 3000:3000 --name service-ux-client-slack service-ux-client-slack:dev",
+    "docker:tag": "docker tag service-ux-client-slack:dev service-ux-client-slack:latest",
+    "docker:push": "docker push service-ux-client-slack:latest",
+    "docker:logs": "docker logs -f service-ux-client-slack",
+    "docker": "npm run docker:build && npm run docker:run"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@slack/bolt": "^4.6.0",
+    "@slack/oauth": "^3.0.4",
+    "@slack/types": "^2.19.0",
+    "@slack/web-api": "^7.12.0",
+    "axios": "^1.13.2",
+    "cron": "^4.3.4",
+    "dotenv": "^17.2.3",
+    "tsx": "^4.20.6"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.7",
+    "@types/express": "^5.0.5",
+    "@types/jest": "^30.0.0",
+    "jest": "^30.2.0",
+    "ts-jest": "^29.4.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}

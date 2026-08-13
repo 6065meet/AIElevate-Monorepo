@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/loop2000b.json",
+  "title": "Loop2000B",
+  "description": "Loop2000B",
+  "type": "object",
+  "properties": {
+    "patient": {
+      "$ref": "./loop2000b/patient.json"
+    },
+    "payer": {
+      "$ref": "./loop2000b/payer.json"
+    },
+    "subscriber": {
+      "$ref": "./loop2000b/subscriber.json"
+    }
+  }
+}

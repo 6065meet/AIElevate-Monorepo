@@ -1,0 +1,14 @@
+{
+  "name": "Test Automation Tool Updated <unique_string>",
+  "description": "This tool is updated for the testing purpose.",
+  "type": "api",
+  "connection_id": "<connection_id>",
+  "params": {},
+  "metadata": {
+    "version": "1.0.1",
+    "tags": [
+      "string"
+    ],
+    "enabled": false
+  }
+}

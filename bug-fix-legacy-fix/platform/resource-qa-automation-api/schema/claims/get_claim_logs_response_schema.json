@@ -1,0 +1,22 @@
+{
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"id": { "type": "string" },
+			"workflow_id": { "type": "string" },
+			"claim_id": { "type": "string" },
+			"status": { "type": "string" },
+			"started_at": { "type": "string" },
+			"ended_at": { "type": "string" },
+			"input_output": { "type": "object" , "properties": {"inputs": {"type": "object"}, "outputs": {"type": "object"}}},
+			"index": { "type": "number" },
+			"node_type": { "type": "string" },
+			"title": { "type": "string" },
+			"error": { "type": "string" },
+			"elapsed_time": { "type": "number" },
+			"execution_metadata": { "type": "object" },
+			"created_by_role": { "type": "string" }
+		}
+	}		
+}

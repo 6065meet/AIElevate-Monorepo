@@ -1,0 +1,147 @@
+import { computed, makeObservable } from 'mobx'
+import type { DashboardDomain } from '@/library-common-resources/validators/domains/Dashboard'
+import type { ChartDataPoint } from '@/src/components/ui/Charts/interfaces'
+import type { RootStore } from '@/src/stores/RootStore'
+import { DashboardBaseWidgetStore } from './DashboardBaseWidgetStore'
+
+/**
+ * Options interface for BarChartWidgetStore
+ */
+interface BarChartWidgetStoreOptions {
+  id: 'welcome' | DashboardDomain.Kpi | 'denial_codes'
+}
+
+/**
+ * Store for managing bar chart widget data showing top denial codes
+ */
+export class BarChartWidgetStore extends DashboardBaseWidgetStore<
+  DashboardDomain.DenialCodeRequest,
+  DashboardDomain.DenialCodeResponse,
+  BarChartWidgetStoreOptions
+> {
+  /**
+   * Constructs a new BarChartWidgetStore instance
+   */
+  constructor(rootStore: RootStore, options: BarChartWidgetStoreOptions) {
+    super(rootStore, options)
+    makeObservable(this)
+  }
+
+  /**
+   * Public Methods
+   */
+
+  /**
+   * Gets the widget title from translations
+   */
+  getTitle(): string {
+    return this.t(`${this.translationNS}.title`)
+  }
+
+  /**
+   * Computed Properties
+   */
+
+  /**
+   * Gets the chart data formatted for the BarChart component
+   */
+  @computed
+  get chartData(): ChartDataPoint[] {
+    if (!this.$entity?.chartData?.data) {
+      return []
+    }
+
+    // The response is ChartData which has data: DataSet[]
+    // DataSet is { key: string, value: number, count?: number }
+    const datasets = this.$entity.chartData.data
+
+    // Check if it's the simple ChartData format (not grouped)
+    if (Array.isArray(datasets) && datasets.length > 0) {
+      // Type guard to check if it's a DataSet array
+      const firstItem = datasets[0]
+      if (
+        firstItem !== undefined &&
+        'key' in firstItem &&
+        'value' in firstItem
+      ) {
+        return (datasets as DashboardDomain.DataSet[]).map(item => ({
+          key: item.key,
+          tick: item.key,
+          value: item.value
+        }))
+      }
+    }
+
+    return []
+  }
+
+  /**
+   * Gets count data for tooltips showing number of claims per denial code
+   */
+  @computed
+  get countData(): Record<string, number> {
+    if (!this.$entity?.chartData?.data) {
+      return {}
+    }
+
+    const datasets = this.$entity.chartData.data
+    const counts: Record<string, number> = {}
+
+    if (Array.isArray(datasets) && datasets.length > 0) {
+      const firstItem = datasets[0]
+      if (
+        firstItem !== undefined &&
+        'key' in firstItem &&
+        'value' in firstItem
+      ) {
+        ;(datasets as DashboardDomain.DataSet[]).forEach(item => {
+          if (item.count !== undefined) {
+            counts[item.key] = item.count
+          }
+        })
+      }
+    }
+
+    return counts
+  }
+
+  /**
+   * Checks if data is available
+   */
+  @computed
+  get hasData(): boolean {
+    return this.chartData.length > 0
+  }
+
+  /**
+   * Private Methods
+   */
+
+  /**
+   * Creates the request body for the denial codes API
+   */
+  protected _createRequest(): DashboardDomain.DenialCodeRequest {
+    const organizationIds =
+      this.rootStore.stores.organizationFilterStore.ids || []
+
+    const request: DashboardDomain.DenialCodeRequest = {
+      dateRange: this.rootStore.stores.dashboardStore.dateRangeForStorage,
+      organizationIds,
+      series: {},
+      topN: 5
+    }
+
+    return request
+  }
+
+  /**
+   * Fetches the widget data from the API
+   */
+  protected async _fetchWidgetData(
+    request: DashboardDomain.DenialCodeRequest
+  ): Promise<DashboardDomain.DenialCodeResponse> {
+    return await this.rootStore.environment.kpiRestService.getDenialCode(
+      request
+    )
+  }
+}

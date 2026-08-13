@@ -1,0 +1,12 @@
+{
+	"name": "API Automation Connection <unique_string>",
+	"type": "mysql",
+	"frequency": "biweekly",
+	"config": {
+		"host": "172.200.99.231",
+		"port": 1433,
+		"user": "sa",
+		"password": "<ehr_connection_password>",
+		"database": "NGProd_small"
+	}
+}

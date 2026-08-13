@@ -1,0 +1,33 @@
+elasticsearch>=8.0.0,<9.0.0
+pydantic>=2.0.0,<3.0.0
+haystack-ai>=2.0.0,<3.0.0
+jinja2>=3.1.0,<4.0.0
+python-dotenv>=1.0.0,<2.0.0
+requests>=2.31.0,<3.0.0
+
+# Testing dependencies
+pytest>=7.0.0,<9.0.0
+pytest-asyncio>=0.21.0,<1.0.0
+pytest-cov>=4.1.0,<5.0.0
+pytest-mock>=3.12.0,<4.0.0
+pydantic>=2.7.0
+
+typing_extensions>=4.12.2
+# Core runtime dependencies for generator and DB connectivity (no dev/Jupyter)
+pandas>=2.2.0
+SQLAlchemy>=2.0.0
+pyodbc>=4.0.39
+faker>=18.0.0
+scipy>=1.10.0
+numpy>=1.24.0
+# Stability scoring (embedding similarity)
+sentence-transformers>=2.7.0
+# NOTE: sentence-transformers depends on torch; install a CUDA-enabled torch build separately if you want GPU.
+# Additional utilities
+pyyaml==6.0.2
+tqdm
+fastmcp
+openai
+rank-bm25
+aiohttp>=3.9.0
+jsonschema>=4.0.0

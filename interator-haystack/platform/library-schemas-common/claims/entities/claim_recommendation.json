@@ -1,0 +1,34 @@
+{
+  "$id": "file:///schemas/claims/entities/claim_recommendation.json",
+  "title": "ClaimRecommendation",
+  "description": "Claim-level recommendation summarizing proposed fixes and expected outcomes.",
+  "type": "object",
+  "properties": {
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the claim-level recommendation was created (ISO 8601)."
+    },
+    "confidence_score": {
+      "type": "number",
+      "description": "Model confidence score (0–1) for the recommendation."
+    },
+    "x12_837": {
+      "type": "string",
+      "description": "Rendered ANSI X12 837 content reflecting the recommended fix (if applicable)."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Narrative summary of the claim-level recommendation."
+    },
+    "analysis": {
+      "$ref": "./claim_analysis.json",
+      "description": "Instructions and rationale at the claim level."
+    }
+  },
+  "required": [
+    "created_at",
+    "payment"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,83 @@
+:root {
+  /* Force ag-grid font to avoid fallback on the system font */
+  --ag-cell-font-family: "Inter", sans-serif;
+  --ag-header-font-family: "Inter", sans-serif;
+  --ag-font-family: "Inter", sans-serif;
+}
+.ag-cell .auth-tag-group {
+  overflow: hidden;
+}
+.ag-cell .auth-tag-group [role="grid"] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  text-overflow: ellipsis;
+}
+.ag-cell-focus:not(.ag-cell-range-selected):focus-within:not(:focus-visible) {
+  border: none;
+  outline: none;
+}
+.fancy-data-table .ag-cell {
+  font-weight: 500;
+}
+.fancy-data-table .ag-header-cell-text {
+  font-weight: 700;
+}
+.ag-cell:has(.ag-grid-cell-contents--middle),
+.ag-grid-cell-contents--middle {
+  display: flex;
+  align-items: center;
+}
+
+.ag-cell:has(.ag-grid-cell-contents--bottom),
+.ag-grid-cell-contents--bottom {
+  display: flex;
+  align-items: flex-end;
+}
+
+.ag-cell:has(.ag-grid-cell-contents--center),
+.ag-grid-cell-contents--center {
+  display: flex;
+  justify-content: center;
+}
+.ag-cell:has(.ag-grid-cell-contents--right),
+.ag-grid-cell-contents--right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Pinned column styling in tool panel */
+.pinned-column-toolpanel {
+  border-left: 3px solid #eb5d29;
+  font-weight: 600;
+  padding-left: 8px !important;
+}
+
+.pinned-column-toolpanel .ag-column-tool-panel-column-label {
+  font-weight: 600;
+}
+
+/* Resize handle visibility on hover */
+.ag-header-cell-resize {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.ag-header-row:hover .ag-header-cell-resize {
+  opacity: 1;
+}
+
+/* Cell line height for wrapped text - scoped to ServerSideAgGrid */
+/* Only apply to cells with auto-height (wrapText enabled) */
+.server-side-ag-grid .ag-cell.ag-cell-auto-height {
+  display: flex;
+  align-items: center;
+  line-height: 150%;
+  padding: 1rem;
+}
+
+/* For non-wrapping cells, ensure ellipsis overflow */
+.server-side-ag-grid .ag-cell:not(.ag-cell-auto-height) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

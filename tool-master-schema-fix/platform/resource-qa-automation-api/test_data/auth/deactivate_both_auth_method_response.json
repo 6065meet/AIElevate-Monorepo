@@ -1,0 +1,4 @@
+{
+  "type": "ValidationError",
+  "error": "Cannot deactivate this authentication method. At least one authentication method must remain active."
+}

@@ -1,0 +1,6 @@
+{
+    "openai-api-compatible-ailevate": "langgenius/openai-api-compatible-ailevate:0.0.17@32a5c13ccbb532831471682af849424db81628ac3a54013ee15c993c7d10bf46",
+    "db_query": "junjiem/db_query:0.0.9@71dd0abfb3f98529b6b9a8c79ccf079edda4d9e05bce2481e9d29c471d761a0c",
+    "hf-tei": "mf/hf-tei:0.0.3@d97a3b74f0b0a9fb89fbb2bf2b1479accd8157f2a39c653afd3490dc9fc572ce",
+    "vllm-so 1": "mf/vllm-so:0.0.1@32e453662a22ffe65e69ca6f5a6e42b3ae0a5d4d82abf57375161f8485f30ef1"
+}

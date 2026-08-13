@@ -1,0 +1,1675 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/loop2300.json",
+  "title": "Loop2300",
+  "description": "Loop2300",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_582d192d": "SELECT diagnosis_code_id_1, diagnosis_code_id_2, diagnosis_code_id_3, diagnosis_code_id_4, refer_phys_taxonomy_code FROM claims WHERE claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "claimAmount": {
+      "type": "number",
+      "x-discovery": {
+        "semantic_type": "claim_total_amount",
+        "alternative_names": [
+          "claim_total_amount",
+          "total_claim_amount",
+          "claim_charges",
+          "total_charges",
+          "submitted_amount",
+          "billed_amount",
+          "claim_value",
+          "total_billed_amount",
+          "claim_payment_request",
+          "claim_monetary_value",
+          "claim_amount_due",
+          "total_claim_value"
+        ],
+        "description_for_llm": "The 'claimAmount' field represents the total monetary value of a healthcare claim submitted by a provider to a payer for reimbursement. In EDI 837 context, this field typically appears in Loop 2300 (Claim Information) and represents the sum of all charges for services rendered to a patient. It is a numeric field that must be formatted according to financial standards, typically with two decimal places for cents. This field is distinct from other monetary fields like 'allowedAmount' (the amount the payer agrees to pay) or 'paidAmount' (the amount actually paid). The claim amount is crucial for claim processing as it determines the total amount the payer is being asked to reimburse for the services provided by the healthcare provider.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bclaimAmount\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaim_total_amount\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\btotal_claim_amount\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclaim_charges\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bsubmitted_amount\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bbilled_amount\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bclaim_value\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\btotal_billed_amount\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bclaim_monetary_value\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bclaim_amount_due\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\ballowedAmount\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bpaidAmount\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bclaim_status\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_information",
+            "claims",
+            "claim_details",
+            "claim_transactions",
+            "claim_line_items",
+            "claim_submissions",
+            "claim_billing",
+            "claim_totals"
+          ],
+          "data_types": [
+            "decimal",
+            "numeric",
+            "float",
+            "money"
+          ],
+          "typical_length_range": [
+            10,
+            2
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (claimAmount >= 0)",
+            "CHECK (claimAmount <= 9999999.99)",
+            "CHECK (claimAmount = ROUND(claimAmount, 2))"
+          ],
+          "sample_values": [
+            "125.45",
+            "3456.78",
+            "0.00",
+            "98765.43",
+            "1234.56",
+            "789.00",
+            "45678.90",
+            "2345.67"
+          ],
+          "not_examples": [
+            "\"One Hundred Twenty-Five Dollars and Forty-Five Cents\"",
+            "'claim_amount'",
+            "12545",
+            "-50.00",
+            "123456789.123",
+            "'Approved'"
+          ],
+          "query_context": "The claimAmount field is commonly used in aggregate functions to calculate total claim volumes, such as SUM(claimAmount) to determine the total revenue requested from all claims. It's often used in WHERE clauses to filter claims by amount, like WHERE claimAmount > 1000 to find high-value claims. When joining with other tables, claimAmount might be used in conjunction with claim IDs to match claim information with patient or provider details, such as JOIN claims c ON p.claim_id = c.claim_id WHERE c.claimAmount > 500."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/claim-submissions",
+            "/api/v1/billing",
+            "/api/v1/patients/{id}/claims",
+            "/api/v1/providers/{id}/claims"
+          ],
+          "json_paths": [
+            "$.claim.amount",
+            "$.claim.totalAmount",
+            "$.loop2300.claimAmount",
+            "$.loop2300.totalClaimAmount"
+          ],
+          "fhir_mappings": [
+            "Claim.total",
+            "Claim.item.price"
+          ],
+          "hl7_segments": [
+            "CLM-11",
+            "CTP-2"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\d+(\\.\\d{1,2})?$",
+          "format_rules": [
+            "Must be numeric with optional decimal places",
+            "Up to 2 decimal places allowed",
+            "No currency symbols permitted",
+            "Value must be greater than 0"
+          ],
+          "business_rules": [
+            "Must match sum of all line item charges",
+            "Must not exceed allowed amount for service",
+            "Must be in correct currency (USD)",
+            "Must be present for valid claims submission",
+            "Must follow payer-specific formatting requirements"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "patient_id",
+            "service_date",
+            "provider_id",
+            "diagnosis_code"
+          ],
+          "required_for": [
+            "claim_processing",
+            "payment_calculation",
+            "financial_reporting",
+            "insurance_billing"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "claim_id",
+            "patient_id",
+            "service_date",
+            "provider_id",
+            "diagnosis_code"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [before_tax_amt, tax_amt, payer_paid_pat_amt, discount_amt, charge_id]. Validation: All candidates either had numeric values but were consistently zero or were identifiers/flags. None of the candidates matched the expected pattern of containing monetary values representing the total claim amount with proper formatting. Decision: No column was found that matches the definition and expected format of 'claim_total_amount'."
+      }
+    },
+    "claimIdentifier": {
+      "type": "string",
+      "x-discovery": {
+        "semantic_type": "claim_identifier",
+        "alternative_names": [
+          "claim_id",
+          "claim_number",
+          "claim_ref",
+          "claim_ref_num",
+          "claim_ref_id",
+          "claim_seq_num",
+          "claim_seq_id",
+          "claim_control_num",
+          "claim_control_id",
+          "claim_transaction_id",
+          "claim_transaction_num",
+          "claim_unique_id"
+        ],
+        "description_for_llm": "The claim identifier is a unique alphanumeric code assigned to a specific healthcare claim to track and reference it throughout the claims processing lifecycle. In the EDI 837 format, this field appears in Loop2300 as a key element for identifying individual claims within a batch. It typically follows a standardized format that may include prefixes, sequence numbers, or other system-specific patterns to ensure uniqueness. This field is distinct from other identifiers like patient identifiers or encounter numbers, as it specifically refers to the claim itself rather than the patient or clinical encounter. The claim identifier is crucial for claim processing as it allows payers and providers to match claims with corresponding payments, adjudications, and remittance advice, ensuring accurate billing and reimbursement.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bclaimIdentifier\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaim_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaim_number\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(claim_ref|claim_ref_num|claim_ref_id)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(claim_seq_num|claim_seq_id)\\b",
+                "weight": 4.2
+              },
+              {
+                "pattern": "\\b(claim_control_num|claim_control_id)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(claim_transaction_id|claim_transaction_num)\\b",
+                "weight": 3.8
+              },
+              {
+                "pattern": "\\bclaim_unique_id\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*claim_id.*",
+                "weight": 3.2
+              },
+              {
+                "pattern": "\\b.*claim_number.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*claim_ref.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*claim_seq.*",
+                "weight": 2.3
+              },
+              {
+                "pattern": "\\b.*claim_control.*",
+                "weight": 2.1
+              },
+              {
+                "pattern": "\\b.*claim_transaction.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\b(claim_audit|claim_history|claim_log)\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\b(patient_id|patient_number|encounter_id|encounter_number)\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\b(claim_status|claim_type|claim_date)\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b(claim_amount|claim_total|claim_payment)\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\b(claim_line|claim_item|claim_detail)\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\b(claim_processed|claim_approved|claim_denied)\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\b(claim_processed_date|claim_approved_date|claim_denied_date)\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claims",
+            "claim_headers",
+            "claim_details",
+            "claim_submissions",
+            "claim_payments",
+            "claim_remit_advice",
+            "claim_transactions",
+            "claim_batches"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            5,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK"
+          ],
+          "sample_values": [
+            "CLAIM-2023-001234",
+            "ABC123456789",
+            "20230101-0001",
+            "HOSP-123456-7890",
+            "1234567890",
+            "XYZ-2023-000001",
+            "PAYER123-CLAIM456",
+            "20230101-0001-001"
+          ],
+          "not_examples": [
+            "PATIENT-123456",
+            "ENC-2023-001234",
+            "12345678901234567890",
+            "2023-01-01",
+            "123456",
+            "RX-123456"
+          ],
+          "query_context": "The claimIdentifier is typically used in WHERE clauses to filter for specific claims, such as: SELECT * FROM claim_details WHERE claimIdentifier = 'CLAIM-2023-001234'. It's commonly used in JOIN operations to link related claim data across tables, for example: JOIN claim_payments p ON p.claimIdentifier = c.claimIdentifier. The field is also used in aggregate queries to analyze claim processing statistics, like: SELECT claimIdentifier, COUNT(*) FROM claim_transactions GROUP BY claimIdentifier."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/claim-submissions",
+            "/api/v1/patients/{id}/claims",
+            "/api/v1/providers/{id}/claims",
+            "/api/v1/billing/claims"
+          ],
+          "json_paths": [
+            "$.claim.identifier",
+            "$.claim.header.identifier",
+            "$.claim.claimIdentifier",
+            "$.loop2300.claimIdentifier"
+          ],
+          "fhir_mappings": [
+            "Claim.identifier"
+          ],
+          "hl7_segments": [
+            "CLP-1 (Claim Number)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z0-9]{8,20}$",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 8-20 characters",
+            "Must not contain special characters",
+            "Must be unique per claim"
+          ],
+          "business_rules": [
+            "Must match the claim number in the submission",
+            "Cannot be null or empty",
+            "Must be consistent across all related claim segments",
+            "Must follow the format specified by the payer or clearinghouse",
+            "Must be used to reference the claim in subsequent transactions"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "claim_date",
+            "diagnosis_code",
+            "procedure_code",
+            "provider_id"
+          ],
+          "required_for": [
+            "claims_processing",
+            "reimbursement_calculation",
+            "fraud_detection",
+            "claims_analysis"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "claim_id",
+            "claim_number",
+            "claim_ref",
+            "claim_ref_num",
+            "claim_ref_id"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [claim_payer_details.claim_id, claim_charges.claim_id, claim_payer_adjustments.claim_id, claim_requests.claim_id, claims.claim_id]. Validation: All candidates are in UUID format, which doesn't match the expected format for a claim identifier (e.g., \"CLAIM-2023-001234\", \"ABC1234567890\"). None of the other columns checked (resubmission_referenc_nbr, facility_lab_id, charge_payer_link_id, etc.) match the expected format either. Decision: None of the checked columns match the expected format for a claim identifier."
+      }
+    },
+    "claimNote": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "x-discovery": {
+        "semantic_type": "claim_narrative",
+        "alternative_names": [
+          "claimNote",
+          "claimComment",
+          "claimAnnotation",
+          "claimMemo",
+          "claimRemark",
+          "claimObservation",
+          "claimNarrative",
+          "claimDescription",
+          "noteText",
+          "additionalInformation",
+          "remarkText",
+          "commentText"
+        ],
+        "description_for_llm": "The 'claimNote' field represents a free-form narrative text field in the Loop2300 segment of an EDI 837 claim, used to provide additional information, explanations, or instructions about the specific claim. It typically contains unstructured text that can explain services rendered, clarify billing information, or provide context for the payer. This field is distinct from structured data fields like diagnosis codes, procedure codes, or claim identifiers, as it allows for more flexible communication. In EDI 837, it would likely appear in the NTE (Note) segment of Loop2300, which is part of the claim-level information loop. The note is important for claim processing as it can provide context that helps the payer understand the services, address any issues with the claim, or guide adjudication decisions.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bclaimNote\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaimNarrative\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bnoteText\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(claimComment|claimAnnotation|claimMemo|claimRemark)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(claimObservation|claimDescription|additionalInformation)\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*note.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*comment.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*remark.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\b(claimId|claimNumber|claimDate)\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b(diagnosis|procedure|code)\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\b.*status.*",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_notes",
+            "claims_narratives",
+            "claim_level_notes",
+            "loop2300_notes",
+            "claim_information",
+            "claim_details",
+            "claim_line_items",
+            "claim_submission_data"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "text",
+            "ntext",
+            "clob",
+            "longtext"
+          ],
+          "typical_length_range": [
+            1,
+            255
+          ],
+          "constraints": [
+            "NULLABLE"
+          ],
+          "sample_values": [
+            "Patient had a follow-up visit for post-operative care after knee replacement surgery.",
+            "Please bill for the 3 units of CPT code 99213 as discussed in the prior authorization request.",
+            "This claim includes services rendered on 03/15/2023 and 03/16/2023 for a fractured arm.",
+            "The patient was seen for a severe allergic reaction to medication prescribed by Dr. Smith.",
+            "Additional documentation is available in the attached PDF for the MRI performed on 04/01/2023.",
+            "This is a resubmission of claim 123456 with corrected diagnosis codes as requested.",
+            "The patient's insurance coverage for this service is limited to 80% as per their plan.",
+            "Please contact us at 555-123-4567 with any questions regarding this claim."
+          ],
+          "not_examples": [
+            "99213",
+            "2023-04-01",
+            "1234567890",
+            "E1234",
+            "555-123-4567",
+            "100.00"
+          ],
+          "query_context": "The claimNote field is typically used in SELECT statements to retrieve additional context about a claim, especially when there are issues or special circumstances. It's often included in queries that join claim tables with other related tables like claim_line_items or diagnosis_codes to provide a complete picture of the claim. In WHERE clauses, claimNote might be searched for specific keywords or phrases to identify claims with particular notes, such as 'prior authorization' or 'resubmission'. It's also commonly used in full-text search queries to find claims containing specific information in their narrative text."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/claim-details",
+            "/api/v1/billing-claims"
+          ],
+          "json_paths": [
+            "$.claim.narrative",
+            "$.claim.note",
+            "$.loop2300.claimNote"
+          ],
+          "fhir_mappings": [
+            "Claim.note.text"
+          ],
+          "hl7_segments": [
+            "NTE-3 for claim notes"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9\\s.,;'-]{1,250}\\b",
+          "format_rules": [
+            "Must be alphanumeric with spaces and punctuation",
+            "Maximum length of 250 characters",
+            "No special characters except spaces, periods, commas, semicolons, apostrophes, and hyphens"
+          ],
+          "business_rules": [
+            "Must provide a clear explanation of claim details",
+            "Required for claims with unusual billing patterns",
+            "Should not contain sensitive patient information",
+            "Must be consistent with supporting documentation"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "patient_id",
+            "service_date",
+            "procedure_code",
+            "diagnosis_code"
+          ],
+          "required_for": [
+            "claim_review",
+            "dispute_resolution",
+            "quality_assurance",
+            "audit"
+          ],
+          "depends_on": [
+            "claim_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [patient_encounter.user_defined1, patient_encounter.remarks, charges.batch_info, patient_encounter.mrkt_comments, patient_notes.dictation_marker]. Validation: None of the top 5 candidates contain free-form narrative text that matches the expected format for a claim_narrative field. The values in these columns are either dates, codes, or flags, not the detailed explanations or instructions that would be expected in a claim narrative field. Decision: No suitable column was found that matches the definition of a claim_narrative field."
+      }
+    },
+    "diagnosisCodes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "x-discovery": {
+        "semantic_type": "diagnosis_code",
+        "alternative_names": [
+          "diagnosis_code",
+          "dx_code",
+          "icd10_code",
+          "medical_condition_code",
+          "illness_code",
+          "problem_code",
+          "diagnosis_description",
+          "dx_description",
+          "condition_code",
+          "clinical_diagnosis_code",
+          "admitting_diagnosis_code",
+          "principal_diagnosis_code"
+        ],
+        "description_for_llm": "The 'diagnosisCodes' field represents standardized medical codes that identify the health conditions or illnesses for which a patient is being treated. These codes are typically ICD-10 (International Classification of Diseases, 10th Revision) codes, which are used universally in healthcare to classify and code all diagnoses, symptoms, and procedures recorded in connection with hospital care, physician office visits, and other health services. In the context of EDI 837 claims, this field is part of Loop 2300, which contains information about the patient's diagnosis. The field may contain multiple diagnosis codes, often separated by commas or other delimiters, representing different conditions relevant to the claim. It's important to distinguish this from procedure codes (like CPT codes) which describe the services provided rather than the medical conditions themselves. Accurate diagnosis coding is critical for claim processing as it determines the medical necessity of services, affects reimbursement rates, and is used for statistical tracking of health conditions. In clinical care, these codes help in tracking patient health, making treatment decisions, and ensuring appropriate care. The field should be validated to ensure it contains valid ICD-10 codes and follows the specific format requirements of the EDI 837 standard, including proper use of qualifiers if multiple codes are present.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bdiagnosisCodes\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(dx_code|icd10_code|medical_condition_code|illness_code|problem_code)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(diagnosis|dx|clinical|admitting|principal)_description\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(condition|diagnosis)_code.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": ".*diagnosis.*code.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": ".*dx.*code.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": ".*icd.*code.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_diagnosis.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": ".*_history.*diagnosis",
+                "weight": -5.0
+              },
+              {
+                "pattern": ".*procedure.*code.*",
+                "weight": -4.5
+              },
+              {
+                "pattern": ".*cpt.*code.*",
+                "weight": -4.0
+              },
+              {
+                "pattern": ".*service.*code.*",
+                "weight": -3.5
+              },
+              {
+                "pattern": ".*claim.*code.*",
+                "weight": -3.0
+              },
+              {
+                "pattern": ".*encounter.*code.*",
+                "weight": -2.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "claims",
+            "claim_diagnoses",
+            "patient_encounters",
+            "encounter_diagnoses",
+            "diagnosis_codes",
+            "claim_line_items",
+            "medical_records",
+            "billing_transactions"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            1,
+            255
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (valid ICD-10 code format)",
+            "CHECK (proper delimiter usage)"
+          ],
+          "sample_values": [
+            "I20.0",
+            "I20.0,I25.1",
+            "I20.0,I25.1,Z88.0",
+            "E11.9",
+            "F32.9",
+            "J45.909",
+            "S06.0X0A",
+            "V15.82"
+          ],
+          "not_examples": [
+            "99213",
+            "123456",
+            "ABC123",
+            "12/31/2022",
+            "John Doe",
+            "123 Main St"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter claims by specific diagnosis codes, such as 'SELECT * FROM claims WHERE diagnosisCodes LIKE '%I20.0%''. It's often joined with a diagnosis code reference table to get human-readable descriptions of the codes, using a LIKE or string splitting function to match individual codes. In aggregate queries, it helps identify patterns in patient conditions, like 'SELECT diagnosisCodes, COUNT(*) FROM claims GROUP BY diagnosisCodes HAVING COUNT(*) > 100'."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/patients",
+            "/api/v1/encounters",
+            "/api/v1/diagnoses"
+          ],
+          "json_paths": [
+            "$.claim.diagnosisCodes",
+            "$.encounter.diagnosis.diagnosisCode",
+            "$.patient.medicalHistory.diagnosisCodes",
+            "$.diagnosis.code"
+          ],
+          "fhir_mappings": [
+            "Claim.diagnosis.code",
+            "Encounter.diagnosis.condition.code",
+            "Condition.code"
+          ],
+          "hl7_segments": [
+            "DG1-3 (Diagnosis Code)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b([A-Za-z][0-9]{2}\\.[0-9]{1,2}|[0-9]{3}\\.[0-9]{1,2})\\b",
+          "format_rules": [
+            "Must be alphanumeric with a dot separator",
+            "Follow ICD-10 or ICD-9 format patterns",
+            "Length 5-8 characters",
+            "No spaces or special characters except dot"
+          ],
+          "business_rules": [
+            "Must be valid ICD-10 or ICD-9 codes",
+            "Should match diagnosis description",
+            "Required for claims with specific procedure codes",
+            "Must be consistent with patient's medical history",
+            "Should be supported by clinical documentation"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "patient_id",
+            "procedure_codes",
+            "date_of_service",
+            "provider_id"
+          ],
+          "required_for": [
+            "claims_processing",
+            "medical_necessity_determination",
+            "payment_calculation",
+            "clinical_reporting"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_582d192d",
+        "mappings": [
+          {
+            "sql_table": "CARD_DAP_",
+            "sql_column": "diagnosis_code_id"
+          }
+        ],
+        "sql_query": "SELECT diagnosis_code_id_1, diagnosis_code_id_2, diagnosis_code_id_3, diagnosis_code_id_4 FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [CARD_DAP_.diagnosis_code_id, CARD_DAP_.ReportDisplay, patient_medication.diagnosis_code_id2, claims.diagnosis_code_id_2, patient_diagnosis.diagnosis_code_lib_id]. Validation: The CARD_DAP_.diagnosis_code_id column contains ICD-10 codes (e.g., 'R00.2', 'E78.2', 'I50.32', 'E11.69', 'I25.810', 'Z68.32', 'I34.0', 'I25.10', 'I48.0', 'I50.43') which match the expected format of diagnosis codes. The ReportDisplay column contains formatted diagnosis information including the codes, but the actual code values are stored in diagnosis_code_id. Decision: The CARD_DAP_.diagnosis_code_id column is the best match for containing diagnosis codes."
+      }
+    },
+    "placeOfService": {
+      "type": "string",
+      "x-discovery": {
+        "semantic_type": "location_of_service",
+        "alternative_names": [
+          "service_location",
+          "care_facility",
+          "treatment_site",
+          "provider_facility",
+          "clinical_setting",
+          "where_service_rendered",
+          "point_of_service",
+          "place_of_treatment",
+          "location_of_treatment",
+          "service_rendering_facility",
+          "care_delivery_location",
+          "healthcare_facility"
+        ],
+        "description_for_llm": "The 'placeOfService' field represents the specific location where a healthcare service was provided to a patient. This is a critical piece of information for insurance claims processing as it helps determine appropriate reimbursement rates, coverage eligibility, and compliance with insurance policies. In EDI 837 claims, this field typically appears in Loop2300 (the service line loop) and is used to identify the facility or setting where the service was rendered. It should not be confused with the 'provider_location' which refers to where the provider is licensed or based, or with 'patient_home_address' which is where the patient resides. The field may be represented as a facility name, address, or a standardized code (such as HCPCS place of service codes) depending on the system and requirements.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bplaceOfService\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bservice_location\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bservice_site\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclinical_setting\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_facility\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bwhere_service_rendered\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpoint_of_service\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bplace_of_treatment\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bservice_rendering_facility\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bhealthcare_facility\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_placeOfService\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprovider_location\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bpatient_home_address\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\blocation_of_treatment\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bcare_delivery_location\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claims_services",
+            "service_line_items",
+            "medical_services",
+            "claim_procedures",
+            "encounter_details",
+            "facility_services",
+            "provider_service_locations",
+            "claim_line_items"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            2,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (placeOfService IN ('21', '11', '12', '13', '14', '15', '17', '22', '31'))",
+            "FOREIGN KEY (placeOfService) REFERENCES place_of_service_codes(code)"
+          ],
+          "sample_values": [
+            "'21'",
+            "'11'",
+            "'Office of Dr. John Smith, 123 Main St, Springfield'",
+            "'St. Mary's Hospital Outpatient Clinic, 456 Oak Ave, Riverside'",
+            "'Home Health Agency, 789 Pine Rd, Lakeside'",
+            "'Skilled Nursing Facility, 1010 Maple Lane, Hilltown'",
+            "'Urgent Care Center, 2020 Elm Street, Metroville'",
+            "'17'"
+          ],
+          "not_examples": [
+            "'123 Main St, Springfield'",
+            "'Dr. John Smith'",
+            "'Springfield Medical Group'",
+            "'12345'",
+            "'John Doe'",
+            "'1980-01-01'"
+          ],
+          "query_context": "The placeOfService field is commonly used in WHERE clauses to filter claims based on the location where services were rendered, such as \"SELECT * FROM claims_services WHERE placeOfService = '21'\". It's often joined with code tables to get the human-readable description of the service location, like \"JOIN place_of_service_codes ON claims_services.placeOfService = place_of_service_codes.code\". The field is also used in GROUP BY clauses to analyze utilization patterns across different service locations, for example, \"SELECT placeOfService, COUNT(*) FROM claims_services GROUP BY placeOfService\"."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/claim-lines",
+            "/api/v1/providers"
+          ],
+          "json_paths": [
+            "$.claim.locationOfService",
+            "$.claimLines[*].locationOfService"
+          ],
+          "fhir_mappings": [
+            "Claim.locationCode",
+            "Encounter.location"
+          ],
+          "hl7_segments": [
+            "PV1-19"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\d{3}$",
+          "format_rules": [
+            "Must be exactly 3 digits",
+            "Must be numeric",
+            "Must be a valid code from the specified coding system"
+          ],
+          "business_rules": [
+            "Must match a valid place of service code from the coding system",
+            "Must be consistent with the type of service provided",
+            "Required for all claim lines"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "service_date",
+            "procedure_code",
+            "provider_id",
+            "patient_id"
+          ],
+          "required_for": [
+            "claims_processing",
+            "reimbursement_determination",
+            "regulatory_compliance",
+            "facility_analysis"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [claim_detail.type_of_service_code, patient_medication.prescribed_else_location, claim_detail.hcpcs_modifier_2]. Validation: The 'claim_detail.type_of_service_code' contains codes that could represent service types but not specific locations. The 'patient_medication.prescribed_else_location' contains location names but is not specifically related to where services were provided to patients. The 'claim_detail.hcpcs_modifier_2' contains mostly blank values and doesn't match the expected format for location_of_service. Decision: None of the candidates match the definition of 'location_of_service' which requires a specific location where healthcare services were provided to patients."
+      }
+    },
+    "primaryDiagnosisCode": {
+      "type": "string",
+      "x-discovery": {
+        "semantic_type": "primary_diagnosis_code",
+        "alternative_names": [
+          "primary_diagnosis_code",
+          "main_diagnosis_code",
+          "principal_diagnosis_code",
+          "primary_dx_code",
+          "main_dx_code",
+          "principal_dx_code",
+          "primary_diagnosis",
+          "main_diagnosis",
+          "principal_diagnosis",
+          "primary_dx",
+          "main_dx",
+          "principal_dx",
+          "primary_condition_code",
+          "main_condition_code",
+          "principal_condition_code"
+        ],
+        "description_for_llm": "The primary diagnosis code is a standardized medical code that represents the main condition for which a patient is being treated. It is used in both clinical documentation and billing processes to identify the primary reason for the healthcare encounter. In the context of EDI 837 claims, the primary diagnosis code is typically found in Loop 2300, which contains the diagnosis information for the claim. This code is distinct from secondary diagnosis codes, which represent additional conditions that may be relevant to the patient's care but are not the primary reason for treatment. The primary diagnosis code is crucial for claim processing as it helps determine the appropriate reimbursement and is used by payers to assess the medical necessity of the services provided. It must be formatted according to standard coding systems like ICD-10-CM and must be supported by clinical documentation.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bprimary_diagnosis_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprimary_dx_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprincipal_diagnosis_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bmain_diagnosis_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprimary_dx\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprincipal_dx\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprimary_condition_code\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bprincipal_condition_code\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bmain_condition_code\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bdiagnosis_code\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*diagnosis_code\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*diagnosis_code\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bsecondary_.*diagnosis_code\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bdiagnosis_.*description\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprocedure_.*code\\b",
+                "weight": -3.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "claims",
+            "claim_diagnoses",
+            "patient_encounters",
+            "diagnosis_codes",
+            "billing_encounters",
+            "edi_837_claims",
+            "clinical_encounters",
+            "encounter_diagnoses"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "string"
+          ],
+          "typical_length_range": [
+            3,
+            7
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (code format matches ICD-10-CM standards)",
+            "FOREIGN KEY (to a diagnosis code reference table)"
+          ],
+          "sample_values": [
+            "I20.0",
+            "I25.10",
+            "E11.9",
+            "F32.90",
+            "M54.4",
+            "S06.0X0A",
+            "Z74.89",
+            "V15.82"
+          ],
+          "not_examples": [
+            "12345",
+            "Primary Diagnosis",
+            "Diabetes",
+            "000.00",
+            "A1234",
+            "Patient with chest pain"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter claims by specific diagnosis codes, such as 'SELECT * FROM claims WHERE primaryDiagnosisCode = 'I25.10''. It's often joined with a diagnosis code reference table to get the human-readable description of the diagnosis, like 'JOIN diagnosis_codes d ON c.primaryDiagnosisCode = d.code'. The field is also used in aggregate queries to analyze claim patterns by primary diagnosis, for example: 'SELECT primaryDiagnosisCode, COUNT(*) FROM claims GROUP BY primaryDiagnosisCode'."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/claim-lines",
+            "/api/v1/patients"
+          ],
+          "json_paths": [
+            "$.claim.diagnosis.primaryDiagnosisCode",
+            "$.claim.lines[0].diagnosis.primaryDiagnosisCode"
+          ],
+          "fhir_mappings": [
+            "Claim.diagnosis.conditionCode",
+            "Encounter.diagnosis.condition.code"
+          ],
+          "hl7_segments": [
+            "DG1-3 (Diagnosis Code)",
+            "PV1-32 (Primary Diagnosis)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\b([A-Za-z]{3}\\d{1,4}|\\d{3,5})\\b$",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 3-7 characters for ICD-10 or 3-5 digits for ICD-9",
+            "Must follow ICD-10 or ICD-9 coding standards"
+          ],
+          "business_rules": [
+            "Must be a valid ICD-10 or ICD-9 code",
+            "Cannot be null for primary claims",
+            "Must match diagnosis description if provided",
+            "Must be consistent with claim line diagnosis codes"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "diagnosisDescription",
+            "procedureCode",
+            "claimId",
+            "admissionDate",
+            "dischargeDate"
+          ],
+          "required_for": [
+            "claims_processing",
+            "medical_coding_audits",
+            "clinical_data_analysis",
+            "risk_adjustment_models"
+          ],
+          "depends_on": [
+            "claimId",
+            "loopId"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "diagnosisDescription",
+            "procedureCode",
+            "claimId",
+            "admissionDate",
+            "dischargeDate"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_582d192d",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "diagnosis_code_id_1"
+          }
+        ],
+        "sql_query": "SELECT diagnosis_code_id_1 FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.diagnosis_code_id_1, claims.admitting_diag, encounter_diags.admitting_diag_ind, CARD_DAP_.ReportDisplay, patient_diagnosis.modified_by]. Validation: The 'claims.diagnosis_code_id_1' column contains ICD-9-CM diagnosis codes (e.g., '443.9', '401.1', '786.50') which match the expected format for primary diagnosis codes. The column has 2,471,188 total rows with 2,471,188 non-null values, indicating it's consistently populated. Decision: This column best matches the definition of a primary diagnosis code as it contains standardized medical codes (ICD-9-CM) that represent the main condition for which patients are being treated, which is the primary purpose of a primary diagnosis code in both clinical documentation and billing processes."
+      }
+    },
+    "secondaryTaxonomyCode": {
+      "type": "string",
+      "x-discovery": {
+        "semantic_type": "provider_secondary_taxonomy_code",
+        "alternative_names": [
+          "Secondary Taxonomy Code",
+          "Secondary Provider Specialty Code",
+          "Secondary Classification Code",
+          "Provider Secondary Taxonomy",
+          "Secondary Service Code",
+          "Secondary Specialty Code",
+          "Secondary Provider Type Code",
+          "Secondary Healthcare Provider Code",
+          "Secondary Practitioner Classification",
+          "Provider Secondary Specialty Taxonomy"
+        ],
+        "description_for_llm": "The secondary taxonomy code represents an additional classification of a healthcare provider's specialty or area of practice, used to provide more detailed information about the provider's qualifications or services. In the context of EDI 837 claims, this code appears in Loop2300 and is used to identify a provider's secondary specialty or classification, which may be relevant for determining coverage, reimbursement rates, or service eligibility. This field is typically formatted as a standardized code from a taxonomy classification system, such as the National Provider Identifier (NPI) taxonomy codes maintained by the Centers for Medicare & Medicaid Services (CMS). It is distinct from the primary taxonomy code, which represents the provider's main specialty or classification. The secondary taxonomy code is important for claim processing as it helps payers understand the full range of services a provider can offer and may affect how claims are adjudicated or paid.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bsecondaryTaxonomyCode\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bSecondaryTaxonomyCode\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bSecondary\\s+Taxonomy\\s+Code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bSecondary\\s+Provider\\s+Specialty\\s+Code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bSecondary\\s+Classification\\s+Code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bProvider\\s+Secondary\\s+Taxonomy\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bSecondary\\s+Service\\s+Code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": ".*Secondary.*Taxonomy.*Code.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": ".*Provider.*Secondary.*Specialty.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bSecondary\\s+Specialty\\s+Code\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprimaryTaxonomyCode\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bnpiNumber\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bbilling\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "provider_taxonomy",
+            "loop2300_provider_info",
+            "claim_provider_details",
+            "npi_taxonomy_codes",
+            "provider_specialties",
+            "loop2300_secondary_taxonomy",
+            "provider_classification",
+            "claim_loop2300"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            2,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "FOREIGN KEY",
+            "CHECK"
+          ],
+          "sample_values": [
+            "1234567890",
+            "1234-56-7890",
+            "1234567890X",
+            "1234567890123",
+            "123456789012",
+            "12345678901",
+            "12345678901234567890",
+            "123456789012345678901234567890"
+          ],
+          "not_examples": [
+            "John Doe",
+            "Cardiology",
+            "123 Main St",
+            "555-123-4567",
+            "123456789",
+            "2023-04-05"
+          ],
+          "query_context": "This field is commonly used in JOIN operations with taxonomy code reference tables to get the description of the secondary specialty or classification. It's often included in WHERE clauses to filter claims by providers with specific secondary specialties, such as \"WHERE secondaryTaxonomyCode = '1234567890'\", and may be used in combination with the primary taxonomy code to determine if a provider is qualified to deliver specific services covered under a patient's insurance plan."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/providers",
+            "/api/v1/claims",
+            "/api/v1/provider-taxonomies",
+            "/api/v1/claim-lines"
+          ],
+          "json_paths": [
+            "$.provider.secondaryTaxonomyCode",
+            "$.claim.provider.secondaryTaxonomyCode",
+            "$.claimLines[0].provider.secondaryTaxonomyCode"
+          ],
+          "fhir_mappings": [
+            "Claim.provider.taxonomy",
+            "Practitioner.taxonomy"
+          ],
+          "hl7_segments": [
+            "PRD (Provider Data)",
+            "PV1 (Patient Visit)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9]{10}\\b",
+          "format_rules": [
+            "Must be exactly 10 alphanumeric characters",
+            "Must follow standard taxonomy code format",
+            "Case-insensitive"
+          ],
+          "business_rules": [
+            "Must be a valid taxonomy code from the NPPES classification system",
+            "Should not be the same as the primary taxonomy code",
+            "Required when multiple taxonomy codes are needed for provider classification",
+            "Must match the taxonomy code used in the provider's directory information"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "provider_id",
+            "primary_taxonomy_code",
+            "provider_type",
+            "specialty_description"
+          ],
+          "required_for": [
+            "provider_credentialing",
+            "claims_processing",
+            "specialty_based_reporting",
+            "provider_network_analysis"
+          ],
+          "depends_on": [
+            "provider_id",
+            "claim_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_582d192d",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "refer_phys_taxonomy_code"
+          }
+        ],
+        "sql_query": "SELECT refer_phys_taxonomy_code FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Based on the analysis of the claims table, I've identified that the 'refer_phys_taxonomy_code' column contains the provider_secondary_taxonomy_code. This column holds taxonomy codes for referring physicians, which represent an additional classification of a healthcare provider's specialty or area of practice. The values in this column match the expected format of provider taxonomy codes (e.g., '207XS0114X', '208600000X'), and it's used to provide more detailed information about the provider's qualifications or services, which is consistent with the definition of a secondary taxonomy code."
+      }
+    },
+    "taxonomyCode": {
+      "type": "string",
+      "x-discovery": {
+        "semantic_type": "provider_taxonomy_code",
+        "alternative_names": [
+          "provider_taxonomy_code",
+          "taxonomy_code",
+          "provider_type_code",
+          "provider_classification_code",
+          "nucc_taxonomy_code",
+          "provider_specialty_code",
+          "provider_category_code",
+          "provider_service_type_code",
+          "provider_practice_type_code",
+          "provider_coding_code",
+          "provider_taxonomy",
+          "provider_type"
+        ],
+        "description_for_llm": "The taxonomyCode field represents the classification of a healthcare provider according to the National Uniform Claim Committee (NUCC) Provider Taxonomy Code Set. In the EDI 837 claim format, specifically within Loop2300, this field identifies the type of provider or service being rendered, such as a physician, nurse practitioner, or physical therapist. The taxonomy code is a standardized code that helps ensure accurate billing and proper reimbursement by identifying the provider's specialty and qualifications. It is distinct from other provider identifiers like the National Provider Identifier (NPI) or the provider's license number, as it specifically classifies the type of service the provider is authorized to deliver. In the EDI 837 context, this field is typically found in the PRV segment of Loop2300, where it helps establish the provider's credentials and scope of practice for claim processing.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\btaxonomyCode\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprovider_taxonomy_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\btaxonomy_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_type_code\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprovider_classification_code\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bnucc_taxonomy_code\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bprovider_specialty_code\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bprovider_category_code\\b",
+                "weight": 2.0
+              },
+              {
+                "pattern": "\\bprovider_service_type_code\\b",
+                "weight": 1.5
+              },
+              {
+                "pattern": "\\bprovider_practice_type_code\\b",
+                "weight": 1.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_taxonomy_code\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_taxonomy_code\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprovider_license_number\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bnpi_number\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bprovider_name\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "provider_taxonomy",
+            "loop2300_provider",
+            "claim_provider",
+            "healthcare_provider",
+            "provider_credentials",
+            "taxonomy_code_mapping",
+            "nucc_taxonomy",
+            "claim_line_item"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "string"
+          ],
+          "typical_length_range": [
+            10,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (valid_taxonomy_code)",
+            "FOREIGN KEY"
+          ],
+          "sample_values": [
+            "1223G0001X",
+            "1223G0002X",
+            "1223G0003X",
+            "1223G0004X",
+            "1223G0005X",
+            "1223G0006X",
+            "1223G0007X",
+            "1223G0008X"
+          ],
+          "not_examples": [
+            "1234567890",
+            "MD1234",
+            "123-45-6789",
+            "ABC123",
+            "1234",
+            "1223G0001"
+          ],
+          "query_context": "The taxonomyCode field is commonly used in WHERE clauses to filter claims by specific provider types, such as selecting all claims submitted by physical therapists or nurse practitioners. It's frequently used in JOIN operations to link claim data with taxonomy code reference tables that provide human-readable descriptions of the codes. Queries might use this field to analyze billing patterns by provider type or to validate that providers are billing for services within their licensed scope of practice."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/providers",
+            "/api/v1/billingProviders"
+          ],
+          "json_paths": [
+            "$.claim.billingProvider.taxonomyCode",
+            "$.provider.taxonomyCode",
+            "$.loop2300.provider.taxonomyCode"
+          ],
+          "fhir_mappings": [
+            "Claim.provider.taxonomyCode"
+          ],
+          "hl7_segments": [
+            "PRV-2 (Provider Code)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Z0-9]{3,10}\\b",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 3-10 characters",
+            "Uppercase letters only"
+          ],
+          "business_rules": [
+            "Must match valid taxonomy code in national provider database",
+            "Required for all provider entries in claims",
+            "Must correspond to provider's specialty and license type",
+            "Cannot be duplicated for the same provider ID"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "provider_id",
+            "provider_name",
+            "npi_number",
+            "specialty"
+          ],
+          "required_for": [
+            "provider_validation",
+            "claims_processing",
+            "regulatory_reporting"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [claims.taxonomy_code, patient_encounter.pwk_attach_ctrl_nbr, patient_encounter.ud_billing_collections2, patient_encounter.mrkt_details, patient_encounter.remarks]. Validation: All columns had empty or non-matching values. Decision: None of the top 5 candidates contained the provider_taxonomy_code as defined in the requirements."
+      }
+    },
+    "referringProvider": {
+      "$ref": "./loop2300/provider.json"
+    },
+    "renderingProvider": {
+      "$ref": "./loop2300/provider.json"
+    },
+    "serviceFacility": {
+      "$ref": "./loop2300/service_facility.json"
+    }
+  }
+}

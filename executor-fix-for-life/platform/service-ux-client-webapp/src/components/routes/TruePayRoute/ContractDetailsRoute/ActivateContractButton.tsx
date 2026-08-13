@@ -1,0 +1,73 @@
+import { Wand } from 'lucide-react'
+import { observer } from 'mobx-react-lite'
+import { Button } from '@/service-design-system'
+import { useStores } from '@/src/hooks/useStores'
+import { useToast } from '@/src/hooks/useToast'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+import type { ContractDetailsStore } from '@/src/stores/ContractDetailsStore'
+
+const TRANS_BASE =
+  'routes.truePay.contractDetails.contractId.activateContract' as const
+const TRANS_BASE_MODAL = `${TRANS_BASE}.confirmationModal` as const
+const TRANS_BASE_TOAST = `${TRANS_BASE}.toast` as const
+
+interface ActivateContractButtonProps {
+  contractDetailsStore: ContractDetailsStore
+}
+
+export const ActivateContractButton = observer(
+  ({ contractDetailsStore }: ActivateContractButtonProps) => {
+    const { t } = useTypedI18n()
+    const { toast } = useToast()
+    const { userStore } = useStores()
+
+    // Only show button if contract is in draft status
+    if (!contractDetailsStore.shouldShowActivateButton) {
+      return null
+    }
+
+    const handleActivate = async () => {
+      // Show confirmation dialog
+      const confirmed = await userStore.ui.showConfirm(
+        t(`${TRANS_BASE_MODAL}.description`),
+        {
+          title: t(`${TRANS_BASE_MODAL}.title`),
+          confirmLabel: t(`${TRANS_BASE_MODAL}.confirm`),
+          confirmButtonProps: {
+            variant: 'default',
+            iconBefore: <Wand />
+          },
+          cancelLabel: t(`${TRANS_BASE_MODAL}.cancel`)
+        }
+      )
+
+      if (!confirmed) {
+        return
+      }
+
+      // User confirmed, proceed with activation
+      try {
+        await contractDetailsStore.activateContract()
+
+        toast({
+          title: t(`${TRANS_BASE_TOAST}.success.title`),
+          description: t(`${TRANS_BASE_TOAST}.success.description`),
+          variant: 'success'
+        })
+      } catch (error) {
+        // Error during activation
+        toast({
+          title: t(`${TRANS_BASE_TOAST}.error.title`),
+          description: t(`${TRANS_BASE_TOAST}.error.description`),
+          variant: 'destructive'
+        })
+      }
+    }
+
+    return (
+      <Button variant="default" onPress={handleActivate} iconBefore={<Wand />}>
+        {t(`${TRANS_BASE}.button`)}
+      </Button>
+    )
+  }
+)

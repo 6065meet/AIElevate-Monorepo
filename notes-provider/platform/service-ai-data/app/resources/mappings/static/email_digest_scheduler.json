@@ -1,0 +1,66 @@
+{
+  "settings": {
+    "index": {
+      "routing": {
+        "allocation": {
+          "include": {
+            "_tier_preference": "data_content"
+          }
+        }
+      },
+      "number_of_shards": "1",
+      "number_of_replicas": "1"
+    }
+  },
+  "mappings": {
+    "dynamic": "true",
+    "properties": {
+      "id": {
+        "type": "text",
+        "fields": {
+          "keyword": { "type": "keyword", "ignore_above": 256 }
+        }
+      },
+		"title": {
+			"type": "text",
+			"fields": {
+				"keyword": { "type": "keyword", "ignore_above": 256 }
+			}
+		},
+		"email_subject": {
+			"type": "text",
+			"fields": {
+				"keyword": { "type": "keyword", "ignore_above": 256 }
+			}
+		},
+      "recipients": {
+        "type": "text",
+        "fields": {
+          "keyword": { "type": "keyword", "ignore_above": 256 }
+        }
+      },
+		"start_on": {
+			"type": "date",
+			"format": "strict_date_time||epoch_millis"
+		},
+      "frequency": {
+        "type": "text",
+        "fields": {
+          "keyword": { "type": "keyword", "ignore_above": 256 }
+        }
+      },
+      "status": {
+        "type": "text",
+        "fields": {
+          "keyword": { "type": "keyword", "ignore_above": 256 }
+        }
+      },
+      "crontab": {
+        "type": "text",
+        "fields": {
+          "keyword": { "type": "keyword", "ignore_above": 256 }
+        }
+      }
+    }
+  }
+}

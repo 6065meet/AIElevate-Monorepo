@@ -1,0 +1,306 @@
+import request from 'supertest'
+import { NotFoundError } from '@/library-common-resources/errors/exceptions'
+import { createFixture } from '@/library-common-resources/testing/utils'
+import { ConnectionDomain } from '@/library-common-resources/validators/domains/Connection'
+import { TestUtils } from '@/src/lib/tests/TestUtils'
+
+describe('connections routes', () => {
+  const testEnvironment = TestUtils.createTestEnvironment()
+
+  beforeEach(() => {
+    testEnvironment.logger.level = 'silent'
+    testEnvironment.mockClear()
+  })
+
+  describe('POST /connections/test-connection', () => {
+    const validBody: ConnectionDomain.ConnectionData = {
+      name: 'Test Connection',
+      type: 'sql',
+      frequency: 'daily',
+      config: {
+        host: 'localhost',
+        port: 5432,
+        user: 'testuser',
+        password: 'testpass',
+        database: 'testdb'
+      }
+    }
+
+    it('success: tests connection and returns success', async () => {
+      const testResponse = createFixture(
+        ConnectionDomain.validators.ConnectionTestResponseSchema
+      )
+
+      testEnvironment.spies.connectionController
+        .spyFor('testConnection')
+        .mockResolvedValue(testResponse)
+
+      const app = TestUtils.createTestApp(testEnvironment).expressApp
+      const res = await request(app)
+        .post('/connections/test-connection')
+        .set('x-request-id', 'test-req-id')
+        .set('x-user-id', 'test@example.com')
+        .send(validBody)
+
+      expect(res.status).toBe(200)
+      expect(res.body).toEqual(testResponse)
+      expect(
+        testEnvironment.spies.connectionController.spyFor('testConnection')
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Test Connection',
+          type: 'sql'
+        }),
+        'test-req-id',
+        'test@example.com'
+      )
+    })
+
+    it('error: logs and returns 500 on controller error', async () => {
+      testEnvironment.spies.connectionController
+        .spyFor('testConnection')
+        .mockRejectedValue(new Error('Connection failed'))
+
+      const app = TestUtils.createTestApp(testEnvironment).expressApp
+      const res = await request(app)
+        .post('/connections/test-connection')
+        .set('x-request-id', 'test-req-id')
+        .set('x-user-id', 'test@example.com')
+        .send(validBody)
+
+      expect(res.status).toBe(500)
+      expect(res.body).toMatchObject({
+        error: expect.any(String),
+        type: expect.any(String)
+      })
+      expect(testEnvironment.spies.logger.spyFor('error')).toHaveBeenCalled()
+    })
+  })
+
+  describe('GET /connections/test-connection/:orgId/:connectionId', () => {
+    it('success: tests connection by ID and returns success', async () => {
+      const testResponse = createFixture(
+        ConnectionDomain.validators.ConnectionTestResponseSchema
+      )
+
+      testEnvironment.spies.connectionController
+        .spyFor('testConnectionById')
+        .mockResolvedValue(testResponse)
+
+      const app = TestUtils.createTestApp(testEnvironment).expressApp
+      const res = await request(app)
+        .get('/connections/test-connection/org_123/conn_456')
+        .set('x-request-id', 'test-req-id')
+        .set('x-user-id', 'test@example.com')
+
+      expect(res.status).toBe(200)
+      expect(res.body).toEqual(testResponse)
+      expect(
+        testEnvironment.spies.connectionController.spyFor('testConnectionById')
+      ).toHaveBeenCalledWith(
+        'conn_456',
+        'org_123',
+        'test-req-id',
+        'test@example.com'
+      )
+    })
+
+    it('error: returns 404 when connection not found', async () => {
+      const notFound = Object.assign(
+        new NotFoundError('Connection not found'),
+        {
+          status: 404
+        }
+      )
+
+      testEnvironment.spies.connectionController
+        .spyFor('testConnectionById')
+        .mockRejectedValue(notFound)
+
+      const app = TestUtils.createTestApp(testEnvironment).expressApp
+      const res = await request(app)
+        .get('/connections/test-connection/org_123/missing')
+        .set('x-request-id', 'test-req-id')
+        .set('x-user-id', 'test@example.com')
+
+      expect(res.status).toBe(404)
+      expect(res.body.error).toContain('Connection not found')
+      expect(testEnvironment.spies.logger.spyFor('error')).toHaveBeenCalled()
+    })
+
+    it('error: returns 500 on controller error', async () => {
+      testEnvironment.spies.connectionController
+        .spyFor('testConnectionById')
+        .mockRejectedValue(new Error('Test connection failed'))
+
+      const app = TestUtils.createTestApp(testEnvironment).expressApp
+      const res = await request(app)
+        .get('/connections/test-connection/org_123/conn_456')
+        .set('x-request-id', 'test-req-id')
+        .set('x-user-id', 'test@example.com')
+
+      expect(res.status).toBe(500)
+      expect(res.body).toMatchObject({
+        error: expect.any(String),
+        type: expect.any(String)
+      })
+      expect(testEnvironment.spies.logger.spyFor('error')).toHaveBeenCalled()
+    })
+  })
+
+  describe('GET /connections/:connectionId', () => {
+    it('success: returns connection details', async () => {
+      const connection = createFixture(
+        ConnectionDomain.validators.ConnectionGetResponseSchema
+      )
+
+      testEnvironment.spies.connectionController
+        .spyFor('getConnectionById')
+        .mockResolvedValue(connection)
+
+      const app = TestUtils.createTestApp(testEnvironment).expressApp
+      const res = await request(app)
+        .get('/connections/conn_123')
+        .set('x-request-id', 'test-req-id')
+        .set('x-user-id', 'test@example.com')
+
+      expect(res.status).toBe(200)
+      expect(res.body).toEqual(connection)
+      expect(
+        testEnvironment.spies.connectionController.spyFor('getConnectionById')
+      ).toHaveBeenCalledWith('conn_123', 'test-req-id', 'test@example.com')
+    })
+
+    it('error: returns 404 when connection not found', async () => {
+      const notFound = Object.assign(
+        new NotFoundError('Connection not found'),
+        {
+          status: 404
+        }
+      )
+
+      testEnvironment.spies.connectionController
+        .spyFor('getConnectionById')
+        .mockRejectedValue(notFound)
+
+      const app = TestUtils.createTestApp(testEnvironment).expressApp
+      const res = await request(app)
+        .get('/connections/missing')
+        .set('x-request-id', 'test-req-id')
+        .set('x-user-id', 'test@example.com')
+
+      expect(res.status).toBe(404)
+      expect(res.body.error).toContain('Connection not found')
+      expect(testEnvironment.spies.logger.spyFor('error')).toHaveBeenCalled()
+    })
+
+    it('error: returns 500 on controller error', async () => {
+      testEnvironment.spies.connectionController
+        .spyFor('getConnectionById')
+        .mockRejectedValue(new Error('Database error'))
+
+      const app = TestUtils.createTestApp(testEnvironment).expressApp
+      const res = await request(app)
+        .get('/connections/conn_123')
+        .set('x-request-id', 'test-req-id')
+        .set('x-user-id', 'test@example.com')
+
+      expect(res.status).toBe(500)
+      expect(res.body).toMatchObject({
+        error: expect.any(String),
+        type: expect.any(String)
+      })
+      expect(testEnvironment.spies.logger.spyFor('error')).toHaveBeenCalled()
+    })
+  })
+
+  describe('PUT /connections/:connectionId', () => {
+    const updateBody: ConnectionDomain.ConnectionData = {
+      name: 'Updated Connection',
+      type: 'sql',
+      frequency: 'daily',
+      config: {
+        host: 'updated-host',
+        port: 5432,
+        user: 'updateduser',
+        password: 'updatedpass',
+        database: 'updateddb'
+      }
+    }
+
+    it('success: updates connection', async () => {
+      const updatedConnection = createFixture(
+        ConnectionDomain.validators.ConnectionResponseSchema
+      )
+
+      testEnvironment.spies.connectionController
+        .spyFor('updateConnection')
+        .mockResolvedValue(updatedConnection)
+
+      const app = TestUtils.createTestApp(testEnvironment).expressApp
+      const res = await request(app)
+        .put('/connections/conn_123')
+        .set('x-request-id', 'test-req-id')
+        .set('x-user-id', 'test@example.com')
+        .send(updateBody)
+
+      expect(res.status).toBe(200)
+      expect(res.body).toEqual(updatedConnection)
+      expect(
+        testEnvironment.spies.connectionController.spyFor('updateConnection')
+      ).toHaveBeenCalledWith(
+        'conn_123',
+        expect.objectContaining({
+          name: 'Updated Connection',
+          type: 'sql'
+        }),
+        'test-req-id',
+        'test@example.com'
+      )
+    })
+
+    it('error: returns 404 when connection not found', async () => {
+      const notFound = Object.assign(
+        new NotFoundError('Connection not found'),
+        {
+          status: 404
+        }
+      )
+
+      testEnvironment.spies.connectionController
+        .spyFor('updateConnection')
+        .mockRejectedValue(notFound)
+
+      const app = TestUtils.createTestApp(testEnvironment).expressApp
+      const res = await request(app)
+        .put('/connections/missing')
+        .set('x-request-id', 'test-req-id')
+        .set('x-user-id', 'test@example.com')
+        .send(updateBody)
+
+      expect(res.status).toBe(404)
+      expect(res.body.error).toContain('Connection not found')
+      expect(testEnvironment.spies.logger.spyFor('error')).toHaveBeenCalled()
+    })
+
+    it('error: returns 500 on controller error', async () => {
+      testEnvironment.spies.connectionController
+        .spyFor('updateConnection')
+        .mockRejectedValue(new Error('Update failed'))
+
+      const app = TestUtils.createTestApp(testEnvironment).expressApp
+      const res = await request(app)
+        .put('/connections/conn_123')
+        .set('x-request-id', 'test-req-id')
+        .set('x-user-id', 'test@example.com')
+        .send(updateBody)
+
+      expect(res.status).toBe(500)
+      expect(res.body).toMatchObject({
+        error: expect.any(String),
+        type: expect.any(String)
+      })
+      expect(testEnvironment.spies.logger.spyFor('error')).toHaveBeenCalled()
+    })
+  })
+})

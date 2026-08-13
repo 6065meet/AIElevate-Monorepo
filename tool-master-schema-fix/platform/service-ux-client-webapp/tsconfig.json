@@ -1,0 +1,103 @@
+{
+  "compilerOptions": {
+    /* Output Settings */
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    /* Source Settings */
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+
+    /* Bundler Settings */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Decorators */
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": false,
+
+    /* Paths */
+    "paths": {
+      "@/src": ["./src"],
+      "@/src/*": ["./src/*"],
+      "@/src-onboarding": ["./src-onboarding"],
+      "@/src-onboarding/*": ["./src-onboarding/*"],
+      "@/theme/*": ["./src/theme/default/*"],
+      "@/library-common-resources/*": ["../library-nodejs-common/library-common-resources/src/*"],
+      "@/service-design-system": ["./libraries/design-system/service-design-system/src"],
+      "@/service-design-system/*": ["./libraries/design-system/service-design-system/src/*"],
+
+      /* Single-copy pins for the design system's peer dependencies.
+         The design system is compiled from source as part of this program, so
+         its imports resolve by ordinary Node lookup and find its own
+         node_modules first whenever one exists (i.e. after running the DS's
+         own `npm ci`). That produces two copies of @types/react and friends,
+         and every DS component then reports a nominally-different
+         React.CSSProperties / Ref than the app's. Pinning these here keeps the
+         typecheck working whether or not the submodule has been installed.
+         Mirrors resolve.dedupe in vite.config.ts — the source of truth for
+         both is the DS's peerDependencies. */
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/*": ["./node_modules/@types/react-dom/*"],
+      "react-aria-components": ["./node_modules/react-aria-components"],
+      "react-aria-components/*": ["./node_modules/react-aria-components/*"],
+      "react-stately": ["./node_modules/react-stately"],
+      "react-stately/*": ["./node_modules/react-stately/*"],
+      "@react-aria/interactions": ["./node_modules/@react-aria/interactions"],
+      "@react-aria/interactions/*": ["./node_modules/@react-aria/interactions/*"],
+      /* Not a declared peer, but react-aria's prop types are built on it, so a
+         second copy reintroduces exactly the mismatch this block prevents. It
+         only passes today because both copies happen to be the same version. */
+      "@react-types/*": ["./node_modules/@react-types/*"],
+      "@internationalized/date": ["./node_modules/@internationalized/date"],
+      "@internationalized/date/*": ["./node_modules/@internationalized/date/*"],
+      "@radix-ui/react-accordion": ["./node_modules/@radix-ui/react-accordion"],
+      "@radix-ui/react-avatar": ["./node_modules/@radix-ui/react-avatar"],
+      "@radix-ui/react-toast": ["./node_modules/@radix-ui/react-toast"],
+      "ag-grid-community": ["./node_modules/ag-grid-community"],
+      "ag-grid-community/*": ["./node_modules/ag-grid-community/*"],
+      "class-variance-authority": ["./node_modules/class-variance-authority"],
+      "clsx": ["./node_modules/clsx"],
+      "lucide-react": ["./node_modules/lucide-react"],
+      "lucide-react/*": ["./node_modules/lucide-react/*"],
+      "recharts": ["./node_modules/recharts"],
+      "recharts/*": ["./node_modules/recharts/*"],
+      "tailwind-merge": ["./node_modules/tailwind-merge"],
+      "tailwindcss-animate": ["./node_modules/tailwindcss-animate"]
+    },
+
+    /* Type Definitions */
+    "types": ["vitest/globals", "@testing-library/jest-dom"],
+  },
+
+  "include": [
+    "src",
+    "src-onboarding",
+    "tailwind.config.mts",
+    "../library-nodejs-common/library-common-resources/src",
+    "./libraries/design-system/service-design-system/src",
+    "vite.config.ts",
+    "vite.onboarding.config.ts",
+    "tsr.config.json",
+    "__tests__"
+  ],
+  "exclude": [
+    "./libraries/design-system/service-design-system/src/vite.config.ts",
+    "./libraries/design-system/service-design-system/src/lib/testing.tsx",
+    "./libraries/design-system/service-design-system/**/*.stories.tsx"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+    "docs": [
+      {
+        "name": "Administrator",
+        "description": "Full access to all features, including user and role management.",
+        "id": "role_admin"
+      },
+      {
+        "name": "Contributor",
+        "description": "Can create, edit, and manage content but cannot modify user roles or settings.",
+        "id": "role_contributor"
+      },
+      {
+        "name": "Viewer",
+        "description": "Read-only access to view projects and data.",
+        "id": "role_viewer"
+      },
+      {
+        "name": "No Access",
+        "description": "No access to view projects and data.",
+        "id": "role_no_access"
+      }
+    ]
+  }

@@ -1,0 +1,26 @@
+html {
+  /* Set the font size for the entire document to allow use of rem units from design */
+  font-size: 59.283%;
+}
+@page {
+  size: 8.5in 11in; /* Standard US Letter size */
+  orientation: portrait; /* Portrait orientation */
+  margin-bottom: 0;
+  margin-top: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+/* Print media styles - basic print behavior */
+@media print {
+  body {
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  /* Ensure color backgrounds and borders print */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

@@ -1,0 +1,116 @@
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+import type { TranslationKeysWithoutInterpolations } from '@/src/libs/i18n/types'
+import { cn } from '@/src/libs/utils'
+
+/**
+ * Props for enhanced chart tooltip with count and amount
+ */
+interface ColoredChartTooltipProps {
+  active?: boolean
+  // biome-ignore lint/suspicious/noExplicitAny: Recharts payload is complex
+  payload?: any
+  // biome-ignore lint/suspicious/noExplicitAny: Recharts uses any for for TooltipProps, which is where this comes from
+  label?: any
+  color: string
+  countData?: Record<string, number>
+  labelText?: string
+  countLabel?: TranslationKeysWithoutInterpolations
+}
+
+/**
+ * Generic custom tooltip for charts showing labeled data with counts and amounts
+ * Can be used for denial codes, payers, or any other categorized data
+ */
+export const ColoredChartTooltip = ({
+  active,
+  payload,
+  label,
+  color,
+  countData,
+  labelText,
+  countLabel = 'common.numberOfClaims'
+}: ColoredChartTooltipProps) => {
+  const { t } = useTypedI18n()
+
+  if (!active || !payload || payload.length === 0) {
+    return null
+  }
+
+  const entry = payload[0]
+  const amount = entry.value
+  const displayLabel = labelText || label
+  const displayLabelKey =
+    typeof displayLabel === 'string' ? displayLabel : String(displayLabel)
+  const count = countData?.[displayLabelKey]
+
+  return (
+    <div
+      className={cn(
+        'rounded-lg border border-border/50 bg-background py-2.5 shadow-xl',
+        'min-w-[220px]'
+      )}
+      style={{ paddingLeft: '10px', paddingRight: '12px' }}
+    >
+      <div className="flex items-stretch gap-2.5">
+        <div
+          className="shrink-0 rounded"
+          style={{ backgroundColor: color, width: '5px' }}
+        />
+        <div className="flex flex-1 flex-col gap-2">
+          <div
+            className="font-bold"
+            style={{
+              fontSize: '14px',
+              fontWeight: 700,
+              color: 'var(--tokens-nav-text-sub)'
+            }}
+          >
+            {displayLabel}
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span
+              style={{
+                fontSize: '12px',
+                fontWeight: 400,
+                color: 'var(--tokens-nav-text-sub)'
+              }}
+            >
+              {t('common.amount')}
+            </span>
+            <span
+              style={{
+                fontSize: '12px',
+                fontWeight: 700,
+                color: 'var(--tokens-nav-text-sub)'
+              }}
+            >
+              {t('common.currency', { amount: Number(amount) })}
+            </span>
+          </div>
+          {count !== undefined && (
+            <div className="flex items-center justify-between gap-3">
+              <span
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 400,
+                  color: 'var(--tokens-nav-text-sub)'
+                }}
+              >
+                {t(countLabel)}
+              </span>
+              <span
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  color: 'var(--tokens-nav-text-sub)'
+                }}
+              >
+                {count.toLocaleString()}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

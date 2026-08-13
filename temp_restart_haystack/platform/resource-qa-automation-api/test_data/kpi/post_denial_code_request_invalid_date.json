@@ -1,0 +1,10 @@
+{
+	"dateRange": {
+		"start": "2025-14-22",
+		"end": "2025-14-21"
+	},
+	"series": {
+		"groupBy": "payer"
+	},
+	"topN": 1
+}

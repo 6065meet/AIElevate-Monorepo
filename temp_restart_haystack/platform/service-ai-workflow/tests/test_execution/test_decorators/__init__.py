@@ -1,0 +1,1 @@
+"""Test decorators module initialization."""

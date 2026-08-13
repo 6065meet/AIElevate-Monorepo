@@ -1,0 +1,1253 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+/* TOKENS ARE EXPORTED USING FIGMA PLUGIN 'Export Variables (CSS, SCSS, TAILWIND)' */
+@layer base {
+  /* Figma colors - light */
+  :root,
+  [data-theme="light"] {
+    --tokens-base-text: var(--primitives-neutrals-100);
+    --tokens-base-text-invert: var(--primitives-neutrals-10);
+    --tokens-base-border: var(--primitives-neutrals-30);
+    --tokens-control-read-only-bg: var(--primitives-neutrals-30);
+    --tokens-base-bg: var(--primitives-neutrals-00);
+    --tokens-nav-active-bg: var(--primitives-primary-p-3-20);
+    --tokens-base-bg-2: var(--primitives-neutrals-10);
+    --tokens-base-bg-sub: var(--primitives-neutrals-10);
+    --tokens-logo-text: var(--primitives-neutrals-100);
+    --tokens-button-text-base: var(--primitives-neutrals-00);
+    --tokens-button-primary-primary-base: var(--_archive-v1-tokens-cta-2-100);
+    --tokens-button-primary-primary-bg: var(
+      --tokens-button-primary-primary-base
+    );
+    --tokens-button-primary-primary-active-bg: var(
+      --_archive-v1-tokens-cta-2-80
+    );
+    --tokens-button-primary-primary-disabled-bg: var(--tokens-cta-disabled);
+    --tokens-button-primary-light-primary-text: var(
+      --tokens-button-primary-primary-base
+    );
+    --tokens-button-primary-light-primary-icon: var(
+      --tokens-button-primary-primary-base
+    );
+    --tokens-button-primary-light-primary-active-bg: var(--tokens-nav-active-bg);
+    --tokens-button-primary-light-primary-border: var(
+      --tokens-button-primary-primary-base
+    );
+    --tokens-button-primary-light-primary-disabled-text: var(
+      --tokens-cta-disabled
+    );
+    --tokens-button-primary-light-primary-disabled-icon: var(
+      --tokens-cta-disabled
+    );
+    --tokens-button-primary-light-primary-disabled-border: var(
+      --tokens-cta-disabled
+    );
+    --tokens-nav-text: var(--tokens-base-text);
+    --tokens-button-mono-mono-bg: var(--primitives-neutrals-00);
+    --tokens-nav-bg: var(--tokens-base-bg);
+    --tokens-nav-hover-bg: var(--primitives-neutrals-10);
+    --tokens-claim-stage-1-base: var(
+      --_archive-v1-primitives-secondary-s-10-100
+    );
+    --tokens-chart-green-line: hsla(173, 58%, 39%, 1);
+    --tokens-button-mono-mono-border: var(--primitives-neutrals-30);
+    --tokens-form-text-label: var(--primitives-neutrals-80);
+    --tokens-claim-stage-1-medium: var(
+      --_archive-v1-primitives-secondary-s-10-80
+    );
+    --tokens-claim-stage-1-light: var(
+      --_archive-v1-primitives-secondary-s-10-40
+    );
+    --tokens-claim-stage-2-base: var(--primitives-secondary-s-9-100);
+    --tokens-claim-stage-3-base: var(--_archive-v1-primitives-secondary-s-4-100);
+    --tokens-claim-stage-3-medium: var(
+      --_archive-v1-primitives-secondary-s-4-80
+    );
+    --tokens-claim-stage-3-light: var(--_archive-v1-primitives-secondary-s-4-40);
+    --tokens-claim-stage-2-medium: var(--primitives-secondary-s-9-80);
+    --tokens-claim-stage-2-light: var(--primitives-secondary-s-9-40);
+    --tokens-button-mono-mono-text: var(--tokens-base-text);
+    --tokens-button-destruct-destruct-base: var(--tokens-error-base);
+    --_archive-v1-tokens-error-100: var(--primitives-system-sy-1-100);
+    --tokens-chart-green-fill-top: hsla(173, 58%, 39%, 0.8);
+    --tokens-chart-green-fill-middle: hsla(173, 58%, 39%, 0.4);
+    --tokens-chart-green-fill-bottom: hsla(173, 58%, 39%, 0.1);
+    --tokens-button-mono-mono-icon: var(--primitives-neutrals-100);
+    --tokens-button-destruct-destruct-bg: var(
+      --tokens-button-destruct-destruct-base
+    );
+    --_archive-v1-tokens-error-80: var(--primitives-system-sy-1-80);
+    --_archive-v1-tokens-error-60: var(--primitives-system-sy-1-60);
+    --_archive-v1-tokens-error-40: var(--primitives-system-sy-1-40);
+    --tokens-button-destruct-destruct-hover-bg: var(--tokens-error-medium);
+    --tokens-button-destruct-destruct-disabled-bg: var(--tokens-cta-disabled);
+    --tokens-button-destruct-destruct-text: var(--tokens-button-text-base);
+    --_archive-v1-tokens-error-20: var(--primitives-system-sy-1-20);
+    --tokens-form-field-bg: var(--primitives-neutrals-10);
+    --tokens-button-destruct-light-destruct-text: var(
+      --tokens-button-destruct-destruct-base
+    );
+    --tokens-button-destruct-light-destruct-icon: var(
+      --tokens-button-destruct-destruct-base
+    );
+    --tokens-button-destruct-light-destruct-border: var(
+      --tokens-button-destruct-destruct-base
+    );
+    --tokens-button-destruct-light-destruct-hover-bg: var(--tokens-error-light);
+    --tokens-button-destruct-light-destruct-disabled-text: var(
+      --tokens-cta-disabled
+    );
+    --tokens-button-destruct-light-destruct-disabled-icon: var(
+      --tokens-cta-disabled
+    );
+    --tokens-button-destruct-light-destruct-disabled-border: var(
+      --tokens-cta-disabled
+    );
+    --tokens-form-text-placeholder: var(--primitives-neutrals-40);
+    --tokens-chart-purple-line: var(--primitives-secondary-s-9-100);
+    --tokens-chart-red-line: var(--tokens-error-base);
+    --tokens-chart-orange-line: hsla(12, 76%, 61%, 1);
+    --tokens-chart-violet-line: var(--_archive-v1-primitives-secondary-s-10-100);
+    --tokens-chart-blue-line: var(--_archive-v1-primitives-secondary-s-4-100);
+    --tokens-chart-blue-fill-top: hsla(194, 100%, 45%, 0.8);
+    --tokens-chart-blue-fill-bottom: hsla(194, 100%, 45%, 0.1);
+    --tokens-chart-orange-fill-top: hsla(12, 76%, 61%, 0.8);
+    --tokens-chart-orange-fill-bottom: hsla(12, 76%, 61%, 0.1);
+    --tokens-chart-violet-fill-top: hsla(317, 45%, 52%, 0.8);
+    --tokens-chart-violet-fill-bottom: hsla(317, 45%, 52%, 0.1);
+    --tokens-chart-purple-fill-top: hsla(264, 30%, 54%, 0.8);
+    --tokens-chart-purple-fill-bottom: hsla(264, 30%, 54%, 0.1);
+    --tokens-chart-red-fill-top: hsla(0, 72%, 51%, 0.8);
+    --tokens-chart-red-fill-middle: hsla(0, 72%, 51%, 0.4);
+    --tokens-chart-red-fill-bottom: hsla(0, 72%, 51%, 0.1);
+    --tokens-chart-violet-fill-light: #f7eaf3;
+    --tokens-chart-orange-fill-light: #fceeea;
+    --tokens-chart-blue-fill-light: #e5f7fc;
+    --tokens-chart-purple-fill-light: #f2f0f7;
+    --tokens-chart-green-fill-light: #eaf5f4;
+    --tokens-chart-yellow-fill-light: var(--tokens-warn-light);
+    --tokens-agent-tile-clinical-bg: var(--tokens-chart-violet-fill-bottom);
+    --tokens-agent-tile-clinical-outline: var(--tokens-chart-violet-line);
+    --tokens-agent-tile-clinical-icon-bg: var(--tokens-chart-violet-fill-bottom);
+    --tokens-agent-tile-policy-bg: var(--tokens-chart-green-fill-bottom);
+    --tokens-agent-tile-policy-outline: var(--tokens-chart-green-line);
+    --tokens-agent-tile-policy-icon-bg: var(--tokens-chart-green-fill-bottom);
+    --tokens-agent-tile-contract-bg: var(--tokens-chart-blue-fill-bottom);
+    --tokens-agent-tile-contract-outline: var(--tokens-chart-blue-line);
+    --tokens-agent-tile-contract-icon-bg: var(--tokens-chart-blue-fill-bottom);
+    --tokens-agent-tile-denial-bg: var(--tokens-chart-orange-fill-bottom);
+    --tokens-agent-tile-denial-outline: var(--tokens-chart-orange-line);
+    --tokens-agent-tile-denial-icon-bg: var(--tokens-chart-orange-fill-bottom);
+    --tokens-claim-text: var(--primitives-primary-p-1-80);
+    --tokens-error-base: var(--primitives-system-sy-1-100);
+    --tokens-error-medium: var(--primitives-system-sy-1-80);
+    --tokens-error-light: var(--primitives-system-sy-1-20);
+    --tokens-error-extra-light: var(--primitives-system-sy-1-10);
+    --tokens-warn-base: var(--_archive-v1-primitives-accents-a-1-80);
+    --tokens-warn-medium: var(--_archive-v1-primitives-accents-a-1-40);
+    --tokens-warn-light: var(--_archive-v1-primitives-accents-a-1-20);
+    --_archive-v1-tokens-success-100: var(--primitives-system-sy-2-100);
+    --_archive-v1-tokens-success-80: var(--primitives-system-sy-2-80);
+    --_archive-v1-tokens-success-60: var(--primitives-system-sy-2-60);
+    --_archive-v1-tokens-success-40: var(--primitives-system-sy-2-40);
+    --_archive-v1-tokens-success-20: var(--primitives-system-sy-2-20);
+    --tokens-success-base: var(--primitives-system-sy-2-100);
+    --tokens-success-medium: var(--primitives-system-sy-2-80);
+    --tokens-success-light: var(--primitives-system-sy-2-20);
+    --tokens-success-extra-light: #f7fdf7;
+    --tokens-cta-disabled: var(--primitives-neutrals-40);
+    --_archive-v1-tokens-cta-2-100: var(--primitives-primary-p-2-100);
+    --_archive-v1-tokens-cta-2-80: var(--primitives-primary-p-2-80);
+    --_archive-v1-tokens-cta-2-60: var(--primitives-primary-p-2-60);
+    --_archive-v1-tokens-cta-2-40: var(--primitives-primary-p-2-40);
+    --_archive-v1-tokens-cta-2-20: var(--primitives-primary-p-2-20);
+    --tokens-cta-primary-base: var(--primitives-primary-p-2-100);
+    --_archive-v1-tokens-cta-secondary-100: var(--primitives-secondary-s-9-100);
+    --_archive-v1-tokens-cta-secondary-80: var(--primitives-secondary-s-9-80);
+    --_archive-v1-tokens-cta-secondary-60: var(--primitives-secondary-s-9-60);
+    --_archive-v1-tokens-cta-secondary-40: var(--primitives-secondary-s-9-40);
+    --_archive-v1-tokens-cta-secondary-20: var(--primitives-secondary-s-9-20);
+    --tokens-cta-secondary-base: var(--primitives-secondary-s-9-100);
+    --tokens-cta-secondary-medium: var(--primitives-secondary-s-9-80);
+    --tokens-cta-secondary-light: var(--primitives-secondary-s-9-20);
+    --tokens-cta-primary-medium: var(--primitives-primary-p-2-80);
+    --tokens-cta-primary-light: var(--primitives-primary-p-2-20);
+    --tokens-base-icons: var(--primitives-neutrals-100);
+    --tokens-panel-bg: var(--primitives-neutrals-10);
+    --primitives-primary-p-1-100: hsla(239, 68%, 38%, 1);
+    --primitives-secondary-s-1-100: hsla(228, 49%, 27%, 1);
+    --primitives-neutrals-105: hsla(225, 6%, 13%, 1);
+    --primitives-neutrals-100: hsla(0, 0%, 15%, 1);
+    --primitives-neutrals-95: hsla(0, 0%, 18%, 1);
+    --primitives-neutrals-90: hsla(0, 0%, 23%, 1);
+    --primitives-neutrals-80: hsla(0, 0%, 31%, 1);
+    --primitives-neutrals-70: hsla(0, 0%, 40%, 1);
+    --primitives-neutrals-60: hsla(0, 0%, 46%, 1);
+    --primitives-neutrals-50: hsla(0, 0%, 59%, 1);
+    --primitives-neutrals-40: hsla(0, 0%, 69%, 1);
+    --primitives-neutrals-30: hsla(0, 0%, 79%, 1);
+    --primitives-neutrals-20: hsla(0, 0%, 89%, 1);
+    --primitives-neutrals-10: hsla(0, 0%, 96%, 1);
+    --primitives-neutrals-00: hsla(0, 0%, 100%, 1);
+    --primitives-neutrals-black: hsla(0, 0%, 0%, 1);
+    --primitives-system-sy-1-100: hsla(0, 72%, 51%, 1);
+    --primitives-system-sy-2-100: hsla(160, 89%, 26%, 1);
+    --primitives-system-sy-3-100: hsla(160, 82%, 40%, 1);
+    --primitives-system-sy-3-80: hsla(160, 54%, 52%, 1);
+    --primitives-system-sy-3-60: hsla(160, 54%, 64%, 1);
+    --primitives-system-sy-3-40: hsla(160, 54%, 76%, 1);
+    --primitives-system-sy-3-20: hsla(160, 54%, 88%, 1);
+    --primitives-system-sy-2-80: hsla(149, 34%, 44%, 1);
+    --primitives-system-sy-2-60: hsla(141, 28%, 58%, 1);
+    --primitives-system-sy-2-40: hsla(131, 36%, 79%, 1);
+    --primitives-system-sy-2-20: hsla(122, 66%, 92%, 1);
+    --primitives-system-sy-1-80: hsla(0, 72%, 60%, 1);
+    --primitives-system-sy-1-60: hsla(0, 72%, 70%, 1);
+    --primitives-system-sy-1-40: hsla(0, 72%, 80%, 1);
+    --primitives-system-sy-1-20: hsla(0, 72%, 90%, 1);
+    --primitives-system-sy-1-10: hsla(0, 64%, 98%, 1);
+    --primitives-dark-mode-dark-p-1: hsla(240, 20%, 26%, 1);
+    --primitives-dark-mode-dark-p-2: hsla(16, 26%, 29%, 1);
+    --primitives-dark-mode-dark-p-3: hsla(31, 31%, 29%, 1);
+    --design-system-internals-usage-section-bg: hsla(0, 1%, 64%, 1);
+    --primitives-secondary-s-1-80: hsla(228, 25%, 42%, 1);
+    --primitives-secondary-s-1-60: hsla(229, 18%, 56%, 1);
+    --primitives-secondary-s-1-40: hsla(229, 18%, 71%, 1);
+    --primitives-secondary-s-1-20: hsla(231, 18%, 86%, 1);
+    --primitives-secondary-s-2-100: hsla(209, 64%, 33%, 1);
+    --primitives-secondary-s-2-80: hsla(209, 36%, 46%, 1);
+    --primitives-secondary-s-2-60: hsla(208, 31%, 60%, 1);
+    --primitives-secondary-s-2-40: hsla(208, 31%, 73%, 1);
+    --primitives-secondary-s-2-20: hsla(209, 30%, 86%, 1);
+    --primitives-secondary-s-2-100-2: hsla(209, 64%, 33%, 1);
+    --primitives-secondary-s-9-100: hsla(264, 30%, 54%, 1);
+    --primitives-secondary-s-9-80: hsla(264, 30%, 63%, 1);
+    --primitives-secondary-s-9-60: hsla(264, 30%, 72%, 1);
+    --primitives-secondary-s-9-40: hsla(264, 30%, 82%, 1);
+    --primitives-secondary-s-9-20: hsla(263, 28%, 91%, 1);
+    --primitives-primary-p-1-80: hsla(239, 41%, 50%, 1);
+    --primitives-primary-p-1-60: hsla(239, 41%, 63%, 1);
+    --primitives-primary-p-1-40: hsla(239, 41%, 75%, 1);
+    --primitives-primary-p-1-20: hsla(238, 41%, 87%, 1);
+    --primitives-primary-p-2-100: hsla(16, 83%, 54%, 1);
+    --primitives-primary-p-2-80: hsla(16, 83%, 63%, 1);
+    --primitives-primary-p-2-60: hsla(16, 83%, 72%, 1);
+    --primitives-primary-p-2-40: hsla(16, 83%, 82%, 1);
+    --primitives-primary-p-2-20: hsla(17, 83%, 91%, 1);
+    --primitives-primary-p-3-100: hsla(31, 100%, 54%, 1);
+    --primitives-primary-p-3-80: hsla(29, 92%, 64%, 1);
+    --primitives-primary-p-3-60: hsla(29, 93%, 73%, 1);
+    --primitives-primary-p-3-40: hsla(29, 91%, 82%, 1);
+    --primitives-primary-p-3-20: hsla(29, 91%, 91%, 1);
+    --primitives-primary-p-3-10: hsla(31, 100%, 95%, 1);
+    --primitives-primary-p-4-100: hsla(30, 19%, 87%, 1);
+    --primitives-primary-p-4-80: hsla(36, 19%, 90%, 1);
+    --primitives-primary-p-4-60: hsla(26, 19%, 93%, 1);
+    --primitives-primary-p-4-40: hsla(30, 15%, 95%, 1);
+    --primitives-primary-p-4-20: hsla(30, 17%, 98%, 1);
+    --design-system-internals-usage-screen-border: hsla(0, 0%, 31%, 1);
+    --design-system-internals-usage-screen-bg: var(--primitives-neutrals-10);
+    --tokens-nav-head: var(--primitives-neutrals-80);
+    --design-system-internals-component-section-bg: hsla(0, 0%, 25%, 1);
+    --design-system-internals-component-comp-set-bg: var(
+      --primitives-neutrals-10
+    );
+    --design-system-internals-component-Color: hsla(0, 0%, 100%, 1);
+    --tokens-nav-text-sub: var(--primitives-neutrals-80);
+    --_archive-v1-tokens-cta-3-100: var(--primitives-primary-p-3-100);
+    --_archive-v1-tokens-cta-3-80: var(--primitives-primary-p-3-80);
+    --_archive-v1-tokens-cta-3-60: var(--primitives-primary-p-3-60);
+    --_archive-v1-tokens-cta-3-40: var(--primitives-primary-p-3-40);
+    --_archive-v1-tokens-cta-3-20: var(--primitives-primary-p-3-20);
+    --_archive-v1-tokens-cta-3-10: var(--primitives-primary-p-3-10);
+    --_archive-v1-primitives-primary-p-5-100: hsla(211, 19%, 68%, 1);
+    --_archive-v1-primitives-primary-p-5-80: hsla(213, 18%, 75%, 1);
+    --_archive-v1-primitives-primary-p-5-60: hsla(208, 19%, 81%, 1);
+    --_archive-v1-primitives-primary-p-5-40: hsla(212, 20%, 87%, 1);
+    --_archive-v1-primitives-primary-p-5-20: hsla(200, 18%, 93%, 1);
+    --_archive-v1-primitives-neutrals-105: hsla(225, 6%, 13%, 1);
+    --_archive-v1-primitives-accents-a-1-100: hsla(48, 99%, 52%, 1);
+    --_archive-v1-primitives-neutrals-100: hsla(0, 0%, 15%, 1);
+    --_archive-v1-primitives-neutrals-95: hsla(0, 0%, 18%, 1);
+    --_archive-v1-primitives-neutrals-90: hsla(0, 0%, 23%, 1);
+    --_archive-v1-primitives-neutrals-80: hsla(0, 0%, 31%, 1);
+    --_archive-v1-primitives-neutrals-70: hsla(0, 0%, 40%, 1);
+    --_archive-v1-primitives-neutrals-60: hsla(0, 0%, 46%, 1);
+    --_archive-v1-primitives-neutrals-50: hsla(0, 0%, 59%, 1);
+    --_archive-v1-primitives-neutrals-40: hsla(0, 0%, 69%, 1);
+    --_archive-v1-primitives-neutrals-30: hsla(0, 0%, 79%, 1);
+    --_archive-v1-primitives-neutrals-20: hsla(0, 0%, 89%, 1);
+    --_archive-v1-primitives-neutrals-10: hsla(0, 0%, 96%, 1);
+    --_archive-v1-primitives-neutrals-00: hsla(0, 0%, 100%, 1);
+    --_archive-v1-primitives-neutrals-black: hsla(0, 0%, 0%, 1);
+    --_archive-v1-primitives-accents-a-1-80: hsla(48, 99%, 62%, 1);
+    --_archive-v1-primitives-accents-a-1-60: hsla(48, 100%, 71%, 1);
+    --_archive-v1-primitives-accents-a-1-40: hsla(49, 98%, 81%, 1);
+    --_archive-v1-primitives-accents-a-1-20: hsla(49, 100%, 90%, 1);
+    --_archive-v1-primitives-accents-a-2-100: hsla(57, 88%, 67%, 1);
+    --_archive-v1-primitives-accents-a-2-80: hsla(57, 88%, 74%, 1);
+    --_archive-v1-primitives-accents-a-2-60: hsla(57, 88%, 80%, 1);
+    --_archive-v1-primitives-accents-a-2-40: hsla(56, 91%, 87%, 1);
+    --_archive-v1-primitives-accents-a-2-20: hsla(58, 88%, 93%, 1);
+    --primitives-accents-a-3-100: hsla(169, 43%, 68%, 1);
+    --primitives-accents-a-3-80: hsla(168, 44%, 74%, 1);
+    --primitives-accents-a-3-60: hsla(169, 43%, 81%, 1);
+    --primitives-accents-a-3-40: hsla(169, 42%, 87%, 1);
+    --primitives-accents-a-3-20: hsla(171, 41%, 93%, 1);
+    --_archive-v1-primitives-accents-a-4-100: hsla(165, 35%, 40%, 1);
+    --_archive-v1-primitives-accents-a-4-80: hsla(166, 23%, 52%, 1);
+    --_archive-v1-primitives-accents-a-4-60: hsla(165, 23%, 64%, 1);
+    --_archive-v1-primitives-accents-a-4-40: hsla(165, 23%, 76%, 1);
+    --_archive-v1-primitives-accents-a-4-20: hsla(167, 23%, 88%, 1);
+    --_archive-v1-primitives-accents-a-5-100: hsla(184, 41%, 39%, 1);
+    --_archive-v1-primitives-accents-a-5-80: hsla(184, 27%, 52%, 1);
+    --_archive-v1-primitives-accents-a-5-60: hsla(185, 28%, 64%, 1);
+    --_archive-v1-primitives-accents-a-5-40: hsla(184, 27%, 76%, 1);
+    --_archive-v1-primitives-accents-a-5-20: hsla(184, 26%, 88%, 1);
+    --_archive-v1-primitives-accents-a-6-100: hsla(164, 64%, 18%, 1);
+    --_archive-v1-primitives-accents-a-6-80: hsla(166, 26%, 34%, 1);
+    --_archive-v1-primitives-accents-a-6-60: hsla(166, 13%, 51%, 1);
+    --_archive-v1-primitives-accents-a-6-40: hsla(164, 14%, 67%, 1);
+    --_archive-v1-primitives-accents-a-6-20: hsla(169, 13%, 83%, 1);
+    --_archive-v1-primitives-system-sy-4-100: hsla(353, 51%, 52%, 1);
+    --_archive-v1-primitives-system-sy-4-80: hsla(353, 51%, 62%, 1);
+    --_archive-v1-primitives-system-sy-4-60: hsla(353, 51%, 71%, 1);
+    --_archive-v1-primitives-system-sy-4-40: hsla(353, 51%, 81%, 1);
+    --_archive-v1-primitives-system-sy-4-20: hsla(353, 51%, 90%, 1);
+    --_archive-v1-primitives-dark-mode-dark-p-1: hsla(240, 20%, 26%, 1);
+    --_archive-v1-primitives-dark-mode-dark-p-2: hsla(16, 26%, 29%, 1);
+    --_archive-v1-primitives-dark-mode-dark-p-3: hsla(31, 31%, 29%, 1);
+    --_archive-v1-primitives-secondary-s-3-100: hsla(205, 57%, 51%, 1);
+    --_archive-v1-primitives-secondary-s-3-80: hsla(204, 57%, 61%, 1);
+    --_archive-v1-primitives-secondary-s-3-60: hsla(204, 56%, 70%, 1);
+    --_archive-v1-primitives-secondary-s-3-40: hsla(204, 56%, 80%, 1);
+    --_archive-v1-primitives-secondary-s-3-20: hsla(204, 56%, 90%, 1);
+    --_archive-v1-primitives-secondary-s-4-100: hsla(194, 100%, 45%, 1);
+    --_archive-v1-primitives-secondary-s-4-80: hsla(193, 81%, 56%, 1);
+    --_archive-v1-primitives-secondary-s-4-60: hsla(194, 82%, 67%, 1);
+    --_archive-v1-primitives-secondary-s-4-40: hsla(194, 82%, 78%, 1);
+    --_archive-v1-primitives-secondary-s-4-20: hsla(192, 79%, 89%, 1);
+    --_archive-v1-primitives-secondary-s-4-10: hsla(193, 79%, 94%, 1);
+    --_archive-v1-primitives-secondary-s-5-100: hsla(187, 60%, 61%, 1);
+    --_archive-v1-primitives-secondary-s-5-80: hsla(193, 65%, 81%, 1);
+    --_archive-v1-primitives-secondary-s-5-60: hsla(192, 62%, 85%, 1);
+    --_archive-v1-primitives-secondary-s-5-40: hsla(191, 64%, 90%, 1);
+    --_archive-v1-primitives-secondary-s-5-20: hsla(192, 60%, 95%, 1);
+    --_archive-v1-primitives-secondary-s-6-100: hsla(211, 49%, 89%, 1);
+    --_archive-v1-primitives-secondary-s-6-80: hsla(213, 45%, 91%, 1);
+    --_archive-v1-primitives-secondary-s-6-60: hsla(216, 45%, 94%, 1);
+    --_archive-v1-primitives-secondary-s-6-40: hsla(218, 52%, 96%, 1);
+    --_archive-v1-primitives-secondary-s-6-20: hsla(216, 45%, 98%, 1);
+    --_archive-v1-primitives-secondary-s-7-100: hsla(267, 46%, 31%, 1);
+    --_archive-v1-primitives-secondary-s-7-80: hsla(266, 25%, 45%, 1);
+    --_archive-v1-primitives-secondary-s-7-60: hsla(267, 20%, 58%, 1);
+    --_archive-v1-primitives-secondary-s-7-40: hsla(266, 20%, 72%, 1);
+    --_archive-v1-primitives-secondary-s-7-20: hsla(266, 20%, 86%, 1);
+    --_archive-v1-primitives-secondary-s-8-100: hsla(314, 56%, 30%, 1);
+    --_archive-v1-primitives-secondary-s-8-80: hsla(314, 31%, 44%, 1);
+    --_archive-v1-primitives-secondary-s-8-60: hsla(314, 24%, 58%, 1);
+    --_archive-v1-primitives-secondary-s-8-40: hsla(315, 25%, 72%, 1);
+    --_archive-v1-primitives-secondary-s-8-20: hsla(313, 25%, 86%, 1);
+    --_archive-v1-primitives-secondary-s-10-100: hsla(317, 45%, 52%, 1);
+    --_archive-v1-primitives-secondary-s-10-80: hsla(317, 45%, 61%, 1);
+    --_archive-v1-primitives-secondary-s-10-60: hsla(317, 46%, 71%, 1);
+    --_archive-v1-primitives-secondary-s-10-40: hsla(316, 45%, 81%, 1);
+    --_archive-v1-primitives-secondary-s-10-20: hsla(318, 47%, 90%, 1);
+    --_archive-v1-primitives-secondary-s-11-100: hsla(343, 100%, 45%, 1);
+    --_archive-v1-primitives-secondary-s-11-80: hsla(347, 85%, 61%, 1);
+    --_archive-v1-primitives-secondary-s-11-60: hsla(347, 85%, 71%, 1);
+    --_archive-v1-primitives-secondary-s-11-40: hsla(347, 86%, 80%, 1);
+    --_archive-v1-primitives-secondary-s-11-20: hsla(346, 88%, 90%, 1);
+    --_archive-v1-primitives-secondary-s-12-100: hsla(353, 71%, 29%, 1);
+    --_archive-v1-primitives-secondary-s-12-80: hsla(353, 38%, 43%, 1);
+    --_archive-v1-primitives-secondary-s-12-60: hsla(352, 29%, 57%, 1);
+    --_archive-v1-primitives-secondary-s-12-40: hsla(351, 28%, 71%, 1);
+    --_archive-v1-primitives-secondary-s-12-20: hsla(351, 27%, 85%, 1);
+    --tokens-panel-head: var(--tokens-base-border);
+    /* mapped - light */
+    --text-headings: var(--primitives-neutrals-100);
+    --text-body: var(--primitives-neutrals-100);
+    --text-action: var(--primitives-secondary-s-9-100);
+    --text-action-hover: var(--primitives-secondary-s-9-80);
+    --text-muted: var(--primitives-neutrals-70);
+    --text-placeholder: var(--primitives-neutrals-60);
+    --text-disabled: var(--primitives-neutrals-50);
+    --text-error: var(--primitives-system-sy-1-100);
+    --text-success: var(--primitives-system-sy-2-100);
+    --text-on-action: var(--primitives-neutrals-00);
+    --surface-page: var(--primitives-neutrals-10);
+    --surface-card: var(--primitives-neutrals-00);
+    /* Surface page now renders --tokens-base-bg (AI-14917); skeletons need
+       the adjacent neutral tier to stay visible on it. Figma has no skeleton
+       tokens yet — flagged to design. */
+    --surface-page-skeleton: var(--tokens-neutral-bg-50);
+    --surface-page-skeleton-contrast: var(--tokens-neutral-border);
+    --surface-card-skeleton: var(--surface-page);
+    --surface-card-skeleton-contrast: var(--primitives-neutrals-20);
+    --surface-success-skeleton: var(--tokens-success-light);
+    --surface-success-skeleton-contrast: var(--tokens-success-base);
+    --surface-action: var(--primitives-secondary-s-9-100);
+    --surface-action-hover: var(--primitives-secondary-s-9-80);
+
+    /* measurements - Mode 1 
+    IMPORTANT: these should NOT be in pixels, for the sake of print mode
+    instead we have to use rem units
+    exception is single-pixel borders
+    */
+    --spacing-quarter-standard-2: 0.125rem;
+    --border-base-1: 1px;
+    --spacing-half-standard-4: 0.25rem;
+    --height-pico-12: 0.75rem;
+    --height-nano-16: 1rem;
+    --height-micro-24: 1.5rem;
+    --height-tiny-32: 2rem;
+    --height-small-40: 2.5rem;
+    --height-medium-48: 3rem;
+    --height-large-56: 3.5rem;
+    --border-radius-base-6: 0.375rem;
+    --border-radius-tiny-2: 0.125rem;
+    --border-radius-round: 1000px;
+    --height-x-large-64: 4rem;
+    --height-xx-large-72: 4.5rem;
+    --height-3x-large-80: 5rem;
+    --height-4x-large-88: 5.5rem;
+    --height-5x-large-96: 6rem;
+    --height-icon-base-20: 1.25rem;
+    --spacing-standard-8: 0.5rem;
+    --spacing-double-16: 1rem;
+    --spacing-triple-24: 1.5rem;
+    --design-system-internals-screen-border-width: 0.25rem;
+    --border-thick-4: 0.25rem;
+
+    /* Border radius - Mode 1 */
+    --rounded-md: var(--6);
+    --rounded-lg: var(--8);
+  }
+
+  /* figma colors, dark mode */
+  .dark,
+  [data-theme="dark"] {
+    --tokens-base-text: var(--primitives-neutrals-10);
+    --tokens-base-text-invert: var(--primitives-neutrals-100);
+    --tokens-base-border: var(--primitives-neutrals-60);
+    --tokens-control-read-only-bg: var(--primitives-neutrals-70);
+    --tokens-base-bg: var(--primitives-neutrals-105);
+    --tokens-nav-active-bg: var(--primitives-dark-mode-dark-p-3);
+    --tokens-base-bg-2: var(--primitives-neutrals-95);
+    --tokens-base-bg-sub: var(--primitives-neutrals-90);
+    --tokens-logo-text: var(--primitives-neutrals-00);
+    --tokens-button-text-base: var(--primitives-neutrals-00);
+    --tokens-button-primary-primary-base: var(--_archive-v1-tokens-cta-2-100);
+    --tokens-button-primary-primary-bg: var(
+      --tokens-button-primary-primary-base
+    );
+    --tokens-button-primary-primary-active-bg: var(
+      --_archive-v1-tokens-cta-2-80
+    );
+    --tokens-button-primary-primary-disabled-bg: var(--tokens-cta-disabled);
+    --tokens-button-primary-light-primary-text: var(
+      --tokens-button-primary-primary-base
+    );
+    --tokens-button-primary-light-primary-icon: var(
+      --tokens-button-primary-primary-base
+    );
+    --tokens-button-primary-light-primary-active-bg: var(--tokens-nav-active-bg);
+    --tokens-button-primary-light-primary-border: var(
+      --tokens-button-primary-primary-base
+    );
+    --tokens-button-primary-light-primary-disabled-text: var(
+      --tokens-cta-disabled
+    );
+    --tokens-button-primary-light-primary-disabled-icon: var(
+      --tokens-cta-disabled
+    );
+    --tokens-button-primary-light-primary-disabled-border: var(
+      --tokens-cta-disabled
+    );
+    --tokens-nav-text: var(--tokens-base-text);
+    --tokens-button-mono-mono-bg: var(--primitives-neutrals-00);
+    --tokens-nav-bg: var(--tokens-base-bg);
+    --tokens-nav-hover-bg: var(--primitives-neutrals-95);
+    --tokens-claim-stage-1-base: var(
+      --_archive-v1-primitives-secondary-s-10-100
+    );
+    --tokens-chart-green-line: hsla(173, 58%, 39%, 1);
+    --tokens-button-mono-mono-border: var(--primitives-neutrals-30);
+    --tokens-form-text-label: var(--primitives-neutrals-30);
+    --tokens-claim-stage-1-medium: var(
+      --_archive-v1-primitives-secondary-s-10-80
+    );
+    --tokens-claim-stage-1-light: var(
+      --_archive-v1-primitives-secondary-s-10-40
+    );
+    --tokens-claim-stage-2-base: var(--primitives-secondary-s-9-100);
+    --tokens-claim-stage-3-base: var(--_archive-v1-primitives-secondary-s-4-100);
+    --tokens-claim-stage-3-medium: var(
+      --_archive-v1-primitives-secondary-s-4-80
+    );
+    --tokens-claim-stage-3-light: var(--_archive-v1-primitives-secondary-s-4-40);
+    --tokens-claim-stage-2-medium: var(--primitives-secondary-s-9-80);
+    --tokens-claim-stage-2-light: var(--primitives-secondary-s-9-40);
+    --tokens-button-mono-mono-text: var(--tokens-base-text);
+    --tokens-button-destruct-destruct-base: var(--tokens-error-base);
+    --_archive-v1-tokens-error-100: var(--primitives-system-sy-1-100);
+    --tokens-chart-green-fill-top: hsla(173, 58%, 39%, 0.8);
+    --tokens-chart-green-fill-middle: hsla(173, 58%, 39%, 0.4);
+    --tokens-chart-green-fill-bottom: hsla(173, 58%, 39%, 0.1);
+    --tokens-button-mono-mono-icon: var(--primitives-neutrals-100);
+    --tokens-button-destruct-destruct-bg: var(
+      --tokens-button-destruct-destruct-base
+    );
+    --_archive-v1-tokens-error-80: var(--primitives-system-sy-1-80);
+    --_archive-v1-tokens-error-60: var(--primitives-system-sy-1-60);
+    --_archive-v1-tokens-error-40: var(--primitives-system-sy-1-40);
+    --tokens-button-destruct-destruct-hover-bg: var(--tokens-error-medium);
+    --tokens-button-destruct-destruct-disabled-bg: var(--tokens-cta-disabled);
+    --tokens-button-destruct-destruct-text: var(--tokens-button-text-base);
+    --_archive-v1-tokens-error-20: var(--primitives-system-sy-1-20);
+    --tokens-form-field-bg: var(--primitives-neutrals-90);
+    --tokens-button-destruct-light-destruct-text: var(
+      --tokens-button-destruct-destruct-base
+    );
+    --tokens-button-destruct-light-destruct-icon: var(
+      --tokens-button-destruct-destruct-base
+    );
+    --tokens-button-destruct-light-destruct-border: var(
+      --tokens-button-destruct-destruct-base
+    );
+    --tokens-button-destruct-light-destruct-hover-bg: var(--tokens-error-light);
+    --tokens-button-destruct-light-destruct-disabled-text: var(
+      --tokens-cta-disabled
+    );
+    --tokens-button-destruct-light-destruct-disabled-icon: var(
+      --tokens-cta-disabled
+    );
+    --tokens-button-destruct-light-destruct-disabled-border: var(
+      --tokens-cta-disabled
+    );
+    --tokens-form-text-placeholder: var(--primitives-neutrals-40);
+    --tokens-chart-purple-line: var(--primitives-secondary-s-9-100);
+    --tokens-chart-red-line: var(--tokens-error-base);
+    --tokens-chart-orange-line: hsla(12, 76%, 61%, 1);
+    --tokens-chart-violet-line: var(--_archive-v1-primitives-secondary-s-10-100);
+    --tokens-chart-blue-line: var(--_archive-v1-primitives-secondary-s-4-100);
+    --tokens-chart-blue-fill-top: hsla(194, 100%, 45%, 0.8);
+    --tokens-chart-blue-fill-bottom: hsla(194, 100%, 45%, 0.1);
+    --tokens-chart-orange-fill-top: hsla(12, 76%, 61%, 0.8);
+    --tokens-chart-orange-fill-bottom: hsla(12, 76%, 61%, 0.1);
+    --tokens-chart-violet-fill-top: hsla(317, 45%, 52%, 0.8);
+    --tokens-chart-violet-fill-bottom: hsla(317, 45%, 52%, 0.1);
+    --tokens-chart-purple-fill-top: hsla(264, 30%, 54%, 0.8);
+    --tokens-chart-purple-fill-bottom: hsla(264, 30%, 54%, 0.1);
+    --tokens-chart-red-fill-top: hsla(0, 72%, 51%, 0.8);
+    --tokens-chart-red-fill-middle: hsla(0, 72%, 51%, 0.4);
+    --tokens-chart-red-fill-bottom: hsla(0, 72%, 51%, 0.1);
+    --tokens-chart-violet-fill-light: #f7eaf3;
+    --tokens-chart-orange-fill-light: #fceeea;
+    --tokens-chart-blue-fill-light: #e5f7fc;
+    --tokens-chart-purple-fill-light: #f2f0f7;
+    --tokens-chart-green-fill-light: #eaf5f4;
+    --tokens-chart-yellow-fill-light: var(--tokens-warn-light);
+    --tokens-agent-tile-clinical-bg: var(--tokens-chart-violet-fill-bottom);
+    --tokens-agent-tile-clinical-outline: var(--tokens-chart-violet-line);
+    --tokens-agent-tile-clinical-icon-bg: var(--tokens-chart-violet-fill-bottom);
+    --tokens-agent-tile-policy-bg: var(--tokens-chart-green-fill-bottom);
+    --tokens-agent-tile-policy-outline: var(--tokens-chart-green-line);
+    --tokens-agent-tile-policy-icon-bg: var(--tokens-chart-green-fill-bottom);
+    --tokens-agent-tile-contract-bg: var(--tokens-chart-blue-fill-bottom);
+    --tokens-agent-tile-contract-outline: var(--tokens-chart-blue-line);
+    --tokens-agent-tile-contract-icon-bg: var(--tokens-chart-blue-fill-bottom);
+    --tokens-agent-tile-denial-bg: var(--tokens-chart-orange-fill-bottom);
+    --tokens-agent-tile-denial-outline: var(--tokens-chart-orange-line);
+    --tokens-agent-tile-denial-icon-bg: var(--tokens-chart-orange-fill-bottom);
+    --tokens-claim-text: hsla(0, 0%, 100%, 1);
+    --tokens-error-base: var(--primitives-system-sy-1-100);
+    --tokens-error-medium: var(--primitives-system-sy-1-80);
+    --tokens-error-light: var(--primitives-system-sy-1-20);
+    --tokens-error-extra-light: var(--tokens-chart-red-fill-bottom);
+    --tokens-warn-base: var(--_archive-v1-primitives-accents-a-1-80);
+    --tokens-warn-medium: var(--_archive-v1-primitives-accents-a-1-40);
+    --tokens-warn-light: var(--_archive-v1-primitives-accents-a-1-20);
+    --_archive-v1-tokens-success-100: var(--primitives-system-sy-2-100);
+    --_archive-v1-tokens-success-80: var(--primitives-system-sy-2-80);
+    --_archive-v1-tokens-success-60: var(--primitives-system-sy-2-60);
+    --_archive-v1-tokens-success-40: var(--primitives-system-sy-2-40);
+    --_archive-v1-tokens-success-20: var(--primitives-system-sy-2-20);
+    --tokens-success-base: var(--primitives-system-sy-2-100);
+    --tokens-success-medium: var(--primitives-system-sy-2-80);
+    --tokens-success-light: var(--primitives-system-sy-2-20);
+    --tokens-success-extra-light: var(--tokens-chart-green-fill-bottom);
+    --tokens-cta-disabled: var(--primitives-neutrals-00);
+    --_archive-v1-tokens-cta-2-100: var(--primitives-primary-p-2-100);
+    --_archive-v1-tokens-cta-2-80: var(--primitives-primary-p-2-80);
+    --_archive-v1-tokens-cta-2-60: var(--primitives-primary-p-2-60);
+    --_archive-v1-tokens-cta-2-40: var(--primitives-primary-p-2-40);
+    --_archive-v1-tokens-cta-2-20: var(--primitives-primary-p-2-20);
+    --tokens-cta-primary-base: var(--primitives-primary-p-2-100);
+    --_archive-v1-tokens-cta-secondary-100: var(--primitives-secondary-s-9-100);
+    --_archive-v1-tokens-cta-secondary-80: var(--primitives-secondary-s-9-80);
+    --_archive-v1-tokens-cta-secondary-60: var(--primitives-secondary-s-9-60);
+    --_archive-v1-tokens-cta-secondary-40: var(--primitives-secondary-s-9-40);
+    --_archive-v1-tokens-cta-secondary-20: var(--primitives-secondary-s-9-20);
+    --tokens-cta-secondary-base: var(--primitives-secondary-s-9-100);
+    --tokens-cta-secondary-medium: var(--primitives-secondary-s-9-80);
+    --tokens-cta-secondary-light: var(--primitives-secondary-s-9-20);
+    --tokens-cta-primary-medium: var(--primitives-primary-p-2-80);
+    --tokens-cta-primary-light: var(--primitives-primary-p-2-20);
+    --tokens-base-icons: var(--primitives-neutrals-10);
+    --tokens-panel-bg: var(--primitives-neutrals-90);
+    --primitives-primary-p-1-100: hsla(239, 68%, 38%, 1);
+    --primitives-secondary-s-1-100: hsla(228, 49%, 27%, 1);
+    --primitives-neutrals-105: hsla(225, 6%, 13%, 1);
+    --primitives-neutrals-100: hsla(0, 0%, 15%, 1);
+    --primitives-neutrals-95: hsla(0, 0%, 18%, 1);
+    --primitives-neutrals-90: hsla(0, 0%, 23%, 1);
+    --primitives-neutrals-80: hsla(0, 0%, 31%, 1);
+    --primitives-neutrals-70: hsla(0, 0%, 40%, 1);
+    --primitives-neutrals-60: hsla(0, 0%, 46%, 1);
+    --primitives-neutrals-50: hsla(0, 0%, 59%, 1);
+    --primitives-neutrals-40: hsla(0, 0%, 69%, 1);
+    --primitives-neutrals-30: hsla(0, 0%, 79%, 1);
+    --primitives-neutrals-20: hsla(0, 0%, 89%, 1);
+    --primitives-neutrals-10: hsla(0, 0%, 96%, 1);
+    --primitives-neutrals-00: hsla(0, 0%, 100%, 1);
+    --primitives-neutrals-black: hsla(0, 0%, 0%, 1);
+    --primitives-system-sy-1-100: hsla(0, 72%, 51%, 1);
+    --primitives-system-sy-2-100: hsla(160, 89%, 26%, 1);
+    --primitives-system-sy-3-100: hsla(160, 82%, 40%, 1);
+    --primitives-system-sy-3-80: hsla(160, 54%, 52%, 1);
+    --primitives-system-sy-3-60: hsla(160, 54%, 64%, 1);
+    --primitives-system-sy-3-40: hsla(160, 54%, 76%, 1);
+    --primitives-system-sy-3-20: hsla(160, 54%, 88%, 1);
+    --primitives-system-sy-2-80: hsla(149, 34%, 44%, 1);
+    --primitives-system-sy-2-60: hsla(141, 28%, 58%, 1);
+    --primitives-system-sy-2-40: hsla(131, 36%, 79%, 1);
+    --primitives-system-sy-2-20: hsla(122, 66%, 92%, 1);
+    --primitives-system-sy-1-80: hsla(0, 72%, 60%, 1);
+    --primitives-system-sy-1-60: hsla(0, 72%, 70%, 1);
+    --primitives-system-sy-1-40: hsla(0, 72%, 80%, 1);
+    --primitives-system-sy-1-20: hsla(0, 72%, 90%, 1);
+    --primitives-system-sy-1-10: hsla(0, 64%, 98%, 1);
+    --primitives-dark-mode-dark-p-1: hsla(240, 20%, 26%, 1);
+    --primitives-dark-mode-dark-p-2: hsla(16, 26%, 29%, 1);
+    --primitives-dark-mode-dark-p-3: hsla(31, 31%, 29%, 1);
+    --design-system-internals-usage-section-bg: hsla(0, 0%, 25%, 1);
+    --primitives-secondary-s-1-80: hsla(228, 25%, 42%, 1);
+    --primitives-secondary-s-1-60: hsla(229, 18%, 56%, 1);
+    --primitives-secondary-s-1-40: hsla(229, 18%, 71%, 1);
+    --primitives-secondary-s-1-20: hsla(231, 18%, 86%, 1);
+    --primitives-secondary-s-2-100: hsla(209, 64%, 33%, 1);
+    --primitives-secondary-s-2-80: hsla(209, 36%, 46%, 1);
+    --primitives-secondary-s-2-60: hsla(208, 31%, 60%, 1);
+    --primitives-secondary-s-2-40: hsla(208, 31%, 73%, 1);
+    --primitives-secondary-s-2-20: hsla(209, 30%, 86%, 1);
+    --primitives-secondary-s-2-100-2: hsla(209, 64%, 33%, 1);
+    --primitives-secondary-s-9-100: hsla(264, 30%, 54%, 1);
+    --primitives-secondary-s-9-80: hsla(264, 30%, 63%, 1);
+    --primitives-secondary-s-9-60: hsla(264, 30%, 72%, 1);
+    --primitives-secondary-s-9-40: hsla(264, 30%, 82%, 1);
+    --primitives-secondary-s-9-20: hsla(263, 28%, 91%, 1);
+    --primitives-primary-p-1-80: hsla(239, 41%, 50%, 1);
+    --primitives-primary-p-1-60: hsla(239, 41%, 63%, 1);
+    --primitives-primary-p-1-40: hsla(239, 41%, 75%, 1);
+    --primitives-primary-p-1-20: hsla(238, 41%, 87%, 1);
+    --primitives-primary-p-2-100: hsla(16, 83%, 54%, 1);
+    --primitives-primary-p-2-80: hsla(16, 83%, 63%, 1);
+    --primitives-primary-p-2-60: hsla(16, 83%, 72%, 1);
+    --primitives-primary-p-2-40: hsla(16, 83%, 82%, 1);
+    --primitives-primary-p-2-20: hsla(17, 83%, 91%, 1);
+    --primitives-primary-p-3-100: hsla(31, 100%, 54%, 1);
+    --primitives-primary-p-3-80: hsla(29, 92%, 64%, 1);
+    --primitives-primary-p-3-60: hsla(29, 93%, 73%, 1);
+    --primitives-primary-p-3-40: hsla(29, 91%, 82%, 1);
+    --primitives-primary-p-3-20: hsla(29, 91%, 91%, 1);
+    --primitives-primary-p-3-10: hsla(31, 100%, 95%, 1);
+    --primitives-primary-p-4-100: hsla(30, 19%, 87%, 1);
+    --primitives-primary-p-4-80: hsla(36, 19%, 90%, 1);
+    --primitives-primary-p-4-60: hsla(26, 19%, 93%, 1);
+    --primitives-primary-p-4-40: hsla(30, 15%, 95%, 1);
+    --primitives-primary-p-4-20: hsla(30, 17%, 98%, 1);
+    --design-system-internals-usage-screen-border: hsla(0, 0%, 54%, 1);
+    --design-system-internals-usage-screen-bg: var(--primitives-neutrals-95);
+    --tokens-nav-head: var(--tokens-base-text);
+    --design-system-internals-component-section-bg: hsla(0, 0%, 87%, 1);
+    --design-system-internals-component-comp-set-bg: var(
+      --primitives-neutrals-95
+    );
+    --design-system-internals-component-Color: hsla(0, 0%, 100%, 1);
+    --tokens-nav-text-sub: var(--tokens-base-text);
+    --_archive-v1-tokens-cta-3-100: var(--primitives-primary-p-2-100);
+    --_archive-v1-tokens-cta-3-80: var(--primitives-primary-p-2-80);
+    --_archive-v1-tokens-cta-3-60: var(--primitives-primary-p-2-60);
+    --_archive-v1-tokens-cta-3-40: var(--primitives-primary-p-2-40);
+    --_archive-v1-tokens-cta-3-20: var(--primitives-primary-p-2-20);
+    --_archive-v1-tokens-cta-3-10: var(--primitives-primary-p-2-20);
+    --_archive-v1-primitives-primary-p-5-100: hsla(211, 19%, 68%, 1);
+    --_archive-v1-primitives-primary-p-5-80: hsla(213, 18%, 75%, 1);
+    --_archive-v1-primitives-primary-p-5-60: hsla(208, 19%, 81%, 1);
+    --_archive-v1-primitives-primary-p-5-40: hsla(212, 20%, 87%, 1);
+    --_archive-v1-primitives-primary-p-5-20: hsla(200, 18%, 93%, 1);
+    --_archive-v1-primitives-neutrals-105: hsla(225, 6%, 13%, 1);
+    --_archive-v1-primitives-accents-a-1-100: hsla(48, 99%, 52%, 1);
+    --_archive-v1-primitives-neutrals-100: hsla(0, 0%, 15%, 1);
+    --_archive-v1-primitives-neutrals-95: hsla(0, 0%, 18%, 1);
+    --_archive-v1-primitives-neutrals-90: hsla(0, 0%, 23%, 1);
+    --_archive-v1-primitives-neutrals-80: hsla(0, 0%, 31%, 1);
+    --_archive-v1-primitives-neutrals-70: hsla(0, 0%, 40%, 1);
+    --_archive-v1-primitives-neutrals-60: hsla(0, 0%, 46%, 1);
+    --_archive-v1-primitives-neutrals-50: hsla(0, 0%, 59%, 1);
+    --_archive-v1-primitives-neutrals-40: hsla(0, 0%, 69%, 1);
+    --_archive-v1-primitives-neutrals-30: hsla(0, 0%, 79%, 1);
+    --_archive-v1-primitives-neutrals-20: hsla(0, 0%, 89%, 1);
+    --_archive-v1-primitives-neutrals-10: hsla(0, 0%, 96%, 1);
+    --_archive-v1-primitives-neutrals-00: hsla(0, 0%, 100%, 1);
+    --_archive-v1-primitives-neutrals-black: hsla(0, 0%, 0%, 1);
+    --_archive-v1-primitives-accents-a-1-80: hsla(48, 99%, 62%, 1);
+    --_archive-v1-primitives-accents-a-1-60: hsla(48, 100%, 71%, 1);
+    --_archive-v1-primitives-accents-a-1-40: hsla(49, 98%, 81%, 1);
+    --_archive-v1-primitives-accents-a-1-20: hsla(49, 100%, 90%, 1);
+    --_archive-v1-primitives-accents-a-2-100: hsla(57, 88%, 67%, 1);
+    --_archive-v1-primitives-accents-a-2-80: hsla(57, 88%, 74%, 1);
+    --_archive-v1-primitives-accents-a-2-60: hsla(57, 88%, 80%, 1);
+    --_archive-v1-primitives-accents-a-2-40: hsla(56, 91%, 87%, 1);
+    --_archive-v1-primitives-accents-a-2-20: hsla(58, 88%, 93%, 1);
+    --primitives-accents-a-3-100: hsla(169, 43%, 68%, 1);
+    --primitives-accents-a-3-80: hsla(168, 44%, 74%, 1);
+    --primitives-accents-a-3-60: hsla(169, 43%, 81%, 1);
+    --primitives-accents-a-3-40: hsla(169, 42%, 87%, 1);
+    --primitives-accents-a-3-20: hsla(171, 41%, 93%, 1);
+    --_archive-v1-primitives-accents-a-4-100: hsla(165, 35%, 40%, 1);
+    --_archive-v1-primitives-accents-a-4-80: hsla(166, 23%, 52%, 1);
+    --_archive-v1-primitives-accents-a-4-60: hsla(165, 23%, 64%, 1);
+    --_archive-v1-primitives-accents-a-4-40: hsla(165, 23%, 76%, 1);
+    --_archive-v1-primitives-accents-a-4-20: hsla(167, 23%, 88%, 1);
+    --_archive-v1-primitives-accents-a-5-100: hsla(184, 41%, 39%, 1);
+    --_archive-v1-primitives-accents-a-5-80: hsla(184, 27%, 52%, 1);
+    --_archive-v1-primitives-accents-a-5-60: hsla(185, 28%, 64%, 1);
+    --_archive-v1-primitives-accents-a-5-40: hsla(184, 27%, 76%, 1);
+    --_archive-v1-primitives-accents-a-5-20: hsla(184, 26%, 88%, 1);
+    --_archive-v1-primitives-accents-a-6-100: hsla(164, 64%, 18%, 1);
+    --_archive-v1-primitives-accents-a-6-80: hsla(166, 26%, 34%, 1);
+    --_archive-v1-primitives-accents-a-6-60: hsla(166, 13%, 51%, 1);
+    --_archive-v1-primitives-accents-a-6-40: hsla(164, 14%, 67%, 1);
+    --_archive-v1-primitives-accents-a-6-20: hsla(169, 13%, 83%, 1);
+    --_archive-v1-primitives-system-sy-4-100: hsla(353, 51%, 52%, 1);
+    --_archive-v1-primitives-system-sy-4-80: hsla(353, 51%, 62%, 1);
+    --_archive-v1-primitives-system-sy-4-60: hsla(353, 51%, 71%, 1);
+    --_archive-v1-primitives-system-sy-4-40: hsla(353, 51%, 81%, 1);
+    --_archive-v1-primitives-system-sy-4-20: hsla(353, 51%, 90%, 1);
+    --_archive-v1-primitives-dark-mode-dark-p-1: hsla(240, 20%, 26%, 1);
+    --_archive-v1-primitives-dark-mode-dark-p-2: hsla(16, 26%, 29%, 1);
+    --_archive-v1-primitives-dark-mode-dark-p-3: hsla(31, 31%, 29%, 1);
+    --_archive-v1-primitives-secondary-s-3-100: hsla(205, 57%, 51%, 1);
+    --_archive-v1-primitives-secondary-s-3-80: hsla(204, 57%, 61%, 1);
+    --_archive-v1-primitives-secondary-s-3-60: hsla(204, 56%, 70%, 1);
+    --_archive-v1-primitives-secondary-s-3-40: hsla(204, 56%, 80%, 1);
+    --_archive-v1-primitives-secondary-s-3-20: hsla(204, 56%, 90%, 1);
+    --_archive-v1-primitives-secondary-s-4-100: hsla(194, 100%, 45%, 1);
+    --_archive-v1-primitives-secondary-s-4-80: hsla(193, 81%, 56%, 1);
+    --_archive-v1-primitives-secondary-s-4-60: hsla(194, 82%, 67%, 1);
+    --_archive-v1-primitives-secondary-s-4-40: hsla(194, 82%, 78%, 1);
+    --_archive-v1-primitives-secondary-s-4-20: hsla(192, 79%, 89%, 1);
+    --_archive-v1-primitives-secondary-s-4-10: hsla(193, 79%, 94%, 1);
+    --_archive-v1-primitives-secondary-s-5-100: hsla(187, 60%, 61%, 1);
+    --_archive-v1-primitives-secondary-s-5-80: hsla(193, 65%, 81%, 1);
+    --_archive-v1-primitives-secondary-s-5-60: hsla(192, 62%, 85%, 1);
+    --_archive-v1-primitives-secondary-s-5-40: hsla(191, 64%, 90%, 1);
+    --_archive-v1-primitives-secondary-s-5-20: hsla(192, 60%, 95%, 1);
+    --_archive-v1-primitives-secondary-s-6-100: hsla(211, 49%, 89%, 1);
+    --_archive-v1-primitives-secondary-s-6-80: hsla(213, 45%, 91%, 1);
+    --_archive-v1-primitives-secondary-s-6-60: hsla(216, 45%, 94%, 1);
+    --_archive-v1-primitives-secondary-s-6-40: hsla(218, 52%, 96%, 1);
+    --_archive-v1-primitives-secondary-s-6-20: hsla(216, 45%, 98%, 1);
+    --_archive-v1-primitives-secondary-s-7-100: hsla(267, 46%, 31%, 1);
+    --_archive-v1-primitives-secondary-s-7-80: hsla(266, 25%, 45%, 1);
+    --_archive-v1-primitives-secondary-s-7-60: hsla(267, 20%, 58%, 1);
+    --_archive-v1-primitives-secondary-s-7-40: hsla(266, 20%, 72%, 1);
+    --_archive-v1-primitives-secondary-s-7-20: hsla(266, 20%, 86%, 1);
+    --_archive-v1-primitives-secondary-s-8-100: hsla(314, 56%, 30%, 1);
+    --_archive-v1-primitives-secondary-s-8-80: hsla(314, 31%, 44%, 1);
+    --_archive-v1-primitives-secondary-s-8-60: hsla(314, 24%, 58%, 1);
+    --_archive-v1-primitives-secondary-s-8-40: hsla(315, 25%, 72%, 1);
+    --_archive-v1-primitives-secondary-s-8-20: hsla(313, 25%, 86%, 1);
+    --_archive-v1-primitives-secondary-s-10-100: hsla(317, 45%, 52%, 1);
+    --_archive-v1-primitives-secondary-s-10-80: hsla(317, 45%, 61%, 1);
+    --_archive-v1-primitives-secondary-s-10-60: hsla(317, 46%, 71%, 1);
+    --_archive-v1-primitives-secondary-s-10-40: hsla(316, 45%, 81%, 1);
+    --_archive-v1-primitives-secondary-s-10-20: hsla(318, 47%, 90%, 1);
+    --_archive-v1-primitives-secondary-s-11-100: hsla(343, 100%, 45%, 1);
+    --_archive-v1-primitives-secondary-s-11-80: hsla(347, 85%, 61%, 1);
+    --_archive-v1-primitives-secondary-s-11-60: hsla(347, 85%, 71%, 1);
+    --_archive-v1-primitives-secondary-s-11-40: hsla(347, 86%, 80%, 1);
+    --_archive-v1-primitives-secondary-s-11-20: hsla(346, 88%, 90%, 1);
+    --_archive-v1-primitives-secondary-s-12-100: hsla(353, 71%, 29%, 1);
+    --_archive-v1-primitives-secondary-s-12-80: hsla(353, 38%, 43%, 1);
+    --_archive-v1-primitives-secondary-s-12-60: hsla(352, 29%, 57%, 1);
+    --_archive-v1-primitives-secondary-s-12-40: hsla(351, 28%, 71%, 1);
+    --_archive-v1-primitives-secondary-s-12-20: hsla(351, 27%, 85%, 1);
+    --tokens-panel-head: var(--tokens-base-border);
+
+    /* mapped - dark */
+    --text-headings: var(--primitives-neutrals-10);
+    --text-body: var(--primitives-neutrals-10);
+    --text-action: var(--primitives-secondary-s-9-100);
+    --text-action-hover: var(--primitives-secondary-s-9-80);
+    --text-muted: var(--primitives-neutrals-30);
+    --text-placeholder: var(--primitives-neutrals-30);
+    --text-disabled: var(--primitives-neutrals-50);
+    --text-error: var(--primitives-system-sy-1-100);
+    --text-success: var(--primitives-system-sy-2-100);
+    --text-on-action: var(--primitives-neutrals-00);
+    --surface-page: var(--primitives-neutrals-100);
+    --surface-card: var(--primitives-neutrals-90);
+    --surface-page-skeleton: var(--tokens-neutral-bg-50);
+    --surface-page-skeleton-contrast: var(--tokens-neutral-border);
+    --surface-card-skeleton: var(--surface-page);
+    --surface-card-skeleton-contrast: var(--primitives-neutrals-80);
+    --surface-success-skeleton: var(--tokens-success-light);
+    --surface-success-skeleton-contrast: var(--tokens-success-base);
+    --surface-action: var(--primitives-secondary-s-9-100);
+    --surface-action-hover: var(--primitives-secondary-s-9-80);
+  }
+}
+
+/* AILDS STARTS HERE (NOTE: cannot use imports in this file) */
+@layer base {
+  :root,
+  [data-theme="light"] {
+    --font-family-display:
+      "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-family-header: var(--font-family-display);
+    --font-family-body:
+      "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-family-blockquote:
+      "Poppins", "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-family-code:
+      "Menlo", "Monaco", "SFMono-Regular", "Cascadia Mono", "Roboto Mono",
+      "Liberation Mono", "Courier New", monospace;
+    --font-size-3xl: 4rem;
+    --font-size-2xl: 3rem;
+    --font-size-xl: 2.25rem;
+    --font-size-lg: 1.5rem;
+    --font-size-md: 1.125rem;
+    --font-size-sm: 1rem;
+    --font-size-xs: 0.875rem;
+    --font-size-xxs: 0.75rem;
+    --font-line-height-md: 2rem;
+    --font-line-height-sm: 1.5rem;
+    --font-line-height-xs: 1.25rem;
+
+    --ailds-colors-disabled-bg: 0 0% 69%;
+    --ailds-colors-disabled-foreground: 0 0% 100%;
+    --ailds-colors-accent: 16 83% 54%;
+    --ailds-colors-error: 360 72% 51%;
+    --ailds-colors-neutrals-20: 0 0% 79%;
+    --ailds-colors-neutrals-100: 0 0% 14.51%;
+    --ailds-colors-black: 240 10% 3.9%;
+    --ailds-dark-mode-background: 225 5.88% 13.33%; /* standard dark mode background */
+    --ailds-button-text-base: 0 0% 100%;
+    --ailds-block-bg: rgba(255, 255, 255, 0.75);
+
+    --background: 0 0% 100%;
+    --dialog-background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: var(--ailds-colors-accent, 264 29.7% 53.7%);
+    --primary-foreground: var(--ailds-button-text-base, 0 0% 100%);
+    --primary-hover: 16 83% 64%;
+    --primary-hover-foreground: var(--ailds-button-text-base, 0 0% 100%);
+    --primary-outline-hover: 27 95% 91%;
+    --primary-outline-hover-foreground: var(--primary);
+    --primary-disabled: var(--ailds-colors-disabled-bg, 0 0% 69%);
+    --primary-disabled-foreground: var(
+      --ailds-colors-disabled-foreground,
+      0 0% 100%
+    );
+    --secondary: 264 30% 54%;
+    --secondary-foreground: var(--ailds-button-text-base, 0 0% 100%);
+    --secondary-hover: 263 30% 63%;
+    --secondary-hover-foreground: var(--ailds-button-text-base, 0 0% 100%);
+    --secondary-outline-hover: 262 27% 84%;
+    --secondary-outline-hover-foreground: var(--secondary);
+    --secondary-disabled: var(--ailds-colors-disabled-bg, 0 0% 69%);
+    --secondary-disabled-foreground: var(
+      --ailds-colors-disabled-foreground,
+      0 0% 100%
+    );
+    --outline: var(--ailds-colors-neutrals-20, 0 0% 79%);
+    --outline-foreground: 0 0% 15%;
+    --outline-hover: 0 0% 96%;
+    --outline-hover-foreground: var(--outline-foreground);
+    --outline-disabled-foreground: 0 0% 69%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: var(--ailds-colors-error, 0 84.2% 60.2%);
+    --destructive-foreground: 0 0% 98%;
+    --destructive-hover: 360 73% 60%;
+    --destructive-hover-foreground: var(--ailds-button-text-base, 0 0% 100%);
+    --destructive-outline-hover: 2 72% 90%;
+    --destructive-outline-hover-foreground: var(--destructive);
+    --destructive-disabled: var(--ailds-colors-disabled-bg, 0 0% 69%);
+    --destructive-disabled-foreground: var(
+      --ailds-colors-disabled-foreground,
+      0 0% 100%
+    );
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: var(--ailds-colors-black, 252 56% 57%);
+    --radius: 0.5rem;
+    --button-link: 0 0% 14.5%;
+    --basic-header-background: 0 0% 100%;
+    --basic-header-foreground: 240 10% 3.9%;
+    --basic-header-border: var(--ailds-colors-neutrals-20, 0 0% 79%);
+    --basic-footer-background: 0 0% 100%;
+    --basic-footer-foreground: 240 10% 3.9%;
+    --basic-footer-border: 240 5.9% 90%;
+    --switch-selected: 160 82% 40%;
+    --switch-input-background: 0 0% 66%;
+    --switch-selected-muted: 0 0% 38%;
+    --switch-input: 0, 0%, 100%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 15%;
+    --sidebar-border: var(--ailds-colors-neutrals-20, 0 0% 79%);
+    --sidebar-subpanel-background: 0 0% 100%;
+    --sidebar-subpanel-foreground: 0 0% 15%;
+    --sidebar-subpanel-border: 0 0% 89%;
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --chart-series-1-fill: 173 36% 76%;
+    --chart-series-1-stroke: 173 58% 39%;
+    --chart-series-2-fill: 13 65% 76%;
+    --chart-series-2-stroke: 13 65% 59%;
+    --chart-series-3-fill: 160 60% 45%;
+    --chart-series-3-stroke: 160 60% 45%;
+    --skeleton: var(--surface-page-skeleton);
+    --skeleton-contrast: var(--surface-page-skeleton-contrast);
+  }
+  .dark,
+  [data-theme="dark"] {
+    --ailds-block-bg: rgba(0, 0, 0, 0.75);
+    --background: var(--ailds-dark-mode-background, 240 10% 3.9%);
+    --dialog-background: 0 0% 22.75%;
+    --foreground: 0 0% 98%;
+    --card: var(--ailds-dark-mode-background, 240 10% 3.9%);
+    --card-foreground: 0 0% 98%;
+    --popover: var(--ailds-dark-mode-background, 240 10% 3.9%);
+    --popover-foreground: 0 0% 98%;
+    --primary: var(--ailds-colors-accent, 264 29.7% 53.7%);
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 16 83% 64%;
+    --primary-hover-foreground: var(--ailds-button-text-base, 0 0% 100%);
+    --primary-outline-hover: 32 32% 29%;
+    --primary-outline-hover-foreground: var(--primary);
+    --primary-disabled: var(--ailds-colors-disabled-bg, 0 0% 69%);
+    --primary-disabled-foreground: var(
+      --ailds-colors-disabled-foreground,
+      0 0% 100%
+    );
+    --secondary: 264 30% 54%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-hover: 263 30% 63%;
+    --secondary-hover-foreground: var(--ailds-button-text-base, 0 0% 100%);
+    --secondary-outline-hover: 262 27% 84%;
+    --secondary-outline-hover-foreground: var(--secondary);
+    --secondary-disabled: var(--ailds-colors-disabled-bg, 0 0% 69%);
+    --secondary-disabled-foreground: var(
+      --ailds-colors-disabled-foreground,
+      0 0% 100%
+    );
+    --outline: 240 3.7% 35.9%;
+    --outline-foreground: 0 0% 98%;
+    --outline-hover: 0 0% 18%;
+    --outline-hover-foreground: var(--outline-foreground);
+    --outline-disabled-foreground: 0 0% 69%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: var(--ailds-colors-error, 0 84.2% 60.2%);
+    --destructive-foreground: 0 0% 98%;
+    --destructive-hover: 360 73% 60%;
+    --destructive-hover-foreground: var(--ailds-button-text-base, 0 0% 100%);
+    --destructive-outline-hover: 2 72% 90%;
+    --destructive-outline-hover-foreground: var(--destructive);
+    --destructive-disabled: var(--ailds-colors-disabled-bg, 0 0% 69%);
+    --destructive-disabled-foreground: var(
+      --ailds-colors-disabled-foreground,
+      0 0% 100%
+    );
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 0 0% 100%;
+    --button-link: 0 0% 100%;
+    --basic-header-background: 0 0% 18%;
+    --basic-header-foreground: 0 0% 96%;
+    --basic-header-border: 0 0% 40%;
+    --basic-footer-background: 240 10% 3.9%;
+    --basic-footer-foreground: 0 0% 100%;
+    --basic-footer-border: 0 0% 82.75%;
+    --switch-selected: 160 82% 40%;
+    --switch-input-background: 0 0% 89%;
+    --switch-selected-muted: 0 0% 58%;
+    --switch-input: 0, 0%, 100%;
+    --sidebar-background: 225 6% 13%;
+    --sidebar-foreground: 0 0% 96%;
+    --sidebar-border: 0 0% 49%;
+    --sidebar-subpanel-background: 225 6% 13%;
+    --sidebar-subpanel-foreground: 0 0% 96%;
+    --sidebar-subpanel-border: 225 6% 13%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --chart-series-1-fill: 173 36% 76%;
+    --chart-series-1-stroke: 173 58% 39%;
+    --chart-series-2-fill: 13 65% 76%;
+    --chart-series-2-stroke: 13 65% 59%;
+    --chart-series-3-fill: 160 60% 45%;
+    --chart-series-3-stroke: 160 60% 45%;
+    --skeleton: var(--surface-page-skeleton);
+    --skeleton-contrast: var(--surface-page-skeleton-contrast);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body,
+  #storybook-docs .sbdocs-preview {
+    --font-sans: var(--font-family-body);
+    @apply bg-background text-foreground;
+    @apply font-sans antialiased;
+  }
+}
+.ailevate-button.data-\[hovered\]\:underline[data-hovered] {
+  text-decoration-line: none;
+  .ailevate-button-label {
+    text-decoration-line: underline;
+  }
+}
+
+/*
+  Surface-aware links.
+
+  The global link colors (`--button-link`, `--primary`, `--destructive`) are
+  tuned for the app's base/card surfaces. A "surface" — the element that owns
+  the background behind its content, e.g. an Alert or a Toast — that paints a
+  status-family fill breaks that assumption, and dark mode made it visible:
+  `--destructive` is pinned to red-500 (#c73123) in BOTH modes, so a
+  destructive link on the dark-mode error fill (red-700, #77160d) measures
+  2.0:1. The default blue link on the same fill is only 3.3:1.
+
+  A tinted surface therefore declares the color its links should take via
+  `--link-on-surface` (see the `[--link-on-surface:...]` classes on the Alert
+  and Toast variants) and adds `ailevate-tinted-surface`. Any link-styled
+  descendant then adopts that color instead of its own, and is underlined so
+  the affordance never rides on color alone (WCAG 1.4.1).
+
+  Disabled controls are excluded so they keep the design-system disabled
+  treatment. `:not()` also lifts specificity above the `data-[hovered]:` and
+  `data-[disabled]:` utilities these controls carry, which is what lets the
+  surface win without `!important`.
+
+  The color has to be re-stated on `.ailevate-button-label`: Button paints its
+  variant text color on both itself AND its label span, so recoloring only
+  the control leaves the label on the global link blue.
+*/
+.ailevate-tinted-surface
+  :is(a, button):is([data-variant="link"], [data-variant="inline-link"]):not(
+    [data-disabled],
+    [disabled],
+    [aria-disabled="true"]
+  ) {
+  color: var(--link-on-surface);
+  text-decoration-line: underline;
+  text-underline-offset: 2px;
+}
+
+.ailevate-tinted-surface
+  :is(a, button):is([data-variant="link"], [data-variant="inline-link"]):not(
+    [data-disabled],
+    [disabled],
+    [aria-disabled="true"]
+  )
+  .ailevate-button-label {
+  color: var(--link-on-surface);
+}
+
+/*
+  Colour no longer changes on hover, so thicken the underline instead to keep a
+  visible hover cue.
+*/
+.ailevate-tinted-surface
+  :is(a, button):is([data-variant="link"], [data-variant="inline-link"]):not(
+    [data-disabled],
+    [disabled],
+    [aria-disabled="true"]
+  ):is(:hover, [data-hovered]) {
+  text-decoration-thickness: 2px;
+}
+
+.h1 {
+  font-size: 2.25rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 130%;
+  letter-spacing: -0.01406rem;
+}
+.h2 {
+  font-size: 1.875rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 130%;
+  letter-spacing: -0.01406rem;
+}
+.h3 {
+  font-size: 1.875rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 130%;
+  letter-spacing: -0.01406rem;
+}
+.lucide {
+  stroke-width: 1.5;
+}
+[data-trigger="DatePicker"] {
+  /* fix for calendar popover if there isn't enough space for the calendar, scrollbar is better than overflow */
+  overflow: auto;
+}
+
+input[type="search"]::-webkit-search-cancel-button,
+input[type="email"]::-webkit-search-cancel-button,
+input[type="password"]::-webkit-search-cancel-button,
+input[type="url"]::-webkit-search-cancel-button,
+input[type="tel"]::-webkit-search-cancel-button,
+input[type="text"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+/* Hide the clear button in Edge */
+input[type="search"]::-ms-clear,
+input[type="email"]::-ms-clear,
+input[type="password"]::-ms-clear,
+input[type="url"]::-ms-clear,
+input[type="tel"]::-ms-clear,
+input[type="text"]::-ms-clear {
+  display: none;
+}
+/*
+.jolly-GridList {
+   join selected items if :has selector is supported 
+  @supports selector(:has(.foo)) {
+    gap: 0;
+
+    .jolly-GridListItem[data-selected]:has(+ [data-selected]),
+    .jolly-GridListItem[data-selected]:has(
+        + .react-aria-DropIndicator + [data-selected]
+      ) {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    .jolly-GridListItem[data-selected] + [data-selected],
+    .jolly-GridListItem[data-selected]
+      + .react-aria-DropIndicator
+      + [data-selected] {
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+    }
+  }
+}*/
+
+/* For Reactr Aria Drag and Drop Functionality */
+.react-aria-DropIndicator {
+  &[data-drop-target] {
+    outline: 1px solid hsl(var(--primary));
+    z-index: 20;
+  }
+
+  @supports not selector(:has(.foo)) {
+    /* Undo gap in browsers that don't support :has */
+    margin-bottom: -2px;
+  }
+}
+
+/* Ensure browser extensions don't overlay the clear button */
+.has-clear-button input[type="password"] {
+  /* Reserve space for the clear button and push browser extension icons further left */
+  padding-right: 2.5rem !important;
+}
+
+/* Ensure clear button is always positioned properly and visible */
+.has-clear-button [data-control-type="password"] ~ button {
+  /* Ensure the clear button is positioned above any injected elements */
+  z-index: 10;
+  /* Position closer to the right edge */
+  right: 0.25rem;
+  /* Make sure the clear button is visible */
+  background-color: inherit;
+}
+
+/* Add specific styles for password fields with clear buttons */
+.password-field.has-clear-button,
+.email-field.has-clear-button {
+  /* Ensure the field has proper spacing */
+  position: relative;
+  overflow: visible !important;
+}
+
+/* Add a buffer zone for browser extension icons */
+.password-field.has-clear-button input[type="password"],
+.email-field.has-clear-button input[type="email"] {
+  padding-right: 2.25rem !important;
+}
+
+/* Style to ensure visibility of clear button over extension icons */
+.password-field.has-clear-button button.ailds-textfield-clear,
+.email-field.has-clear-button button.ailds-textfield-clear {
+  right: 0.5rem !important;
+  background-color: var(--background) !important;
+  z-index: 20;
+  box-shadow: -5px 0 5px var(--background);
+}
+
+/* Ensure browser extensions don't overlay the clear button */
+.has-clear-button input[type="password"],
+.has-clear-button input[type="email"] {
+  /* Reserve space for the clear button and push browser extension icons further left */
+  padding-right: 2.5rem !important;
+}
+
+/*
+  To force light or dark mode tokens on any subtree, use the data-theme attribute:
+    data-theme="light"  — forces all design-system tokens to their light-mode values
+    data-theme="dark"   — forces all design-system tokens to their dark-mode values
+
+  This works because the :root (light) and .dark theme variable blocks are each
+  also scoped to [data-theme="light"] and [data-theme="dark"] respectively —
+  see the two @layer base blocks above.
+*/
+
+/* Ensure clear button is always positioned properly and visible */
+.has-clear-button [data-control-type="password"] ~ button,
+.has-clear-button [data-control-type="email"] ~ button {
+  /* Ensure the clear button is positioned above any injected elements */
+  z-index: 10;
+  /* Position closer to the right edge */
+  right: 0.25rem;
+  /* Make sure the clear button is visible */
+  background-color: inherit;
+}

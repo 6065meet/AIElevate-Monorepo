@@ -1,0 +1,37 @@
+# To get started with Dependabot version updates, you'll need to specify which
+# package ecosystems to update and where the package manifests are located.
+# Please see the documentation for all configuration options:
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  # ✅ npm dependencies
+  - package-ecosystem: "npm"
+    directory: "/" # Adjust if package.json is in a subdirectory
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "npm"
+    reviewers:
+      - "platform-team"
+    assignees:
+      - "platform-team"
+
+  # ✅ Python dependencies using Poetry
+  - package-ecosystem: "pip"  # GitHub does not support Poetry directly, so we use "pip"
+    directory: "/"  # Adjust if pyproject.toml is in a subdirectory
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "python"
+      - "poetry"
+    reviewers:
+      - "platform-team"
+    assignees:
+      - "platform-team"
+    ignore:
+      - dependency-name: "pip"  # Ignore updates to pip itself, as Poetry manages dependencies

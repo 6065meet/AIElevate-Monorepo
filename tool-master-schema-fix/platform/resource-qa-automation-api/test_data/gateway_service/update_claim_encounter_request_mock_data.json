@@ -1,0 +1,159 @@
+{
+  "id": "<claim_id>",
+  "encounter": {
+    "id": "9675426",
+    "checkin": "2026-03-15T06:00:00.890Z",
+    "checkout": "2026-03-15T06:00:00.890Z"
+  },
+  "organization_id": "<organization_id>",
+  "summary": "This claim is created for a testing purpose.",
+  "patient": {
+    "id": "9RF7YF9MY42",
+    "firstname": "Betty",
+    "middlename": "M",
+    "lastname": "Morton",
+    "birthdate": "1952-02-05",
+    "address": "629 N Star Pkwy",
+    "city": "Mc Gregor",
+    "country": "USA",
+    "sex": "F"
+  },
+  "provider": {
+    "firstname": "Donald",
+    "middlename": "M",
+    "lastname": "Cross",
+    "npi": "9447256110"
+  },
+  "payer": {
+    "id": "05412",
+    "name": "Medicare Part B"
+  },
+  "status": "complete",
+  "recommendation": {
+    "created_at": "2026-03-15T06:30:00.890Z",
+    "confidence_score": 0.92,
+    "x12_837": "test",
+    "summary": "This recommendation is created for a testing purpose.",
+    "analysis": {
+      "instructions": "test instruction",
+      "rationale": "test rationale"
+    }
+  },
+  "services": [
+    {
+      "id": "093C6140-016D-48FE-8068-725B1674A9D2",
+      "dates": {
+        "start": "2026-03-15T07:00:00.890Z",
+        "end": "2026-03-15T07:30:00.890Z"
+      },
+      "payment": {
+        "billed_amount": 75,
+        "allowed_amount": 0,
+        "paid_amount": 0,
+        "denied_amount": 75,
+        "potential_amount": 75
+      },
+      "diagnosis": [
+        {
+          "value": "I49.3",
+          "type": "ICD-10",
+          "description": "Ventricular premature depolarization",
+          "citation": {
+            "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+          }
+        }
+      ],
+      "procedure": {
+        "value": "93298",
+        "type": "CPT-4",
+        "description": "ILR Remote Global 2024"
+      },
+      "adjustments": [
+        {
+          "nature": "denial",
+          "type": "coding-error",
+          "created_at": "2025-04-15T11:19:55.003000Z",
+          "amount": 75,
+          "carc_code": "CO29",
+          "rarc_code": "N211",
+          "description": "Time Limit For Filing Has Expired; Alert: You May Not Appeal This Decision",
+          "carcs": [
+            {
+              "code": "CO29",
+              "amount": 75,
+              "description": "Time Limit For Filing Has Expired"
+            }
+          ],
+          "rarcs": [
+            {
+              "code": "N211",
+              "description": "Alert: You May Not Appeal This Decision"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "coverage_outcome": "dx_not_supported_by_policy",
+        "coverage_reason": "CPT 93298 is present in the medical policy for plan policy clm104c12, but none of the diagnosis codes [] are present in its ICD-10 list.",
+        "policy_plan_id": "clm104c12",
+        "confidence": 0.6,
+        "code_support": {
+          "cpt_supported": true,
+          "dx_supported_any": false,
+          "matched_dx_codes": [],
+          "policy_icd10_count": 25,
+          "dx_suggestions": []
+        }
+      },
+      "recommendation": {
+        "created_at": "2026-03-15T06:41:15Z",
+        "confidence_score": 0.95,
+        "payment": {
+          "billed_amount": 0,
+          "allowed_amount": 0,
+          "paid_amount": 0,
+          "denied_amount": 0,
+          "potential_amount": 0
+        },
+        "diagnosis": [
+          {
+            "value": "N/A",
+            "type": "ICD-10",
+            "description": "No diagnosis code changes are needed for this service line.",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          }
+        ],
+        "procedure": {
+          "value": "93298",
+          "type": "CPT",
+          "description": "ILR Remote Global 2024"
+        },
+        "analysis": {
+          "instructions": "This denial cannot be appealed or corrected; implement a claims tracking system to prevent future late submissions.",
+          "rationale": "The denial is final due to a time limit for filing, and the payer has confirmed it cannot be overturned. Preventative measures are needed to avoid similar issues."
+        },
+        "summary": "This denial cannot be appealed as it's related to a time limit for filing. Implement a claims tracking system to ensure timely submissions in the future."
+      }
+    }
+  ],
+  "created_at": "2026-03-15T05:00:00.890Z",
+  "updated_at": "2026-03-15T05:00:00.890Z",
+  "source_created_at": "2026-03-15T05:00:00.890Z",
+  "source_modified_at": "2026-03-15T05:00:00.890Z",
+  "source_claim_guid": "90948D27-1CA3-4D75-8822-0DB16E233863",
+  "created_at_dt": "2026-03-15T05:00:00.890Z",
+  "updated_at_dt": "2026-03-15T05:00:00.890Z",
+  "write_off_ratio": 100,
+  "accounts_receivable": 75,
+  "revenue_recollection_rate": 75,
+  "potential_revenue_rate": 75,
+  "service_totals": {
+    "billed_amount": 75,
+    "allowed_amount": 0,
+    "paid_amount": 0,
+    "denied_amount": 75,
+    "potential_amount": 75
+  }
+}

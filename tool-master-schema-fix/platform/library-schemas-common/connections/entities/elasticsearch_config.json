@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/elasticsearch_config.json",
+  "title": "Elasticsearch Config",
+  "description": "Configuration parameters for an Elasticsearch or OpenSearch connection.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["elasticsearch"],
+      "default": "elasticsearch",
+      "description": "Elasticsearch config discriminator."
+    },
+    "hosts": {
+      "type": ["array", "null"],
+      "description": "List of HTTP or HTTPS Elasticsearch endpoints.",
+      "items": { "type": "string" }
+    },
+    "cloud_id": {
+      "type": ["string", "null"],
+      "description": "Elastic Cloud cloud_id alternative to hosts."
+    },
+    "user": {
+      "type": ["string", "null"],
+      "description": "Basic auth username."
+    },
+    "password": {
+      "type": ["string", "null"],
+      "description": "Basic auth password."
+    },
+    "api_key": {
+      "type": ["string", "null"],
+      "description": "Elasticsearch API key as a single token."
+    },
+    "api_key_pair": {
+      "anyOf": [
+        { "$ref": "./elasticsearch_api_key.json" },
+        { "type": "null" }
+      ],
+      "description": "Optional API key id and key pair."
+    },
+    "verify_certs": {
+      "type": ["boolean", "null"],
+      "default": true,
+      "description": "Whether TLS certificates should be verified."
+    },
+    "ca_certs": {
+      "type": ["string", "null"],
+      "description": "Optional path to a CA bundle."
+    },
+    "request_timeout": {
+      "type": ["integer", "null"],
+      "default": 30,
+      "description": "Request timeout in seconds."
+    },
+    "default_index": {
+      "type": ["string", "null"],
+      "description": "Optional default index."
+    }
+  },
+  "required": ["type"]
+}

@@ -1,0 +1,37 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+coverage
+tsconfig.tsbuildinfo
+
+# Sessions and files folder mounted as a Persistent Volume on Kubernetes
+sessions
+files
+report-images
+
+# Optional symbolic link to common resources library (for Copilot)
+library-common-resources
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# LD local overrides
+feature-flags.overrides.json

@@ -1,0 +1,266 @@
+{
+    "docs": [
+        {
+            "id": "nextgen.default",
+            "ehr_vendor_id": "nextgen",
+            "mapping_name": "Default NextGen org field mapping template",
+            "status": "active",
+            "version": 1,
+            "field_mappings": {
+                "misc.denied_claims": {
+                    "input_fields": [
+                        "run_by_timestamp"
+                    ],
+                    "lookup_method": "nextgen.misc.denied_claims",
+                    "output_fields": [
+                        "claim_id",
+                        "person_id",
+                        "enc_id",
+                        "trans_id"
+                    ]
+                },
+                "misc.encounter_bootstrap": {
+                    "input_fields": [
+                        "claim_id"
+                    ],
+                    "lookup_method": "nextgen.misc.encounter_bootstrap",
+                    "output_fields": [
+                        "person_id",
+                        "enc_id"
+                    ]
+                },
+                "misc.trans_detail": {
+                    "input_fields": [
+                        "trans_id"
+                    ],
+                    "lookup_method": "nextgen.misc.trans_detail"
+                },
+                "misc.adjustments": {
+                    "input_fields": [
+                        "trans_id"
+                    ],
+                    "lookup_method": "nextgen.misc.adjustments"
+                },
+                "misc.loop_2300_2000a": {
+                    "input_fields": [
+                        "claim_id"
+                    ],
+                    "lookup_method": "nextgen.misc.loop_2300_2000a"
+                },
+                "misc.loop_2000b": {
+                    "input_fields": [
+                        "claim_id"
+                    ],
+                    "lookup_method": "nextgen.misc.loop_2000b"
+                },
+                "misc.loop_2400": {
+                    "input_fields": [
+                        "claim_id"
+                    ],
+                    "lookup_method": "nextgen.misc.loop_2400"
+                },
+                "misc.encounter_timestamp": {
+                    "input_fields": [
+                        "enc_id"
+                    ],
+                    "lookup_method": "nextgen.misc.encounter_timestamp",
+                    "output_fields": [
+                        "create_timestamp"
+                    ]
+                },
+                "clinical.historical.physical_exam_history": {
+                    "input_fields": [
+                        "person_id",
+                        "encounter_timestamp"
+                    ],
+                    "lookup_method": "nextgen.clinical.historical.physical_exam_history"
+                },
+                "clinical.historical.dap": {
+                    "input_fields": [
+                        "person_id",
+                        "encounter_timestamp"
+                    ],
+                    "lookup_method": "nextgen.clinical.historical.dap"
+                },
+                "clinical.historical.orders": {
+                    "input_fields": [
+                        "person_id",
+                        "encounter_timestamp"
+                    ],
+                    "lookup_method": "nextgen.clinical.historical.orders"
+                },
+                "clinical.historical.hopi": {
+                    "input_fields": [
+                        "person_id",
+                        "encounter_timestamp"
+                    ],
+                    "lookup_method": "nextgen.clinical.historical.hopi"
+                },
+                "misc.patient_encounter": {
+                    "input_fields": [
+                        "enc_id"
+                    ],
+                    "lookup_method": "nextgen.misc.patient_encounter"
+                },
+                "misc.clinical_note_exists": {
+                    "input_fields": [
+                        "enc_id"
+                    ],
+                    "lookup_method": "nextgen.misc.clinical_note_exists",
+                    "output_fields": [
+                        "has_image"
+                    ]
+                },
+                "misc.clinical_note_metadata": {
+                    "input_fields": [
+                        "enc_id"
+                    ],
+                    "lookup_method": "nextgen.misc.clinical_note_metadata",
+                    "output_fields": [
+                        "image_file_name",
+                        "image_filepath",
+                        "create_timestamp",
+                        "document_desc"
+                    ]
+                }
+            },
+            "created_at": "2026-06-30T00:00:00+00:00",
+            "updated_at": "2026-06-30T00:00:00+00:00"
+        },
+        {
+            "id": "athena.default",
+            "ehr_vendor_id": "athena",
+            "mapping_name": "Default Athena phase-2 org field mapping template",
+            "status": "active",
+            "version": 1,
+            "field_mappings": {
+                "misc.encounter_bootstrap": {
+                    "input_fields": [
+                        "claim_id"
+                    ],
+                    "lookup_plan": "athena.plan.encounter_bootstrap",
+                    "output_fields": [
+                        "claim_id",
+                        "person_id",
+                        "patient_id",
+                        "enc_id",
+                        "appointment_id",
+                        "department_id",
+                        "provider_id",
+                        "rendering_provider_id",
+                        "claim_create_timestamp",
+                        "encounter_timestamp",
+                        "transaction_id"
+                    ]
+                },
+                "misc.trans_detail": {
+                    "input_fields": [
+                        "claim_id",
+                        "trans_id"
+                    ],
+                    "lookup_plan": "athena.plan.trans_detail"
+                },
+                "misc.adjustments": {
+                    "input_fields": [
+                        "claim_id",
+                        "trans_id"
+                    ],
+                    "lookup_plan": "athena.plan.adjustments"
+                },
+                "misc.loop_2300_2000a": {
+                    "input_fields": [
+                        "claim_id"
+                    ],
+                    "lookup_plan": "athena.plan.loop_2300_2000a"
+                },
+                "misc.loop_2000b": {
+                    "input_fields": [
+                        "claim_id"
+                    ],
+                    "lookup_plan": "athena.plan.loop_2000b"
+                },
+                "misc.loop_2400": {
+                    "input_fields": [
+                        "claim_id"
+                    ],
+                    "lookup_plan": "athena.plan.loop_2400"
+                },
+                "misc.encounter_timestamp": {
+                    "input_fields": [
+                        "claim_id",
+                        "enc_id"
+                    ],
+                    "lookup_plan": "athena.plan.encounter_timestamp",
+                    "output_fields": [
+                        "encounter_timestamp",
+                        "claim_create_timestamp"
+                    ]
+                },
+                "clinical.historical.physical_exam_history": {
+                    "input_fields": [
+                        "person_id",
+                        "encounter_timestamp"
+                    ],
+                    "lookup_plan": "athena.plan.physical_exam"
+                },
+                "clinical.historical.dap": {
+                    "input_fields": [
+                        "person_id",
+                        "encounter_timestamp"
+                    ],
+                    "lookup_plan": "athena.plan.clinical_dap"
+                },
+                "clinical.historical.orders": {
+                    "input_fields": [
+                        "person_id",
+                        "encounter_timestamp"
+                    ],
+                    "lookup_plan": "athena.plan.clinical_orders"
+                },
+                "clinical.historical.hopi": {
+                    "input_fields": [
+                        "person_id",
+                        "encounter_timestamp"
+                    ],
+                    "lookup_method": "athena.static.empty_rows"
+                },
+                "misc.patient_encounter": {
+                    "input_fields": [
+                        "claim_id",
+                        "enc_id"
+                    ],
+                    "lookup_plan": "athena.plan.patient_encounter"
+                },
+                "misc.clinical_note_exists": {
+                    "input_fields": [
+                        "claim_id",
+                        "enc_id"
+                    ],
+                    "lookup_plan": "athena.plan.encounter_bootstrap",
+                    "output_fields": [
+                        "claim_id"
+                    ]
+                },
+                "misc.clinical_note_metadata": {
+                    "input_fields": [
+                        "claim_id",
+                        "enc_id"
+                    ],
+                    "lookup_plan": "athena.plan.clinical_note_metadata",
+                    "output_fields": [
+                        "claim_note_id",
+                        "document_desc",
+                        "claim_note",
+                        "status",
+                        "pending_flag",
+                        "kick_code",
+                        "kick_code_name",
+                        "fix_text"
+                    ]
+                }
+            },
+            "created_at": "2026-07-06T00:00:00+00:00",
+            "updated_at": "2026-07-06T00:00:00+00:00"
+        }
+    ]
+}

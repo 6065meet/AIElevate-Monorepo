@@ -1,0 +1,194 @@
+import { BaseEnvironment } from '@/src/environment/BaseEnvironment'
+import {
+  validateDocIds,
+  validateUpdateDocuments
+} from '../lib/routes-helper-functions'
+import type { UserDomain } from '../validators/domains/User'
+
+export class UserManagementController extends BaseEnvironment {
+  /**
+   * Retrieve roles for a user.
+   */
+  async getRoles(
+    requestId?: string,
+    userId?: string
+  ): Promise<UserDomain.UserRolesGetResponse> {
+    // 1) fetch master list of roles
+    const { docs: roleDocs } = await this.environment.dataService.getDocuments(
+      'roles',
+      undefined,
+      requestId,
+      userId
+    )
+
+    // 2) run ES terms-agg on users
+    const resp = await this.environment.dataService.searchRawDocuments(
+      'users',
+      {
+        size: 0,
+        aggs: {
+          role_counts: {
+            terms: { field: 'user.roles.keyword', size: roleDocs.length }
+          }
+        }
+      },
+      requestId,
+      userId
+    )
+
+    // 3) build a map from buckets
+    const buckets: Record<string, number> = Object.fromEntries(
+      resp.aggregations?.role_counts.buckets.map(
+        (b: { key: any; doc_count: any }) => [b.key, b.doc_count]
+      )
+    )
+
+    // 4) merge into your Roles[] (zero if missing)
+    return roleDocs.map((r: { id: string | number }) => ({
+      roleId: r.id,
+      userCount: buckets[r.id] ?? 0
+    }))
+  }
+
+  /**
+   * Retrieve users by role ID.
+   */
+  async getUsersByRole(
+    roleId: string,
+    sort: 'asc' | 'desc',
+    pageSize: number,
+    bookmark?: string,
+    requestId?: string,
+    userId?: string
+  ): Promise<UserDomain.UserRolesPostResponse> {
+    // 1) Set ES query size to pageSize + 1 for look-ahead
+    const realSize = pageSize + 1
+
+    const esQuery: any = {
+      size: realSize,
+      sort: [{ 'user.email.keyword': { order: sort } }],
+      query: { term: { 'user.roles.keyword': roleId } },
+      ...(bookmark && { search_after: [bookmark] })
+    }
+
+    // 2) Execute Elasticsearch search
+    const resp = await this.environment.dataService.searchRawDocuments(
+      'users',
+      esQuery,
+      requestId,
+      userId
+    )
+
+    // 3) Safely extract hits array
+    const hits = Array.isArray(resp.hits?.hits) ? resp.hits.hits : []
+
+    // 4) Determine if there are more documents than pageSize
+    const totalHits =
+      typeof resp.hits.total === 'number'
+        ? resp.hits.total
+        : resp.hits.total.value
+
+    // 5) Use look-ahead result to check for more pages
+    const hasMore = hits.length > pageSize
+    const pageHits = hasMore ? hits.slice(0, pageSize) : hits
+
+    // 6) Map to just the document IDs
+    const users = pageHits.map((h: { _id: any }) => h._id)
+
+    // 7) Compute nextBookmark if more pages exist
+    let nextBookmark: string | undefined
+    if (hasMore) {
+      const lastHit = pageHits[pageHits.length - 1]
+      if (Array.isArray(lastHit.sort) && lastHit.sort.length > 0) {
+        nextBookmark = String(lastHit.sort[0])
+      } else {
+        nextBookmark = lastHit._id
+      }
+    }
+
+    // 8) Build response
+    const result: UserDomain.UserRolesPostResponse = { users }
+    if (nextBookmark) result.bookmark = nextBookmark
+    return result
+  }
+
+  /**
+   * Run a bulk update on user documents.
+   */
+  async bulkUpdate(
+    rawBody: UserDomain.UsersBulkUpdateRequest,
+    requestId?: string,
+    userId?: string
+  ): Promise<UserDomain.UsersBulkUpdateResponse> {
+    const body = await validateUpdateDocuments(this.environment, rawBody)
+
+    const result = await this.environment.dataService.bulkPutDocuments(
+      'users',
+      body,
+      requestId,
+      userId
+    )
+
+    // Derive success from the updated count and errors
+    // - When errors exist with some successes: success = count (partial success)
+    // - When errors exist with no successes: success = false (complete failure)
+    // - When no errors: success = count (may be 0)
+    const hasErrors = result.errors && result.errors.length > 0
+    const updatedCount = result.updated ?? 0
+
+    let success: boolean | number
+    if (hasErrors) {
+      // Partial success: some items succeeded despite errors (count > 0)
+      // Complete failure: errors exist and nothing succeeded (count = 0)
+      success = updatedCount > 0 ? updatedCount : false
+    } else {
+      // No errors: success is the number of updated items (may be 0)
+      success = updatedCount
+    }
+
+    return {
+      ...result,
+      success
+    }
+  }
+
+  /**
+   * Run a bulk delete on user documents.
+   */
+  async bulkDelete(
+    rawBody: UserDomain.UsersBulkDeleteRequest,
+    requestId?: string,
+    userId?: string
+  ): Promise<UserDomain.UsersBulkDeleteResponse> {
+    const body = validateDocIds(rawBody)
+
+    const result = await this.environment.dataService.bulkDeleteDocuments(
+      'users',
+      body,
+      requestId,
+      userId
+    )
+
+    // Derive success from the deleted count and errors
+    // - When errors exist with some successes: success = count (partial success)
+    // - When errors exist with no successes: success = false (complete failure)
+    // - When no errors: success = count (may be 0)
+    const hasErrors = result.errors && result.errors.length > 0
+    const deletedCount = result.deleted ?? 0
+
+    let success: boolean | number
+    if (hasErrors) {
+      // Partial success: some items succeeded despite errors (count > 0)
+      // Complete failure: errors exist and nothing succeeded (count = 0)
+      success = deletedCount > 0 ? deletedCount : false
+    } else {
+      // No errors: success is the number of deleted items (may be 0)
+      success = deletedCount
+    }
+
+    return {
+      ...result,
+      success
+    }
+  }
+}

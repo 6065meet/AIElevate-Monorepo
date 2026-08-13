@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-ai-data
+  namespace: ai
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1 # do not set to more than 1 until startup race condition is resolved
+  selector:
+    matchLabels:
+      app: service-ai-data
+  template:
+    metadata:
+      labels:
+        app: service-ai-data
+        platform: <-platform->
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: uami-platform-sa
+      containers:
+      - name: service-ai-data
+        image: ailevate.azurecr.io/service-ai-data:<-tag->
+        imagePullPolicy: Always
+        env:
+        - name: AKV_VAULT_NAME
+          value: <-platform_kv->
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://otel-collector.monitoring.svc.cluster.local:4317
+        - name: AILEVATE_CUSTOMER_NAME
+          value: <-customer->
+        - name: AILEVATE_CUSTOMER_ENVIRONMENT
+          value: <-environment->
+        - name: AILEVATE_CUSTOMER_BUILD_ID
+          value: "<-build_id->"
+        - name: LAUNCHDARKLY_SDK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: ld-secret
+              key: ld_sdk_key
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 1024Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 5
+          failureThreshold: 120
+      nodeSelector:
+        pool: platform
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ai-data
+  namespace: ai
+  labels:
+    app: service-ai-data
+    platform: <-platform->
+spec:
+  selector:
+    app: service-ai-data
+  ports:
+    - name: service-ai-data
+      protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP
+  

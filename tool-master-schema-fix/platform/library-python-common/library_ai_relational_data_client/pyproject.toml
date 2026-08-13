@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "library-ai-relational-data-client"
+version = "0.1.0"
+description = "Ailevate Relational Data Service Client"
+authors = ["Ailevate SRE Team <sre@ailevate.com>"]
+readme = "README.md"
+
+packages = [
+  { include = "library_ai_relational_data_client" }
+]
+
+[tool.poetry.dependencies]
+python = ">=3.14, <4.0"
+httpx = "^0.28.1"
+library-ai-api-client = { path = "../library_ai_api_client", develop = true }
+library-ai-logging = { path = "../library_ai_logging", develop = true }
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.0.3"
+pytest-asyncio = "^1.3.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/claims/claim_services.json",
+  "title": "ClaimServices",
+  "description": "Service-line denials view for claim flow, flattened from claim and service structures.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique service record identifier built as service.id + '_' + claim_id."
+    },
+    "claim_id": {
+      "type": "string",
+      "description": "Parent claim identifier."
+    },
+    "stag_plat_test": {
+      "type": "string",
+      "description": "Test field for staging platform."
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "Identifier of the provider organization/practice that owns this claim service view."
+    },
+    "encounter_id": {
+      "type": "string",
+      "description": "Flattened encounter identifier from claim.encounter.id."
+    },
+    "patient": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "firstname": {
+          "type": "string"
+        },
+        "middlename": {
+          "type": "string"
+        },
+        "lastname": {
+          "type": "string"
+        },
+        "birthdate": {
+          "type": "string",
+          "format": "date"
+        },
+        "sex": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "firstname",
+        "lastname"
+      ],
+      "additionalProperties": false
+    },
+    "patient_name_full": {
+      "type": "string",
+      "description": "Flattened patient name in the format Last, First Middle"
+    },
+    "payer": {
+      "$ref": "./entities/payer.json",
+      "description": "Payer information."
+    },
+    "claim_status": {
+      "type": "string",
+      "description": "Flattened claim status from claim.status."
+    },
+    "appeal_status": {
+      "type": "string",
+      "enum": [
+        "created",
+        "submitted",
+        "approved",
+        "denied"
+      ],
+      "description": "Payer appeal lifecycle status, denormalized from the parent claim onto each service line. Mirrors the single-claim enum in claim.json (no 'mixed' — that is an encounter-level aggregation of conflicting claims, which cannot occur at the per-claim service grain). Absent until the parent claim carries one."
+    },
+    "appeal_deadline": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Appeal deadline date, denormalized from the parent claim onto each service line. Absent until the parent claim carries one."
+    },
+    "service_line_number": {
+      "type": "string",
+      "description": "The sequential service line number (e.g. '1', '2') representing the original 837 SV1 line position.",
+      "x-collection": "claim_services",
+      "x-index": "claim_services"
+    },
+    "service_category": {
+      "type": "string",
+      "description": "Resolved standard clinical category from CPT/HCPCS code range."
+    },
+    "dates": {
+      "$ref": "./entities/service_dates.json",
+      "description": "Service period dates."
+    },
+    "payment": {
+      "$ref": "./entities/payment_breakdown.json",
+      "description": "Service-level payment totals."
+    },
+    "procedure": {
+      "$ref": "./entities/procedure.json",
+      "description": "Procedure code details."
+    },
+    "diagnosis": {
+      "type": "array",
+      "description": "Flat diagnosis array (not nested type) with coding details.",
+      "items": {
+        "$ref": "./entities/diagnosis.json"
+      }
+    },
+    "carc_codes": {
+      "type": "array",
+      "description": "Flattened CARC code values from adjustments.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rarc_codes": {
+      "type": "array",
+      "description": "Flattened RARC code values from adjustments.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "denial_code_items": {
+      "type": "array",
+      "description": "Aggregated denial-code items for this service (CARC/RARC, plus the '(unknown)' sentinel for code-less denied adjustments), with counts and descriptions. Empty for paid services. The `denial_code_items.code` keyword subfield backs denial-code filtering, search, and faceting; the items themselves drive display.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Bare denial code value."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many adjustments referenced this denial code."
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable denial code description when available."
+          }
+        },
+        "required": [
+          "code",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "adjustments": {
+      "type": "array",
+      "description": "Service-level adjustment entries.",
+      "items": {
+        "$ref": "./entities/adjustment.json"
+      }
+    },
+    "claim_ids": {
+      "type": "array",
+      "description": "All claim IDs associated with this service record (used for multi-claim encounter tracking).",
+      "items": {
+        "type": "string"
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "coverage_outcome": {
+          "type": "string"
+        },
+        "coverage_reason": {
+          "type": "string"
+        },
+        "policy_plan_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "recommendation": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "confidence_score": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "payment": {
+          "type": "object",
+          "properties": {
+            "billed_amount": {
+              "type": "number"
+            },
+            "allowed_amount": {
+              "type": "number"
+            },
+            "paid_amount": {
+              "type": "number"
+            },
+            "denied_amount": {
+              "type": "number"
+            },
+            "potential_amount": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "enhanced_recommendation": {
+          "$ref": "./entities/service_recommendation_enhanced.json"
+        }
+      },
+      "additionalProperties": false
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this claim service record was created."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this claim service record was last updated."
+    },
+    "source_modified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of when the source claim/service was last modified."
+    },
+    "contract_id": {
+      "type": "string",
+      "description": "Reference to the TruePay contract used to adjudicate this claim."
+    },
+    "contract_name": {
+      "type": "string",
+      "description": "Human-readable TruePay contract name for this claim."
+    },
+    "modifiers": {
+      "type": "array",
+      "description": "TruePay contract modifiers associated with this claim service. Multiple modifiers may apply to a single service line.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Reference to the TruePay contract modifier record."
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable TruePay modifier name or display label."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "provisions": {
+      "type": "array",
+      "description": "TruePay contract provisions associated with this claim service. Multiple provisions may apply to a single service line.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Reference to the TruePay contract provision record."
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable TruePay provision name or display label."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "id",
+    "claim_id",
+    "organization_id",
+    "encounter_id",
+    "patient",
+    "payer",
+    "claim_status",
+    "dates",
+    "payment",
+    "procedure",
+    "created_at",
+    "updated_at"
+  ],
+  "additionalProperties": false
+}

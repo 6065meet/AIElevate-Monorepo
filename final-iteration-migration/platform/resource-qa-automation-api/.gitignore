@@ -1,0 +1,11 @@
+# Virtual Environment
+.venv
+
+# .Editors settings directory
+.vscode
+.idea
+
+# Python Cache files
+__pycache__
+features/__pycache__
+steps/__pycache__

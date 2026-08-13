@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chisel-server
+  namespace: relay
+  labels: { app: chisel-server }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: chisel-server } }
+  template:
+    metadata: { labels: { app: chisel-server, platform: <-platform-> } }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+      - name: chisel
+        image: jpillora/chisel:1.9.1
+        args:
+          - server
+          - --port
+          - "8433"  # non-privileged in-pod
+          - --auth
+          - $(AUTH)
+          - --keepalive
+          - 10s
+          - --reverse
+          - --keyfile
+          - /hostkey/ssh_key
+          - --tls-cert
+          - /tls/tls.crt
+          - --tls-key
+          - /tls/tls.key
+        env:
+        - name: AUTH
+          valueFrom: { secretKeyRef: { name: chisel-auth, key: AUTH } }
+        ports:
+        - containerPort: 8433
+        - containerPort: 15433
+        readinessProbe:
+          tcpSocket: { port: 8433 }
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: { port: 8433 }
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        resources:
+          requests: { cpu: "50m", memory: "64Mi" }
+          limits:   { cpu: "500m", memory: "256Mi" }
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+        volumeMounts:
+        - name: tls
+          mountPath: /tls
+          readOnly: true
+        - name: hostkey
+          mountPath: /hostkey
+          readOnly: true
+      volumes:
+      - name: tls
+        secret: { secretName: wildcard-app-cert }
+      - name: hostkey
+        secret: { secretName: chisel-hostkeyfile }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chisel-server-lb
+  namespace: relay
+  labels: { app: chisel-server, platform: <-platform-> }
+spec:
+  type: LoadBalancer
+  selector: { app: chisel-server }
+  ports:
+  - name: control
+    port: 443          # public
+    targetPort: 8433   # pod
+    protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chisel-socket
+  namespace: relay
+  labels: { app: chisel-server, platform: <-platform-> }
+spec:
+  type: ClusterIP
+  selector: { app: chisel-server }
+  ports:
+  - name: rev-sql
+    port: 15433
+    targetPort: 15433

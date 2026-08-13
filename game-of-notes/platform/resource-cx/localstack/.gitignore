@@ -1,0 +1,18 @@
+# LocalStack-specific gitignore
+
+# Ignore active configuration
+.env
+
+# Allow scenario templates (exceptions to parent .gitignore)
+!.env.template
+!.env.template.*
+
+# Ignore override files (user-specific)
+.env.override
+.env.localstack.override
+
+# Ignore compiled resources (generated)
+compiled-resources/
+
+# Keep partial resources structure
+!partial-resources/

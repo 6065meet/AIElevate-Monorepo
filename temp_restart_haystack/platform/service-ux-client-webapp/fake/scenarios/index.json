@@ -1,0 +1,68 @@
+{
+  "scenarios": [
+    {
+      "id": "empty-database",
+      "file": "empty-database.json",
+      "name": "Empty Database",
+      "description": "New installation with no organizations, minimal data",
+      "useCase": "Testing first-time setup flows, onboarding"
+    },
+    {
+      "id": "single-organization",
+      "file": "single-organization.json",
+      "name": "Single Organization",
+      "description": "Basic setup with one organization for testing core functionality",
+      "useCase": "Testing basic CRUD operations, simple workflows"
+    },
+    {
+      "id": "full-production",
+      "file": "full-production.json",
+      "name": "Full Production Sample",
+      "description": "Full dataset similar to production with multiple organizations and claims",
+      "useCase": "Testing with realistic data volumes, integration testing"
+    },
+    {
+      "id": "performance-testing",
+      "file": "performance-testing.json",
+      "name": "Performance Testing",
+      "description": "Large dataset for performance testing",
+      "useCase": "Load testing, performance optimization"
+    },
+    {
+      "id": "empty-database-on-prem",
+      "file": "empty-database-on-prem.json",
+      "name": "Empty Database On-Prem",
+      "description": "Allows testing of on-prem onboarding process",
+      "useCase": "Custom testing scenario"
+    },
+    {
+      "id": "reconnection-on-prem-from-full-production",
+      "file": "reconnection-on-prem-from-full-production.json",
+      "name": "Reconnection on-prem from full production",
+      "description": "Custom scenario created from template scenario 'full-production'",
+      "useCase": "Custom testing scenario"
+    },
+    {
+      "id": "reconnect-on-prem-with-empty-database",
+      "file": "reconnect-on-prem-with-empty-database.json",
+      "name": "Reconnect On-Prem with empty database",
+      "description": "Custom scenario created from template scenario 'empty-database-on-prem'",
+      "useCase": "Custom testing scenario"
+    },
+    {
+      "id": "empty-tables",
+      "file": "empty-tables.json",
+      "name": "Empty Tables",
+      "description": "Logged-in with no organizations, no contracts, no payers, no charges, and no email digest schedulers",
+      "useCase": "Testing empty-state placeholder messages (AI-11865)"
+    },
+    {
+      "id": "claim-flow-v2",
+      "file": "claim-flow-v2.json",
+      "name": "Claim Flow v2",
+      "description": "Single organization with Claim Flow v2 flag enabled, v1 disabled",
+      "useCase": "Developing and testing Claim Flow v2 route (AI-12371)"
+    }
+  ],
+  "default": "full-production"
+}

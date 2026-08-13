@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "messageType": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object"
+    }
+  }
+}

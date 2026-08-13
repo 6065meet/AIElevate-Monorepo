@@ -1,0 +1,70 @@
+{
+  "$schema": "https://raw.githubusercontent.com/denoland/deno/main/cli/schemas/config-file.v1.json",
+  "lock": "deno.lock",
+  "tasks": {
+    "start": "slack run",
+    "cache": "deno cache --reload **/*.ts tests/**/*.ts",
+    "test": "deno test --allow-all tests/",
+    "test:coverage": "deno test --coverage=coverage --allow-all tests/",
+    "coverage": "deno coverage coverage --html",
+    "fmt": "deno fmt workflows/ functions/ utils/ types/ tests/ manifest.ts",
+    "fmt:check": "deno fmt --check workflows/ functions/ utils/ types/ tests/ manifest.ts",
+    "lint": "deno lint workflows/ functions/ utils/ types/ tests/ manifest.ts",
+    "check": "deno check **/*.ts",
+    "ci": "deno fmt --check && deno lint && deno test --permit-no-files --allow-read"
+  },
+  "imports": {
+    "deno-slack-sdk/": "https://deno.land/x/deno_slack_sdk@2.15.1/",
+    "deno-slack-api/": "https://deno.land/x/deno_slack_api@2.8.0/",
+    "std/": "https://deno.land/std@0.208.0/"
+  },
+  "scopes": {
+    "https://deno.land/x/deno_slack_sdk/": {
+      "deno-slack-api/": "https://deno.land/x/deno_slack_api@2.8.0/"
+    }
+  },
+  "compilerOptions": {
+    "lib": [
+      "deno.window"
+    ],
+    "strict": true,
+    "noImplicitAny": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "fmt": {
+    "include": [
+      "README.md",
+      "functions",
+      "manifest.ts",
+      "triggers",
+      "types",
+      "utils",
+      "workflows",
+      "tests"
+    ],
+    "useTabs": false,
+    "lineWidth": 120,
+    "indentWidth": 2,
+    "semiColons": true,
+    "singleQuote": false,
+    "proseWrap": "preserve"
+  },
+  "lint": {
+    "include": [
+      "functions",
+      "manifest.ts",
+      "triggers",
+      "types",
+      "utils",
+      "workflows",
+      "tests"
+    ],
+    "rules": {
+      "tags": [
+        "recommended"
+      ]
+    }
+  }
+}

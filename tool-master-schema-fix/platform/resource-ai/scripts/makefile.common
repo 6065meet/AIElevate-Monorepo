@@ -1,0 +1,165 @@
+# resource-ai/scripts/makefile.common
+# Shared Makefile targets for all service-ai-* services
+# Include this with: include $(RESOURCE_AI_DIR)/scripts/makefile.common
+
+# ============================================================================
+# Configuration (can be overridden in service-specific Makefile)
+# ============================================================================
+
+# These should be defined in the including Makefile:
+# - SERVICE_NAME     (e.g., service-ai-data)
+# - SERVICE_PORT     (e.g., 8001)
+# - DEBUG_PORT       (default: 5678)
+# - K8S_NAMESPACE    (default: ai)
+
+DEBUG_PORT ?= 5678
+K8S_NAMESPACE ?= ai
+PF_PID_FILE ?= .port-forward.pid
+RESOURCE_AI_DIR ?= $(shell cd $(dir $(lastword $(MAKEFILE_LIST)))/../.. && pwd)
+
+# ============================================================================
+# Help Target
+# ============================================================================
+
+.PHONY: help-common
+help-common:
+	@echo "📚 Available commands for $(SERVICE_NAME):"
+	@echo ""
+	@echo "  Development:"
+	@echo "    make start           - Start the service locally with hot reload"
+	@echo "    make debug           - Start with debugger (attach VS Code)"
+	@echo "    make debug-break     - Start with debugger waiting for client"
+	@echo "    make test            - Run pytest test suite"
+	@echo "    make lint            - Run black + ruff linter and auto-fix"
+	@echo ""
+	@echo "  Maintenance:"
+	@echo "    make install         - Install dependencies with Poetry"
+	@echo "    make clean           - Clean Python cache files"
+	@echo ""
+	@echo "  Local Services:"
+	@echo "    make docker-redis    - Start local Redis Docker container (localhost:6379)"
+	@echo "    make stop-redis      - Stop local Redis Docker container"
+	@echo ""
+	@echo "  Kubernetes (Remote Cluster):"
+	@echo "    make pf [SERVICE]    - Start kubectl port-forward to pod (current or specified service)"
+	@echo "    make pf-all-deps     - Auto-start port-forwards for all service dependencies"
+	@echo "    make kill-pf         - Stop all kubectl port-forward processes"
+	@echo ""
+	@echo "  Variables (override with: make start K8S_NAMESPACE=staging):"
+	@echo "    K8S_NAMESPACE        - Kubernetes namespace (default: ai)"
+	@echo "    SERVICE_PORT         - Local service port (default: $(SERVICE_PORT))"
+	@echo "    DEBUG_PORT           - Debug port (default: $(DEBUG_PORT))"
+
+# ============================================================================
+# Local Development Targets (can be overridden in service-specific Makefile)
+# ============================================================================
+
+.PHONY: start debug debug-break test lint install clean
+
+start:
+	poetry run uvicorn app.main:app --port $(SERVICE_PORT) --reload
+
+debug:
+	poetry run python -m debugpy --listen 0.0.0.0:$(DEBUG_PORT) -m uvicorn app.main:app --port $(SERVICE_PORT) --reload
+
+debug-break:
+	poetry run python -m debugpy --listen 0.0.0.0:$(DEBUG_PORT) --wait-for-client -m uvicorn app.main:app --port $(SERVICE_PORT) --reload
+
+test:
+	poetry run pytest
+
+lint:
+	poetry run black app tests 2>/dev/null || poetry run black app 2>/dev/null || true
+	poetry run ruff check . --fix
+
+install:
+	poetry install
+
+clean:
+	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+	find . -type f -name "*.pyc" -delete 2>/dev/null || true
+	find . -type f -name "*.pyo" -delete 2>/dev/null || true
+	find . -type d -name "*.egg-info" -exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name ".ruff_cache" -exec rm -rf {} + 2>/dev/null || true
+
+# ============================================================================
+# Local Services (Docker)
+# ============================================================================
+
+.PHONY: docker-redis stop-redis
+
+docker-redis:
+	@echo "🐳 Starting local Redis Docker container..."
+	@if command -v docker >/dev/null 2>&1; then \
+		REDIS_ID=$$(docker ps -q -f "ancestor=redis:7-alpine" 2>/dev/null | head -1); \
+		if [ -n "$$REDIS_ID" ]; then \
+			echo "✅ Redis already running (Container: $$REDIS_ID)"; \
+			echo "   Available at: redis://localhost:6379"; \
+		else \
+			docker run -d --name ai-platform-redis -p 6379:6379 redis:7-alpine && \
+			echo "✅ Redis started: redis://localhost:6379"; \
+		fi; \
+	else \
+		echo "❌ Error: Docker not installed. Install Docker to use local Redis."; \
+		exit 1; \
+	fi
+
+stop-redis:
+	@echo "🛑 Stopping local Redis Docker container..."
+	@if command -v docker >/dev/null 2>&1; then \
+		REDIS_ID=$$(docker ps -q --filter "name=ai-platform-redis" 2>/dev/null); \
+		if [ -n "$$REDIS_ID" ]; then \
+			docker stop ai-platform-redis && docker rm ai-platform-redis; \
+			echo "✅ Redis container stopped and removed"; \
+		else \
+			echo "ℹ️  No Redis container found"; \
+		fi; \
+	else \
+		echo "❌ Error: Docker not installed."; \
+		exit 1; \
+	fi
+
+# ============================================================================
+# Kubernetes Port-Forwarding (Remote Cluster Debugging)
+# ============================================================================
+
+.PHONY: pf port-forward kill-pf kill-port-forward pf-all-deps
+
+# Port mapping for all service-ai-* services (used by pf-all-deps)
+SERVICE_PORTS := service-ai-gateway:8000 service-ai-data:8001 service-ai-claim:8002 \
+                 service-ai-connection-manager:8003 service-ai-dify-manager:8004 \
+                 service-ai-executor:8005 service-ai-llm:8006 service-ai-mcp-server:8007 \
+                 service-ai-mcp-tools-manager:8008 service-ai-workflow:8009 \
+                 service-ai-feature-flag:8011
+
+pf: port-forward
+
+port-forward: _check-kubectl
+	@echo "🔗 Starting kubectl port-forward for $(SERVICE_NAME)..."
+	@$(RESOURCE_AI_DIR)/resource-ai/scripts/port-forward.sh $(SERVICE_NAME) $(SERVICE_PORT) $(K8S_NAMESPACE)
+
+pf-all-deps: _check-kubectl
+	@echo "🔗 Setting up port-forwards for all service dependencies..."
+	@python3 $(RESOURCE_AI_DIR)/resource-ai/scripts/setup-service-dependencies.py $(SERVICE_NAME) $(K8S_NAMESPACE)
+
+kill-pf: kill-port-forward
+
+kill-port-forward:
+	@echo "Stopping all port-forward processes..."
+	@pkill -f "kubectl port-forward" || echo "No port-forward processes found"
+	@find . -name ".port-forward.pid" -exec rm -f {} + 2>/dev/null || true
+	@find .. -name ".port-forward.pid" -exec rm -f {} + 2>/dev/null || true
+	@echo "✅ All port-forward processes terminated"
+
+# ============================================================================
+# Helper Targets
+# ============================================================================
+
+.PHONY: _check-kubectl
+
+_check-kubectl:
+	@command -v kubectl >/dev/null 2>&1 || { \
+		echo "❌ Error: kubectl not found. Install kubectl or configure remote cluster access."; \
+		exit 1; \
+	}

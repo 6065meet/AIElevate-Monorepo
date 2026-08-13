@@ -1,0 +1,66 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+pr:
+  autoCancel: true
+  branches:
+    include:
+      - main
+
+variables:
+  vmImage: ubuntu-22.04
+  nodeVersion: 20.14.0
+  customFeed: 59e45eb4-20c0-464f-8460-be495f46ad32/b94c4877-ece3-48be-9a58-059ee0be3db6
+  serviceName: design-system
+  containerRegistry: ailevate
+  basePath: $(Build.SourcesDirectory)
+
+jobs:
+  - job: BuildAndTest
+    pool:
+      vmImage: $(vmImage)
+    steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - script: npm ci
+        workingDirectory: $(basePath)
+        displayName: Install npm dependencies
+
+      - script: npm run precommit:ci
+        workingDirectory: $(basePath)
+        displayName: Run precommit tests
+
+  - job: Docker
+    pool:
+      vmImage: $(vmImage)
+    dependsOn: BuildAndTest
+    steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: Docker@2
+        displayName: Build $(serviceName) image
+        inputs:
+          containerRegistry: $(containerRegistry)
+          repository: $(serviceName)
+          command: build
+          Dockerfile: Dockerfile
+          buildContext: .
+          tags: |
+            latest
+            $(Build.BuildId)    
+
+      - task: Docker@2
+        displayName: Push $(serviceName) image
+        inputs:
+          containerRegistry: $(containerRegistry)
+          repository: $(serviceName)
+          command: push
+          tags: |
+            latest
+            $(Build.BuildId)

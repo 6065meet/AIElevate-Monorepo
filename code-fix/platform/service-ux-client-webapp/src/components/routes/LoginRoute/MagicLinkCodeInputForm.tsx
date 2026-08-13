@@ -1,0 +1,135 @@
+import { Button } from '@ailevate/design-system'
+import { useEffect, useRef, useState } from 'react'
+import AuthCode, { type AuthCodeRef } from 'react-auth-code-input'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+import { Endpoint, getApiUrl } from '@/src/types/endpoints'
+import type { InputFormProps } from './MagicLinkEmailInputForm'
+
+const codeRegex = /^\d{6}$/
+
+export default function MagicLinkCodeInputForm({
+  onBack,
+  onLoadingChange,
+  onExpiredToken,
+  email
+}: InputFormProps) {
+  const { t } = useTypedI18n()
+  const AuthInputRef = useRef<AuthCodeRef>(null)
+  const [code, setCode] = useState('')
+  const [validationError, setValidationError] = useState('')
+  const [serverError, setServerError] = useState('')
+  const [shouldVerify, setShouldVerify] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const displayError = serverError || validationError
+
+  // Handle middleware login error
+  useEffect(() => {
+    const errorParam = new URLSearchParams(window.location.search).get('error')
+    if (errorParam === 'email_invalid_code') {
+      setValidationError(
+        t('routes.login.form.magicLinkEmail.codeInputForm.validationError')
+      )
+    }
+  }, [])
+
+  const handleOnChange = (value: string) => {
+    setCode(value)
+    // Clear error only when starting to type new code (not when clearing)
+    if (value.length === 1) {
+      setValidationError('')
+      setServerError('')
+    }
+    if (value.length === 6 && codeRegex.test(value)) {
+      setShouldVerify(true)
+      setIsLoading(true)
+      onLoadingChange?.(true)
+      window.location.href = getApiUrl(Endpoint.MAGIC_LINK_VERIFY, {
+        token: value
+      })
+    }
+  }
+
+  // Reset verification state when code changes
+  useEffect(() => {
+    if (code.length !== 6) {
+      setShouldVerify(false)
+    }
+  }, [code])
+
+  const validateCode = (code: string): boolean => {
+    const isValid = Boolean(code && codeRegex.test(code))
+    if (!isValid) {
+      setValidationError(
+        t('routes.login.form.magicLinkEmail.codeInputForm.validationError')
+      )
+      AuthInputRef.current?.clear()
+      setCode('')
+    }
+    return isValid
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const isValid = validateCode(code)
+    if (isValid) {
+      setShouldVerify(true)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-center">
+        {t('routes.login.form.magicLinkEmail.codeInputForm.descriptionAbove')}
+      </p>
+      <p className="text-center font-bold">{email}</p>
+      <p className="text-center">
+        {t('routes.login.form.magicLinkEmail.codeInputForm.descriptionBelow')}
+      </p>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+        <div className="flex flex-col gap-2 mt-8">
+          <div className="flex justify-between w-full max-w-md mx-auto">
+            <AuthCode
+              autoFocus
+              length={6}
+              allowedCharacters="numeric"
+              containerClassName="flex w-full justify-between"
+              inputClassName="w-[52px] h-14 border-2 rounded-md text-center text-3xl font-bold border-gray-300 dark:border-gray-500 focus:border-primary focus:outline-none bg-transparent"
+              disabled={isLoading}
+              onChange={handleOnChange}
+              ref={AuthInputRef}
+            />
+          </div>
+          {displayError && (
+            <span
+              className="dark:text-[#f47590] text-[#e50042]"
+              aria-live="polite"
+            >
+              {displayError}
+            </span>
+          )}
+        </div>
+
+        <Button
+          type="submit"
+          isDisabled={!code || !!displayError || isLoading}
+          aria-label={t(
+            'routes.login.form.magicLinkEmail.codeInputForm.button'
+          )}
+        >
+          {t('routes.login.form.magicLinkEmail.codeInputForm.button')}
+        </Button>
+
+        <Button
+          type="button"
+          variant="ghost"
+          className="mt-5"
+          onClick={onBack}
+          aria-label={t('routes.login.form.magicLinkEmail.return')}
+          isDisabled={isLoading}
+        >
+          {t('routes.login.form.magicLinkEmail.return')}
+        </Button>
+      </form>
+    </div>
+  )
+}

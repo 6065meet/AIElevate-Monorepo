@@ -1,0 +1,598 @@
+trigger: none
+pr: none
+
+name: update-${{ parameters.customer }}-${{ parameters.environment }}-${{ parameters.service_option }}-${{ parameters.commit }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+- name: tag
+  displayName: Tag
+  default: latest
+
+- name: commit
+  displayName: Commit
+
+- name: build_id
+  displayName: CI Build ID
+
+- name: platform_url
+  displayName: Platform Hostname
+
+- name: service_option
+  displayName: Service Option
+  values:
+    - ai-services
+    - front-services
+    - dify-services
+    - service-ux-api-webapp
+    - service-ux-client-webapp
+    - service-ux-report-generator
+    - service-ai-data
+    - service-ai-claims-analytics
+    - service-ai-gateway
+    - service-ai-executor
+    - service-ai-workflow
+    - service-ai-mcp-tools-manager
+    - service-ai-llm
+    - service-ai-mcp-server
+    - service-ai-connection-manager
+    - dify-api
+    - dify-nginx
+    - dify-plugin-daemon
+    - dify-postgres
+    - dify-redis
+    - dify-sandbox
+    - dify-ssrf-proxy
+    - dify-weaviate
+    - dify-web
+    - dify-worker
+
+- name: requester
+  displayName: Requester
+
+variables:
+- group: ailevate-${{ parameters.environment }}-config
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+- name: tag
+  value: ${{ parameters.tag }}
+- name: commit
+  value: ${{ parameters.commit }}
+- name: build_id
+  value: ${{ parameters.build_id }}
+- name: platform_url
+  value: ${{ parameters.platform_url }}
+
+stages:            
+  - stage: DeployServices
+    displayName: Deploy Services
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ variables.platform }}
+    jobs:
+    - job: DeployServices
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzurePowerShell@5
+        displayName: Fetch KeyVault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+            Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'front-services', 'service-ux-api-webapp') }}:
+        - task: replacetokens@6
+          displayName: Replace ux-api-webapp tokens
+          inputs:
+            targetFiles: |
+              service-ux-api-webapp.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ux-api-webapp
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ux-api-webapp.yaml
+            kubectl rollout restart deployment service-ux-api-webapp -n front
+          displayName: Update ux-api-webapp
+          workingDirectory: service-ux-api-webapp
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'front-services', 'service-ux-client-webapp') }}:
+        - task: replacetokens@6
+          displayName: Replace ux-client-webapp tokens
+          inputs:
+            targetFiles: |
+              service-ux-client-webapp.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ux-client-webapp
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ux-client-webapp.yaml
+            kubectl rollout restart deployment service-ux-client-webapp -n front
+          displayName: Update ux-client-webapp
+          workingDirectory: service-ux-client-webapp
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'front-services', 'service-ux-report-generator') }}:
+        - task: replacetokens@6
+          displayName: Replace ux-report-generator tokens
+          inputs:
+            targetFiles: |
+              service-ux-report-generator.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ux-report-generator
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ux-report-generator.yaml
+            kubectl rollout restart deployment service-ux-report-generator -n front
+          displayName: Update ux-report-generator
+          workingDirectory: service-ux-report-generator
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'ai-services', 'service-ai-data') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-data tokens
+          inputs:
+            targetFiles: |
+              service-ai-data.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-data
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-data.yaml
+            kubectl rollout restart deployment service-ai-data -n ai
+          displayName: Update ai-data
+          workingDirectory: service-ai-data
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'ai-services', 'service-ai-claims-analytics') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-claims-analytics tokens
+          inputs:
+            targetFiles: |
+              service-ai-claims-analytics.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-claims-analytics
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-claims-analytics.yaml
+            kubectl rollout restart deployment service-ai-claims-analytics -n ai
+          displayName: Update ai-claims-analytics
+          workingDirectory: service-ai-claims-analytics
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'ai-services', 'service-ai-gateway') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-gateway tokens
+          inputs:
+            targetFiles: |
+              service-ai-gateway.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-gateway
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-gateway.yaml
+            kubectl rollout restart deployment service-ai-gateway -n ai
+          displayName: Update ai-gateway
+          workingDirectory: service-ai-gateway
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'ai-services', 'service-ai-executor') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-executor tokens
+          inputs:
+            targetFiles: |
+              service-ai-executor.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-executor
+          retryCountOnTaskFailure: 3
+
+        - script: |
+            kubectl apply -f service-ai-executor.yaml
+            PATCH=$(cat <<EOF
+            {
+              "spec": {
+                "jobTemplate": {
+                  "spec": {
+                    "template": {
+                      "metadata": {
+                        "annotations": {
+                          "force-redeploy": "$(date +%s)"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            EOF
+            )
+            kubectl patch cronjob service-ai-executor -n ai --type=merge -p "$PATCH"
+          displayName: Update ai-executor
+          workingDirectory: service-ai-executor
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'ai-services', 'service-ai-workflow') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-workflow tokens
+          inputs:
+            targetFiles: |
+              service-ai-workflow.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-workflow
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-workflow.yaml
+            kubectl rollout restart deployment service-ai-workflow -n ai
+          displayName: Update ai-workflow
+          workingDirectory: service-ai-workflow
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'ai-services', 'service-ai-mcp-tools-manager') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-tools tokens
+          inputs:
+            targetFiles: |
+              service-ai-mcp-tools-manager.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-mcp-tools-manager
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-mcp-tools-manager.yaml
+            kubectl rollout restart deployment service-ai-mcp-tools-manager -n ai
+          displayName: Update ai-tools
+          workingDirectory: service-ai-mcp-tools-manager
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'ai-services', 'service-ai-llm') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-llm tokens
+          inputs:
+            targetFiles: |
+              service-ai-llm.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-llm
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-llm.yaml
+            kubectl rollout restart deployment service-ai-llm -n ai
+          displayName: Update ai-llm
+          workingDirectory: service-ai-llm
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'ai-services', 'service-ai-mcp-server') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-mcp tokens
+          inputs:
+            targetFiles: |
+              service-ai-mcp-server.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-mcp-server
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-mcp-server.yaml
+            kubectl rollout restart deployment service-ai-mcp-server -n ai
+          displayName: Update ai-mcp
+          workingDirectory: service-ai-mcp-server
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'ai-services', 'service-ai-connection-manager') }}:
+        - task: replacetokens@6
+          displayName: Replace ai-connection-manager tokens
+          inputs:
+            targetFiles: |
+              service-ai-connection-manager.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: service-ai-connection-manager
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f service-ai-connection-manager.yaml
+            kubectl rollout restart deployment service-ai-connection-manager -n ai
+          displayName: Update ai-connection-manager
+          workingDirectory: service-ai-connection-manager
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'dify-services', 'dify-api') }}:
+        - task: replacetokens@6
+          displayName: Replace api tokens
+          inputs:
+            targetFiles: |
+              api.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f api.yaml
+          displayName: Update api
+          workingDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'dify-services', 'dify-worker') }}:
+        - task: replacetokens@6
+          displayName: Replace worker tokens
+          inputs:
+            targetFiles: |
+              worker.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f worker.yaml
+          displayName: Update worker
+          workingDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'dify-services', 'dify-redis') }}:
+        - task: replacetokens@6
+          displayName: Replace redis tokens
+          inputs:
+            targetFiles: |
+              redis.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f redis.yaml
+          displayName: Update redis
+          workingDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'dify-services', 'dify-postgres') }}:
+        - task: replacetokens@6
+          displayName: Replace postgres tokens
+          inputs:
+            targetFiles: |
+              postgres.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f postgres.yaml
+          displayName: Update postgres
+          workingDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'dify-services', 'dify-plugin-daemon') }}:
+        - task: replacetokens@6
+          displayName: Replace plugin-daemon tokens
+          inputs:
+            targetFiles: |
+              plugin-daemon.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f plugin-daemon.yaml
+          displayName: Update plugin-daemon
+          workingDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'dify-services', 'dify-weaviate') }}:
+        - task: replacetokens@6
+          displayName: Replace weaviate tokens
+          inputs:
+            targetFiles: |
+              weaviate.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f weaviate.yaml
+          displayName: Update weaviate
+          workingDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'dify-services', 'dify-nginx') }}:
+        - task: replacetokens@6
+          displayName: Replace nginx tokens
+          inputs:
+            targetFiles: |
+              nginx.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f nginx.yaml
+          displayName: Update nginx
+          workingDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'dify-services', 'dify-ssrf') }}:
+        - task: replacetokens@6
+          displayName: Replace ssrf tokens
+          inputs:
+            targetFiles: |
+              ssrf.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f ssrf.yaml
+          displayName: Update ssrf
+          workingDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'dify-services', 'dify-sandbox') }}:
+        - task: replacetokens@6
+          displayName: Replace sandbox tokens
+          inputs:
+            targetFiles: |
+              sandbox.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f sandbox.yaml
+          displayName: Update sandbox
+          workingDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.service_option, 'dify-services', 'dify-web') }}:
+        - task: replacetokens@6
+          displayName: Replace web tokens
+          inputs:
+            targetFiles: |
+              web.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f web.yaml
+          displayName: Update web
+          workingDirectory: resource-sre/dify/services
+          retryCountOnTaskFailure: 3
+
+  - ${{ if and(eq(parameters.customer, 'ailevate'), eq(parameters.environment, 'test')) }}:
+    - stage: TriggerE2ETests
+      displayName: Trigger E2E Tests
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      jobs:
+      - job: TriggerE2ETests
+        workspace:
+          clean: all
+        steps:
+        - checkout: none
+      
+        - task: AzureKeyVault@2
+          displayName: Fetch LA endpoint
+          continueOnError: true
+          inputs:
+            azureSubscription: global_azdo_sre
+            KeyVaultName: ailevate-integrations
+            SecretsFilter: https-la-cd-trigger-e2e-tests
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            $endpoint = $env:HTTPS_LA_CD_TRIGGER_E2E_TESTS
+            if (![string]::IsNullOrEmpty($endpoint)) {
+              try {
+                $payload = @{
+                  ciBuildId = "${{ parameters.build_id }}"
+                  service = "${{ parameters.service_option }}"
+                  commit = "${{ parameters.commit }}"
+                } | ConvertTo-Json -Depth 2
+                $response = Invoke-RestMethod -Uri $endpoint `
+                                              -Method POST `
+                                              -Body $payload `
+                                              -ContentType "application/json"
+                Write-Host "Logic App called successfully."
+              }
+              catch {
+                Write-Warning "Non-blocking: Failed to notify Logic App. Error: $($_.Exception.Message)"
+              }
+            } else {
+              Write-Warning "Skipping Logic App call: secret not available"
+            }
+          displayName: Trigger E2E Tests
+          env:
+            HTTPS_LA_CD_TRIGGER_E2E_TESTS: $(https-la-cd-trigger-e2e-tests)

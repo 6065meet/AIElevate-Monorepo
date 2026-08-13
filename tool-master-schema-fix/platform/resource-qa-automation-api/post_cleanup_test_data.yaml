@@ -1,0 +1,31 @@
+steps:
+
+  - script: |
+      mkdir -p $(isolatedDir)_api_cleanup_tests
+      cp -R resource-qa-automation-api/* $(isolatedDir)_api_cleanup_tests
+    displayName: 'Copy API test project to isolated dir _api_cleanup_tests'
+    condition: always()
+
+  - task: UsePythonVersion@0
+    displayName: 'Use Python version 3.10'
+    inputs:
+      versionSpec: '3.10'
+      addToPath: true
+    condition: always()
+
+  - script: |
+      python3 -m pip install --upgrade pip
+      pip3 install -r requirements.txt
+    workingDirectory: $(isolatedDir)_api_cleanup_tests
+    displayName: 'Install Package Dependencies'
+    condition: always()
+
+  - script: |
+      python3 post_cleanup_test_data.py -b $(Build.BuildId) -n $(namespace)
+    workingDirectory: $(isolatedDir)_api_cleanup_tests
+    displayName: 'Clean up build-specific test data in the environment after all tests have run'
+    condition: always()
+
+  - script: rm -rf $(isolatedDir)_api_cleanup_tests
+    condition: always()
+    displayName: 'Clean up isolated API automation cleanup tests directory'

@@ -1,0 +1,7 @@
+{
+  "name": "API Automation Organization <unique_string>",
+  "description": "This is a test organization updated by API Automation",
+  "connection_id": "abc",
+  "ehr_vendor_id": "nextgen",
+  "administrators": ["abc"]
+}

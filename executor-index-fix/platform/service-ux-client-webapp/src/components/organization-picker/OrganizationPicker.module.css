@@ -1,0 +1,20 @@
+.checkbox {
+  div {
+    border-radius: 6px;
+    border: 1px solid var(--colors-neutrals-40, #b0b0b0);
+
+    div::before {
+      background-color: #00b1e5;
+      border-color: #00b1e5;
+    }
+  }
+}
+.checkbox::before {
+  background-color: #00b1e5;
+  border-color: #00b1e5;
+}
+
+.checkbox:checked {
+  background-color: #00b1e5;
+  border-color: #00b1e5;
+}

@@ -1,0 +1,239 @@
+trigger: none
+pr: none
+
+name: start-model-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_production
+    - global_azdo_dev
+  default: global_azdo_production
+
+- name: environment
+  displayName: Environment
+  values:
+    - prod
+    - dev
+  default: prod
+
+- name: location
+  displayName: Azure Region
+  values:
+    - eastus2
+  default: eastus2
+
+- name: resource_group
+  displayName: Resource Group
+  type: string
+  default: ml-prod-eastus2
+
+- name: workspace
+  displayName: Azure ML Workspace
+  type: string
+  default: ml-prod-eastus2-mlw
+
+- name: endpoint
+  displayName: Endpoint Name
+  type: string
+  default: ep-gemma4-31b-prod-eastus2
+
+- name: deployment
+  displayName: Deployment Name
+  type: string
+  default: dep-gemma4-31b-prod-eastus2-v1
+
+- name: endpoint_file
+  displayName: Path to endpoint.yml
+  type: string
+  default: resource-sre/mlops/models/gemma-4-31b/prod/endpoint.yml
+
+- name: deployment_file
+  displayName: Path to deployment.yml
+  type: string
+  default: resource-sre/mlops/models/gemma-4-31b/prod/deployment.yml
+
+variables:
+- name: DEPLOYMENT_EXISTS
+  value: true
+
+stages:
+  - stage: StartModel
+    displayName: Start ${{ parameters.deployment }} - ${{ parameters.environment }}-${{ parameters.location }}
+    pool:
+      vmImage: Ubuntu-22.04
+    jobs:
+    - job: StartModel
+      timeoutInMinutes: 60
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+
+      - task: AzureCLI@2
+        displayName: Install Azure ML CLI extension
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            az extension add --name ml --yes
+
+      - task: AzureCLI@2
+        displayName: Create endpoint if not exists
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            EXISTS=$(az ml online-endpoint show \
+              --name ${{ parameters.endpoint }} \
+              --workspace-name ${{ parameters.workspace }} \
+              --resource-group ${{ parameters.resource_group }} \
+              --query name -o tsv 2>/dev/null || echo "")
+
+            if [ -z "$EXISTS" ]; then
+              echo "Endpoint does not exist. Creating..."
+              az ml online-endpoint create \
+                --file ${{ parameters.endpoint_file }} \
+                --workspace-name ${{ parameters.workspace }} \
+                --resource-group ${{ parameters.resource_group }}
+              echo "Endpoint created."
+            else
+              echo "Endpoint already exists. Skipping creation."
+            fi
+
+      - task: AzureCLI@2
+        displayName: Check if deployment already exists
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            COUNT=$(az ml online-deployment list \
+              --endpoint-name ${{ parameters.endpoint }} \
+              --workspace-name ${{ parameters.workspace }} \
+              --resource-group ${{ parameters.resource_group }} \
+              --query "length([])" -o tsv)
+
+            if [ "$COUNT" -gt 0 ]; then
+              STATE=$(az ml online-deployment show \
+                --name ${{ parameters.deployment }} \
+                --endpoint-name ${{ parameters.endpoint }} \
+                --workspace-name ${{ parameters.workspace }} \
+                --resource-group ${{ parameters.resource_group }} \
+                --query provisioning_state -o tsv)
+
+              if [ "$STATE" = "Succeeded" ]; then
+                echo "Deployment already running. Nothing to do."
+                echo "##vso[task.setvariable variable=DEPLOYMENT_EXISTS]true"
+                echo "##vso[task.complete result=Succeeded;]Already running, nothing to do."
+              else
+                echo "Deployment exists but state is $STATE. Proceeding."
+                echo "##vso[task.setvariable variable=DEPLOYMENT_EXISTS]false"
+              fi
+            else
+              echo "No active deployment found. Proceeding with start."
+              echo "##vso[task.setvariable variable=DEPLOYMENT_EXISTS]false"
+            fi
+
+      - task: AzureCLI@2
+        displayName: Create deployment
+        condition: eq(variables['DEPLOYMENT_EXISTS'], 'false')
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            az ml online-deployment create \
+              --file ${{ parameters.deployment_file }} \
+              --workspace-name ${{ parameters.workspace }} \
+              --resource-group ${{ parameters.resource_group }} \
+              --all-traffic \
+              --no-wait
+
+      - task: AzureCLI@2
+        displayName: Wait for deployment to succeed
+        condition: eq(variables['DEPLOYMENT_EXISTS'], 'false')
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            echo "Waiting for deployment to complete..."
+            for i in $(seq 1 40); do
+              STATE=$(az ml online-deployment show \
+                --name ${{ parameters.deployment }} \
+                --endpoint-name ${{ parameters.endpoint }} \
+                --workspace-name ${{ parameters.workspace }} \
+                --resource-group ${{ parameters.resource_group }} \
+                --query provisioning_state -o tsv)
+
+              echo "Attempt $i/40 - State: $STATE"
+
+              if [ "$STATE" = "Succeeded" ]; then
+                echo "Deployment succeeded."
+                break
+              elif [ "$STATE" = "Failed" ]; then
+                echo "ERROR: Deployment failed."
+                exit 1
+              fi
+
+              sleep 60
+            done
+
+            if [ "$STATE" != "Succeeded" ]; then
+              echo "ERROR: Deployment did not complete within 40 minutes."
+              exit 1
+            fi
+
+      - task: AzureCLI@2
+        displayName: Verify traffic assigned
+        condition: and(succeeded(), eq(variables['DEPLOYMENT_EXISTS'], 'false'))
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            TRAFFIC=$(az ml online-endpoint show \
+              --name ${{ parameters.endpoint }} \
+              --workspace-name ${{ parameters.workspace }} \
+              --resource-group ${{ parameters.resource_group }} \
+              --query "traffic.\"${{ parameters.deployment }}\"" -o tsv)
+
+            echo "Traffic on ${{ parameters.deployment }}: $TRAFFIC%"
+
+            if [ "$TRAFFIC" -eq 100 ]; then
+              echo "================================================="
+              echo "Endpoint is live and serving traffic."
+              echo "API URL: $(az ml online-endpoint show \
+                --name ${{ parameters.endpoint }} \
+                --workspace-name ${{ parameters.workspace }} \
+                --resource-group ${{ parameters.resource_group }} \
+                --query scoring_uri -o tsv)"
+              echo "================================================="
+            else
+              echo "WARNING: Traffic is $TRAFFIC%. Setting to 100%..."
+              az ml online-endpoint update \
+                --name ${{ parameters.endpoint }} \
+                --workspace-name ${{ parameters.workspace }} \
+                --resource-group ${{ parameters.resource_group }} \
+                --traffic "${{ parameters.deployment }}=100"
+            fi
+
+      - task: AzureCLI@2
+        displayName: Fetch deployment logs on failure
+        condition: failed()
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            echo "Fetching deployment logs for troubleshooting..."
+            az ml online-deployment get-logs \
+              --name ${{ parameters.deployment }} \
+              --endpoint-name ${{ parameters.endpoint }} \
+              --workspace-name ${{ parameters.workspace }} \
+              --resource-group ${{ parameters.resource_group }} \
+              --lines 100

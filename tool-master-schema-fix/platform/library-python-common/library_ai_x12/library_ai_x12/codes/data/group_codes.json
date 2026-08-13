@@ -1,0 +1,26 @@
+{
+ "_meta": {
+  "code_system": "Claim Adjustment Group Codes",
+  "source": "https://x12.org/codes/claim-adjustment-group-codes",
+  "retrieved": "2026-07-08",
+  "count": 4
+ },
+ "codes": {
+  "CO": {
+   "description": "Contractual Obligation",
+   "deactivated": false
+  },
+  "OA": {
+   "description": "Other Adjustment",
+   "deactivated": false
+  },
+  "PI": {
+   "description": "Payor Initiated Reduction",
+   "deactivated": false
+  },
+  "PR": {
+   "description": "Patient Responsibility",
+   "deactivated": false
+  }
+ }
+}

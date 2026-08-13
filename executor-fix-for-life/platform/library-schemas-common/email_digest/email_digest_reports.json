@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/email_digest/email_digest_reports.json",
+  "title": "Email Digest Reports",
+  "description": "A generated report occurrence from a scheduled email digest, including metadata and delivery information.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Internal ES id to identify each report occurrence."
+    },
+    "scheduler_id": {
+      "type": "string",
+      "description": "Foreign key reference to the email_digest_scheduler that generated this report."
+    },
+    "title": {
+      "type": "string",
+      "description": "Title of the report (could include date_start / date_end)."
+    },
+    "image_path": {
+      "type": "string",
+      "description": "Path of the image generated from the UI page."
+    },
+    "delete_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO date - When to delete the report and related image."
+    },
+    "access_token": {
+      "type": "string",
+      "description": "Token for secure public access to the report."
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the report was generated."
+    },
+    "image_size": {
+      "type": "number",
+      "description": "File size of the image in bytes."
+    },
+    "image_width": {
+      "type": "number",
+      "description": "Width of the image in pixels (can help in email layout)."
+    },
+    "image_height": {
+      "type": "number",
+      "description": "Height of the image in pixels (can help in email layout)."
+    },
+    "recipients_sent_to": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of recipient email addresses to whom the report was sent."
+    },
+    "email_sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the email was sent to recipients."
+    }
+  },
+  "required": [
+    "id",
+    "scheduler_id",
+    "title",
+    "image_path",
+    "delete_date",
+    "access_token",
+    "generated_at",
+    "image_size",
+    "image_width",
+    "image_height",
+    "recipients_sent_to"
+  ],
+  "additionalProperties": false
+}

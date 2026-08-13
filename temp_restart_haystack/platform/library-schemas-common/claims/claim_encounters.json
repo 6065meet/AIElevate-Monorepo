@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/claims/claim_encounters.json",
+  "title": "ClaimEncounters",
+  "description": "Encounter-level denials view for claim flow, derived from claims and encounter data.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Encounter identifier (derived from encounter.id)."
+    },
+    "claim_id": {
+      "type": "string",
+      "description": "Claim identifier associated with this encounter record."
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "Identifier of the provider organization/practice that owns this encounter claim view."
+    },
+    "checkin": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Encounter check-in timestamp (ISO 8601)."
+    },
+    "checkout": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Encounter check-out/discharge timestamp (ISO 8601)."
+    },
+    "patient": {
+      "$ref": "./entities/patient.json",
+      "description": "Patient demographic information."
+    },
+    "payer": {
+      "$ref": "./entities/payer.json",
+      "description": "Payer information."
+    },
+    "provider": {
+      "$ref": "./entities/provider.json",
+      "description": "Rendering/billing provider information."
+    },
+    "claim_status": {
+      "type": "string",
+      "description": "Claim status for the associated encounter."
+    },
+    "service_count": {
+      "type": "integer",
+      "description": "Number of service lines on the associated claim."
+    },
+    "service_totals": {
+      "$ref": "./entities/payment_breakdown.json",
+      "description": "Aggregated billed/allowed/paid/denied/potential amounts across services."
+    },
+    "source_modified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of when the source claim was last modified."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this claim encounter record was created."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this claim encounter record was last updated."
+    }
+  },
+  "required": [
+    "id",
+    "claim_id",
+    "organization_id",
+    "patient",
+    "payer",
+    "provider",
+    "claim_status",
+    "service_count",
+    "service_totals",
+    "created_at",
+    "updated_at"
+  ],
+  "additionalProperties": false
+}

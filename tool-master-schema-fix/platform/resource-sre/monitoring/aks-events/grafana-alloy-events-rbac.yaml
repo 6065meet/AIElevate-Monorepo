@@ -1,0 +1,57 @@
+# =============================================================================
+# Dedicated RBAC for the Kubernetes events watcher.
+#
+# This is fully SEPARATE from the shared `grafana-alloy` ServiceAccount/Role used
+# by the pod-log DaemonSet. Nothing here touches or overrides that shared object,
+# so the DaemonSet's RBAC can be re-applied at any time without affecting the
+# events watcher (and vice-versa). This removes the silent-revert risk of
+# overriding a shared ClusterRole.
+#
+# Least privilege: the events watcher only watches the Events API. It does NOT
+# use discovery.kubernetes, so it needs nothing beyond `events`.
+#
+# Contains three objects:
+#   1. ServiceAccount      grafana-alloy-events   (namespace: monitoring)
+#   2. ClusterRole         grafana-alloy-events   (events only, all namespaces)
+#   3. ClusterRoleBinding  grafana-alloy-events   (binds 2 -> 1)
+#
+# WHY ClusterRole (not Role): the watcher tails events across ALL namespaces,
+# which requires a cluster-scoped watch on the events resource.
+#
+# Both the core ("") and events.k8s.io API groups are granted because different
+# Kubernetes versions/components surface events under different groups; granting
+# both is the safe, version-agnostic choice.
+#
+# NOTE: the Deployment must reference this ServiceAccount:
+#         serviceAccountName: grafana-alloy-events
+# =============================================================================
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: grafana-alloy-events
+  namespace: monitoring
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: grafana-alloy-events
+rules:
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["events.k8s.io"]
+    resources: ["events"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: grafana-alloy-events
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: grafana-alloy-events
+subjects:
+  - kind: ServiceAccount
+    name: grafana-alloy-events
+    namespace: monitoring

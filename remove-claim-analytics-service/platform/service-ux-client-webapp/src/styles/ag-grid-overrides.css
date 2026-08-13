@@ -1,0 +1,119 @@
+:root {
+  /* Force ag-grid font to avoid fallback on the system font */
+  --ag-cell-font-family: "Inter", sans-serif;
+  --ag-header-font-family: "Inter", sans-serif;
+  --ag-font-family: "Inter", sans-serif;
+}
+.ag-cell .auth-tag-group {
+  overflow: hidden;
+}
+.ag-cell .auth-tag-group [role="grid"] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  text-overflow: ellipsis;
+}
+.ag-cell-focus:not(.ag-cell-range-selected):focus-within:not(:focus-visible) {
+  border: none;
+  outline: none;
+}
+.fancy-data-table .ag-cell {
+  font-weight: 500;
+}
+.fancy-data-table .ag-header-cell-text {
+  font-weight: 700;
+}
+.ag-cell:has(.ag-grid-cell-contents--middle),
+.ag-grid-cell-contents--middle {
+  display: flex;
+  align-items: center;
+}
+
+.ag-cell:has(.ag-grid-cell-contents--bottom),
+.ag-grid-cell-contents--bottom {
+  display: flex;
+  align-items: flex-end;
+}
+
+.ag-cell:has(.ag-grid-cell-contents--center),
+.ag-grid-cell-contents--center {
+  display: flex;
+  justify-content: center;
+}
+.ag-cell:has(.ag-grid-cell-contents--right),
+.ag-grid-cell-contents--right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Pinned column styling in tool panel */
+.pinned-column-toolpanel {
+  border-left: 3px solid #eb5d29;
+  font-weight: 600;
+  padding-left: 8px !important;
+}
+
+.pinned-column-toolpanel .ag-column-tool-panel-column-label {
+  font-weight: 600;
+}
+
+/* Resize handle visibility on hover */
+.ag-header-cell-resize {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.ag-header-row:hover .ag-header-cell-resize {
+  opacity: 1;
+}
+
+/* Cell text rendering modes - see cellTextMode utility function */
+
+/* WRAP mode: Text wraps to multiple lines with auto-height
+ * Applied when cellTextMode('wrap') is used
+ * AG Grid automatically adds .ag-cell-auto-height class when autoHeight: true
+ */
+.ag-cell.cell-text-wrap {
+  display: flex;
+  align-items: center;
+  line-height: 150%;
+  padding: 1rem;
+}
+
+/* ELLIPSIS mode: Single line with ellipsis overflow
+ * Applied when cellTextMode('ellipsis') is used
+ */
+.ag-cell.cell-text-ellipsis {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+
+  .ag-cell-wrapper {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* INTERACTIVE mode: Optimized for buttons, menus, and other interactive elements
+ * Applied when cellTextMode('interactive') is used
+ * Ensures no ag-cell-wrapper is added and content is properly visible
+ * Sets overflow: visible to prevent focus rings from being clipped
+ * Removes padding to prevent focus ring clipping
+ */
+.ag-cell.cell-interactive {
+  overflow: visible !important;
+  padding: 0 !important;
+}
+
+/* Ensure the row doesn't clip the focus ring from interactive cells */
+.ag-row:has(.ag-cell.cell-interactive) {
+  overflow: visible !important;
+}
+
+/* Selected row highlight for drawer context - matches hover state */
+.ag-row.selected-row-highlight {
+  background-color: #f0f0f0 !important;
+}
+
+.dark .ag-row.selected-row-highlight {
+  background-color: #f0f0f033 !important;
+}

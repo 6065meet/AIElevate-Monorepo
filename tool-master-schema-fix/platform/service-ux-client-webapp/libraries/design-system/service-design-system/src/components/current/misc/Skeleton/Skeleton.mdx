@@ -1,0 +1,29 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import { Skeleton } from "./Skeleton";
+import * as Stories from "./Skeleton.stories";
+
+<Meta of={Stories} />
+
+# Skeleton
+
+The `Skeleton` component is used to provide a placeholder for content that is loading. It is typically used in conjunction with other components to indicate that the content is being loaded.
+It can be used to improve the user experience by providing a visual indication that content is being loaded, rather than leaving the user with a blank screen or a loading spinner.
+It can also be used to improve the performance of the application by allowing the user to interact with other parts of the application while the content is loading.
+
+This skeleton component is the most basic version, and is not "opinionated" about accessibility for example.
+It is up to the developer to add the appropriate `aria` attributes and `role` to the component to make it accessible depending on the use case.
+For example, if the skeleton is used to indicate that a page is loading, the developer might add `aria-busy` and `role="alert"` to the component.
+If more is known about the progress of the loading, the developer might use `role="progress"` add `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` to the component to indicate progress (even if visually it is not a progress bar).
+The skeleton component is a simple div with a background color and a border radius. It can be styled with CSS to match the design of the application.
+It is important to note that the skeleton component is not a replacement for loading indicators or spinners. It is simply a placeholder for content that is loading. The developer could still use loading indicators or spinners to indicate that content is loading, and the skeleton component should be used in conjunction with these indicators.
+
+## Usage
+
+<ArgTypes of={Stories} />
+### Stories
+#### Circle
+<Canvas of={Stories.Circle}/>
+#### Line
+<Canvas of={Stories.Line}/>
+#### Card
+<Canvas of={Stories.Card}/>

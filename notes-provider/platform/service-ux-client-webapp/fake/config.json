@@ -1,0 +1,4 @@
+{
+  "defaultScenario": "full-production",
+  "description": "Configuration for the fake API server. Change defaultScenario to set which scenario is used by default when no scenario parameter is provided."
+}

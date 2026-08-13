@@ -1,0 +1,18 @@
+[project]
+name = "coverage-evaluator-experiments"
+version = "0.1.0"
+description = "Manual experiment harness for v2_1 coverage evaluator vs Haystack agent orchestration."
+requires-python = ">=3.11,<3.15"
+dependencies = [
+  "haystack-ai>=2.24.0,<3.0.0",
+  "openai>=1.93.0",
+  "python-dotenv>=1.0.0,<2.0.0",
+  "pydantic>=2.7.0,<3.0.0",
+  "requests>=2.31.0,<3.0.0",
+  "jsonschema>=4.0.0,<5.0.0",
+  "rank-bm25>=0.2.2,<1.0.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"

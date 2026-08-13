@@ -1,0 +1,84 @@
+# =============================================================================
+# Single-replica Deployment that runs the Kubernetes events watcher.
+# Namespace-scoped (monitoring).
+#
+# WHY A DEPLOYMENT (and not part of the node DaemonSet):
+#   The events API is cluster-wide. One watcher = one copy of each event.
+#   Running on every node (DaemonSet) would duplicate every event N times.
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana-alloy-events
+  namespace: monitoring
+spec:
+  # Exactly ONE watcher. Do not increase without enabling Alloy clustering, or
+  # events will be duplicated in Loki.
+  replicas: 1
+  strategy:
+    # Recreate (NOT RollingUpdate): the old pod is fully terminated before the
+    # new one starts, guaranteeing two watchers never run simultaneously. The
+    # brief gap during rollout is acceptable (events are re-read from the API on
+    # startup; see README -> "Known limitations").
+    type: Recreate
+  selector:
+    matchLabels:
+      app: grafana-alloy-events
+  template:
+    metadata:
+      labels:
+        app: grafana-alloy-events
+    spec:
+      # Reuses the existing ServiceAccount, which is bound to the grafana-alloy
+      # ClusterRole (now including events permissions). The SA + binding ship
+      # with the pod-log DaemonSet; create them too on a fresh cluster.
+      serviceAccountName: grafana-alloy-events
+      # Fast reschedule + preemption resistance for the single watcher.
+      # See priorityclass.yaml. Apply that PriorityClass first.
+      priorityClassName: alloy-events-high
+      # Short grace period trims dead-time on every Recreate rollout. Safe here
+      # because the watcher holds no critical in-flight state.
+      terminationGracePeriodSeconds: 15
+      # Pin to the AKS system node pool.
+      nodeSelector:
+        kubernetes.azure.com/mode: system
+      tolerations:
+        - key: CriticalAddonsOnly
+          operator: Exists
+      containers:
+        - name: grafana-alloy
+          # Pin ONE version across the fleet. Validate any upgrade on a single
+          # test cluster (rerun the README "Verification" steps) before rollout.
+          image: grafana/alloy:v1.17.0
+          args:
+            - "run"
+            - "--storage.path=/var/lib/alloy/data"
+            - "/etc/alloy/config.alloy"
+          env:
+            # The ONLY per-cluster value. Injected by the deploy pipeline.
+            # Identifies the customer/platform and becomes the primary Loki
+            # label. If unset, Alloy fails to start (sys.env requires it) - this
+            # is intentional: better to fail loud than ship an empty platform.
+            - name: PLATFORM
+              value: "<-platform->"
+          volumeMounts:
+            - name: config
+              mountPath: /etc/alloy
+            - name: data
+              mountPath: /var/lib/alloy/data
+          # Tiny footprint. Requests are low enough to always place on the
+          # system pool; keep them well under system-pool headroom so a restart
+          # never itself goes Pending.
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits:   { cpu: 200m, memory: 256Mi }
+      volumes:
+        - name: config
+          configMap:
+            name: grafana-alloy-events-config
+        # emptyDir for the Alloy positions file. NOTE: this is wiped on pod
+        # reschedule, so after a restart the watcher resumes from "now" and does
+        # not back-fill events that fired while it was down. Acceptable by
+        # design (see README -> "Known limitations: the >1h gap").
+        - name: data
+          emptyDir: {}

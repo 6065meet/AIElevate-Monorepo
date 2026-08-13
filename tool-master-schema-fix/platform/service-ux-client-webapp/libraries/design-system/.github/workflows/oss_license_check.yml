@@ -1,0 +1,55 @@
+name: "Enforce OSS License Compliance"
+
+on:
+  pull_request:
+    paths:
+      - "**/package.json"         # npm & Vite
+      - "**/poetry.lock"          # Poetry (Python)
+      - "**/requirements.txt"     # Fallback for Python projects
+
+permissions:
+  contents: read  # Only read access to avoid unnecessary permissions
+  pull-requests: read  # Read PR metadata but avoid write access
+
+jobs:
+  oss-license-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Define allowed licenses as a single variable for all checks
+      - name: Set Allowed Licenses
+        run: |
+          echo "ALLOWED_LICENSES=MIT;Apache-2.0;ISC;Python-2.0;CC-BY-4.0;BSD-2-Clause;BSD-3-Clause;BlueOak-1.0.0;0BSD;BSD*;MPL-2.0;CC0-1.0;Custom: https://github.com/Ailevate-LLC/design-system/blob/main/LICENSE" >> $GITHUB_ENV
+
+      # Define excluded packages as a single variable for all checks
+      - name: Set Excluded packages
+        run: echo "EXCLUDED_PACKAGES=@icona/types@0.9.2;@icona/generator@0.9.2" >> $GITHUB_ENV
+
+      ### 🔹 npm / Vite License Check ###
+      - name: Install License Checker (npm/vite)
+        if: hashFiles('package.json') != ''
+        run: npm install -g license-checker
+
+      - name: Run License Compliance Check (npm/vite)
+        if: hashFiles('package.json') != ''
+        run: |
+          license-checker --summary --onlyAllow "$ALLOWED_LICENSES"  --excludePackages="$EXCLUDED_PACKAGES"|| \
+          (echo "::error::🚨 Disallowed license detected in npm/vite dependencies!" && exit 1)
+
+      ### 🔹 Python (Poetry) License Check ###
+      - name: Install pip-licenses
+        if: hashFiles('poetry.lock') != ''
+        run: pip install pip-licenses
+
+      - name: Run License Compliance Check (Poetry)
+        if: hashFiles('poetry.lock') != ''
+        run: |
+          pip-licenses --from=all --format=plain | tail -n +3 | awk '{print $2}' | while read license; do
+            if [[ ! " $ALLOWED_LICENSES " =~ " $license " ]]; then
+              echo "::error::🚨 Disallowed license detected in Poetry dependencies: $license"
+              exit 1
+            fi
+          done
+

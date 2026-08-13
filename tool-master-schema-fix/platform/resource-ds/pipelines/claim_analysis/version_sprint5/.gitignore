@@ -1,0 +1,13 @@
+.venv
+.github
+v1_source
+.env
+
+consensus_mediator
+policy_verificator
+service_line_recommender
+!clinical_physical_exam
+!clinical_orders
+!clinical_hopi
+!clinical_dap
+!service_line_recommender

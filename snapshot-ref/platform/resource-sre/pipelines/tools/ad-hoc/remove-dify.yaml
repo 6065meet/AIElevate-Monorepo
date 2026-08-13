@@ -1,0 +1,157 @@
+trigger: none
+pr: none
+
+name: remove-dify-${{ parameters.customer }}-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+
+variables:
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+
+stages:       
+  - stage: RemoveDify
+    jobs:
+    - job: RemoveDify
+      workspace:
+        clean: all
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - pwsh: |
+          $namespace = "dify"
+          if (kubectl get namespace $namespace -o name 2>$null) {
+              Write-Host "Namespace '$namespace' exists. Deleting..."
+              kubectl delete namespace $namespace --wait=true
+          } else {
+              Write-Host "Namespace '$namespace' does not exist. Skipping delete."
+          }
+          exit 0
+        displayName: Nuke Dify namespace
+
+      - task: AzurePowerShell@5
+        displayName: Fetch KeyVault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+            Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Remove Dify user from Azure Key Vault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $ErrorActionPreference = 'Stop'
+
+            $keyVaultName = '$(platform_kv)'
+            $secretName   = "dify-username"
+
+            Write-Host "Checking if secret '$secretName' exists in Key Vault '$keyVaultName'..."
+
+            try {
+                $secret = Get-AzKeyVaultSecret -VaultName $keyVaultName -Name $secretName -ErrorAction SilentlyContinue
+
+                if (-not $secret) {
+                    Write-Host "Secret '$secretName' does not exist. Nothing to delete."
+                    return
+                }
+
+                Write-Host "Secret found. Removing..."
+                Remove-AzKeyVaultSecret -VaultName $keyVaultName -Name $secretName -Force
+
+                Write-Host "Secret '$secretName' removed successfully."
+            }
+            catch {
+                Write-Error "Failed to remove secret '$secretName' from Key Vault '$keyVaultName'."
+                Write-Error $_
+                throw
+            }
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Remove Dify pass from Azure Key Vault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $ErrorActionPreference = 'Stop'
+
+            $keyVaultName = '$(platform_kv)'
+            $secretName   = "dify-password"
+
+            Write-Host "Checking if secret '$secretName' exists in Key Vault '$keyVaultName'..."
+
+            try {
+                $secret = Get-AzKeyVaultSecret -VaultName $keyVaultName -Name $secretName -ErrorAction SilentlyContinue
+
+                if (-not $secret) {
+                    Write-Host "Secret '$secretName' does not exist. Nothing to delete."
+                    return
+                }
+
+                Write-Host "Secret found. Removing..."
+                Remove-AzKeyVaultSecret -VaultName $keyVaultName -Name $secretName -Force
+
+                Write-Host "Secret '$secretName' removed successfully."
+            }
+            catch {
+                Write-Error "Failed to remove secret '$secretName' from Key Vault '$keyVaultName'."
+                Write-Error $_
+                throw
+            }
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl delete deployment,service,pod service-ai-dify-manager -n ai --ignore-not-found --wait=true --timeout=300s
+        displayName: Remove ai-dify-manager
+
+      - pwsh: |
+          kubectl delete secret dify-credentials -n ai --ignore-not-found --wait=true --timeout=300s
+        displayName: Remove dify-credentials
+
+      - pwsh: |
+          kubectl delete configmap dify-config -n ai --ignore-not-found --wait=true --timeout=300s
+        displayName: Remove dify-config

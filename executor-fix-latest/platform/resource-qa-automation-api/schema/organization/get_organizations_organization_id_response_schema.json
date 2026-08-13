@@ -1,0 +1,15 @@
+{
+    "type" : "object",
+    "properties" : {
+        "id" : { "type" : "string" },
+        "name" : { "type" : "string" },
+        "description" : { "type" : "string" },
+        "ehr_vendor_id" : { "type" : "string" },
+        "connection_id" : { "type" : "string" },
+        "administrators" : { "type" : "array" },
+        "notes" : { "type" : "boolean" },
+        "status" : { "type" : "string" },
+        "updated_at" : { "type" : ["string", "null"] },
+        "created_at" : { "type" : "string" }
+    }
+}

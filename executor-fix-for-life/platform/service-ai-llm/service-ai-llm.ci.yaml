@@ -1,0 +1,114 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - service-ai-llm
+      - library-python-common
+      - resource-qa-automation-api
+      - resource-qa-automation-web
+pr:
+  autoCancel: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - service-ai-llm
+      - library-python-common
+      - resource-qa-automation-api
+      - resource-qa-automation-web
+
+variables:
+  - name: vmImage
+    value: Ubuntu-22.04
+  - name: serviceName
+    value: service-ai-llm
+  - name: containerRegistry
+    value: ailevate
+  - name: DOCKER_BUILDKIT
+    value: 1
+  - name: basePath
+    value: $(Build.SourcesDirectory)/service-ai-llm
+  - name: tagOrigin
+    ${{ if eq(variables['Build.Reason'],'PullRequest') }}:
+      value: pr$(System.PullRequest.PullRequestNumber)
+    ${{ elseif eq(variables['Build.Reason'],'BatchedCI') }}:
+      value: main
+    ${{ else }}:
+      value: manual
+
+jobs:
+  - job: BuildAndTest
+    pool:
+      vmImage: $(vmImage)
+    steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - template: ../resource-sre/pipelines/templates/ci-started.yaml
+
+      - task: UsePythonVersion@0
+        inputs:
+          versionSpec: '3.14'
+          addToPath: true
+
+      - script: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          cd $(basePath)
+          poetry install
+        displayName: Install dependencies
+
+      - script: |
+          cd $(basePath)
+          poetry run pytest --maxfail=1 --disable-warnings --junitxml=pytest-results.xml
+        displayName: Run tests
+
+      - task: PublishTestResults@2
+        inputs:
+          testResultsFiles: '**/pytest-results.xml'
+          failTaskOnFailedTests: true
+        condition: succeededOrFailed()
+        displayName: Publish Test Results
+
+  - job: Docker
+    pool:
+      vmImage: $(vmImage)
+    dependsOn: BuildAndTest
+    steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: Docker@2
+        displayName: Build $(serviceName) image
+        inputs:
+          containerRegistry: $(containerRegistry)
+          repository: $(serviceName)
+          command: build
+          Dockerfile: $(serviceName)/Dockerfile
+          buildContext: .
+          tags: |
+            latest
+            $(Build.BuildId)
+            $(tagOrigin)
+            $(Build.SourceVersion)
+
+      - task: Docker@2
+        displayName: Push $(serviceName) image
+        inputs:
+          containerRegistry: $(containerRegistry)
+          repository: $(serviceName)
+          command: push
+          tags: |
+            latest
+            $(Build.BuildId)
+            $(tagOrigin)
+            $(Build.SourceVersion)
+
+      - template: ../resource-sre/pipelines/templates/cd-dispatcher.yaml
+      

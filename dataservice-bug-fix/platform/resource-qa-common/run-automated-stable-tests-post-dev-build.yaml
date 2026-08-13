@@ -1,0 +1,162 @@
+trigger: none
+pr: none
+
+name: e2e-${{ parameters.service }}-${{ parameters.commit }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: service
+  displayName: Service
+
+- name: commit
+  displayName: Commit
+
+- name: build_id
+  displayName: CI Build ID
+
+- name: reason
+  displayName: Why E2E tests are running
+  values:
+    - progressive-cd
+    - i-am-developing
+  default: progressive-cd
+
+variables:
+- group: ailevate-test-config
+- name: customer
+  value: ailevate
+- name: environment
+  value: test
+- name: platform
+  value: ailevate-test
+- name: location
+  value: eastus2
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-web-$(Build.BuildId)'
+
+stages:
+  - stage: PreliminaryTests
+    displayName: Preliminary tests
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ variables.platform }}
+    jobs:
+      - template: test-pod-status.yaml
+
+  - stage: RunStableWebTests
+    displayName: Run Stable Web Tests
+    pool:
+      name: global-aks
+      demands:
+        - AI_PLATFORM -equals global-ci
+    dependsOn: PreliminaryTests
+    jobs:
+    - template: ../resource-qa-automation-web/automated-stable-web-test.yaml
+      parameters:
+        environment: ${environment}
+        isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+  - stage: RunStableAPITests
+    dependsOn: PreliminaryTests
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ailevate-test
+    displayName: Run Stable API Tests
+    jobs:
+      - template: ../resource-qa-automation-api/automated-stable-api-test.yaml
+        parameters:
+          environment: ${environment}
+          isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+  - stage: PromoteBuildOnStaging 
+    pool:
+      vmImage: ubuntu-latest
+    dependsOn:
+      - RunStableWebTests
+      - RunStableAPITests
+    condition: always()
+    jobs: 
+      - job: PromoteBuildOnStaging
+        variables:
+          - name: cyStableTests
+            value: $[ stageDependencies.RunStableWebTests.RunStableUITests.result ]
+          - name: pyStableTests
+            value: $[ stageDependencies.RunStableAPITests.RunStableAPITests.result ]
+        steps:
+        - pwsh: |
+            $web = "$(cyStableTests)"
+            $api = "$(pyStableTests)"
+            if ($web -eq 'Canceled' -or $api -eq 'Canceled') {
+              $final = 'Canceled'
+            } elseif ($web -eq 'Succeeded' -and $api -eq 'Succeeded') {
+              $final = 'Succeeded'
+            } else {
+              $final = 'Failed'
+            }
+            Write-Host "##vso[task.setvariable variable=status;]$final"
+          displayName: Get Build Status
+          name: GetBuildStatus
+          condition: always()
+
+        - script: |
+            echo "Overall Build status: $(status)"
+          displayName: 'Display Build Status'
+          condition: always()
+
+        - ${{ if eq(parameters.reason, 'progressive-cd') }}:
+          - task: AzureKeyVault@2
+            displayName: Fetch LA endpoint
+            continueOnError: true
+            inputs:
+              azureSubscription: global_azdo_sre
+              KeyVaultName: ailevate-integrations
+              SecretsFilter: https-la-cd-trigger-staging-production
+            condition: always()
+            retryCountOnTaskFailure: 3
+
+          - task: AzureCLI@2
+            inputs: 
+              azureSubscription: global_azdo_sre
+              scriptType: pscore
+              scriptLocation: inlineScript
+              inlineScript: |
+                if ("$(status)" -eq "Succeeded") {
+                  az acr import `
+                    --name ailevate `
+                    --source ailevate.azurecr.io/${{ parameters.service }}:${{ parameters.commit }} `
+                    --image ${{ parameters.service }}:staging `
+                    --force
+                  Write-Host "Promoted ${{ parameters.service }}:${{ parameters.commit }} to staging"
+                } else { Write-Warning "Promotion criteria has not been met, skipping promotion." }
+            displayName: Promote tag
+            condition: always()
+            retryCountOnTaskFailure: 3
+
+          - pwsh: |
+              $endpoint = $env:HTTPS_LA_CD_TRIGGER_STAGING_PRODUCTION
+              if (![string]::IsNullOrEmpty($endpoint)) {
+                try {
+                  $payload = @{
+                    ciBuildId = "${{ parameters.build_id }}"
+                    testBuildId = "$(Build.BuildId)"
+                    service = "${{ parameters.service }}"
+                    commit = "${{ parameters.commit }}"
+                    status = "$(status)"
+                  } | ConvertTo-Json -Depth 2
+                  $response = Invoke-RestMethod -Uri $endpoint `
+                                                -Method POST `
+                                                -Body $payload `
+                                                -ContentType "application/json"
+                  Write-Host "Logic App called successfully."
+                }
+                catch {
+                  Write-Warning "Non-blocking: Failed to notify Logic App. Error: $($_.Exception.Message)"
+                }
+              } else {
+                Write-Warning "Skipping Logic App call: secret not available"
+              }
+            displayName: Trigger Staging-Prod Approval
+            condition: always()
+            env:
+              HTTPS_LA_CD_TRIGGER_STAGING_PRODUCTION: $(https-la-cd-trigger-staging-production)

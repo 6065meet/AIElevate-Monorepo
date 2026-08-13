@@ -1,0 +1,134 @@
+# ci-deployment-complete.yaml
+# Template for CI pipelines to report CI completion status (ci_completed or ci_failed)
+# Call this at the END of the CI pipeline with condition: always()
+# Followed by calling cd-dispatcher just in case that $(Build.Reason) is 'BatchedCI'
+
+steps:
+- checkout: none
+
+- pwsh: |
+    Write-Host "Evaluating CI pipeline status..."
+    Write-Host "Build reason - $(Build.Reason)"
+
+    # Get job results using dependencies context
+    $buildTestResult = "$(buildTestResult)"
+    $dockerResult = "$(dockerResult)"
+    
+    Write-Host "BuildAndTest result - $buildTestResult"
+    Write-Host "Docker result - $dockerResult"
+
+    # If both succeeded, status is "ci_completed"
+    # If either failed/skipped, status is "ci_failed"
+    if ($buildTestResult -eq "Succeeded" -and $dockerResult -eq "Succeeded") {
+      $apiStatus = "ci_completed"
+      Write-Host "✅ Both jobs succeeded - reporting 'ci_completed'"
+    } else {
+      $apiStatus = "ci_failed"
+      Write-Host "❌ One or more jobs failed - reporting 'ci_failed'"
+      Write-Host "   BuildAndTest - $buildTestResult"
+      Write-Host "   Docker - $dockerResult"
+    }
+    Write-Host "##vso[task.setvariable variable=ciStatus]$apiStatus"
+  displayName: Evaluate overall CI status
+
+- task: AzureKeyVault@2
+  displayName: Fetch API details
+  continueOnError: true
+  inputs:
+    azureSubscription: global_azdo_sre
+    KeyVaultName: ailevate-integrations
+    SecretsFilter: https-api-deployment-complete,ado-apim-subscription-key
+  condition: eq(variables['Build.Reason'], 'BatchedCI')
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    $endpoint = $env:HTTPS_API_DEPLOYMENT_COMPLETE
+    $headers = @{
+        "Content-Type"                 = "application/json"
+        "Ocp-Apim-Subscription-Key"    = '$(ado-apim-subscription-key)'
+    }
+    if (![string]::IsNullOrEmpty($endpoint)) {
+      try {
+        Write-Host "Reporting CI status to deployment-complete API..."
+        Write-Host "Build reason - $(Build.Reason)"
+        Write-Host "Commit - $(Build.SourceVersion)"
+        Write-Host "Service - $(serviceName)"
+        Write-Host "Status  $(ciStatus)"
+        Write-Host "CI Build ID - $(Build.BuildId)"
+        
+        $payload = @{
+          commit_hash  = "$(Build.SourceVersion)"
+          service_name = "$(serviceName)"
+          status       = "$(ciStatus)"
+          ci_build_id  = "$(Build.BuildId)"
+        } | ConvertTo-Json -Depth 2
+        
+        Write-Host "Payload: $payload"
+        
+        $response = Invoke-RestMethod -Uri $endpoint `
+                                      -Method POST `
+                                      -Body $payload `
+                                      -Headers $headers
+        Write-Host "✅ deployment-complete API called successfully"
+      }
+      catch {
+        Write-Warning "⚠️ Non-blocking: Failed to call API. Error: $($_.Exception.Message)"
+      }
+    } else {
+      Write-Warning "Skipping deployment-complete call: API endpoint not configured"
+    }
+  displayName: Report CI completion status
+  condition:  eq(variables['Build.Reason'], 'BatchedCI')
+  env:
+    HTTPS_API_DEPLOYMENT_COMPLETE: $(https-api-deployment-complete)
+
+- task: AzureKeyVault@2
+  displayName: Fetch LA endpoint
+  continueOnError: true
+  inputs:
+    azureSubscription: global_azdo_sre
+    KeyVaultName: ailevate-integrations
+    SecretsFilter: https-la-cd-dispatcher
+  condition: eq(variables['Build.Reason'], 'BatchedCI')
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    # Only dispatch CD if CI succeeded
+    if ("$(ciStatus)" -ne "ci_completed") {
+      Write-Host "Skipping CD dispatch - CI status is $(ciStatus)"
+      exit 0
+    }
+    
+    $endpoint = $env:HTTPS_LA_CD_DISPATCHER
+    if (![string]::IsNullOrEmpty($endpoint)) {
+      try {
+        Write-Host "Starting CD dispatcher..."
+        Write-Host "Time - $((Get-Date).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss"))"
+        Write-Host "Reason - $(Build.Reason)"
+        Write-Host "CI Build ID - $(Build.BuildId)"
+        Write-Host "CI Name - $(Build.DefinitionName)"
+        Write-Host "Commit - $(Build.SourceVersion)"
+        Write-Host "Branch - $(Build.SourceBranch)"
+        $payload = @{
+          reason = "$(Build.Reason)"
+          ciBuildId = "$(Build.BuildId)"
+          ciName = "$(Build.DefinitionName)"
+          commit = "$(Build.SourceVersion)"
+          branch = "$(Build.SourceBranch)"
+        } | ConvertTo-Json -Depth 2
+        $response = Invoke-RestMethod -Uri $endpoint `
+                                      -Method POST `
+                                      -Body $payload `
+                                      -ContentType "application/json"
+        Write-Host "Logic App called successfully."
+      }
+      catch {
+        Write-Warning "Non-blocking: Failed to notify Logic App. Error: $($_.Exception.Message)"
+      }
+    } else {
+      Write-Warning "Skipping Logic App call: secret not available"
+    }
+  displayName: Dispatch CD
+  condition: eq(variables['Build.Reason'], 'BatchedCI')
+  env:
+    HTTPS_LA_CD_DISPATCHER: $(https-la-cd-dispatcher)

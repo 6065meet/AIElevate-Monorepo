@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-ux-client-webapp
+  namespace: front
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-ux-client-webapp
+  template:
+    metadata:
+      labels:
+        app: service-ux-client-webapp
+        platform: <-platform->
+    spec:
+      containers:
+      - name: service-ux-client-webapp
+        image: ailevate.azurecr.io/service-ux-client-webapp:<-tag->
+        imagePullPolicy: Always
+        env:
+          - name: LAUNCHDARKLY_CLIENT_SIDE_ID
+            valueFrom:
+              secretKeyRef:
+                name: ld-secret
+                key: ld_client_side_id
+          - name: LAUNCHDARKLY_SDK_KEY
+            valueFrom:
+              secretKeyRef:
+                name: ld-secret
+                key: ld_sdk_key
+          - name: AILEVATE_CUSTOMER_NAME
+            value: <-customer->
+          - name: AILEVATE_CUSTOMER_ENVIRONMENT
+            value: <-environment->
+          - name: AILEVATE_CUSTOMER_BUILD_ID
+            value: "<-build_id->"
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+      nodeSelector:
+        pool: platform
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ux-client-webapp
+  namespace: front
+  labels:
+    app: service-ux-client-webapp
+    platform: <-platform->
+spec:
+  selector:
+    app: service-ux-client-webapp
+  ports:
+    - name: service-ux-client-webapp
+      protocol: TCP
+      port: 80
+      targetPort: 80
+  type: ClusterIP

@@ -1,0 +1,26 @@
+.ailevate-switch .group[data-selected] .group-data-\[selected\]\:bg-primary {
+  /* apply is another way to apply the variable */
+  /* @apply bg-switch-selected */
+
+  background-color: hsl(var(--switch-selected));
+}
+
+/* Read-only: darker grey when on, lighter grey when off — still readable as a toggle */
+.ailevate-switch .group[data-readonly][data-selected]
+  .group-data-\[selected\]\:bg-primary {
+  background-color: hsl(var(--switch-selected-muted));
+}
+
+/* Disabled: same two-grey treatment as read-only */
+.ailevate-switch .group[data-disabled][data-selected]
+  .group-data-\[selected\]\:bg-primary {
+  background-color: hsl(var(--switch-selected-muted));
+}
+
+.ailevate-switch .bg-input {
+  background-color: hsl(var(--switch-input-background));
+}
+
+.ailevate-switch .bg-background {
+  background-color: hsl(var(--switch-input));
+}

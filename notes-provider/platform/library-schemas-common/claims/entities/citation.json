@@ -1,0 +1,45 @@
+{
+  "$id": "file:///schemas/claims/entities/citation.json",
+  "title": "Citation",
+  "description": "Reference metadata for guidelines, policies, or source documents.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier of the citation or source."
+    },
+    "type": {
+      "type": "string",
+      "description": "Citation type/category (e.g., guideline, policy)."
+    },
+    "value": {
+      "type": "string",
+      "description": "Citation value or identifier specific to the source domain."
+    },
+    "code": {
+      "type": "string",
+      "description": "Code or short reference for the citation."
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of the citation."
+    },
+    "page": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Page number in the referenced material (if applicable)."
+    },
+    "link": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL to the referenced material (if available)."
+    }
+  },
+  "required": [
+    "id",
+    "type"
+  ],
+  "additionalProperties": false
+}

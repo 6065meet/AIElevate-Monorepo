@@ -1,0 +1,11 @@
+raw_payer_name,matched_plan_name,plan_id,score,status
+Medicare Part B,Medicare - CMS,ced7b307-a7ce-48eb-86be-98ac89d2299e,47.08412,SUCCESS
+Blue Cross,BCBS Montana,c2da0cd5-a330-4186-be84-45c9c710565c,50.96698,SUCCESS
+Medicaid NHIC,Anthem New Hampshire,54089871-5724-4557-9bbf-4050220329dd,43.479053,SUCCESS
+Scott And White Health Plan,Wellpoint Medicare Medicaid Texas,23aefa98-3221-4689-9f7d-3416136b553d,8.361962,SUCCESS
+Humana Choice PPO Medicare,Humana Medicare Advantage,e8c7d984-88c6-4e4f-9f92-5a249761f1e9,28.23837,SUCCESS
+SeniorCare (SW Medicare),Home State Health Medicare,41011d35-1a61-4498-b670-691d87b84064,18.295622,SUCCESS
+Superior Health Plan MCD HMO,Ambetter Texas Superior Healthplan,b680194c-7ba5-49d5-a444-7760a3826c51,18.811575,SUCCESS
+UHC MCR Silver Or Gold,UHC Exchange,1f773502-73b2-4c47-9e68-f2038fcc8e6f,34.330147,SUCCESS
+United Healthcare,Molina Medicare Mississippi,cb05453e-95bf-4994-9e23-e0b45af475fd,22.038523,SUCCESS
+Aetna,Aetna Health Plans,04a049fd-a9a8-4dc2-b3f4-49813f1fd3b0,28.551317,SUCCESS

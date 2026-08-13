@@ -1,0 +1,9 @@
+node_modules/
+logs/
+pids/
+.pm2/
+.env
+dist/
+
+# Custom presets
+src/presets/custom-*.ts

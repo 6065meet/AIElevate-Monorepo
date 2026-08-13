@@ -1,0 +1,594 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "sre-postgresql-data"
+      },
+      "description": "Coordination sessions - overall state per commit. Use the filter icons in column headers to search and filter.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "waiting_for_ado_queue": {
+                        "color": "light-blue",
+                        "index": 0,
+                        "text": "🔵 WAITING FOR ADO"
+                      },
+                      "waiting_for_registration": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "⏳ WAITING REGISTRATION"
+                      },
+                      "polling": {
+                        "color": "blue",
+                        "index": 2,
+                        "text": "🔄 POLLING"
+                      },
+                      "completed": {
+                        "color": "green",
+                        "index": 3,
+                        "text": "✅ COMPLETED"
+                      },
+                      "failed": {
+                        "color": "red",
+                        "index": 4,
+                        "text": "❌ FAILED"
+                      },
+                      "registration_failed": {
+                        "color": "dark-orange",
+                        "index": 5,
+                        "text": "⚠️ REGISTRATION FAILED"
+                      },
+                      "timeout": {
+                        "color": "orange",
+                        "index": 6,
+                        "text": "⏰ TIMEOUT"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 200
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Commit"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": true,
+                    "title": "View in GitHub",
+                    "url": "https://github.com/Ailevate-LLC/platform/commit/${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PR Number"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": true,
+                    "title": "View PR in GitHub",
+                    "url": "https://github.com/Ailevate-LLC/platform/pull/${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Expected Count"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Expected Services"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 300
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "E2E Triggered"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "false": {
+                        "color": "semi-dark-red",
+                        "index": 1,
+                        "text": "NO"
+                      },
+                      "true": {
+                        "color": "semi-dark-green",
+                        "index": 0,
+                        "text": "YES"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "E2E Pipeline ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": true,
+                    "title": "View in Azure DevOps",
+                    "url": "https://dev.azure.com/ailevate/Platform/_build/results?buildId=${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Created At"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              },
+              {
+                "id": "custom.filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Completed At"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              },
+              {
+                "id": "custom.filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Duration"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "m"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.filterable",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "cellHeight": "sm",
+        "enablePagination": true,
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Created At"
+          }
+        ]
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "sre-postgresql-data"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT \n  commit_hash AS \"Commit\",\n  pr_number AS \"PR Number\",\n  status AS \"Status\",\n  expected_service_count AS \"Expected Count\",\n  array_to_string(expected_services, ', ') AS \"Expected Services\",\n  e2e_triggered AS \"E2E Triggered\",\n  e2e_pipeline_id AS \"E2E Pipeline ID\",\n  created_at AS \"Created At\",\n  completed_at AS \"Completed At\",\n  CASE \n    WHEN completed_at IS NOT NULL THEN \n      ROUND(EXTRACT(EPOCH FROM (completed_at - created_at)) / 60, 1)\n    WHEN status IN ('polling', 'waiting_for_registration') THEN\n      ROUND(EXTRACT(EPOCH FROM (NOW() - created_at)) / 60, 1)\n    ELSE NULL\n  END as \"Duration\"\nFROM cd_coordination_sessions\nWHERE $__timeFilter(created_at)\nORDER BY created_at DESC\nLIMIT 500;",
+          "refId": "A"
+        }
+      ],
+      "title": "📊 Coordination Sessions",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "sre-postgresql-data"
+      },
+      "description": "Service deployment history - individual service status per commit. Use the filter icons in column headers to search and filter.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "registered": {
+                        "color": "yellow",
+                        "index": 0,
+                        "text": "🔄 REGISTERED"
+                      },
+                      "deployed": {
+                        "color": "green",
+                        "index": 1,
+                        "text": "✅ DEPLOYED"
+                      },
+                      "failed": {
+                        "color": "red",
+                        "index": 2,
+                        "text": "❌ FAILED"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Commit"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": true,
+                    "title": "View in GitHub",
+                    "url": "https://github.com/Ailevate-LLC/platform/commit/${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PR Number"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": true,
+                    "title": "View PR in GitHub",
+                    "url": "https://github.com/Ailevate-LLC/platform/pull/${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Service"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CI Build ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": true,
+                    "title": "View CI Build in Azure DevOps",
+                    "url": "https://dev.azure.com/ailevate/Platform/_build/results?buildId=${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CD Build ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": true,
+                    "title": "View CD Build in Azure DevOps",
+                    "url": "https://dev.azure.com/ailevate/Platform/_build/results?buildId=${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Deployed At"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              },
+              {
+                "id": "custom.filterable",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 13,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "enablePagination": true,
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Deployed At"
+          }
+        ]
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "sre-postgresql-data"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT \n  h.commit_hash AS \"Commit\",\n  h.pr_number AS \"PR Number\",\n  h.service_name AS \"Service\",\n  h.status AS \"Status\",\n  h.ci_build_id AS \"CI Build ID\",\n  h.cd_build_id AS \"CD Build ID\",\n  h.updated_at AS \"Deployed At\"\nFROM cd_commit_history h\nWHERE $__timeFilter(h.created_at)\nORDER BY h.updated_at DESC\nLIMIT 1000;",
+          "refId": "A"
+        }
+      ],
+      "title": "🔧 Service Deployment History",
+      "type": "table"
+    }
+  ],
+  "preload": false,
+  "refresh": "30s",
+  "schemaVersion": 42,
+  "tags": [
+    "cd-coordination",
+    "data-explorer",
+    "tables"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "CD Coordination - Data Explorer",
+  "uid": "cd-coordination-explorer",
+  "version": 1,
+  "weekStart": ""
+}

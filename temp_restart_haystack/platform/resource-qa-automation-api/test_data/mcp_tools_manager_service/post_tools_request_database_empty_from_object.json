@@ -1,0 +1,56 @@
+{
+	"name": "Test Automation Tool <unique_string>",
+	"description": "This is a tool is created for the testing purpose.",
+	"type": "database",
+	"connection_id": "abcdef",
+	"params": {
+		"from": {},
+		"select": {
+			"name": "select",
+			"type": "array",
+			"value": [
+				"id",
+				"email"
+			],
+			"dynamic": false,
+			"required": true
+		},
+		"where": {
+			"field": {
+				"name": "status",
+				"type": "string",
+				"value": "status",
+				"dynamic": false,
+				"required": true
+			},
+			"condition": {
+				"name": "equals",
+				"type": "string",
+				"value": "equals",
+				"dynamic": false,
+				"required": true
+			},
+			"value": {
+				"name": "value",
+				"type": "string",
+				"value": "active",
+				"dynamic": false,
+				"required": true
+			}
+		},
+		"limit": {
+			"name": "limit",
+			"type": "integer",
+			"value": 100,
+			"dynamic": false,
+			"required": false
+		}
+	},
+	"metadata": {
+		"version": "1.0.0",
+		"tags": [
+			"string"
+		],
+		"enabled": false
+	}
+}

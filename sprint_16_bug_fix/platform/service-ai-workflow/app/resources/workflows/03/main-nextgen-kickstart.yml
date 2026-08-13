@@ -1,0 +1,1757 @@
+app:
+  description: 'main-nextgen-kickstart'
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: main-nextgen-kickstart
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.4.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1753902858773-source-1753904349053-target
+      source: '1753902858773'
+      sourceHandle: source
+      target: '1753904349053'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: iteration-start
+        targetType: code
+      id: 1753904888841start-source-1753968891201-target
+      source: 1753904888841start
+      sourceHandle: source
+      target: '1753968891201'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: iteration
+        targetType: end
+      id: 1753904888841-source-1753969041675-target
+      selected: false
+      source: '1753904888841'
+      sourceHandle: source
+      target: '1753969041675'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: http-request
+      id: 1753968891201-source-1753979459554-target
+      source: '1753968891201'
+      sourceHandle: source
+      target: '1753979459554'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: http-request
+        targetType: code
+      id: 1756209435864-source-1755097121557-target
+      source: '1756209435864'
+      sourceHandle: source
+      target: '1755097121557'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: http-request
+        targetType: if-else
+      id: 1753979459554-source-1756212029362-target
+      source: '1753979459554'
+      sourceHandle: source
+      target: '1756212029362'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: if-else
+        targetType: code
+      id: 1756212029362-true-1753980003609-target
+      source: '1756212029362'
+      sourceHandle: 'true'
+      target: '1753980003609'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1753904349053-source-1753904514722-target
+      source: '1753904349053'
+      sourceHandle: source
+      target: '1753904514722'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1753904514722-source-1753904888841-target
+      source: '1753904514722'
+      sourceHandle: source
+      target: '1753904888841'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: http-request
+        targetType: if-else
+      id: 1755609498497-source-1755610706518-target
+      source: '1755609498497'
+      sourceHandle: source
+      target: '1755610706518'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: tool
+      id: 1755607015979-source-1755099927830-target
+      source: '1755607015979'
+      sourceHandle: source
+      target: '1755099927830'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: tool
+      id: 1755607033173-source-1755099927830-target
+      source: '1755607033173'
+      sourceHandle: source
+      target: '1755099927830'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: tool
+      id: 1755607045490-source-1755099927830-target
+      source: '1755607045490'
+      sourceHandle: source
+      target: '1755099927830'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: tool
+      id: 1755607053276-source-1755099927830-target
+      source: '1755607053276'
+      sourceHandle: source
+      target: '1755099927830'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: tool
+      id: 1755607070699-source-1755099927830-target
+      source: '1755607070699'
+      sourceHandle: source
+      target: '1755099927830'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: tool
+      id: 1758746804416-source-1755099927830-target
+      source: '1758746804416'
+      sourceHandle: source
+      target: '1755099927830'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: if-else
+        targetType: code
+      id: 1755610706518-true-1758637660363-target
+      source: '1755610706518'
+      sourceHandle: 'true'
+      target: '1758637660363'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: if-else
+        targetType: code
+      id: 1755610706518-true-1753984941400-target
+      source: '1755610706518'
+      sourceHandle: 'true'
+      target: '1753984941400'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: if-else
+        targetType: http-request
+      id: 1755610706518-true-1756209435864-target
+      source: '1755610706518'
+      sourceHandle: 'true'
+      target: '1756209435864'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: if-else
+      id: 1755094851130-source-1755095327964-target
+      source: '1755094851130'
+      sourceHandle: source
+      target: '1755095327964'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: code
+      id: 1753980003609-source-1755607015979-target
+      source: '1753980003609'
+      sourceHandle: source
+      target: '1755607015979'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: code
+      id: 1753980003609-source-1755607033173-target
+      source: '1753980003609'
+      sourceHandle: source
+      target: '1755607033173'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: code
+      id: 1753980003609-source-1755607045490-target
+      source: '1753980003609'
+      sourceHandle: source
+      target: '1755607045490'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: code
+      id: 1753980003609-source-1755607053276-target
+      source: '1753980003609'
+      sourceHandle: source
+      target: '1755607053276'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: code
+      id: 1753980003609-source-1755607070699-target
+      source: '1753980003609'
+      sourceHandle: source
+      target: '1755607070699'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: code
+      id: 1753980003609-source-1758746804416-target
+      source: '1753980003609'
+      sourceHandle: source
+      target: '1758746804416'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: http-request
+      id: 1760463101643-source-1760463738554-target
+      source: '1760463101643'
+      sourceHandle: source
+      target: '1760463738554'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: http-request
+        targetType: http-request
+      id: 1760463738554-source-1755609498497-target
+      source: '1760463738554'
+      sourceHandle: source
+      target: '1755609498497'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: tool
+        targetType: code
+      id: 1755099927830-source-1755094851130-target
+      source: '1755099927830'
+      sourceHandle: source
+      target: '1755094851130'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: if-else
+        targetType: code
+      id: 1755095327964-true-1760463101643-target
+      source: '1755095327964'
+      sourceHandle: 'true'
+      target: '1760463101643'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: http-request
+      id: 1758637660363-source-1753987858319-target
+      source: '1758637660363'
+      sourceHandle: source
+      target: '1753987858319'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: http-request
+      id: 1753984941400-source-1753987858319-target
+      source: '1753984941400'
+      sourceHandle: source
+      target: '1753987858319'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        sourceType: code
+        targetType: http-request
+      id: 1755097121557-source-1753987858319-target
+      source: '1755097121557'
+      sourceHandle: source
+      target: '1753987858319'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables: []
+      height: 54
+      id: '1753902858773'
+      position:
+        x: -643.2212730846113
+        y: 793.418873448902
+      positionAbsolute:
+        x: -643.2212730846113
+        y: 793.418873448902
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-121
+            key: ''
+            type: text
+            value: "{\n\"_source\": [\"connection_id\", \"notes\"],\n \"size\": 50,\n\
+              \ \"query\": {\n    \"match_all\": {}\n  }\n}"
+          type: json
+        desc: ''
+        headers: Content-Type:application/json
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Get connection ids
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/organizations/search
+        variables: []
+      height: 172
+      id: '1753904349053'
+      position:
+        x: 150.2677927878617
+        y: 754.3440060832589
+      positionAbsolute:
+        x: 150.2677927878617
+        y: 754.3440060832589
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "import json\ndef main(inputs) -> dict:\n    data = json.loads(inputs)\n\
+          \    result = []\n    \n    for hit in data[\"hits\"][\"hits\"]:\n     \
+          \   result.append({\n            \"doc_id\": hit[\"_id\"],\n           \
+          \ \"connection_id\": hit[\"_source\"].get(\"connection_id\"),\n        \
+          \    \"is_notes\": hit[\"_source\"].get(\"notes\")\n        })\n    \n \
+          \   return {\"result\": result}"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: array[object]
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 'Filter connection IDS and '
+        type: code
+        variables:
+        - value_selector:
+          - '1753904349053'
+          - body
+          variable: inputs
+      height: 84
+      id: '1753904514722'
+      position:
+        x: 511.87070941105003
+        y: 754.3440060832589
+      positionAbsolute:
+        x: 511.87070941105003
+        y: 754.3440060832589
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        error_handle_mode: terminated
+        height: 931
+        is_parallel: true
+        iterator_selector:
+        - '1753904514722'
+        - result
+        output_selector:
+        - '1753968891201'
+        - result
+        output_type: array[string]
+        parallel_nums: 5
+        selected: false
+        start_node_id: 1753904888841start
+        title: Iteration
+        type: iteration
+        width: 6532
+      height: 931
+      id: '1753904888841'
+      position:
+        x: 1021.6962809753886
+        y: 640.3823610495168
+      positionAbsolute:
+        x: 1021.6962809753886
+        y: 640.3823610495168
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 6532
+      zIndex: 1
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: 1753904888841start
+      parentId: '1753904888841'
+      position:
+        x: 24
+        y: 68
+      positionAbsolute:
+        x: 1045.6962809753886
+        y: 708.3823610495168
+      selectable: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    connection_id = inputs.get(\"connection_id\"\
+          , \"\")\n    return {\n        \"result\": connection_id\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Connection ID provider
+        type: code
+        variables:
+        - value_selector:
+          - '1753904888841'
+          - item
+          variable: inputs
+      height: 84
+      id: '1753968891201'
+      parentId: '1753904888841'
+      position:
+        x: 92.31425371421324
+        y: 132.9895378751827
+      positionAbsolute:
+        x: 1114.0105346896019
+        y: 773.3718989246995
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - '1753904888841'
+          - output
+          variable: output
+        selected: false
+        title: End
+        type: end
+      height: 90
+      id: '1753969041675'
+      position:
+        x: 7892.820005166325
+        y: 823.9697365333657
+      positionAbsolute:
+        x: 7892.820005166325
+        y: 823.9697365333657
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data: []
+          type: none
+        desc: ''
+        headers: Content-Type:application/json
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Fetching the connection config
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/connection-manager/api/v1/connections/{{#1753968891201.result#}}
+        variables: []
+      height: 175
+      id: '1753979459554'
+      parentId: '1753904888841'
+      position:
+        x: 373.60514244143997
+        y: 132.8831750650662
+      positionAbsolute:
+        x: 1395.3014234168286
+        y: 773.265536114583
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "import json\n\ndef main(inputs) -> dict:\n    # Parse full body\n \
+          \   body = json.loads(inputs)\n    config = body.get(\"config\", {})\n \
+          \   \n    # Build enriched json_body\n    json_body = {\n        \"host\"\
+          :     config.get(\"host\"),\n        \"port\":     config.get(\"port\"),\n\
+          \        \"user\":     config.get(\"user\"),\n        \"password\": config.get(\"\
+          password\"),\n        \"database\": config.get(\"database\"),\n        \"\
+          frequency\":  body.get(\"frequency\"),\n        \"updated_at\":  body.get(\"\
+          updated_at\", \"\"),\n         \"last_processed_at\":  body.get(\"last_processed_at\"\
+          , \"\")\n    }\n    \n    return {\"result\": json_body}\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: object
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Connection Config Extraction
+        type: code
+        variables:
+        - value_selector:
+          - '1753979459554'
+          - body
+          variable: inputs
+      height: 84
+      id: '1753980003609'
+      parentId: '1753904888841'
+      position:
+        x: 959.3565911824398
+        y: 163.89694867381036
+      positionAbsolute:
+        x: 1981.0528721578285
+        y: 804.2793097233272
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    org_id = inputs.get(\"doc_id\", \"\
+          \")\n    return {\n        \"result\": org_id\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Org ID
+        type: code
+        variables:
+        - value_selector:
+          - '1753904888841'
+          - item
+          variable: inputs
+      height: 84
+      id: '1753984941400'
+      parentId: '1753904888841'
+      position:
+        x: 5616.268965692534
+        y: 359.0002841836299
+      positionAbsolute:
+        x: 6637.965246667923
+        y: 999.3826452331467
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-19
+            key: ''
+            type: text
+            value: "{\n    \"inputs\": {\n\t\t\t\"host\": \"{{#1755607015979.result#}}\"\
+              ,\n            \"port\": {{#1755607033173.result#}},\n\t\t\t\"user\"\
+              : \"{{#1755607045490.result#}}\",\n            \"password\": \"{{#1755607053276.result#}}\"\
+              ,\n            \"database\": \"{{#1755607070699.result#}}\",\n     \
+              \       \"org_id\": \"{{#1753984941400.result#}}\",\n            \"\
+              is_notes\": \"{{#1758637660363.result#}}\",\n            \"connection_id\"\
+              : \"{{#1753968891201.result#}}\",\n            \"run_by_timestamp\"\
+              : \"{{#1755097121557.result#}}\"    \n\t\t},\n\t\t\"response_mode\"\
+              : \"streaming\",\n    \"user\": \"abc-123\"\n}"
+          type: json
+        desc: 'main-all-claims-denial-loop'
+        headers: 'Content-Type:application/json
+
+          Authorization:Bearer {PLACEHOLDER_ACCESS_KEY}'
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 8
+          retry_enabled: false
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          connect: 300
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Get all Claims
+        type: http-request
+        url: http://dify-nginx.dify.svc.cluster.local/v1/workflows/run
+        variables: []
+      height: 138
+      id: '1753987858319'
+      parentId: '1753904888841'
+      position:
+        x: 6171.818897622214
+        y: 396.37947725649826
+      positionAbsolute:
+        x: 7193.515178597602
+        y: 1036.761838306015
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "import json\nfrom datetime import datetime\n\ndef main(inputs, current_time)\
+          \ -> dict:\n    # inputs here is already a dict from the previous node\n\
+          \    freq = inputs.get(\"frequency\", \"\")\n    last_run_str = inputs.get(\"\
+          last_processed_at\") or \"\"\n    \n    def parse_datetime(s):\n       \
+          \ if not s:\n            return datetime.utcnow()\n        if 'T' in s:\n\
+          \            if '+' in s: s = s.split('+')[0]\n            if 'Z' in s:\
+          \ s = s.replace('Z', '')\n            if '.' in s:\n                date_part,\
+          \ ms = s.split('.')\n                ms = ms[:6].ljust(6, '0')\n       \
+          \         s = f\"{date_part}.{ms}\"\n                fmt = \"%Y-%m-%dT%H:%M:%S.%f\"\
+          \n            else:\n                fmt = \"%Y-%m-%dT%H:%M:%S\"\n     \
+          \   else:\n            fmt = \"%Y-%m-%d %H:%M:%S\"\n        return datetime.strptime(s,\
+          \ fmt)\n    \n    # If updated_at is null/empty, do not skip\n    if not\
+          \ last_run_str:\n        return {\"result\": \"False\"}\n    \n    last_run\
+          \ = parse_datetime(last_run_str)\n    now      = parse_datetime(current_time\
+          \ or \"\")\n    \n    skip = \"False\"\n    if freq == \"hourly\":\n   \
+          \     if last_run.date() == now.date() and last_run.hour == now.hour:\n\
+          \            skip = \"True\"\n    elif freq == \"daily\":\n        if last_run.date()\
+          \ == now.date():\n            skip = \"True\"\n    \n    return {\"result\"\
+          : skip}\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Frequency check
+        type: code
+        variables:
+        - value_selector:
+          - '1753980003609'
+          - result
+          variable: inputs
+        - value_selector:
+          - '1755099927830'
+          - text
+          variable: current_time
+      height: 84
+      id: '1755094851130'
+      parentId: '1753904888841'
+      position:
+        x: 2700.073922457149
+        y: 326.6541014487308
+      positionAbsolute:
+        x: 3721.7702034325375
+        y: 967.0364624982476
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is not
+            id: f106e3cd-cdfa-46d5-b387-911211885006
+            value: 'True'
+            varType: string
+            variable_selector:
+            - '1755094851130'
+            - result
+          id: 'true'
+          logical_operator: and
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        selected: false
+        title: Frequency Boolean Check
+        type: if-else
+      height: 126
+      id: '1755095327964'
+      parentId: '1753904888841'
+      position:
+        x: 3104.87260683312
+        y: 286.199148733804
+      positionAbsolute:
+        x: 4126.568887808508
+        y: 926.5815097833208
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "import json\nfrom datetime import datetime\n\ndef main(input_1, input_2)\
+          \ -> dict:\n    \"\"\"\n    input_1: dict with \"last_processed_at\"\n \
+          \   input_2: JSON string or dict with Elasticsearch response (contains hits.total.value)\n\
+          \    \"\"\"\n    extracted_input = json.loads(input_2)\n\n    # Extract\
+          \ claims doc count\n    claims_count = extracted_input.get(\"hits\", {}).get(\"\
+          total\", {}).get(\"value\", 0)\n\n    # Check if docs <= 10\n    if claims_count\
+          \ <= 10:\n        return {\"result\": \"2025-06-01 00:00:00.000\"}\n\n \
+          \   # Extract ISO8601 timestamp\n    iso_ts = input_1.get(\"last_processed_at\"\
+          , \"\")\n    if iso_ts:\n        # Remove timezone suffix\n        if '+'\
+          \ in iso_ts:\n            iso_ts = iso_ts.split('+')[0]\n        if iso_ts.endswith('Z'):\n\
+          \            iso_ts = iso_ts[:-1]\n\n        # Normalize microseconds\n\
+          \        if '.' in iso_ts:\n            date_part, ms = iso_ts.split('.')\n\
+          \            ms = ms[:6].ljust(6, '0')\n            iso_ts = f\"{date_part}.{ms}\"\
+          \n            fmt_in = \"%Y-%m-%dT%H:%M:%S.%f\"\n        else:\n       \
+          \     fmt_in = \"%Y-%m-%dT%H:%M:%S\"\n\n        # Parse and reformat\n \
+          \       dt = datetime.strptime(iso_ts, fmt_in)\n        formatted = dt.strftime(\"\
+          %Y-%m-%d %H:%M:%S.%f\")[:-3]\n\n        return {\"result\": formatted}\n\
+          \n    return {\"result\": \"2025-06-01 00:00:00.000\"}\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Run by timestamp
+        type: code
+        variables:
+        - value_selector:
+          - '1753980003609'
+          - result
+          variable: input_1
+        - value_selector:
+          - '1756209435864'
+          - body
+          variable: input_2
+      height: 84
+      id: '1755097121557'
+      parentId: '1753904888841'
+      position:
+        x: 5634.987575283704
+        y: 547.0618149137971
+      positionAbsolute:
+        x: 6656.683856259093
+        y: 1187.444175963314
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: '1753904888841'
+        output_schema: null
+        paramSchemas:
+        - auto_generate: null
+          default: '%Y-%m-%d %H:%M:%S'
+          form: form
+          human_description:
+            en_US: Time format in strftime standard.
+            ja_JP: Time format in strftime standard.
+            pt_BR: Time format in strftime standard.
+            zh_Hans: strftime 标准的时间格式。
+          label:
+            en_US: Format
+            ja_JP: Format
+            pt_BR: Format
+            zh_Hans: 格式
+          llm_description: null
+          max: null
+          min: null
+          name: format
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: UTC
+          form: form
+          human_description:
+            en_US: Timezone
+            ja_JP: Timezone
+            pt_BR: Timezone
+            zh_Hans: 时区
+          label:
+            en_US: Timezone
+            ja_JP: Timezone
+            pt_BR: Timezone
+            zh_Hans: 时区
+          llm_description: null
+          max: null
+          min: null
+          name: timezone
+          options:
+          - label:
+              en_US: UTC
+              ja_JP: UTC
+              pt_BR: UTC
+              zh_Hans: UTC
+            value: UTC
+          - label:
+              en_US: America/New_York
+              ja_JP: America/New_York
+              pt_BR: America/New_York
+              zh_Hans: 美洲/纽约
+            value: America/New_York
+          - label:
+              en_US: America/Los_Angeles
+              ja_JP: America/Los_Angeles
+              pt_BR: America/Los_Angeles
+              zh_Hans: 美洲/洛杉矶
+            value: America/Los_Angeles
+          - label:
+              en_US: America/Chicago
+              ja_JP: America/Chicago
+              pt_BR: America/Chicago
+              zh_Hans: 美洲/芝加哥
+            value: America/Chicago
+          - label:
+              en_US: America/Sao_Paulo
+              ja_JP: America/Sao_Paulo
+              pt_BR: América/São Paulo
+              zh_Hans: 美洲/圣保罗
+            value: America/Sao_Paulo
+          - label:
+              en_US: Asia/Shanghai
+              ja_JP: Asia/Shanghai
+              pt_BR: Asia/Shanghai
+              zh_Hans: 亚洲/上海
+            value: Asia/Shanghai
+          - label:
+              en_US: Asia/Ho_Chi_Minh
+              ja_JP: Asia/Ho_Chi_Minh
+              pt_BR: Ásia/Ho Chi Minh
+              zh_Hans: 亚洲/胡志明市
+            value: Asia/Ho_Chi_Minh
+          - label:
+              en_US: Asia/Tokyo
+              ja_JP: Asia/Tokyo
+              pt_BR: Asia/Tokyo
+              zh_Hans: 亚洲/东京
+            value: Asia/Tokyo
+          - label:
+              en_US: Asia/Dubai
+              ja_JP: Asia/Dubai
+              pt_BR: Asia/Dubai
+              zh_Hans: 亚洲/迪拜
+            value: Asia/Dubai
+          - label:
+              en_US: Asia/Kolkata
+              ja_JP: Asia/Kolkata
+              pt_BR: Asia/Kolkata
+              zh_Hans: 亚洲/加尔各答
+            value: Asia/Kolkata
+          - label:
+              en_US: Asia/Seoul
+              ja_JP: Asia/Seoul
+              pt_BR: Asia/Seoul
+              zh_Hans: 亚洲/首尔
+            value: Asia/Seoul
+          - label:
+              en_US: Asia/Singapore
+              ja_JP: Asia/Singapore
+              pt_BR: Asia/Singapore
+              zh_Hans: 亚洲/新加坡
+            value: Asia/Singapore
+          - label:
+              en_US: Europe/London
+              ja_JP: Europe/London
+              pt_BR: Europe/London
+              zh_Hans: 欧洲/伦敦
+            value: Europe/London
+          - label:
+              en_US: Europe/Berlin
+              ja_JP: Europe/Berlin
+              pt_BR: Europe/Berlin
+              zh_Hans: 欧洲/柏林
+            value: Europe/Berlin
+          - label:
+              en_US: Europe/Moscow
+              ja_JP: Europe/Moscow
+              pt_BR: Europe/Moscow
+              zh_Hans: 欧洲/莫斯科
+            value: Europe/Moscow
+          - label:
+              en_US: Australia/Sydney
+              ja_JP: Australia/Sydney
+              pt_BR: Australia/Sydney
+              zh_Hans: 澳大利亚/悉尼
+            value: Australia/Sydney
+          - label:
+              en_US: Pacific/Auckland
+              ja_JP: Pacific/Auckland
+              pt_BR: Pacific/Auckland
+              zh_Hans: 太平洋/奥克兰
+            value: Pacific/Auckland
+          - label:
+              en_US: Africa/Cairo
+              ja_JP: Africa/Cairo
+              pt_BR: Africa/Cairo
+              zh_Hans: 非洲/开罗
+            value: Africa/Cairo
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        params:
+          format: ''
+          timezone: ''
+        provider_id: time
+        provider_name: time
+        provider_type: builtin
+        selected: false
+        title: Current Time
+        tool_configurations:
+          format:
+            type: constant
+            value: '%Y-%m-%d %H:%M:%S'
+          timezone:
+            type: constant
+            value: UTC
+        tool_description: A tool for getting the current time.
+        tool_label: Current Time
+        tool_name: current_time
+        tool_node_version: '2'
+        tool_parameters: {}
+        type: tool
+      height: 116
+      id: '1755099927830'
+      parentId: '1753904888841'
+      position:
+        x: 2383.1678239547164
+        y: 302.75183749033306
+      positionAbsolute:
+        x: 3404.864104930105
+        y: 943.1341985398499
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    host = inputs.get(\"host\", \"\")\n\
+          \    return {\n        \"result\": host\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Host for Test connection
+        type: code
+        variables:
+        - value_selector:
+          - '1753980003609'
+          - result
+          variable: inputs
+      height: 84
+      id: '1755607015979'
+      parentId: '1753904888841'
+      position:
+        x: 1944.3501631306394
+        y: 73.11039688313326
+      positionAbsolute:
+        x: 2966.046444106028
+        y: 713.4927579326501
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    port = inputs.get(\"port\", \"\")\n\
+          \    return {\n        \"result\": port\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: number
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Port for test connection
+        type: code
+        variables:
+        - value_selector:
+          - '1753980003609'
+          - result
+          variable: inputs
+      height: 84
+      id: '1755607033173'
+      parentId: '1753904888841'
+      position:
+        x: 1941.1060043773864
+        y: 164.43842420609087
+      positionAbsolute:
+        x: 2962.802285352775
+        y: 804.8207852556077
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    user = inputs.get(\"user\", \"\")\n\
+          \    return {\n        \"result\": user\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: User for Test connection
+        type: code
+        variables:
+        - value_selector:
+          - '1753980003609'
+          - result
+          variable: inputs
+      height: 84
+      id: '1755607045490'
+      parentId: '1753904888841'
+      position:
+        x: 1926.5072899877455
+        y: 254.1942654528376
+      positionAbsolute:
+        x: 2948.203570963134
+        y: 894.5766265023544
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    password = inputs.get(\"password\"\
+          , \"\")\n    return {\n        \"result\": password\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Password for Test Connection
+        type: code
+        variables:
+        - value_selector:
+          - '1753980003609'
+          - result
+          variable: inputs
+      height: 84
+      id: '1755607053276'
+      parentId: '1753904888841'
+      position:
+        x: 1929.7514487409999
+        y: 354.9093626971313
+      positionAbsolute:
+        x: 2951.4477297163885
+        y: 995.2917237466481
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    database = inputs.get(\"database\"\
+          , \"\")\n    return {\n        \"result\": database\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Database for Test connection
+        type: code
+        variables:
+        - value_selector:
+          - '1753980003609'
+          - result
+          variable: inputs
+      height: 84
+      id: '1755607070699'
+      parentId: '1753904888841'
+      position:
+        x: 1923.263131234493
+        y: 454.79297984247717
+      positionAbsolute:
+        x: 2944.9594122098815
+        y: 1095.175340891994
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data: []
+          type: none
+        desc: ''
+        headers: Content-Type:application/json
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Test Connection
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/connection-manager/api/v1/test-connection/{{#1758746804416.result#}}/{{#1753968891201.result#}}
+        variables: []
+      height: 210
+      id: '1755609498497'
+      parentId: '1753904888841'
+      position:
+        x: 4244.5644127803425
+        y: 136.07848591853474
+      positionAbsolute:
+        x: 5266.260693755731
+        y: 776.4608469680516
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: '='
+            id: f8e597bb-1082-46f3-b1ab-d56dddd08b38
+            value: '200'
+            varType: number
+            variable_selector:
+            - '1755609498497'
+            - status_code
+          id: 'true'
+          logical_operator: and
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        selected: false
+        title: Status Check
+        type: if-else
+      height: 126
+      id: '1755610706518'
+      parentId: '1753904888841'
+      position:
+        x: 4540.904874475259
+        y: 155.4284491668925
+      positionAbsolute:
+        x: 5562.601155450648
+        y: 795.8108102164093
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-195
+            key: ''
+            type: text
+            value: "{\n \"query\": {\n    \"match_all\": {}\n  }\n}"
+          type: json
+        desc: ''
+        headers: Content-Type:application/json
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Claims Count check
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claims/search
+        variables: []
+      height: 172
+      id: '1756209435864'
+      parentId: '1753904888841'
+      position:
+        x: 4869.007368981557
+        y: 585.1561870941108
+      positionAbsolute:
+        x: 5890.703649956946
+        y: 1225.5385481436276
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: '='
+            id: aef8138c-39bc-412c-bfaa-94758b72c9db
+            value: '200'
+            varType: number
+            variable_selector:
+            - '1753979459554'
+            - status_code
+          id: 'true'
+          logical_operator: and
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        selected: false
+        title: Connection document check
+        type: if-else
+      height: 126
+      id: '1756212029362'
+      parentId: '1753904888841'
+      position:
+        x: 666.250586805053
+        y: 131.2610956884397
+      positionAbsolute:
+        x: 1687.9468677804416
+        y: 771.6434567379565
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    is_notes = inputs.get(\"is_notes\"\
+          , \"\")\n    return {\n        \"result\": str(is_notes)\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Notes Status
+        type: code
+        variables:
+        - value_selector:
+          - '1753904888841'
+          - item
+          value_type: object
+          variable: inputs
+      height: 84
+      id: '1758637660363'
+      parentId: '1753904888841'
+      position:
+        x: 5615.077958377972
+        y: 145.00589863751304
+      positionAbsolute:
+        x: 6636.774239353361
+        y: 785.3882596870299
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "\ndef main(inputs) -> dict:\n    org_id = inputs.get(\"doc_id\", \"\
+          \")\n    return {\n        \"result\": org_id\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: Org ID provider
+        type: code
+        variables:
+        - value_selector:
+          - '1753904888841'
+          - item
+          value_type: object
+          variable: inputs
+      height: 54
+      id: '1758746804416'
+      parentId: '1753904888841'
+      position:
+        x: 1923.263131234493
+        y: 577.7929798424772
+      positionAbsolute:
+        x: 2944.9594122098815
+        y: 1218.175340891994
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "from datetime import datetime, timezone\ndef main() -> dict:\n    current_time\
+          \ = datetime.now(timezone.utc)\n    formatted_time = current_time.isoformat(timespec='microseconds')\n\
+          \    return {\n        \"result\": str(formatted_time)\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 5
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Current Time in Microsecond
+        type: code
+        variables: []
+      height: 84
+      id: '1760463101643'
+      parentId: '1753904888841'
+      position:
+        x: 3423.6875143004345
+        y: 198.85882382892464
+      positionAbsolute:
+        x: 4445.383795275823
+        y: 839.2411848784415
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-298
+            key: ''
+            type: text
+            value: "{\n  \"last_processed_at\":  \"{{#1760463101643.result#}}\"\n}"
+          type: json
+        desc: ''
+        headers: Content-Type:application/json
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1753904888841'
+        method: put
+        params: refresh:true
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Last Processed At Update
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/connections/{{#1753968891201.result#}}
+        variables: []
+      height: 175
+      id: '1760463738554'
+      parentId: '1753904888841'
+      position:
+        x: 3789.9476740608134
+        y: 146.28357780904946
+      positionAbsolute:
+        x: 4811.643955036202
+        y: 786.6659388585663
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    viewport:
+      x: -3689.2940063753376
+      y: -258.53241312302134
+      zoom: 0.6697959533607684

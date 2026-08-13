@@ -1,0 +1,23 @@
+{
+	"query": {
+		"bool": {
+			"should": [
+				{
+					"term": {
+						"config.host": ""
+					}
+				},
+				{
+					"bool": {
+						"must_not": {
+							"exists": {
+								"field": "config.host"
+							}
+						}
+					}
+				}
+			],
+			"minimum_should_match": 1
+		}
+	}
+}

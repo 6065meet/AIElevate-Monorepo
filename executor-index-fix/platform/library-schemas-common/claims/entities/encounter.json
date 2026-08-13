@@ -1,0 +1,26 @@
+{
+  "$id": "file:///schemas/claims/entities/encounter.json",
+  "title": "Encounter",
+  "description": "Encounter or visit details linked to a claim or service line.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Encounter/visit identifier in the source system."
+    },
+    "checkin": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Encounter check-in timestamp (ISO 8601)."
+    },
+    "checkout": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Encounter check-out/discharge timestamp (ISO 8601)."
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false
+}

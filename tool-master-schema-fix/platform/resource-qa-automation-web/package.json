@@ -1,0 +1,57 @@
+{
+  "name": "base-cypress-cucumber-typescript",
+  "version": "1.0.0",
+  "description": "BDD, Cypress + Cucumber + Typescript",
+  "scripts": {
+    "check:code": "tsc --noEmit",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run",
+    "clean": "rimraf cypress/reports",
+    "test": "npm run clean && cypress run && node generate-report.js",
+    "test:ci": "npm run clean && cypress run && node generate-report.js",
+    "test:local": "npm run clean && cypress run --env env=local && node generate-report.js",
+    "test:dev": "npm run clean && cypress run --env env=dev && node generate-report.js",
+    "test:staging": "npm run clean && cypress run --env env=staging && node generate-report.js",
+    "test:testing": "npm run clean && cypress run --env env=test && node generate-report.js",
+    "tag:smoke": "npm run clean && cypress run --env tags='@smoke' && node generate-report.js",
+    "tag:regression": "npm run clean && cypress run --env tags='@regression' && node generate-report.js",
+    "format:code": "biome format --write ./cypress",
+    "lint:code": "biome check --fix ./cypress"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^24.0.1",
+    "@biomejs/biome": "^2.4.8",
+    "@types/cypress": "^1.1.6",
+    "@types/node": "^20.19.37",
+    "cypress": "^15.13.0",
+    "glob": "^10.5.0",
+    "multiple-cucumber-html-reporter": "^3.10.0",
+    "rimraf": "^6.1.3",
+    "typescript": "^5.3.3"
+  },
+  "overrides": {
+    "diff": "^8.0.2",
+    "serialize-javascript": "^7.0.2",
+    "undici": "^6.23.1",
+    "minimatch@9": "^10.2.5"
+  },
+  "cypress-cucumber-preprocessor": {
+    "nonGlobalStepDefinitions": false,
+    "stepDefinitions": [
+      "cypress/e2e/steps/stepDefinitions/**/*.ts"
+    ],
+    "html": {
+      "enabled": true,
+      "output": "cypress/reports/html/cucumber-report.html"
+    },
+    "json": {
+      "enabled": true,
+      "output": "cypress/reports/json/cucumber-report.json"
+    },
+    "softErrors": true
+  }
+}

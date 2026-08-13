@@ -1,0 +1,56 @@
+{
+  "$id": "file:///schemas/claims/entities/patient.json",
+  "title": "Patient",
+  "description": "Patient demographic information used on claims and service lines.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique patient identifier from the source system."
+    },
+    "firstname": {
+      "type": "string",
+      "description": "Patient given name."
+    },
+    "middlename": {
+      "type": "string",
+      "description": "Patient middle name(s)."
+    },
+    "lastname": {
+      "type": "string",
+      "description": "Patient family name."
+    },
+    "birthdate": {
+      "type": "string",
+      "format": "date",
+      "description": "Patient date of birth (YYYY-MM-DD)."
+    },
+    "address": {
+      "type": "string",
+      "description": "Patient street address."
+    },
+    "city": {
+      "type": "string",
+      "description": "Patient city."
+    },
+    "country": {
+      "type": "string",
+      "description": "Patient country or region."
+    },
+    "sex": {
+      "type": "string",
+      "enum": [
+        "M",
+        "F",
+        "O"
+      ],
+      "description": "Administrative sex: M (male), F (female), O (other/unknown)."
+    }
+  },
+  "required": [
+    "id",
+    "firstname",
+    "lastname"
+  ],
+  "additionalProperties": false
+}

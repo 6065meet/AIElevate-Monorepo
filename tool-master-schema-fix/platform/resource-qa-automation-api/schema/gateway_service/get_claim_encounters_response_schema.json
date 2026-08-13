@@ -1,0 +1,168 @@
+{
+  "type": "object",
+  "properties": {
+    "total": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "relation": {
+          "type": "string"
+        }
+      }
+    },
+    "hits": {
+      "type": "object",
+      "properties": {
+        "hits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "_index": {
+                "type": "string"
+              },
+              "_id": {
+                "type": "string"
+              },
+              "_score": {
+                "type": "number"
+              },
+              "_source": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "claim_id": {
+                    "type": "string"
+                  },
+                  "organization_id": {
+                    "type": "string"
+                  },
+                  "patient": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "firstname": {
+                        "type": "string"
+                      },
+                      "middlename": {
+                        "type": "string"
+                      },
+                      "lastname": {
+                        "type": "string"
+                      },
+                      "birthdate": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": "string"
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "country": {
+                        "type": "string"
+                      },
+                      "sex": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "payer": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "provider": {
+                    "type": "object",
+                    "properties": {
+                      "firstname": {
+                        "type": "string"
+                      },
+                      "middlename": {
+                        "type": "string"
+                      },
+                      "lastname": {
+                        "type": "string"
+                      },
+                      "npi": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "claim_status": {
+                    "type": [
+                      "string"
+                    ]
+                  },
+                  "service_count": {
+                    "type": "number"
+                  },
+                  "service_totals": {
+                    "type": "object",
+                    "billed_amount": {
+                      "type": "number"
+                    },
+                    "allowed_amount": {
+                      "type": "number"
+                    },
+                    "paid_amount": {
+                      "type": "number"
+                    },
+                    "denied_amount": {
+                      "type": "number"
+                    },
+                    "potential_amount": {
+                      "type": "number"
+                    }
+                  },
+                  "created_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "updated_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_modified_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "checkin": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "checkout": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

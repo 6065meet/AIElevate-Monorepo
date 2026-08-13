@@ -1,0 +1,19 @@
+{
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "term": {
+            "organization_id.keyword": "<organization_id>"
+          }
+        },
+        {
+          "term": {
+            "component_name.keyword": "plan_mapping_bridge"
+          }
+        }
+      ]
+    }
+  },
+  "size": 200
+}

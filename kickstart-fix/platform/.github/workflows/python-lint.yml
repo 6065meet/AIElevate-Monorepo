@@ -1,0 +1,47 @@
+name: Python Linting
+
+on:         # Run on all events as this workflow is marked as 
+  push:     # "Require status checks to pass" in the Main branch ruleset
+  pull_request:
+
+permissions:
+  contents: read        # Required for checkout and paths-filter
+  pull-requests: read   # Required for paths-filter to access PR information
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      python-changed: ${{ steps.filter.outputs.python }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+        
+    - name: Check for Python changes
+      uses: dorny/paths-filter@v3
+      id: filter
+      with:
+        filters: |
+          python:
+            - '**/*.py'  # Run only if Python files are changed
+
+  # Reusable workflow - always runs but conditionally processes files
+  py-lint-reusable:
+    needs: detect-changes
+    uses: ailevate-llc/github-actions-templates/.github/workflows/python-lint.yml@main
+
+  # Wrapper job that always runs and provides the final status
+  py-lint:
+    needs: [detect-changes, py-lint-reusable]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - name: Provide linting status
+      run: |
+        if [ "${{ needs.py-lint-reusable.result }}" == "success" ]; then
+          echo "✅ Python linting completed successfully"
+          exit 0
+        else
+          echo "❌ Python linting failed"
+          exit 1
+        fi

@@ -1,0 +1,165 @@
+trigger: none
+pr: none
+
+name: backup-elasticsearch-${{ parameters.customer }}-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+
+variables:
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+- name: rg
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+
+stages:       
+  - stage: BackupElasticsearch
+    jobs:
+    - job: BackupElasticsearch
+      workspace:
+        clean: all
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzurePowerShell@5
+        displayName: Fetch KeyVault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+            Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzureKeyVault@2
+        displayName: Fetch AzKV secrets
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          KeyVaultName: '$(platform_kv)'
+          SecretsFilter: es-user,es-password,es-url
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          $ErrorActionPreference = 'Stop'
+
+          $esUrl      = $env:ES_URL
+          $esInsecure = 'true'
+          $user       = $env:ELASTIC_USER
+          $pass       = $env:ELASTIC_PASS
+
+          $pair  = "${user}:${pass}"
+          $basic = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($pair))
+          $skip  = ($esInsecure -eq 'true')
+
+          Write-Host "==> Checking Elasticsearch at $esUrl ..."
+          try {
+            $resp = Invoke-WebRequest -Uri "$esUrl/_cluster/health" -Headers @{ Authorization = $basic } -SkipCertificateCheck:$skip -Method GET
+            if ($resp.StatusCode -ne 200) { throw "HTTP $($resp.StatusCode)" }
+            Write-Host "OK: Elasticsearch reachable and credentials valid."
+          } catch {
+            $code = try { $_.Exception.Response.StatusCode.value__ } catch { 'n/a' }
+            throw "Elasticsearch not reachable or auth failed (HTTP $code)"
+          }
+        displayName: Check Elasticsearch
+        env:
+          ES_URL:        $(es-url)
+          ELASTIC_USER:  $(es-user)
+          ELASTIC_PASS:  $(es-password)
+
+      - pwsh: |
+          $ErrorActionPreference = 'Stop'
+
+          $esUrl      = $env:ES_URL
+          $esInsecure = 'true'
+          $user       = $env:ELASTIC_USER
+          $pass       = $env:ELASTIC_PASS
+          $customer   = $env:CUSTOMER
+
+          $repo      = "azure"
+          $container = "es-backups"
+          $ts        = Get-Date -Format "yyyyMMdd-HHmm"
+          $snap      = "$customer-$ts"
+
+          $pair  = "$user`:$pass"
+          $basic = "Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($pair))
+
+          $curlCommon = @{
+            Headers              = @{ Authorization = $basic; "Content-Type" = "application/json" }
+            SkipCertificateCheck = ($esInsecure -eq "true")
+          }
+
+          Write-Host "==> Upsert repo (base_path=$snap)"
+          $repoBody = @{ type="azure"; settings=@{ container=$container; base_path=$snap } } | ConvertTo-Json -Compress
+          $upsert = Invoke-RestMethod @curlCommon -Uri "$esUrl/_snapshot/$repo" -Method PUT -Body $repoBody
+          $upsert | ConvertTo-Json -Depth 16 | Write-Host
+
+          Write-Host "==> Verify repo"
+          $verify = Invoke-RestMethod @curlCommon -Uri "$esUrl/_snapshot/$repo/_verify" -Method POST
+          $verify | ConvertTo-Json -Depth 16 | Write-Host
+
+          Write-Host "==> Create snapshot $snap"
+          $snapBody = @{ indices=@("*"); include_global_state=$true } | ConvertTo-Json -Compress
+          $ub = [System.UriBuilder]::new($esUrl)
+          $ub.Path  = "/_snapshot/$repo/$snap"
+          $ub.Query = "wait_for_completion=true"
+
+          $resp = Invoke-RestMethod @curlCommon -Uri $ub.Uri.AbsoluteUri -Method PUT -Body $snapBody
+          $resp | ConvertTo-Json -Depth 16 | Write-Host
+
+          $state = $resp.snapshot.state
+          if ($state -ne "SUCCESS") {
+            Write-Error "Snapshot did not complete successfully (state='$state')."
+            Write-Host "==> Recent snapshots:"
+            try {
+              $cat = Invoke-RestMethod @curlCommon -Uri "$esUrl/_cat/snapshots/$repo?s=start_time:desc&h=id,state,start_time,failures" -Method GET
+              Write-Host $cat
+            } catch { }
+            exit 1
+          }
+
+          Write-Host "OK: snapshot $snap completed. Blobs under: $container/$snap/"
+        displayName: Backup Elasticsearch
+        env:
+          ES_URL:        $(es-url)
+          ELASTIC_USER:  $(es-user)
+          ELASTIC_PASS:  $(es-password)
+          CUSTOMER:      ${{ parameters.customer }}
+

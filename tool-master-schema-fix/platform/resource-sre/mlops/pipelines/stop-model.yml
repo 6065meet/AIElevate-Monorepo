@@ -1,0 +1,142 @@
+trigger: none
+pr: none
+
+name: stop-model-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_production
+    - global_azdo_dev
+  default: global_azdo_production
+
+- name: environment
+  displayName: Environment
+  values:
+    - prod
+    - dev
+  default: prod
+
+- name: location
+  displayName: Azure Region
+  values:
+    - eastus2
+  default: eastus2
+
+- name: resource_group
+  displayName: Resource Group
+  type: string
+  default: ml-prod-eastus2
+
+- name: workspace
+  displayName: Azure ML Workspace
+  type: string
+  default: ml-prod-eastus2-mlw
+
+- name: endpoint
+  displayName: Endpoint Name
+  type: string
+  default: ep-gemma4-31b-prod-eastus2
+
+- name: deployment
+  displayName: Deployment Name
+  type: string
+  default: dep-gemma4-31b-prod-eastus2-v1
+
+variables:
+- name: DEPLOYMENT_EXISTS
+  value: false
+
+stages:
+  - stage: StopModel
+    displayName: Stop ${{ parameters.deployment }} - ${{ parameters.environment }}-${{ parameters.location }}
+    pool:
+      vmImage: Ubuntu-22.04
+    jobs:
+    - job: StopModel
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+
+      - task: AzureCLI@2
+        displayName: Install Azure ML CLI extension
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            az extension add --name ml --yes
+
+      - task: AzureCLI@2
+        displayName: Check if deployment exists
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            COUNT=$(az ml online-deployment list \
+              --endpoint-name ${{ parameters.endpoint }} \
+              --workspace-name ${{ parameters.workspace }} \
+              --resource-group ${{ parameters.resource_group }} \
+              --query "length([])" -o tsv)
+
+            if [ "$COUNT" -eq 0 ]; then
+              echo "No active deployment found. Already stopped."
+              echo "##vso[task.setvariable variable=DEPLOYMENT_EXISTS]false"
+              echo "##vso[task.complete result=Succeeded;]Already stopped, nothing to do."
+            else
+              echo "Active deployment found. Proceeding with stop."
+              echo "##vso[task.setvariable variable=DEPLOYMENT_EXISTS]true"
+            fi
+
+      - task: AzureCLI@2
+        displayName: Set traffic to zero
+        condition: eq(variables['DEPLOYMENT_EXISTS'], 'true')
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            az ml online-endpoint update \
+              --name ${{ parameters.endpoint }} \
+              --workspace-name ${{ parameters.workspace }} \
+              --resource-group ${{ parameters.resource_group }} \
+              --traffic "${{ parameters.deployment }}=0"
+
+      - task: AzureCLI@2
+        displayName: Delete deployment
+        condition: eq(variables['DEPLOYMENT_EXISTS'], 'true')
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            az ml online-deployment delete \
+              --name ${{ parameters.deployment }} \
+              --endpoint-name ${{ parameters.endpoint }} \
+              --workspace-name ${{ parameters.workspace }} \
+              --resource-group ${{ parameters.resource_group }} \
+              --yes
+
+      - task: AzureCLI@2
+        displayName: Verify deployment deleted
+        condition: eq(variables['DEPLOYMENT_EXISTS'], 'true')
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            COUNT=$(az ml online-deployment list \
+              --endpoint-name ${{ parameters.endpoint }} \
+              --workspace-name ${{ parameters.workspace }} \
+              --resource-group ${{ parameters.resource_group }} \
+              --query "length([])" -o tsv)
+
+            if [ "$COUNT" -eq 0 ]; then
+              echo "Deployment deleted. Billing stopped."
+            else
+              echo "ERROR: Deployment still exists."
+              exit 1
+            fi

@@ -1,0 +1,69 @@
+[tool.poetry]
+name = "service-ai-executor"
+version = "0.1.0"
+description = "The AI Executor Service is responsible for retrieving and executing workflow endpoints."
+authors = ["Prince Edouard", "Matt DeGenaro"]
+readme = "README.md"
+
+packages = [{ include = "app" }]
+
+[tool.poetry.dependencies]
+python = ">=3.14,<4.0"
+httpx = "^0.28.1"
+tenacity = "^9.0.0"
+filelock = ">=3.20.1"
+
+# Local library
+library-ai-logging = { path = "../library-python-common/library_ai_logging", develop = true }
+library-ai-api-client = { path = "../library-python-common/library_ai_api_client", develop = true }
+library-ai-data-client = { path = "../library-python-common/library_ai_data_client", develop = true }
+library-ai-connections-client = { path = "../library-python-common/library_ai_connections_client", develop = true }
+library-ai-pydantic-model-generator = { path = "../library-python-common/library_ai_pydantic_model_generator", develop = true }
+library-ai-executions = { path = "../library-python-common/library_ai_executions", develop = true }
+library-ai-feature-flags = { path = "../library-python-common/library_ai_feature_flags", develop = true }
+library-ai-redis-client = { path = "../library-python-common/library_ai_redis_client", develop = true }
+
+pydantic-settings = "^2.8.1"
+setuptools = "^80.9.0"
+black = "^25.1.0"
+pre-commit = "^4.3.0"
+
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "*"
+pre-commit = "*"
+pytest-mock = "^3.14.0"
+pytest-asyncio = "^0.26.0"
+pytest-cov = "^6.0.0"
+mock = "^4.0.3"
+
+[tool.ruff]
+line-length = 88
+
+
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle
+  "F",   # Pyflakes
+  "UP",  # pyupgrade
+  "B",   # flake8-bugbear
+  "SIM", # flake8-simplify
+  "I",   # isort
+  "D",   # pydocstyle
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core"]
+
+
+[tool.pytest.ini_options]
+addopts = "--verbose"
+testpaths = [
+    "tests"
+]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

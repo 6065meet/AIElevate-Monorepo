@@ -1,0 +1,37 @@
+# To get started with Dependabot version updates, you'll need to specify which
+# package ecosystems to update and where the package manifests are located.
+# Please see the documentation for all configuration options:
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  # ✅ npm dependencies
+  - package-ecosystem: "npm"
+    directory: "/" # Adjust if package.json is in a subdirectory
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "npm"
+    reviewers:
+      - "design-system-team"
+    assignees:
+      - "design-system-team"
+    groups:
+      storybook:
+        patterns:
+          - "@storybook/*"
+          - "storybook"
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+      internationalized:
+        patterns:
+          - "internationalized"
+          - "@internationalized/*"

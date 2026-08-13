@@ -1,0 +1,101 @@
+{
+  "_sourceScenario": "single-organization",
+  "_preserveOrganizationHealth": true,
+  "name": "EHR Connection V1/V2 Synthetic Missing SMB",
+  "description": "Single healthy NextGen org with only a SQL connection so fake mode preserves a raw healthy payload while the v2 UI projects a missing SMB error.",
+  "feature-flags": {
+    "experimental-features": true,
+    "release-plat-ai-10081-nuke-claims": false,
+    "release-plat-ai-7442-reset-claim-processing": true,
+    "release-ux-ai-1853-trusted-domains": true,
+    "release-ux-ai-2184-security-settings": true,
+    "release-ux-ai-3957-export-dashboard-pdf": true,
+    "release-ux-ai-8166-enable-claimflow-version": {
+      "versions": [
+        {
+          "value": 1,
+          "enabled": true
+        },
+        {
+          "value": 2,
+          "enabled": false
+        }
+      ],
+      "defaultVersion": 1
+    },
+    "release-ux-ai-4380-initial-user-onboarding-saas": true,
+    "release-ux-ai-5457-claim-note": true,
+    "release-ux-ai-570-login-documentation": true,
+    "release-ux-ai-5953-ai-agent-logs": true,
+    "release-ux-ai-14415-show-athenahealth-vendor": true,
+    "release-ux-ai-14767-show-paragon-vendor": true,
+    "release-ux-ai-8170-show-true-pay": true,
+    "release-ux-ai-8960-bypass-onboarding": true,
+    "release-ux-ai-9413-use-source-modified-date": true,
+    "release-ux-ai-4020-show-daily-digest-reports": true
+  },
+  "organizations-ehr-vendors": [
+    {
+      "id": "nextgen",
+      "name": "NextGen",
+      "active": true
+    }
+  ],
+  "organizations-status-check": {
+    "message": "1 organization configured",
+    "hasErrors": false,
+    "errorCount": 0,
+    "totalOrganizations": 1
+  },
+  "organizations_all": [
+    {
+      "id": "org-v1-v2-synthetic-missing-smb",
+      "name": "Legacy Missing SMB Synthetic",
+      "description": "Healthy raw payload with a legacy SQL-only NextGen connection",
+      "ehr_vendor_id": "nextgen",
+      "ehr_vendor_name": "NextGen",
+      "connection_id": "conn-v1-v2-synthetic-sql",
+      "connection": {
+        "id": "conn-v1-v2-synthetic-sql",
+        "name": "Next Gen Connection",
+        "type": "sql",
+        "frequency": "daily",
+        "config": {
+          "type": "sql",
+          "host": "db.synthetic-missing-smb.example.com",
+          "port": 1433,
+          "user": "synthetic_sql_user",
+          "database": "ehr_synthetic_missing_smb"
+        }
+      },
+      "connection_ids": [
+        "conn-v1-v2-synthetic-sql"
+      ],
+      "connections": [
+        {
+          "id": "conn-v1-v2-synthetic-sql",
+          "name": "Next Gen Connection",
+          "type": "sql",
+          "frequency": "daily",
+          "config": {
+            "type": "sql",
+            "host": "db.synthetic-missing-smb.example.com",
+            "port": 1433,
+            "user": "synthetic_sql_user",
+            "database": "ehr_synthetic_missing_smb"
+          }
+        }
+      ],
+      "administrators": [
+        "test@singleorg.com"
+      ],
+      "notes": true,
+      "status": "healthy",
+      "created_at": "2025-01-03T10:00:00Z",
+      "updated_at": "2025-01-15T12:00:00Z",
+      "last_processed_at": null,
+      "frequency": "daily",
+      "time": "Unknown"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import { Switch } from "./Switch";
+import * as Stories from "./Switch.stories";
+
+<Meta of={Stories} />
+
+# Switch
+
+The `Switch` component is used to allow for a user to turn a setting on or off.
+
+## Usage
+
+Use the `Switch` component to provide users with an interactive UI element that can switch between values.
+
+This component's switch color can be overritten. If you wrap the `Switch` component and give it a custom class, you can override the variable `--switch-selected` (hls format). In CustomSelectedColor is an example. The switch is wrapped in a div with the class name 'custom-red-switch'. On another imported css file is `--switch-selected` being defined under that class
+
+List of variables of the switch can be changed:
+1. `--switch-selected` changes the background of the input when selected
+2. `--switch-input` changes the input of the switch
+3. `--switch-input-background` changes the background of the input when unselected
+<ArgTypes of={Stories} />
+### Stories
+#### Default
+<Canvas of={Stories.Default} />
+#### BothLabels
+<Canvas of={Stories.BothLabels} />
+#### LeftLabel
+<Canvas of={Stories.LeftLabel} />
+#### RightLabel
+<Canvas of={Stories.RightLabel} />
+#### Disabled
+<Canvas of={Stories.Disabled} />
+#### ReadOnly
+<Canvas of={Stories.ReadOnly} />
+#### CustomLabels
+<Canvas of={Stories.CustomLabels} />
+#### CustomSelectedColor
+<Canvas of={Stories.CustomSelectedColor} />

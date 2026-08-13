@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "depsee"
+version = "0.1.0"
+description = "depsee: Kubernetes Deployment Metadata Inspector CLI"
+authors = [{ name = "SRE", email = "sre@ailevate.com" }]
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "kubernetes",
+    "rich"
+]
+
+[project.scripts]
+depsee = "depsee.main:main"

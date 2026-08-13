@@ -1,0 +1,650 @@
+trigger: none
+pr: none
+
+name: destroy-${{ parameters.customer }}-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+
+- name: soft_destroy
+  displayName: Soft Destroy
+  values:
+    - true
+    - false
+  default: false
+
+- name: destroy_lab
+  displayName: Destroy Lab
+  values:
+    - true
+    - false
+  default: false
+
+- name: scenario
+  displayName: Scenario
+  values:
+    - none
+    - nightly
+  default: none
+
+variables:
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+
+stages:       
+  - stage: RemovePlatform
+    jobs:
+    - job: RemovePlatform
+      workspace:
+        clean: all
+      pool:
+        name: global-aks
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - ${{ if eq(parameters.soft_destroy, false) }}:
+        - task: AzurePowerShell@5
+          displayName: Check if Resource Group exists
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $rgName = "$(platform)"
+              $rg = Get-AzResourceGroup -Name $rgName -ErrorAction SilentlyContinue
+
+              if (-not $rg) {
+                Write-Host "Resource group '$rgName' not found — skipping environment teardown."
+                # Tell the pipeline to skip the following steps
+                Write-Host "##vso[task.setvariable variable=skipRGTasks]true"
+              } else {
+                Write-Host "Resource group '$rgName' exists — continuing teardown."
+                Write-Host "##vso[task.setvariable variable=skipRGTasks]false"
+              }
+            azurePowerShellVersion: LatestVersion
+
+        - task: AzurePowerShell@5
+          displayName: Remove locks
+          condition: ne(variables['skipRGTasks'], 'true')
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Remove-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -scope All
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove Public IPs
+          condition: ne(variables['skipRGTasks'], 'true')
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroup = "$(platform)"
+              
+              # Disassociate & Delete
+              $interfaces = Get-AzNetworkInterface -ResourceGroup $resourceGroup
+              
+              foreach ($nic in $interfaces) {
+                  if ($nic.IpConfigurations.publicipaddress.id) {
+              
+                      $pipName = (Get-AzResource -ResourceId $nic.IpConfigurations.publicipaddress.id).Name
+              
+                      $nic.IpConfigurations.publicipaddress.id = $null
+                      Set-AzNetworkInterface -NetworkInterface $nic
+              
+                      Remove-AzPublicIpAddress -Name $pipName -ResourceGroupName $resourceGroup -Force
+                  }
+              }
+            azurePowerShellVersion: LatestVersion
+
+        - task: AzureResourceGroupDeployment@2
+          displayName: Delete Resource Group
+          condition: ne(variables['skipRGTasks'], 'true')
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            action: DeleteRG
+            resourceGroupName: '$(platform)'
+
+        - task: AzurePowerShell@5
+          displayName: Remove DNS Record
+          condition: ne(variables['skipRGTasks'], 'true')
+          inputs:
+            azureSubscription: global_azdo_sre
+            ScriptPath: resource-sre/pipeline-scripts/Remove-DnsRecord.ps1
+            ScriptArguments: -platform $(platform)
+            azurePowerShellVersion: LatestVersion
+
+      - ${{ if eq(parameters.soft_destroy, true) }}:
+        - task: AzurePowerShell@5
+          displayName: Remove RG locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Remove-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -scope ResourceGroup
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove AKS platform locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Remove-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -aksCluster "$(customer)-$(environment)-platform" -scope aksCluster
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove AKS ES locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Remove-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -aksCluster "$(customer)-$(environment)-elastic" -scope aksCluster
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove AKS
+          inputs:
+            azureSubscription:  ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              Start-Sleep -Seconds 5 # Good enough for this flaky API, not worth the implementation.
+              $aks = Get-AzAkscluster -ResourceGroupName "${{ parameters.customer}}-${{ parameters.environment}}"
+              if ($aks) {
+                $aks
+                $aks | Remove-AzAksCluster -Force
+              } else {
+                Write-Host "There is no AKS, skipping..."
+              }
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove UAMI
+          inputs:
+            azureSubscription:  ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $uami = Get-AzUserAssignedIdentity -ResourceGroupName "${{ parameters.customer}}-${{ parameters.environment}}"
+              if ($uami) {
+                $uami
+                $uami | Remove-AzUserAssignedIdentity -Confirm:$false
+              } else {
+                Write-Host "There is no UAMI, skipping..."
+              }
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Remove DNS Records
+          inputs:
+            azureSubscription: global_azdo_sre
+            ScriptPath: resource-sre/pipeline-scripts/Remove-DnsRecord.ps1
+            ScriptArguments: -platform $(platform)
+            azurePowerShellVersion: LatestVersion
+
+        - task: AzurePowerShell@5
+          displayName: Remove private DNS zone
+          inputs:
+            azureSubscription:  ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroupName = "${{ parameters.customer}}-${{ parameters.environment}}"
+
+              # Helper: retry wrapper for transient conflicts
+              function Invoke-WithRetry {
+                param(
+                  [Parameter(Mandatory)] [scriptblock] $Script,
+                  [int] $Retries = 5,
+                  [int] $BaseDelaySeconds = 2
+                )
+                for ($i = 0; $i -lt $Retries; $i++) {
+                  try {
+                    & $Script
+                    return
+                  }
+                  catch {
+                    $msg = $_.Exception.Message
+                    if ($msg -match 'nested resources exist|AnotherOperationInProgress|Conflict|PreconditionFailed|TooManyRequests') {
+                      $delay = [math]::Pow(2, $i) * $BaseDelaySeconds
+                      Write-Host "Transient error: $msg"
+                      Write-Host "Retrying in $delay second(s)..."
+                      Start-Sleep -Seconds $delay
+                    }
+                    else {
+                      throw
+                    }
+                  }
+                }
+                throw "Operation failed after $Retries retries."
+              }
+
+              # Get zones
+              $dnsZones = Get-AzPrivateDnsZone -ResourceGroupName $resourceGroupName -ErrorAction SilentlyContinue
+              if (-not $dnsZones) {
+                Write-Host "No Private DNS zones found in resource group '$resourceGroupName' — nothing to do."
+                return
+              }
+
+              foreach ($zone in $dnsZones) {
+                Write-Host "Processing DNS Zone: $($zone.Name)"
+
+                # 1) Delete all VNet links (ignore if already gone)
+                $vnetLinks = Get-AzPrivateDnsVirtualNetworkLink -ZoneName $zone.Name -ResourceGroupName $resourceGroupName -ErrorAction SilentlyContinue
+                foreach ($link in ($vnetLinks | Where-Object { $_ })) {
+                  Write-Host "  Removing VNet Link: $($link.Name)"
+                  Remove-AzPrivateDnsVirtualNetworkLink `
+                    -Name $link.Name `
+                    -ZoneName $zone.Name `
+                    -ResourceGroupName $resourceGroupName `
+                    -Confirm:$false `
+                    -ErrorAction SilentlyContinue
+                }
+
+                # 2) Poll until links are actually gone
+                $deadline = (Get-Date).AddMinutes(5)
+                do {
+                  $remaining = Get-AzPrivateDnsVirtualNetworkLink -ZoneName $zone.Name -ResourceGroupName $resourceGroupName -ErrorAction SilentlyContinue
+                  $count = @($remaining | Where-Object { $_ }).Count
+                  if ($count -eq 0) { break }
+                  Write-Host "  Waiting for $count VNet link(s) to disappear..."
+                  Start-Sleep -Seconds 5
+                } while ((Get-Date) -lt $deadline)
+
+                # If links still present, skip deleting zone
+                $remaining = Get-AzPrivateDnsVirtualNetworkLink -ZoneName $zone.Name -ResourceGroupName $resourceGroupName -ErrorAction SilentlyContinue
+                if ($remaining) {
+                  Write-Host "  Some VNet links still present for '$($zone.Name)'. Skipping zone deletion this run."
+                  continue
+                }
+
+                # 3) Delete the zone with small conflict-aware retry
+                Write-Host "  Removing DNS Zone: $($zone.Name)"
+                Invoke-WithRetry -Script {
+                  Remove-AzPrivateDnsZone -Name $zone.Name -ResourceGroupName $resourceGroupName -Confirm:$false -ErrorAction Stop
+                  Write-Host "  DNS Zone '$($zone.Name)' removed."
+                }
+              }
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - ${{ if eq(parameters.customer, 'nightly') }}:
+          - task: AzurePowerShell@5
+            displayName: Purge es-admin-email secret from AKV
+            inputs:
+              azureSubscription: ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $resourceGroup = "${{ parameters.customer }}-${{ parameters.environment }}"
+
+                $kvName = Get-AzKeyVault -ResourceGroupName $resourceGroup `
+                  | Select-Object -ExpandProperty VaultName `
+                  | Select-Object -First 1
+
+                if (-not $kvName) {
+                  Write-Host "No Key Vault found in resource group '$resourceGroup'. Skipping."
+                } else {
+                  Write-Host "Found Key Vault: $kvName"
+
+                  $secret = Get-AzKeyVaultSecret -VaultName $kvName -Name "es-admin-email" -ErrorAction SilentlyContinue
+
+                  if (-not $secret) {
+                    Write-Host "Secret 'es-admin-email' not found in '$kvName'. Skipping."
+                  } else {
+                    Write-Host "Removing secret 'es-admin-email'..."
+                    Remove-AzKeyVaultSecret -VaultName $kvName -Name "es-admin-email" -Force
+
+                    Write-Host "Waiting for secret to reach deleted state..."
+                    $maxAttempts = 10
+                    $attempt = 0
+                    $purged = $false
+
+                    while ($attempt -lt $maxAttempts -and -not $purged) {
+                      $attempt++
+                      $deleted = Get-AzKeyVaultSecret -VaultName $kvName -Name "es-admin-email" `
+                        -InRemovedState -ErrorAction SilentlyContinue
+
+                      if ($deleted) {
+                        Write-Host "Secret is in deleted state. Purging (attempt $attempt)..."
+                        Remove-AzKeyVaultSecret -VaultName $kvName -Name "es-admin-email" -InRemovedState -Force
+                        $purged = $true
+                        Write-Host "Secret 'es-admin-email' removed and purged successfully."
+                      } else {
+                        Write-Host "Attempt ${attempt}/${maxAttempts}: secret not yet in deleted state, retrying in 5s..."
+                        Start-Sleep -Seconds 5
+                      }
+                    }
+
+                    if (-not $purged) {
+                      Write-Error "Secret 'es-admin-email' did not reach deleted state after $maxAttempts attempts. Purge failed."
+                    }
+                  }
+                }
+              azurePowerShellVersion: LatestVersion
+            retryCountOnTaskFailure: 3
+
+        - ${{ if eq(parameters.customer, 'nightlyop') }}:
+          - task: AzurePowerShell@5
+            displayName: Remove AKV
+            inputs:
+              azureSubscription:  ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $akv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -First 1
+                if ($akv) {
+                  $akv
+                  Remove-AzKeyVault -Name $akv.VaultName -Force
+                } else {
+                  Write-Host "There is no AKV, skipping..."
+                }
+              azurePowerShellVersion: LatestVersion
+            retryCountOnTaskFailure: 3
+
+          - task: AzureKeyVault@2
+            displayName: Fetch SRE vault secrets
+            inputs:
+              azureSubscription: global_azdo_sre
+              KeyVaultName: ailevate-sre-vault
+              SecretsFilter: ailevate-whitelist-addresses,azdo-principal-object-id
+            retryCountOnTaskFailure: 3
+
+          - task: AzurePowerShell@5
+            displayName: Fetch Sub ID
+            inputs:
+              azureSubscription: ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $sub = (Get-AzContext).Subscription.Id
+                Write-Host "##vso[task.setvariable variable=subscription_id;]$sub"
+              azurePowerShellVersion: LatestVersion
+            retryCountOnTaskFailure: 3
+
+          - task: AzurePowerShell@5
+            displayName: Fetch AKS Platform Subnet ID
+            inputs:
+              azureSubscription: ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $ErrorActionPreference = "Stop"
+                $rgName   = "${{ parameters.customer }}-${{ parameters.environment }}"
+                $vnetName = "${{ parameters.customer }}-${{ parameters.environment }}-vnet"
+                $subnetName = "platform-subnet"
+                # Get VNet; handle not found gracefully, then throw
+                $vnet = Get-AzVirtualNetwork -ResourceGroupName $rgName -Name $vnetName -ErrorAction SilentlyContinue
+                if (-not $vnet) {
+                  throw "Missing required virtual network - $vnetName"
+                }
+                $subnet = $vnet.Subnets | Where-Object { $_.Name -eq $subnetName }
+                if (-not $subnet) {
+                  throw "Missing required subnet - $subnetName"
+                }
+                $aksSubnetId = $subnet.Id
+                Write-Host "Found subnet - $subnetName ($aksSubnetId)"
+                Write-Host "##vso[task.setvariable variable=aks_platform_subnet_id]$aksSubnetId"
+              azurePowerShellVersion: LatestVersion
+            retryCountOnTaskFailure: 3
+
+          - task: AzurePowerShell@5
+            displayName: Set AKS ES Subnet ID
+            inputs:
+              azureSubscription: ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                Write-Host "Not SaaS → setting aks_elasticsearch_subnet_id to null"
+                Write-Host "##vso[task.setvariable variable=aks_elasticsearch_subnet_id]null"
+              azurePowerShellVersion: LatestVersion
+            retryCountOnTaskFailure: 3
+
+          - task: AzureCLI@2
+            displayName: Salt KV name to be unique
+            inputs:
+              azureSubscription: ${{ parameters.arm_connection }}
+              scriptType: pscore
+              scriptLocation: inlineScript
+              inlineScript: |
+                $sub = $(az account show --query id -o tsv)
+                $rand = (-join (( 0x41..0x5A) | Get-Random -Count 6 | % {[char]$_})).ToLower()
+                $kvname = $("${{ parameters.customer }}-${{ parameters.environment }}-$rand")
+                $body = @"
+                {
+                  "name": '$kvname',
+                  "type": 'Microsoft.KeyVault/vaults'
+                }
+                "@
+
+                $check=$(az rest --method post --headers "Content-Type=application/json" --url "https://management.azure.com/subscriptions/$sub/providers/Microsoft.KeyVault/checkNameAvailability?api-version=2019-09-01" --body $body | jq '.nameAvailable')
+                while(-not $check)
+                {
+                  $check=$(az rest --method post --headers "Content-Type=application/json" --url "https://management.azure.com/subscriptions/$sub/providers/Microsoft.KeyVault/checkNameAvailability?api-version=2019-09-01" --body $body | jq '.nameAvailable')
+                  $rand = (-join (( 0x41..0x5A) | Get-Random -Count 6  | % {[char]$_})).ToLower()
+                  $kvname = $("${{ parameters.customer }}-${{ parameters.environment }}-$rand)")
+                }
+                write-host "##vso[task.setvariable variable=salt;]$rand"
+
+          - template: ../templates/terraform.yaml
+            parameters:
+              arm_connection: ${{ parameters.arm_connection }}
+              working_directory: resource-sre/infra/envs/agentic-platform-key-vault
+              terraform_state_key: ${{ parameters.customer }}-${{ parameters.environment }}
+              keep_state: false
+
+          - task: AzurePowerShell@5
+            displayName: Fetch Key Vault
+            inputs:
+              azureSubscription:  ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+                $kv = Get-AzKeyVault -ResourceGroupName $resourceGroupName | Select-Object -First 1
+                $kvName = $kv.VaultName
+                Write-Host "Found KV - $kv"
+                Write-Host "##vso[task.setvariable variable=platform_kv]$kvName"
+              azurePowerShellVersion: LatestVersion
+              pwsh: true
+            retryCountOnTaskFailure: 3
+
+          - task: AzurePowerShell@5
+            displayName: Put KV name to Az Keyvault
+            inputs:
+              azureSubscription:  ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $SecureStringPwd = ConvertTo-SecureString '$(platform_kv)' -AsPlainText -Force
+                Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name "key-vault-name" -SecretValue $SecureStringPwd
+              azurePowerShellVersion: LatestVersion
+              pwsh: true
+            retryCountOnTaskFailure: 3
+
+          - task: AzurePowerShell@5
+            displayName: Put Tenant ID to Az Keyvault
+            inputs:
+              azureSubscription:  ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $tenantId = (Get-AzTenant).Id
+                $SecureStringPwd = ConvertTo-SecureString $tenantId -AsPlainText -Force
+                Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name "tenant-id" -SecretValue $SecureStringPwd
+              azurePowerShellVersion: LatestVersion
+              pwsh: true
+            retryCountOnTaskFailure: 3
+
+          - task: AzurePowerShell@5
+            displayName: Put Egress IP to Az Keyvault
+            inputs:
+              azureSubscription:  ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+                $pipName  = "${{ parameters.customer }}-${{ parameters.environment }}-egress"
+                $egressIp = (Get-AzPublicIpAddress -ResourceGroupName $resourceGroupName -Name $pipName).IpAddress
+                $SecureStringPwd = ConvertTo-SecureString $egressIp -AsPlainText -Force
+                Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name "platform-aks-egress-ip" -SecretValue $SecureStringPwd
+              azurePowerShellVersion: LatestVersion
+              pwsh: true
+            retryCountOnTaskFailure: 3
+
+          - task: AzurePowerShell@5
+            displayName: Assign Key Vault Secrets User role to Engineering Group
+            inputs:
+              azureSubscription: ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+                $engineerGroupObjectId = "ea10d753-17ca-4b0a-8d13-156992cc3667" # Group name: "Ailevate Development Cluster Users"
+
+                $kv = Get-AzKeyVault -ResourceGroupName $resourceGroupName | Select-Object -First 1
+
+                New-AzRoleAssignment `
+                    -ObjectId $engineerGroupObjectId `
+                    -RoleDefinitionName "Key Vault Secrets User" `
+                    -Scope $kv.ResourceId
+
+                Write-Host "Granted Key Vault Secrets User role to Engineering Group"
+              azurePowerShellVersion: LatestVersion
+            retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.destroy_lab, 'true') }}:
+        - task: AzurePowerShell@5
+          displayName: Check if Lab Resource Group exists
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $rgName = "$(platform)-lab"
+              $rg = Get-AzResourceGroup -Name $rgName -ErrorAction SilentlyContinue
+
+              if (-not $rg) {
+                Write-Host "Resource group '$rgName' not found — skipping environment teardown."
+                # Tell the pipeline to skip the following steps
+                Write-Host "##vso[task.setvariable variable=skipLabRGTasks]true"
+              } else {
+                Write-Host "Resource group '$rgName' exists — continuing teardown."
+                Write-Host "##vso[task.setvariable variable=skipLabRGTasks]false"
+              }
+            azurePowerShellVersion: LatestVersion
+
+        - task: AzureResourceGroupDeployment@2
+          displayName: Delete Resource Group
+          condition: ne(variables['skipLabRGTasks'], 'true')
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            action: DeleteRG
+            resourceGroupName: '$(platform)-lab'
+
+      - ${{ if eq(parameters.scenario, 'nightly') }}:
+        - task: AzureKeyVault@2
+          displayName: Fetch LA endpoint
+          continueOnError: true
+          inputs:
+            azureSubscription: global_azdo_sre
+            KeyVaultName: ailevate-integrations
+            SecretsFilter: https-la-deploy-platform
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            switch ('${{ parameters.customer }}-${{ parameters.environment }}') {
+                'nightly-dev' {
+                    $nightlyTag    = 'main'
+                    $elasticsearch = 'saas'
+                    $tenstorrent   = 'saas'
+                    $lab           = 'false'
+                }
+                'nightly-staging' {
+                    $nightlyTag    = 'staging'
+                    $elasticsearch = 'saas'
+                    $tenstorrent   = 'saas'
+                    $lab           = 'false'
+                }
+                'nightly-prod' {
+                    $nightlyTag    = 'stable'
+                    $elasticsearch = 'saas'
+                    $tenstorrent   = 'saas'
+                    $lab           = 'false'
+                }
+                'nightlyop-dev' {
+                    $nightlyTag    = 'main'
+                    $elasticsearch = 'on-prem'
+                    $tenstorrent   = 'saas'
+                    $lab           = 'true'
+                }
+                'nightlyop-staging' {
+                    $nightlyTag    = 'staging'
+                    $elasticsearch = 'on-prem'
+                    $tenstorrent   = 'saas'
+                    $lab           = 'true'
+                }
+                default {
+                    Write-Error "Platform ${{ parameters.customer }}-${{ parameters.environment }} not supported"
+                    exit 1
+                }
+            }
+            Write-Host "##vso[task.setvariable variable=nightly_tag]$nightlyTag"
+            Write-Host "##vso[task.setvariable variable=elasticsearch]$elasticsearch"
+            Write-Host "##vso[task.setvariable variable=tenstorrent]$tenstorrent"
+            Write-Host "##vso[task.setvariable variable=lab]$lab"
+          displayName: Set nightly tag
+
+        - pwsh: |
+            $endpoint = $env:HTTPS_LA_DEPLOY_PLATFORM
+            if (![string]::IsNullOrEmpty($endpoint)) {
+              try {
+                $payload = @{
+                  arm_connection  = "${{ parameters.arm_connection }}"
+                  customer        = "${{ parameters.customer }}"
+                  environment     = "${{ parameters.environment }}"
+                  location        = "eastus2"
+                  dns_prefix      = "nightly"
+                  tag             = "$(nightly_tag)"
+                  scenario        = "platform"
+                  elasticsearch   = "$(elasticsearch)"
+                  tenstorrent     = "$(tenstorrent)"
+                  lab             = "$(lab)"
+                } | ConvertTo-Json -Depth 2
+                $response = Invoke-RestMethod -Uri $endpoint `
+                                              -Method POST `
+                                              -Body $payload `
+                                              -ContentType "application/json"
+                Write-Host "Logic App called successfully."
+              }
+              catch {
+                Write-Warning "Non-blocking: Failed to notify Logic App. Error: $($_.Exception.Message)"
+              }
+            } else {
+              Write-Warning "Skipping Logic App call: secret not available"
+            }
+          displayName: Trigger Deploy
+          env:
+            HTTPS_LA_DEPLOY_PLATFORM: $(https-la-deploy-platform)

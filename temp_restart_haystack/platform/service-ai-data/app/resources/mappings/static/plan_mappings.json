@@ -1,0 +1,38 @@
+{
+    "mappings": {
+        "dynamic": "true",
+        "properties": {
+            "normalized_plan_name": {
+                "type": "keyword"
+            },
+            "payer_number_id": {
+                "type": "keyword"
+            },
+            "plan_id": {
+                "type": "keyword"
+            },
+            "plan_name": {
+                "type": "keyword"
+            },
+            "score": {
+                "type": "float"
+            },
+            "status": {
+                "type": "keyword"
+            }
+        }
+    },
+    "settings": {
+        "index": {
+            "routing": {
+                "allocation": {
+                    "include": {
+                        "_tier_preference": "data_content"
+                    }
+                }
+            },
+            "number_of_shards": 1,
+            "number_of_replicas": 1
+        }
+    }
+}

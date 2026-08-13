@@ -1,0 +1,9 @@
+//pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/:username=${npm-user}
+//pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/:_password=${npm-token}
+//pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/:email=${npm-email}
+//pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/:always-auth=true
+@ailevate:registry=https://pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/
+; @codecov/vite-plugin has not published a vite 8 peer range yet (inert locally,
+; gated on CODECOV_TOKEN). CI replaces .npmrc with this template before `npm ci`,
+; so legacy-peer-deps must live here too — not just in the committed .npmrc.
+legacy-peer-deps=true

@@ -1,0 +1,73 @@
+[tool.poetry]
+name = "library-ai-executions"
+version = "0.1.0"
+description = "Ailevate Execution Tracking Library for Haystack"
+authors = ["Matt DeGenaro <matthew.degenaro@ailevate.com>"]
+readme = "README.md"
+
+packages = [
+  { include = "library_ai_executions" }
+]
+
+[tool.poetry.dependencies]
+python = ">=3.14,<4.0"
+pydantic = "^2.12.0"
+library-ai-data-client = { path = "../library_ai_data_client", develop = true }
+library-ai-logging = { path = "../library_ai_logging", develop = true }
+haystack-ai = "^2.21.0"
+black = "^25.1.0"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "*"
+pytest-cov = "*"
+pre-commit = "*"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    # pycodestyle
+    "E",
+    # Pyflakes
+    "F",
+    # pyupgrade
+    "UP",
+    # flake8-bugbear
+    "B",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+]
+extend-select = [
+    # flake8-comprehensions
+    "C4",
+    # flake8-use-pathlib
+    "PTH",
+    # pylint
+    "PL",
+    # flake8-return
+    "RET",
+    # flake8-slot
+    "SLOT",
+    # flake8-logging-format
+    "LOG",
+]
+
+[tool.mypy]
+python_version = "3.14"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=library_ai_executions --cov-report=term-missing"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

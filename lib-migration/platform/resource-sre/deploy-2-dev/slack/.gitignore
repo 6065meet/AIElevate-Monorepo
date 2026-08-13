@@ -1,0 +1,31 @@
+# Deno
+.deno/
+
+# Environment variables
+.env
+
+# Coverage reports
+coverage/
+cov_profile/
+
+# Test results
+test-results.xml
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Slack CLI
+.slack/apps.dev.json
+.slack/apps.json
+
+# Temporary files
+*.tmp
+*.temp

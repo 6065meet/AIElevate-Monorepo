@@ -1,0 +1,53 @@
+import { AlertCircleIcon } from 'lucide-react'
+import { observer } from 'mobx-react-lite'
+import { useEffect, useState } from 'react'
+import { Button } from '@/service-design-system'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+import type { InputFormProps } from './MagicLinkEmailInputForm'
+
+export enum expiredType {
+  link = 'link',
+  code = 'code'
+}
+
+export default observer(function MagicLinkCodeExpired({
+  onBack
+}: InputFormProps) {
+  const { t } = useTypedI18n()
+  const [type, setType] = useState<expiredType>(expiredType.code)
+
+  useEffect(() => {
+    const errorParam = new URLSearchParams(window.location.search).get('error')
+    if (errorParam === 'email_expired_code') {
+      setType(expiredType.code)
+    } else if (errorParam === 'email_invalid_token') {
+      setType(expiredType.link)
+    }
+  }, [])
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <AlertCircleIcon size={40} />
+
+      <h1 className="text-3xl font-bold text-center mt-2">
+        {t('routes.login.form.magicLinkEmail.codeExpired.title', {
+          type: type.charAt(0).toUpperCase() + type.slice(1)
+        })}
+      </h1>
+
+      <p className="my-4">
+        {t('routes.login.form.magicLinkEmail.codeExpired.descriptionAbove', {
+          type
+        })}
+        <br />
+        {t('routes.login.form.magicLinkEmail.codeExpired.descriptionBelow', {
+          type
+        })}
+      </p>
+
+      <Button variant="outline" onClick={onBack}>
+        {t('routes.login.form.magicLinkEmail.return')}
+      </Button>
+    </div>
+  )
+})

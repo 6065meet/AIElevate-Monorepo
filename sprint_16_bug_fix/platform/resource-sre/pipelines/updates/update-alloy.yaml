@@ -1,0 +1,90 @@
+trigger: none
+pr: none
+
+name: ${{ parameters.customer }}-${{ parameters.environment }}-otel-${{ parameters.update_scope }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+- name: update_scope
+  displayName: Update Scope
+  values:
+    - config # First new config map, then grafana-alloy apply/restart with or without changes
+    - agent # This option will only update grafana-alloy.yaml
+  default: ailevate
+
+variables:
+- group: grafana-cloud
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+
+stages:       
+  - stage: UpdateAlloy
+    jobs:
+    - job: UpdateAlloy
+      workspace:
+        clean: all
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - ${{ if eq(parameters.update_scope, 'config') }}:
+        - task: replacetokens@6
+          displayName: Replace tokens in Alloy ConfigMap
+          inputs:
+            targetFiles: grafana-alloy-logs-configmap.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/monitoring
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f grafana-alloy-logs-configmap.yaml
+          workingDirectory: resource-sre/monitoring
+          displayName: Deploy Alloy ConfigMap
+          retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f grafana-alloy.yaml
+          kubectl rollout restart daemonset grafana-alloy -n monitoring
+        workingDirectory: resource-sre/monitoring
+        displayName: Deploy Alloy Agent
+        retryCountOnTaskFailure: 3

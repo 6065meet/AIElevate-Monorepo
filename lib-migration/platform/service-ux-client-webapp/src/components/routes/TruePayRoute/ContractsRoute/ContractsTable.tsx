@@ -1,0 +1,139 @@
+import type {
+  ColDef,
+  ColumnVisibleEvent,
+  ICellRendererParams
+} from 'ag-grid-community'
+import type { AgGridReact } from 'ag-grid-react'
+import { observer } from 'mobx-react-lite'
+import { useEffect, useRef } from 'react'
+import { DateCellRenderer } from '@/src/components/ui/DateCellRenderer'
+import FancyDataTable from '@/src/components/ui/FancyDataTable'
+import { useStores } from '@/src/hooks/useStores'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+import type { ContractsRowData } from '@/src/stores/ContractsStore'
+import { ContractStatusCellRenderer } from './ContractStatusCellRenderer'
+import { ContractsActionsMenu } from './ContractsActionsMenu'
+import ContractsColumnVisibilityAndOrderMenu from './ContractsColumnVisibilityAndOrderMenu'
+
+export const ContractsTable = observer(() => {
+  const { t } = useTypedI18n()
+  const { contractsStore } = useStores()
+  const gridRef = useRef<AgGridReact<ContractsRowData>>(null)
+
+  // Initialize column definitions
+  useEffect(() => {
+    const initialColDefs: ColDef<ContractsRowData>[] = [
+      {
+        field: 'contractName',
+        minWidth: 400,
+        flex: 4,
+        headerName: t(
+          'routes.truePay.contracts.columns.contractName.headerName'
+        )
+      },
+      {
+        field: 'payer',
+        width: 200,
+        headerName: t('routes.truePay.contracts.columns.payer.headerName')
+      },
+      {
+        field: 'organization',
+        width: 200,
+        headerName: t(
+          'routes.truePay.contracts.columns.organization.headerName'
+        )
+      },
+      {
+        field: 'effectiveDate',
+        width: 150,
+        headerName: t(
+          'routes.truePay.contracts.columns.effectiveDate.headerName'
+        ),
+        cellRenderer: (p: ICellRendererParams<ContractsRowData>) => (
+          <DateCellRenderer params={p} />
+        )
+      },
+      {
+        field: 'endDate',
+        width: 150,
+        headerName: t('routes.truePay.contracts.columns.endDate.headerName'),
+        cellRenderer: (p: ICellRendererParams<ContractsRowData>) => (
+          <DateCellRenderer params={p} />
+        )
+      },
+      {
+        field: 'status',
+        width: 120,
+        headerName: t('routes.truePay.contracts.columns.status.headerName'),
+        cellRenderer: ContractStatusCellRenderer
+      },
+      {
+        colId: 'actions',
+        minWidth: 60,
+        flex: 1,
+        headerName: t('routes.truePay.contracts.columns.actions.headerName'),
+        headerComponent: () => (
+          <ContractsColumnVisibilityAndOrderMenu gridRef={gridRef} />
+        ),
+        cellRenderer: ContractsActionsMenu,
+        sortable: false,
+        filter: false,
+        resizable: false
+      }
+    ]
+
+    contractsStore.setColDefs(initialColDefs)
+  }, [t, contractsStore])
+
+  const handleColumnVisible = (event: ColumnVisibleEvent) => {
+    const columnId = event.column?.getColId()
+
+    if (event.visible === true || !columnId) return
+
+    // When a column is hidden, clear the corresponding filter and hide it
+    switch (columnId) {
+      case 'payer':
+        contractsStore.clearPayerFilter()
+        contractsStore.updateVisibleFilter('payer', false)
+        break
+      case 'organization':
+        contractsStore.clearOrganizationFilter()
+        contractsStore.updateVisibleFilter('organization', false)
+        break
+      case 'status':
+        contractsStore.clearStatusFilter()
+        contractsStore.updateVisibleFilter('status', false)
+        break
+      case 'contractName':
+        contractsStore.clearContractNameFilter()
+        contractsStore.updateVisibleFilter('contractName', false)
+        break
+      case 'effectiveDate':
+        contractsStore.clearEffectiveDateFilter()
+        contractsStore.updateVisibleFilter('effectiveDate', false)
+        break
+      case 'endDate':
+        contractsStore.clearEndDateFilter()
+        contractsStore.updateVisibleFilter('endDate', false)
+        break
+      default:
+        break
+    }
+  }
+
+  return (
+    <FancyDataTable<ContractsRowData>
+      loading={contractsStore.isLoading}
+      ref={gridRef}
+      rowData={contractsStore.filteredRowData}
+      columnDefs={contractsStore.colDefs}
+      store={contractsStore}
+      suppressRowSelection={true}
+      onColumnVisible={handleColumnVisible}
+      pagerLabels={{
+        item: 'common.labels.contract',
+        items: 'common.labels.contracts'
+      }}
+    />
+  )
+})

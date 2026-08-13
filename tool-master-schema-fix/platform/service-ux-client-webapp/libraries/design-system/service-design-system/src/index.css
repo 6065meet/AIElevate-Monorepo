@@ -1,0 +1,276 @@
+@import "tailwind.css";
+/* Figma-generated tokens (npm run tokens:build). Unlayered, so they override
+   the same-name legacy vars defined in tailwind.css's @layer base — the
+   legacy block below survives only for names Figma no longer exports. */
+@import "tokens/generated/light.css";
+@import "tokens/generated/dark.css";
+/* Bridges legacy AILDS hsl-triplet vars (--primary, --sidebar-*, ...) onto
+   the Figma tokens; overrides the hand-written AILDS values below. */
+@import "tokens/generated/ailds-bridge.css";
+/* Token-driven AG Grid overrides that pair with lib/agGridTheme.ts. */
+@import "styles/ag-grid-overrides.css";
+/* Keeps the Toaster's portal container clickable when modals mark it inert. */
+@import "styles/toast.css";
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/inter-latin-wght-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Questrial";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/questrial-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/poppins-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/poppins-latin-400-italic.woff2") format("woff2");
+}
+
+.ailevate-stack {
+  --stack-direction-base: column;
+  --stack-direction-sm: var(--stack-direction-base);
+  --stack-direction-md: var(--stack-direction-sm);
+  --stack-direction-lg: var(--stack-direction-md);
+  --stack-direction-xl: var(--stack-direction-lg);
+  --stack-direction-2xl: var(--stack-direction-xl);
+  --stack-gap-base: 0px;
+  --stack-gap-sm: var(--stack-gap-base);
+  --stack-gap-md: var(--stack-gap-sm);
+  --stack-gap-lg: var(--stack-gap-md);
+  --stack-gap-xl: var(--stack-gap-lg);
+  --stack-gap-2xl: var(--stack-gap-xl);
+  --stack-margin-top-base: 0px;
+  --stack-margin-top-sm: var(--stack-margin-top-base);
+  --stack-margin-top-md: var(--stack-margin-top-sm);
+  --stack-margin-top-lg: var(--stack-margin-top-md);
+  --stack-margin-top-xl: var(--stack-margin-top-lg);
+  --stack-margin-top-2xl: var(--stack-margin-top-xl);
+  --stack-margin-right-base: 0px;
+  --stack-margin-right-sm: var(--stack-margin-right-base);
+  --stack-margin-right-md: var(--stack-margin-right-sm);
+  --stack-margin-right-lg: var(--stack-margin-right-md);
+  --stack-margin-right-xl: var(--stack-margin-right-lg);
+  --stack-margin-right-2xl: var(--stack-margin-right-xl);
+  --stack-margin-bottom-base: 0px;
+  --stack-margin-bottom-sm: var(--stack-margin-bottom-base);
+  --stack-margin-bottom-md: var(--stack-margin-bottom-sm);
+  --stack-margin-bottom-lg: var(--stack-margin-bottom-md);
+  --stack-margin-bottom-xl: var(--stack-margin-bottom-lg);
+  --stack-margin-bottom-2xl: var(--stack-margin-bottom-xl);
+  --stack-margin-left-base: 0px;
+  --stack-margin-left-sm: var(--stack-margin-left-base);
+  --stack-margin-left-md: var(--stack-margin-left-sm);
+  --stack-margin-left-lg: var(--stack-margin-left-md);
+  --stack-margin-left-xl: var(--stack-margin-left-lg);
+  --stack-margin-left-2xl: var(--stack-margin-left-xl);
+  --stack-direction: var(--stack-direction-base);
+  --stack-gap: var(--stack-gap-base);
+  --stack-margin-top: var(--stack-margin-top-base);
+  --stack-margin-right: var(--stack-margin-right-base);
+  --stack-margin-bottom: var(--stack-margin-bottom-base);
+  --stack-margin-left: var(--stack-margin-left-base);
+  flex-direction: var(--stack-direction);
+}
+
+@media (min-width: 640px) {
+  .ailevate-stack {
+    --stack-direction: var(--stack-direction-sm);
+    --stack-gap: var(--stack-gap-sm);
+    --stack-margin-top: var(--stack-margin-top-sm);
+    --stack-margin-right: var(--stack-margin-right-sm);
+    --stack-margin-bottom: var(--stack-margin-bottom-sm);
+    --stack-margin-left: var(--stack-margin-left-sm);
+  }
+}
+
+@media (min-width: 768px) {
+  .ailevate-stack {
+    --stack-direction: var(--stack-direction-md);
+    --stack-gap: var(--stack-gap-md);
+    --stack-margin-top: var(--stack-margin-top-md);
+    --stack-margin-right: var(--stack-margin-right-md);
+    --stack-margin-bottom: var(--stack-margin-bottom-md);
+    --stack-margin-left: var(--stack-margin-left-md);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ailevate-stack {
+    --stack-direction: var(--stack-direction-lg);
+    --stack-gap: var(--stack-gap-lg);
+    --stack-margin-top: var(--stack-margin-top-lg);
+    --stack-margin-right: var(--stack-margin-right-lg);
+    --stack-margin-bottom: var(--stack-margin-bottom-lg);
+    --stack-margin-left: var(--stack-margin-left-lg);
+  }
+}
+
+@media (min-width: 1280px) {
+  .ailevate-stack {
+    --stack-direction: var(--stack-direction-xl);
+    --stack-gap: var(--stack-gap-xl);
+    --stack-margin-top: var(--stack-margin-top-xl);
+    --stack-margin-right: var(--stack-margin-right-xl);
+    --stack-margin-bottom: var(--stack-margin-bottom-xl);
+    --stack-margin-left: var(--stack-margin-left-xl);
+  }
+}
+
+@media (min-width: 1536px) {
+  .ailevate-stack {
+    --stack-direction: var(--stack-direction-2xl);
+    --stack-gap: var(--stack-gap-2xl);
+    --stack-margin-top: var(--stack-margin-top-2xl);
+    --stack-margin-right: var(--stack-margin-right-2xl);
+    --stack-margin-bottom: var(--stack-margin-bottom-2xl);
+    --stack-margin-left: var(--stack-margin-left-2xl);
+  }
+}
+
+.ailevate-stack--use-flex-gap {
+  gap: var(--stack-gap, 0px);
+}
+
+.ailevate-stack--use-margins > * + * {
+  margin-top: var(--stack-margin-top, 0px);
+  margin-right: var(--stack-margin-right, 0px);
+  margin-bottom: var(--stack-margin-bottom, 0px);
+  margin-left: var(--stack-margin-left, 0px);
+}
+
+.ailevate-table {
+  --table-cell-padding-block-base: calc(2 * var(--spacing-standard-8, 0.5rem));
+  --table-cell-padding-block-sm: var(--table-cell-padding-block-base);
+  --table-cell-padding-block-md: var(--table-cell-padding-block-sm);
+  --table-cell-padding-block-lg: var(--table-cell-padding-block-md);
+  --table-cell-padding-block-xl: var(--table-cell-padding-block-lg);
+  --table-cell-padding-block-2xl: var(--table-cell-padding-block-xl);
+  --table-cell-padding-inline-base: calc(2 * var(--spacing-standard-8, 0.5rem));
+  --table-cell-padding-inline-sm: var(--table-cell-padding-inline-base);
+  --table-cell-padding-inline-md: var(--table-cell-padding-inline-sm);
+  --table-cell-padding-inline-lg: var(--table-cell-padding-inline-md);
+  --table-cell-padding-inline-xl: var(--table-cell-padding-inline-lg);
+  --table-cell-padding-inline-2xl: var(--table-cell-padding-inline-xl);
+  --table-cell-padding-block: var(--table-cell-padding-block-base);
+  --table-cell-padding-inline: var(--table-cell-padding-inline-base);
+}
+
+@media (min-width: 640px) {
+  .ailevate-table {
+    --table-cell-padding-block: var(--table-cell-padding-block-sm);
+    --table-cell-padding-inline: var(--table-cell-padding-inline-sm);
+  }
+}
+
+@media (min-width: 768px) {
+  .ailevate-table {
+    --table-cell-padding-block: var(--table-cell-padding-block-md);
+    --table-cell-padding-inline: var(--table-cell-padding-inline-md);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ailevate-table {
+    --table-cell-padding-block: var(--table-cell-padding-block-lg);
+    --table-cell-padding-inline: var(--table-cell-padding-inline-lg);
+  }
+}
+
+@media (min-width: 1280px) {
+  .ailevate-table {
+    --table-cell-padding-block: var(--table-cell-padding-block-xl);
+    --table-cell-padding-inline: var(--table-cell-padding-inline-xl);
+  }
+}
+
+@media (min-width: 1536px) {
+  .ailevate-table {
+    --table-cell-padding-block: var(--table-cell-padding-block-2xl);
+    --table-cell-padding-inline: var(--table-cell-padding-inline-2xl);
+  }
+}
+
+.ailevate-table__column-width {
+  --table-column-width-base: auto;
+  --table-column-width-sm: var(--table-column-width-base);
+  --table-column-width-md: var(--table-column-width-sm);
+  --table-column-width-lg: var(--table-column-width-md);
+  --table-column-width-xl: var(--table-column-width-lg);
+  --table-column-width-2xl: var(--table-column-width-xl);
+  --table-column-width: var(--table-column-width-base);
+  width: var(--table-column-width);
+}
+
+@media (min-width: 640px) {
+  .ailevate-table__column-width {
+    --table-column-width: var(--table-column-width-sm);
+  }
+}
+
+@media (min-width: 768px) {
+  .ailevate-table__column-width {
+    --table-column-width: var(--table-column-width-md);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ailevate-table__column-width {
+    --table-column-width: var(--table-column-width-lg);
+  }
+}
+
+@media (min-width: 1280px) {
+  .ailevate-table__column-width {
+    --table-column-width: var(--table-column-width-xl);
+  }
+}
+
+@media (min-width: 1536px) {
+  .ailevate-table__column-width {
+    --table-column-width: var(--table-column-width-2xl);
+  }
+}
+
+/* Minimalistic thin scrollbars with a transparent track, token-colored so
+   they follow the active theme. Global: applies to every scroll container. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tokens-base-border) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--tokens-base-border);
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}

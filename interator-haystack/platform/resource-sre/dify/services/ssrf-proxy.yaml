@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dify-ssrf
+  namespace: dify
+  labels:
+    app: dify-ssrf
+spec:
+  selector:
+    matchLabels:
+      app: dify-ssrf
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        app: dify-ssrf
+        platform: <-platform->
+    spec:
+      terminationGracePeriodSeconds: 60  # Added for safe shutdown
+      nodeSelector:
+        pool: platform
+      containers:
+        - name: dify-ssrf
+          image: ubuntu/squid:latest
+          env:
+            - name: HTTP_PORT
+              value: "3128"
+            - name: COREDUMP_DIR
+              value: "/var/spool/squid"
+            - name: REVERSE_PROXY_PORT
+              value: "8194"
+            - name: SANDBOX_HOST
+              value: "dify-sandbox"
+            - name: SANDBOX_PORT
+              value: "8194"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 100Mi
+            limits:
+              cpu: 300m
+              memory: 300Mi
+          ports:
+            - containerPort: 3128
+              name: dify-ssrf
+          readinessProbe:
+            tcpSocket:
+              port: 3128
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            - name: ssrf-proxy-config
+              mountPath: /etc/squid/
+            - name: ssrf-proxy-entrypoint
+              mountPath: /tmp/
+          command:
+            - sh
+            - -c
+            - >
+              cp /tmp/docker-entrypoint-mount.sh /docker-entrypoint.sh &&
+              sed -i 's/\r$//' /docker-entrypoint.sh &&
+              chmod +x /docker-entrypoint.sh &&
+              /docker-entrypoint.sh
+      volumes:
+        - name: ssrf-proxy-config
+          configMap:
+            name: ssrf-proxy-config
+        - name: ssrf-proxy-entrypoint
+          configMap:
+            name: ssrf-proxy-entrypoint
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-ssrf
+  namespace: dify
+  labels:
+    app: service-ai-llm
+    platform: <-platform->
+spec:
+  selector:
+    app: dify-ssrf
+  ports:
+    - protocol: TCP
+      port: 3128
+      targetPort: 3128

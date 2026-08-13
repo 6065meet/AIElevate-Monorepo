@@ -1,0 +1,8 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/contracts/entities/contract_status.json",
+  "title": "ContractStatus",
+  "description": "Contract status enumeration",
+  "type": "string",
+  "enum": ["active", "draft", "expired", "inactive"]
+}

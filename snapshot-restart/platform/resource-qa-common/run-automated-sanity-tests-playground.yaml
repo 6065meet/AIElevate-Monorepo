@@ -1,0 +1,42 @@
+trigger: none
+pr: none
+
+name: sanity-playground-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+  default: dev
+
+variables:
+- group: ailevate-${{ parameters.environment }}-config
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ailevate-${{ parameters.environment }}
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+stages:
+  - stage: RunSanityTests
+    displayName: Run Sanity Tests
+    pool:
+      name: qa-${{ parameters.environment }}-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-${{ parameters.environment }}
+    lockBehavior: sequential
+    jobs:
+    - job: RunSanityTests
+      workspace:
+          clean: all
+      steps:
+      - template: ../resource-sre/pipelines/templates/playground-tests-self-destruction.yaml
+
+      - checkout: self
+
+      - template: ../resource-qa-automation-api/automated-sanity-api-test.yaml
+
+      - template: ../resource-qa-automation-web/automated-sanity-web-test.yaml

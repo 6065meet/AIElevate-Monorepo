@@ -1,0 +1,10 @@
+{
+  "pageSize": 20,
+  "organizationIds": [
+    "<organization_id>"
+  ],
+  "sort": {
+    "field": "lastUpdated",
+    "order": "asc"
+  }
+}

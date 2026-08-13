@@ -1,0 +1,63 @@
+parameters:
+- name: environment
+  displayName: environment
+- name: isolatedDir
+  displayName: isolatedDir
+
+jobs:
+  - job: RunStableAPITests
+    workspace:
+        clean: all
+    steps:
+    - checkout: self
+
+    - script: |
+        mkdir -p $(isolatedDir)_api_tests_stable
+        cp -R resource-qa-automation-api/* $(isolatedDir)_api_tests_stable
+      displayName: 'Copy API automation test project to isolated dir _api_tests_stable'
+
+    - task: UsePythonVersion@0
+      displayName: 'Use Python version 3.10'
+      inputs:
+        versionSpec: '3.10'
+        addToPath: true
+
+    - script: |
+        python3 -m pip install --upgrade pip
+        pip3 install -r requirements.txt
+      workingDirectory: $(isolatedDir)_api_tests_stable
+      displayName: 'Install Pacakge Dependencies'
+
+    - script: |
+        playwright install
+      workingDirectory: $(isolatedDir)_api_tests_stable
+      displayName: 'Install Playwright'
+
+    - script: |
+        python3 cleanup_test_data.py
+      workingDirectory: $(isolatedDir)_api_tests_stable
+      displayName: 'Clean up test data in the environment before running tests'
+
+    - script: |
+        behave -D environment="$(environment)" -D user_email="$(api_automation_user)" -D user_password="$(api_automation_password)" -D ehr_connection_password="$(create_org_password)" -D restricted_domain_user_email="$(restricted_domain_user_email)" -D restricted_domain_user_password="$(restricted_domain_user_password)" --format json.pretty --outfile="results.json" --format html_pretty --outfile="results.html" --format pretty --no-capture-stdout --tags="not @beta"
+      workingDirectory: $(isolatedDir)_api_tests_stable
+      displayName: 'Run Stable API Tests' 
+
+    - task: PublishBuildArtifacts@1
+      inputs:
+        PathtoPublish: '$(isolatedDir)_api_tests_stable/results.html'
+        ArtifactName: 'API-tests-reports-stable'
+        publishLocation: 'Container'
+      displayName: "Publish API Test Reports as Artifacts"
+      condition: always()
+
+    - script: rm -rf $(isolatedDir)_api_tests_stable
+      condition: always()
+      displayName: 'Clean up isolated API automation test directory'
+
+    - pwsh: |
+        Write-Host "$(Agent.JobStatus)"
+        Write-Host "##vso[task.setvariable variable=PythonJobstatus;isOutput=true]$(Agent.JobStatus)"
+      displayName: PYJobStatus
+      name: PYJobStatus
+      condition: always()

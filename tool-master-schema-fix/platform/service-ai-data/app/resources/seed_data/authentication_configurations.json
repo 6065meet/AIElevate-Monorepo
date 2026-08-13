@@ -1,0 +1,47 @@
+{
+    "docs": [
+        {
+            "id": "microsoft",
+            "name": "Microsoft EntraID",
+            "description": "Microsoft Entra ID authentication",
+            "active": false,
+            "type": "login_method",
+            "protocol": "OAuth",
+            "signup_enabled": false,
+            "auto_login": false,
+            "activate_new_account": false,
+            "sortId": 2,
+            "profiles": [],
+            "default_role_id": "role_viewer"
+        },
+        {
+            "id": "saml",
+            "name": "SAML",
+            "description": "SAML-based Single Sign-On",
+            "active": false,
+            "type": "login_method",
+            "protocol": "SAML2",
+            "signup_enabled": false,
+            "auto_login": false,
+            "activate_new_account": false,
+            "sortId": 3,
+            "profiles": [],
+            "default_role_id": "role_viewer",
+            "sign_outgoing_requests": false
+        },
+        {
+            "id": "email",
+            "name": "Email",
+            "description": "Use email for Magic Link",
+            "active": true,
+            "type": "magiclink",
+            "protocol": "Ailevate",
+            "signup_enabled": true,
+            "activate_new_account": true,
+            "sortId": 4,
+            "link_expiry_time": 300,
+            "email_subject": "Login to Revenue Recovery",
+            "default_role_id": "role_contributor"
+        }
+    ]
+}

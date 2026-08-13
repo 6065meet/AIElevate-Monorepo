@@ -1,0 +1,20 @@
+.email-digest-report-header {
+  background: linear-gradient(125deg, #151747 29.34%, #3437ad 168.27%);
+}
+
+.email-digest-report-footer {
+  background: #252525;
+}
+
+.email-digest-report-download-overlay {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 50;
+}
+
+@media print {
+  .email-digest-report-download-overlay {
+    display: none;
+  }
+}

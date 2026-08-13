@@ -1,0 +1,17 @@
+/* set up a very minimalistic, thin scrollbar with a transparent track */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #888 transparent;
+}
+/* WebKit scrollbar styling for cross-browser compatibility */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}

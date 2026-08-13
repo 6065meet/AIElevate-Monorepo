@@ -1,0 +1,66 @@
+[tool.poetry]
+name = "library-ai-sqlalchemy-model-generator"
+version = "0.1.0"
+description = "Ailevate SQLAlchemy Model Generator for JSON Schemas"
+authors = ["Ailevate Development Team <dev@ailevate.com>"]
+readme = "README.md"
+
+packages = [
+  { include = "library_ai_sqlalchemy_model_generator" },
+  { include = "sqlalchemy_scripts" },
+]
+
+[tool.poetry.dependencies]
+python = ">=3.14,<4.0"
+sqlalchemy = "^2.0.0"
+pydantic = "^2.11.4"
+jinja2 = "^3.1.0"
+library-ai-logging = { path = "../library_ai_logging", develop = true }
+filelock = ">=3.20.1"
+
+[tool.poetry.scripts]
+generate-sqlalchemy-models = "sqlalchemy_scripts.generate_sqlalchemy_models:main"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "*"
+pytest-cov = "*"
+pre-commit = "*"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    # pycodestyle
+    "E",
+    # Pyflakes
+    "F",
+    # pyupgrade
+    "UP",
+    # flake8-bugbear
+    "B",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+]
+extend-select = [
+  "UP",  # pyupgrade
+  "D",   # pydocstyle
+]
+
+# Per-directory ignores - apply specific ignores only to auto-generated models
+[tool.ruff.lint.per-file-ignores]
+"sqlalchemy_generated_models/*.py" = ["E501", "D100", "D101", "D200", "D212", "D400", "D415", "F401", "I001", "UP035"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

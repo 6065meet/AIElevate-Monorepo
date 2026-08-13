@@ -1,0 +1,426 @@
+import { getExceptionMessage } from '@/library-common-resources/errors/exceptions'
+import { CommonDomain } from '@/library-common-resources/validators/domains/Common'
+import { BaseEnvironment } from '@/src/environment/BaseEnvironment'
+import { SearchResults } from '@/src/lib/elasticSearch/SearchResults'
+import type { DocIdsPayload, DocumentUpdateArray } from '../types/data-service'
+
+export class DataService extends BaseEnvironment {
+  /**
+   * GET /data/api/v1/data/indices/{index}/docs/{doc_id}
+   * Returns: any
+   */
+  async getDocument(
+    index: string,
+    docId: string,
+    requestId?: string,
+    userId?: string
+  ): Promise<any> {
+    const url = `${this.appConfig.apiGatewayUrl}/data/api/v1/data/indices/${index}/docs/${docId}`
+    try {
+      const response = await this.environment.fetchClient.get(url)
+      return response.data
+    } catch (error) {
+      this.logger.error({
+        message: 'Gateway call failed while getting document',
+        requestId: requestId || 'unknown',
+        userId: userId || 'unknown',
+        metadata: {
+          error: error instanceof Error ? error.message : 'Unknown error'
+        }
+      })
+      throw error
+    }
+  }
+
+  /**
+   * PUT /data/api/v1/data/indices/{index}/{doc_id}
+   * Request body: any
+   * Returns: CommonDomain.ServiceAiDataCreateOrUpdateResponse
+   */
+  async createOrUpdateDocument(
+    index: string,
+    docId: string,
+    requestBody: any,
+    requestid?: string,
+    userid?: string
+  ): Promise<CommonDomain.ServiceAiDataCreateOrUpdateResponse> {
+    const url = `${this.appConfig.apiGatewayUrl}/data/api/v1/data/indices/${index}/${docId}`
+
+    try {
+      const response = await this.environment.fetchClient.put(
+        url,
+        JSON.stringify(requestBody),
+        {
+          headers: { 'Content-Type': 'application/json' }
+        }
+      )
+      return response.data
+    } catch (error) {
+      this.logger.error({
+        message: 'Gateway call failed while creating/updating document',
+        requestId: requestid || 'unknown',
+        userId: userid || 'unknown',
+        metadata: {
+          error: error instanceof Error ? error.message : 'Unknown error'
+        }
+      })
+      throw error
+    }
+  }
+
+  /**
+   * GET /data/api/v1/data/indices/{index}/docs?size={size}
+   * Optional query param size
+   * Returns: any
+   */
+  async getDocuments(
+    index: string,
+    size?: number,
+    requestid?: string,
+    userid?: string
+  ): Promise<any> {
+    let url = `${this.appConfig.apiGatewayUrl}/data/api/v1/data/indices/${index}/docs`
+    try {
+      if (size !== undefined) {
+        url += `?size=${size}`
+      }
+
+      const response = await this.environment.fetchClient.get(url)
+      return response.data
+    } catch (error) {
+      this.logger.error({
+        message: 'Gateway call failed while getting documents',
+        requestId: requestid || 'unknown',
+        userId: userid || 'unknown',
+        metadata: {
+          error: error instanceof Error ? error.message : 'Unknown error'
+        }
+      })
+      throw error
+    }
+  }
+
+  /**
+   * POST /data/api/v1/data/indices/{index}
+   * Request body: any
+   * Returns: any
+   */
+  async createDocument(
+    index: string,
+    requestBody: any,
+    requestId?: string,
+    userId?: string
+  ): Promise<CommonDomain.EsCreateDocumentResponse> {
+    const url = `${this.appConfig.apiGatewayUrl}/data/api/v1/data/indices/${index}`
+    try {
+      // Wrap the request body in "document_body"
+      const wrappedBody = { document_body: requestBody }
+
+      const response = await this.environment.fetchClient.post(
+        url,
+        wrappedBody,
+        {
+          headers: { 'Content-Type': 'application/json' }
+        }
+      )
+
+      return CommonDomain.validators.EsCreateDocumentResponseSchema.parse(
+        response.data
+      )
+    } catch (error) {
+      this.logger.error({
+        message: 'Gateway call failed while creating document',
+        requestId: requestId || 'unknown',
+        userId: userId || 'unknown',
+        metadata: {
+          error: error instanceof Error ? error.message : 'Unknown error'
+        }
+      })
+      throw error
+    }
+  }
+
+  /**
+   * DELETE /data/api/v1/data/indices/{index}/docs/{doc_id}
+   * Returns: CommonDomain.ServiceAiDataDeleteResponse
+   */
+  async deleteDocument(
+    index: string,
+    docId: string,
+    requestId?: string,
+    userId?: string
+  ): Promise<CommonDomain.ServiceAiDataDeleteResponse> {
+    const encodeddocId = encodeURIComponent(docId)
+    const url = `${this.appConfig.apiGatewayUrl}/data/api/v1/data/indices/${index}/${encodeddocId}`
+    try {
+      const response = await this.environment.fetchClient.delete(url, {
+        headers: { 'Content-Type': 'application/json' }
+      })
+      return response.data
+    } catch (error) {
+      this.logger.error({
+        message: 'Gateway call failed while deleting document',
+        requestId: requestId || 'unknown',
+        userId: userId || 'unknown',
+        metadata: {
+          error: error instanceof Error ? error.message : 'Unknown error'
+        }
+      })
+
+      throw error
+    }
+  }
+
+  /**
+   * PUT /data/api/v1/data/indices/{index}/
+   * @deprecated use searchDocuments which returns wrapped SearchResults
+   */
+  async legacySearchDocuments(
+    index: string,
+    requestBody: any,
+    requestid?: string,
+    userid?: string
+  ): Promise<CommonDomain.EsSearchResults> {
+    const url = `${this.appConfig.apiGatewayUrl}/data/api/v1/data/indices/${index}/search`
+
+    try {
+      const response = await this.environment.fetchClient.post(
+        url,
+        JSON.stringify(requestBody),
+        {
+          headers: { 'Content-Type': 'application/json' }
+        }
+      )
+
+      return CommonDomain.validators.EsSearchResultsSchema.parse(response.data)
+    } catch (error) {
+      this.logger.error({
+        message: 'Gateway call failed while searching documents',
+        requestId: requestid || 'unknown',
+        userId: userid || 'unknown',
+        metadata: {
+          error: error instanceof Error ? error.message : 'Unknown error'
+        }
+      })
+      throw error
+    }
+  }
+
+  /**
+   * Search documents and return wrapped SearchResults
+   */
+  async searchDocuments(
+    index: string,
+    requestBody: any,
+    requestid?: string,
+    userid?: string
+  ): Promise<SearchResults> {
+    const searchResultsRow = await this.legacySearchDocuments(
+      index,
+      requestBody,
+      requestid,
+      userid
+    )
+
+    return new SearchResults(searchResultsRow)
+  }
+
+  async bulkPutDocuments(
+    index: string,
+    requestBody: DocumentUpdateArray,
+    requestid?: string,
+    userid?: string
+  ): Promise<any> {
+    const url = `${this.appConfig.apiGatewayUrl}/data/api/v1/data/indices/${index}/docs/bulk`
+
+    try {
+      const response = await this.environment.fetchClient.put(
+        url,
+        JSON.stringify(requestBody),
+        {
+          headers: { 'Content-Type': 'application/json' }
+        }
+      )
+      return response.data
+    } catch (error) {
+      this.logger.error({
+        message: 'Gateway call failed while updating documents',
+        requestId: requestid,
+        userId: userid,
+        metadata: {
+          error: error instanceof Error ? error.message : 'Unknown error'
+        }
+      })
+      throw error
+    }
+  }
+
+  async bulkDeleteDocuments(
+    index: string,
+    requestBody: DocIdsPayload,
+    requestid?: string,
+    userid?: string
+  ): Promise<CommonDomain.ServiceAiDataDeleteBulkResponse> {
+    const url = `${this.appConfig.apiGatewayUrl}/data/api/v1/data/indices/${index}/docs/bulk`
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json'
+    }
+
+    try {
+      const response = await this.environment.fetchClient.delete(
+        url,
+        requestBody,
+        {
+          headers
+        }
+      )
+      return CommonDomain.validators.ServiceAiDataDeleteBulkResponseSchema.parse(
+        response.data
+      )
+    } catch (error) {
+      this.logger.error({
+        message: 'Gateway call failed while deleting documents',
+        requestId: requestid,
+        userId: userid,
+        metadata: {
+          error: error instanceof Error ? error.message : 'Unknown error'
+        }
+      })
+      throw error
+    }
+  }
+
+  /**
+   * POST /data/api/v1/akv
+   * Request body: { key: string, value: string }
+   * Returns: { message: string }
+   */
+  async setKeyValue(
+    key: string,
+    value: string,
+    requestId?: string,
+    userId?: string
+  ): Promise<{ message: string }> {
+    const url = `${this.appConfig.apiGatewayUrl}/data/api/v1/akv`
+    try {
+      const requestBody = { key, value }
+
+      const response = await this.environment.fetchClient.post(
+        url,
+        JSON.stringify(requestBody),
+        {
+          headers: { 'Content-Type': 'application/json' }
+        }
+      )
+      return response.data
+    } catch (error) {
+      this.logger.error({
+        message: 'Gateway call failed while setting key-value pair',
+        requestId: requestId || 'unknown',
+        userId: userId || 'unknown',
+        metadata: {
+          error: error instanceof Error ? error.message : 'Unknown error'
+        }
+      })
+      throw error
+    }
+  }
+
+  /**
+   * GET /data/api/v1/akv/{key}
+   * Returns: { key: string, value: string }
+   */
+  async getKeyValue(
+    key: string,
+    requestId?: string,
+    userId?: string
+  ): Promise<{ key: string; value: string }> {
+    const encodedKey = encodeURIComponent(key)
+    const url = `${this.appConfig.apiGatewayUrl}/data/api/v1/akv/${encodedKey}?use_cache=false`
+
+    try {
+      const response = await this.environment.fetchClient.get(url)
+      return response.data
+    } catch (error) {
+      this.logger.error({
+        message: 'Gateway call failed while getting key-value pair',
+        requestId: requestId || 'unknown',
+        userId: userId || 'unknown',
+        metadata: {
+          error: error instanceof Error ? error.message : 'Unknown error'
+        }
+      })
+      throw error
+    }
+  }
+
+  /**
+   * POST /workflow/api/v1/workflows/compute/chargemaster
+   * Request body: { query: string, params: { csv_filename: string } }
+   * Returns: any
+   */
+  async chargemasterProcessing(
+    csvFilename: string,
+    fileId: string,
+    requestId?: string,
+    userId?: string
+  ): Promise<any> {
+    const url = `${this.appConfig.apiGatewayUrl}/workflow/api/v1/workflows/compute/chargemaster`
+
+    try {
+      this.logger.info({
+        message: 'Triggering chargemaster workflow processing',
+        requestId: requestId || 'unknown',
+        userId: userId || 'unknown',
+        metadata: {
+          fileId,
+          csvFilename,
+          url
+        }
+      })
+
+      // query is hardcoded for now since required but not needed from us.
+      // TODO: revisit if this changes in the future
+      const requestBody = {
+        query: '',
+        params: {
+          csv_filename: csvFilename
+        }
+      }
+
+      const response = await this.environment.fetchClient.post(
+        url,
+        JSON.stringify(requestBody),
+        {
+          headers: { 'Content-Type': 'application/json' }
+        }
+      )
+
+      this.logger.info({
+        message: 'Successfully triggered chargemaster workflow',
+        requestId: requestId || 'unknown',
+        userId: userId || 'unknown',
+        metadata: {
+          fileId,
+          csvFilename
+        }
+      })
+
+      return response.data
+    } catch (error) {
+      this.logger.error({
+        message: 'Gateway call failed while triggering chargemaster workflow',
+        requestId: requestId || 'unknown',
+        userId: userId || 'unknown',
+        metadata: {
+          fileId,
+          csvFilename: csvFilename,
+          error: getExceptionMessage(error),
+          url
+        }
+      })
+      throw error
+    }
+  }
+}

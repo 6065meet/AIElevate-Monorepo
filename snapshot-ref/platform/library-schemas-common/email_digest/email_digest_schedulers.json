@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/email_digest/email_digest_schedulers.json",
+  "title": "Email Digest Schedulers",
+  "description": "Configuration for a scheduled report delivery, defining frequency, recipients, and execution parameters.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this scheduler configuration."
+    },
+    "title": {
+      "type": "string",
+      "description": "Name of the scheduler (for a given report)."
+    },
+    "email_subject": {
+      "type": "string",
+      "description": "Subject line for the report email."
+    },
+    "recipients": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "email"
+      },
+      "description": "List of email addresses to receive the scheduled report."
+    },
+    "start_on": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO date and time (with timezone) when the scheduler should start executing."
+    },
+    "frequency": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly",
+        "monthly",
+        "quarterly",
+        "yearly",
+        "custom"
+      ],
+      "description": "Frequency at which the report should be generated and sent."
+    },
+    "custom_days": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "description": "Days of the week for custom frequency (0=Sunday, 1=Monday, ..., 6=Saturday). Only used when frequency is 'custom'."
+    },
+    "custom_monthly_pattern": {
+      "type": "string",
+      "enum": [
+        "dayOfMonth",
+        "dayOfWeek"
+      ],
+      "description": "Pattern for monthly recurrence when frequency is 'custom' with month unit. 'dayOfMonth' means repeat on the same day number each month (e.g., 2nd of every month), 'dayOfWeek' means repeat on the same weekday occurrence (e.g., first Monday of every month)."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "error"
+      ],
+      "description": "Current status of the scheduler. Only 'active' or 'inactive' are selectable in the UI."
+    },
+    "crontab": {
+      "type": "string",
+      "description": "Computed crontab expression according to the schedule configuration."
+    },
+    "recipients_count": {
+      "type": "integer",
+      "description": "Total number of recipients who will receive the email digest."
+    },
+    "next_send_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO date and time when the next email will be sent based on the crontab schedule."
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "email_subject",
+    "recipients",
+    "start_on",
+    "frequency",
+    "status",
+    "crontab"
+  ],
+  "additionalProperties": false
+}

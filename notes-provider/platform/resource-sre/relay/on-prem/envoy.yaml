@@ -1,0 +1,26 @@
+static_resources:
+  listeners:
+  - name: onprem_sql_edge
+    address:
+      socket_address: { address: 127.0.0.1, port_value: 11433 } # tunnel connects here
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.tcp_proxy
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.tcp_proxy.v3.TcpProxy
+          stat_prefix: onprem_sql_in
+          cluster: sql_server
+  clusters:
+  - name: sql_server
+    type: STATIC
+    connect_timeout: 5s
+    load_assignment:
+      cluster_name: sql_server
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: __SQL_LAN_IP__, port_value: 1433 } # SQL Server
+admin:
+  address:
+    socket_address: { address: 127.0.0.1, port_value: 9901 }

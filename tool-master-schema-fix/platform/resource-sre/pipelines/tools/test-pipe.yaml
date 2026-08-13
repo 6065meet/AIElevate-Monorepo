@@ -1,0 +1,111 @@
+# Description
+# Multi-purpose test pipeline. Feel free to experiment here on your branch whatever you want.
+# Physical pipe where you can run is here: https://dev.azure.com/ailevate/Platform/_build?definitionId=50
+trigger: none
+pr: none
+
+name: test-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: dev
+
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+variables:
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+
+stages:       
+  - stage: Test
+    displayName: Test
+    jobs:
+    - job: test
+      workspace:
+        clean: all
+      pool:
+        name: global-aks
+      steps:
+      - checkout: none
+
+      - task: AzureCLI@2
+        inputs: 
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            az aks get-credentials --resource-group $(platform) --name "$(platform)-elastic" --overwrite-existing
+            kubelogin convert-kubeconfig -l azurecli
+        displayName: Connect AKS
+
+      - task: AzurePowerShell@5
+        displayName: Fetch Key Vault ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+            $kv = Get-AzKeyVault -ResourceGroupName $resourceGroupName | Select-Object -First 1
+            $kv
+            $kvId = $kv.ResourceId
+            $kvName = $kv.VaultName
+            Write-Host "##vso[task.setvariable variable=key_vault_id]$kvId"
+            Write-Host "##vso[task.setvariable variable=platform_kv]$kvName"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzureCLI@2
+        displayName: Get ES certificate
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            $certContent = kubectl -n elastic get secret platform-es-http-ca-internal -o jsonpath='{.data.tls\.crt}' | base64 -d
+            if (-not $certContent) {
+                Write-Error "Failed to retrieve ES certificate from secret."
+                exit 1
+            }
+            Write-Host "##vso[task.setvariable variable=esCert;issecret=true]$certContent"
+
+      - task: AzurePowerShell@5
+        displayName: Put ES CRT to Az Key Vault
+        retryCountOnTaskFailure: 3
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            Set-AzKeyVaultSecret `
+                -VaultName "$(platform_kv)" `
+                -Name "es-http-ca" `
+                -SecretValue (ConvertTo-SecureString "$(esCert)" -AsPlainText -Force) | Out-Null
+          azurePowerShellVersion: LatestVersion
+          pwsh: true

@@ -1,0 +1,129 @@
+trigger: none
+pr: none
+
+name: status-model-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_production
+    - global_azdo_dev
+  default: global_azdo_production
+
+- name: environment
+  displayName: Environment
+  values:
+    - prod
+    - dev
+  default: prod
+
+- name: location
+  displayName: Azure Region
+  values:
+    - eastus2
+  default: eastus2
+
+- name: resource_group
+  displayName: Resource Group
+  type: string
+  default: ml-prod-eastus2
+
+- name: workspace
+  displayName: Azure ML Workspace
+  type: string
+  default: ml-prod-eastus2-mlw
+
+- name: endpoint
+  displayName: Endpoint Name
+  type: string
+  default: ep-gemma4-31b-prod-eastus2
+
+- name: deployment
+  displayName: Deployment Name
+  type: string
+  default: dep-gemma4-31b-prod-eastus2-v1
+
+stages:
+  - stage: StatusModel
+    displayName: Status ${{ parameters.endpoint }} - ${{ parameters.environment }}-${{ parameters.location }}
+    pool:
+      vmImage: Ubuntu-22.04
+    jobs:
+    - job: StatusModel
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+
+      - task: AzureCLI@2
+        displayName: Install Azure ML CLI extension
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            az extension add --name ml --yes
+
+      - task: AzureCLI@2
+        displayName: Check endpoint status
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            echo "================================================="
+            echo "Model Endpoint Status"
+            echo "================================================="
+            echo "Endpoint:    ${{ parameters.endpoint }}"
+            echo "Workspace:   ${{ parameters.workspace }}"
+            echo "Environment: ${{ parameters.environment }}"
+            echo "Region:      ${{ parameters.location }}"
+            echo "-------------------------------------------------"
+
+            DEPLOYMENT_COUNT=$(az ml online-deployment list \
+              --endpoint-name ${{ parameters.endpoint }} \
+              --workspace-name ${{ parameters.workspace }} \
+              --resource-group ${{ parameters.resource_group }} \
+              --query "length([])" -o tsv)
+
+            if [ "$DEPLOYMENT_COUNT" -eq 0 ]; then
+              echo "Status:      STOPPED"
+              echo "No active deployments found."
+              echo "-------------------------------------------------"
+              echo "To start:    Run start-model pipeline"
+              echo "Cold start:  ~15-20 minutes"
+              echo "================================================="
+            else
+              STATE=$(az ml online-deployment show \
+                --name ${{ parameters.deployment }} \
+                --endpoint-name ${{ parameters.endpoint }} \
+                --workspace-name ${{ parameters.workspace }} \
+                --resource-group ${{ parameters.resource_group }} \
+                --query provisioning_state -o tsv)
+
+              TRAFFIC=$(az ml online-endpoint show \
+                --name ${{ parameters.endpoint }} \
+                --workspace-name ${{ parameters.workspace }} \
+                --resource-group ${{ parameters.resource_group }} \
+                --query "traffic.\"${{ parameters.deployment }}\"" -o tsv)
+
+              API_URL=$(az ml online-endpoint show \
+                --name ${{ parameters.endpoint }} \
+                --workspace-name ${{ parameters.workspace }} \
+                --resource-group ${{ parameters.resource_group }} \
+                --query scoring_uri -o tsv)
+
+              if [ "$STATE" = "Succeeded" ] && [ "$TRAFFIC" = "100" ]; then
+                echo "Status:      RUNNING"
+              else
+                echo "Status:      DEGRADED (State: $STATE, Traffic: $TRAFFIC%)"
+              fi
+
+              echo "Deployment:  ${{ parameters.deployment }}"
+              echo "Traffic:     $TRAFFIC%"
+              echo "API URL:     $API_URL"
+              echo "-------------------------------------------------"
+              echo "To stop:     Run stop-model pipeline"
+              echo "================================================="
+            fi

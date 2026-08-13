@@ -1,0 +1,716 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "actions": {
+            "Init_vars": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "apiVersion",
+                            "type": "string",
+                            "value": "7.1"
+                        },
+                        {
+                            "name": "branch",
+                            "type": "string",
+                            "value": "refs/heads/main"
+                        },
+                        {
+                            "name": "pipelineId",
+                            "type": "string"
+                        },
+                        {
+                            "name": "switch",
+                            "type": "string"
+                        },
+                        {
+                            "name": "validCommands",
+                            "type": "array",
+                            "value": [
+                                "deploy nightly-prod",
+                                "destroy nightly-prod",
+                                "deploy nightly-dev",
+                                "destroy nightly-dev",
+                                "deploy nightly-staging",
+                                "destroy nightly-staging",
+                                "deploy nightlyop-dev",
+                                "destroy nightlyop-dev",
+                                "deploy nightlyop-staging",
+                                "destroy nightlyop-staging",
+                                "help"
+                            ]
+                        },
+                        {
+                            "name": "tag",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "runAfter": {}
+            },
+            "Condition": {
+                "type": "If",
+                "expression": {
+                    "and": [
+                        {
+                            "contains": [
+                                "@variables('validCommands')",
+                                "@trim(triggerFormDataValue('text'))"
+                            ]
+                        }
+                    ]
+                },
+                "actions": {
+                    "Switch": {
+                        "type": "Switch",
+                        "expression": "@substring(variables('switch'), 0, sub(length(variables('switch')), 2))",
+                        "default": {
+                            "actions": {
+                                "default_sink": {
+                                    "type": "Compose",
+                                    "inputs": "default sink"
+                                }
+                            }
+                        },
+                        "cases": {
+                            "deploy_nightly": {
+                                "actions": {
+                                    "CheckRG": {
+                                        "type": "Http",
+                                        "inputs": {
+                                            "uri": "@concat(\n  'https://management.azure.com/subscriptions/',outputs('subscription'),'/resourcegroups/',outputs('text'),'/providers/Microsoft.ContainerService/managedClusters/',outputs('text'),'-platform','?api-version=2025-05-01'\n)",
+                                            "method": "GET",
+                                            "authentication": {
+                                                "type": "ManagedServiceIdentity",
+                                                "audience": "https://management.azure.com/"
+                                            }
+                                        },
+                                        "runAfter": {
+                                            "subscription": [
+                                                "SUCCEEDED"
+                                            ]
+                                        },
+                                        "runtimeConfiguration": {
+                                            "contentTransfer": {
+                                                "transferMode": "Chunked"
+                                            }
+                                        }
+                                    },
+                                    "ExistsScope": {
+                                        "type": "Scope",
+                                        "actions": {
+                                            "Send_button_choices": {
+                                                "type": "Http",
+                                                "inputs": {
+                                                    "uri": "@{outputs('response_url')}",
+                                                    "method": "POST",
+                                                    "headers": {
+                                                        "Content-Type": "application/json"
+                                                    },
+                                                    "body": {
+                                                        "response_type": "ephemeral",
+                                                        "replace_original": true,
+                                                        "blocks": [
+                                                            {
+                                                                "type": "section",
+                                                                "text": {
+                                                                    "type": "mrkdwn",
+                                                                    "text": "⚠️ *@{outputs('text')}* environment already exists.\nWhat would you like to do?"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "actions",
+                                                                "elements": [
+                                                                    {
+                                                                        "type": "button",
+                                                                        "text": {
+                                                                            "type": "plain_text",
+                                                                            "text": "❌ Discard"
+                                                                        },
+                                                                        "style": "danger",
+                                                                        "action_id": "discard_deploy",
+                                                                        "value": "@{outputs('text')}"
+                                                                    },
+                                                                    {
+                                                                        "type": "button",
+                                                                        "text": {
+                                                                            "type": "plain_text",
+                                                                            "text": "🔁 Force Deploy"
+                                                                        },
+                                                                        "style": "primary",
+                                                                        "action_id": "force_deploy",
+                                                                        "value": "@{outputs('text')}"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "runtimeConfiguration": {
+                                                    "contentTransfer": {
+                                                        "transferMode": "Chunked"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "runAfter": {
+                                            "CheckRG": [
+                                                "SUCCEEDED"
+                                            ]
+                                        }
+                                    },
+                                    "DoesNotExistScope": {
+                                        "type": "Scope",
+                                        "actions": {
+                                            "Compose_deploy_payload": {
+                                                "type": "Compose",
+                                                "inputs": {
+                                                    "arm_connection": "@if(\n    equals(outputs('text'), 'nightly-prod'),\n    'global_azdo_production',\n    'global_azdo_dev'\n)",
+                                                    "customer": "@split(outputs('text'), '-')[0]",
+                                                    "environment": "@split(outputs('text'), '-')[1]",
+                                                    "location": "eastus2",
+                                                    "dns_prefix": "@if(\n    equals(outputs('text'), 'nightly-prod'),\n    'nightly',\n    'none'\n)",
+                                                    "tag": "@variables('tag')",
+                                                    "scenario": "platform",
+                                                    "elasticsearch": "@if(\n    equals(split(outputs('text'),'-')[0], 'nightlyop'),\n    'on-prem',\n    'saas'\n)"
+                                                },
+                                                "runAfter": {
+                                                    "env": [
+                                                        "SUCCEEDED"
+                                                    ]
+                                                }
+                                            },
+                                            "Set_variable": {
+                                                "type": "SetVariable",
+                                                "inputs": {
+                                                    "name": "pipelineId",
+                                                    "value": "7"
+                                                },
+                                                "runAfter": {
+                                                    "Compose_deploy_payload": [
+                                                        "SUCCEEDED"
+                                                    ]
+                                                }
+                                            },
+                                            "Get_AAD_Token": {
+                                                "type": "Http",
+                                                "inputs": {
+                                                    "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                                                    "method": "POST",
+                                                    "headers": {
+                                                        "Content-Type": "application/x-www-form-urlencoded"
+                                                    },
+                                                    "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=499b84ac-1321-427f-aa17-267ca6975798/.default')"
+                                                },
+                                                "runAfter": {
+                                                    "Set_variable": [
+                                                        "SUCCEEDED"
+                                                    ]
+                                                },
+                                                "runtimeConfiguration": {
+                                                    "contentTransfer": {
+                                                        "transferMode": "Chunked"
+                                                    }
+                                                }
+                                            },
+                                            "Trigger_Deploy": {
+                                                "type": "Http",
+                                                "inputs": {
+                                                    "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                                                    "method": "POST",
+                                                    "headers": {
+                                                        "Authorization": "Bearer @{body('Get_AAD_Token')?['access_token']}",
+                                                        "Content-Type": "application/json"
+                                                    },
+                                                    "body": {
+                                                        "resources": {
+                                                            "repositories": {
+                                                                "self": {
+                                                                    "refName": "@{variables('branch')}"
+                                                                }
+                                                            }
+                                                        },
+                                                        "templateParameters": "@outputs('Compose_deploy_payload')"
+                                                    }
+                                                },
+                                                "runAfter": {
+                                                    "Get_AAD_Token": [
+                                                        "SUCCEEDED"
+                                                    ]
+                                                },
+                                                "runtimeConfiguration": {
+                                                    "contentTransfer": {
+                                                        "transferMode": "Chunked"
+                                                    }
+                                                }
+                                            },
+                                            "Build_ID": {
+                                                "type": "Compose",
+                                                "inputs": "@body('Trigger_Deploy')?['id']",
+                                                "runAfter": {
+                                                    "Trigger_Deploy": [
+                                                        "SUCCEEDED"
+                                                    ]
+                                                }
+                                            },
+                                            "Slack_deploy": {
+                                                "type": "Http",
+                                                "inputs": {
+                                                    "uri": "@{outputs('response_url')}",
+                                                    "method": "POST",
+                                                    "body": {
+                                                        "response_type": "ephemeral",
+                                                        "blocks": [
+                                                            {
+                                                                "type": "section",
+                                                                "text": {
+                                                                    "type": "mrkdwn",
+                                                                    "text": "🚀 Deployment has been triggered for *@{concat(split(outputs('text'), '-')[0],'-',split(outputs('text'), '-')[1])}* environment."
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "section",
+                                                                "text": {
+                                                                    "type": "mrkdwn",
+                                                                    "text": "🔗  👀  <@{concat('https://dev.azure.com/ailevate/Platform/_build/results?buildId=', outputs('Build_ID'))}| Track progess in Azure DevOps>"
+                                                                }
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "runAfter": {
+                                                    "Build_ID": [
+                                                        "SUCCEEDED"
+                                                    ]
+                                                },
+                                                "runtimeConfiguration": {
+                                                    "contentTransfer": {
+                                                        "transferMode": "Chunked"
+                                                    }
+                                                }
+                                            },
+                                            "env": {
+                                                "type": "Switch",
+                                                "expression": "@outputs('text')",
+                                                "default": {
+                                                    "actions": {
+                                                        "print_env": {
+                                                            "type": "Compose",
+                                                            "inputs": "@outputs('text')"
+                                                        }
+                                                    }
+                                                },
+                                                "cases": {
+                                                    "nightly-prod": {
+                                                        "actions": {
+                                                            "Set_nightly-prod_tag": {
+                                                                "type": "SetVariable",
+                                                                "inputs": {
+                                                                    "name": "tag",
+                                                                    "value": "stable"
+                                                                }
+                                                            }
+                                                        },
+                                                        "case": "nightly-prod"
+                                                    },
+                                                    "nightly-dev": {
+                                                        "actions": {
+                                                            "Set_nightly-dev_tag": {
+                                                                "type": "SetVariable",
+                                                                "inputs": {
+                                                                    "name": "tag",
+                                                                    "value": "main"
+                                                                }
+                                                            }
+                                                        },
+                                                        "case": "nightly-dev"
+                                                    },
+                                                    "nightly-staging": {
+                                                        "actions": {
+                                                            "Set_nightly-staging_tag": {
+                                                                "type": "SetVariable",
+                                                                "inputs": {
+                                                                    "name": "tag",
+                                                                    "value": "staging"
+                                                                }
+                                                            }
+                                                        },
+                                                        "case": "nightly-staging"
+                                                    },
+                                                    "nightlyop-dev": {
+                                                        "actions": {
+                                                            "Set_nightlyop-dev_tag": {
+                                                                "type": "SetVariable",
+                                                                "inputs": {
+                                                                    "name": "tag",
+                                                                    "value": "main"
+                                                                }
+                                                            }
+                                                        },
+                                                        "case": "nightlyop-dev"
+                                                    },
+                                                    "nightlyop-staging": {
+                                                        "actions": {
+                                                            "Set_nightlyop-staging_tag": {
+                                                                "type": "SetVariable",
+                                                                "inputs": {
+                                                                    "name": "tag",
+                                                                    "value": "staging"
+                                                                }
+                                                            }
+                                                        },
+                                                        "case": "nightlyop-staging"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "runAfter": {
+                                            "CheckRG": [
+                                                "FAILED"
+                                            ]
+                                        }
+                                    },
+                                    "subscription": {
+                                        "type": "Compose",
+                                        "inputs": "@if(\n    equals(outputs('text'), 'nightly-prod'),\n    appsetting('ProductionSubscriptionId'),\n    appsetting('DevSubscriptionId')\n)"
+                                    }
+                                },
+                                "case": "deploy nightly"
+                            },
+                            "destroy_nightly": {
+                                "actions": {
+                                    "Compose_destroy_payload": {
+                                        "type": "Compose",
+                                        "inputs": {
+                                            "arm_connection": "@if(\n    equals(outputs('text'), 'nightly-prod'),\n    'global_azdo_production',\n    'global_azdo_dev'\n)",
+                                            "customer": "@split(outputs('text'), '-')[0]",
+                                            "environment": "@split(outputs('text'), '-')[1]",
+                                            "location": "eastus2",
+                                            "soft_destroy": "true"
+                                        }
+                                    },
+                                    "set_variable_destroy": {
+                                        "type": "SetVariable",
+                                        "inputs": {
+                                            "name": "pipelineId",
+                                            "value": "45"
+                                        },
+                                        "runAfter": {
+                                            "Compose_destroy_payload": [
+                                                "SUCCEEDED"
+                                            ]
+                                        }
+                                    },
+                                    "Get_AAD_Token_destroy": {
+                                        "type": "Http",
+                                        "inputs": {
+                                            "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                                            "method": "POST",
+                                            "headers": {
+                                                "Content-Type": "application/x-www-form-urlencoded"
+                                            },
+                                            "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=499b84ac-1321-427f-aa17-267ca6975798/.default')"
+                                        },
+                                        "runAfter": {
+                                            "set_variable_destroy": [
+                                                "SUCCEEDED"
+                                            ]
+                                        },
+                                        "runtimeConfiguration": {
+                                            "contentTransfer": {
+                                                "transferMode": "Chunked"
+                                            }
+                                        }
+                                    },
+                                    "Trigger_destroy": {
+                                        "type": "Http",
+                                        "inputs": {
+                                            "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                                            "method": "POST",
+                                            "headers": {
+                                                "Authorization": "Bearer @{body('Get_AAD_Token_destroy')?['access_token']}",
+                                                "Content-Type": "application/json"
+                                            },
+                                            "body": {
+                                                "resources": {
+                                                    "repositories": {
+                                                        "self": {
+                                                            "refName": "@{variables('branch')}"
+                                                        }
+                                                    }
+                                                },
+                                                "templateParameters": "@outputs('Compose_destroy_payload')"
+                                            }
+                                        },
+                                        "runAfter": {
+                                            "Get_AAD_Token_destroy": [
+                                                "SUCCEEDED"
+                                            ]
+                                        },
+                                        "runtimeConfiguration": {
+                                            "contentTransfer": {
+                                                "transferMode": "Chunked"
+                                            }
+                                        }
+                                    },
+                                    "Slack_destroy": {
+                                        "type": "Http",
+                                        "inputs": {
+                                            "uri": "@{outputs('response_url')}",
+                                            "method": "POST",
+                                            "body": {
+                                                "response_type": "ephemeral",
+                                                "blocks": [
+                                                    {
+                                                        "type": "section",
+                                                        "text": {
+                                                            "type": "mrkdwn",
+                                                            "text": "💣 Destroy operation has been triggered for *@{concat(split(outputs('text'), '-')[0],'-',split(outputs('text'), '-')[1])}* environment. Resources are removing."
+                                                        }
+                                                    },
+                                                    {
+                                                        "type": "section",
+                                                        "text": {
+                                                            "type": "mrkdwn",
+                                                            "text": "🔗  👀  <@{concat('https://dev.azure.com/ailevate/Platform/_build/results?buildId=', outputs('Destroy_Build_ID'))}| Track progess in Azure DevOps>"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "runAfter": {
+                                            "Destroy_Build_ID": [
+                                                "SUCCEEDED"
+                                            ]
+                                        },
+                                        "runtimeConfiguration": {
+                                            "contentTransfer": {
+                                                "transferMode": "Chunked"
+                                            }
+                                        }
+                                    },
+                                    "Destroy_Build_ID": {
+                                        "type": "Compose",
+                                        "inputs": "@body('Trigger_destroy')?['id']",
+                                        "runAfter": {
+                                            "Trigger_destroy": [
+                                                "SUCCEEDED"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "case": "destroy nightly"
+                            },
+                            "help": {
+                                "actions": {
+                                    "Slack_Help": {
+                                        "type": "Http",
+                                        "inputs": {
+                                            "uri": "@{outputs('response_url')}",
+                                            "method": "POST",
+                                            "headers": {
+                                                "Content-Type": "application/json"
+                                            },
+                                            "body": {
+                                                "response_type": "ephemeral",
+                                                "blocks": [
+                                                    {
+                                                        "type": "header",
+                                                        "text": {
+                                                            "type": "plain_text",
+                                                            "text": "🛠️ SRE Bot Help",
+                                                            "emoji": true
+                                                        }
+                                                    },
+                                                    {
+                                                        "type": "section",
+                                                        "text": {
+                                                            "type": "mrkdwn",
+                                                            "text": "*Available commands:*\n• `/sre deploy nightly-prod`\n• `/sre destroy nightly-prod`\n• `/sre deploy nightly-dev`\n• `/sre destroy nightly-dev`\n• `/sre deploy nightly-staging`\n• `/sre destroy nightly-staging`\n• `/sre help`"
+                                                        }
+                                                    },
+                                                    {
+                                                        "type": "divider"
+                                                    },
+                                                    {
+                                                        "type": "context",
+                                                        "elements": [
+                                                            {
+                                                                "type": "mrkdwn",
+                                                                "text": "📘 *More info:* <https://ailevate.atlassian.net/wiki/spaces/eng/pages/361824259/Observabilion+Your+Slack+SRE+Assistant|Observabilion Homepage>"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "runtimeConfiguration": {
+                                            "contentTransfer": {
+                                                "transferMode": "Chunked"
+                                            }
+                                        }
+                                    }
+                                },
+                                "case": "help"
+                            }
+                        }
+                    }
+                },
+                "else": {
+                    "actions": {
+                        "HTTP_not_supported": {
+                            "type": "Http",
+                            "inputs": {
+                                "uri": "@{outputs('response_url')}",
+                                "method": "POST",
+                                "headers": {
+                                    "Content-Type": "application/json"
+                                },
+                                "body": {
+                                    "response_type": "ephemeral",
+                                    "text": "❌ Unsupported command or target. Please use `/sre help` to see available options."
+                                }
+                            },
+                            "runtimeConfiguration": {
+                                "contentTransfer": {
+                                    "transferMode": "Chunked"
+                                }
+                            }
+                        }
+                    }
+                },
+                "runAfter": {
+                    "response_url": [
+                        "SUCCEEDED"
+                    ],
+                    "user_name": [
+                        "SUCCEEDED"
+                    ],
+                    "TEMP_contain_valid_commands_a_droite": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Filter_array_response_url": {
+                "type": "Query",
+                "inputs": {
+                    "from": "@triggerBody()?['$formData']",
+                    "where": "@equals(item()?['key'],'response_url')"
+                },
+                "runAfter": {
+                    "Init_vars": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "response_url": {
+                "type": "Compose",
+                "inputs": "@first(body('Filter_array_response_url'))?['value']",
+                "runAfter": {
+                    "Filter_array_response_url": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Filter_array_user_name": {
+                "type": "Query",
+                "inputs": {
+                    "from": "@triggerBody()?['$formData']",
+                    "where": "@equals(item()?['key'],'user_name')"
+                },
+                "runAfter": {
+                    "Init_vars": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "user_name": {
+                "type": "Compose",
+                "inputs": "@first(body('Filter_array_user_name'))?['value']",
+                "runAfter": {
+                    "Filter_array_user_name": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "text": {
+                "type": "Compose",
+                "inputs": "@last(split(trim(first(body('Filter_array_text'))?['value']), ' '))\n",
+                "runAfter": {
+                    "Filter_array_text": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Filter_array_text": {
+                "type": "Query",
+                "inputs": {
+                    "from": "@triggerBody()?['$formData']",
+                    "where": "@equals(item()?['key'],'text')"
+                },
+                "runAfter": {
+                    "Init_vars": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "TEMP_contain_valid_commands_a_droite": {
+                "type": "Compose",
+                "inputs": "@trim(triggerFormDataValue('text'))",
+                "runAfter": {
+                    "Is_it_help": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Is_it_help": {
+                "type": "If",
+                "expression": {
+                    "and": [
+                        {
+                            "equals": [
+                                "@outputs('text')",
+                                "help"
+                            ]
+                        }
+                    ]
+                },
+                "actions": {
+                    "Set_switch_help": {
+                        "type": "SetVariable",
+                        "inputs": {
+                            "name": "switch",
+                            "value": "help"
+                        }
+                    }
+                },
+                "else": {
+                    "actions": {
+                        "Set_switch_command": {
+                            "type": "SetVariable",
+                            "inputs": {
+                                "name": "switch",
+                                "value": "@concat(\n  first(split(trim(first(body('Filter_array_text'))?['value']), ' ')),\n  ' ',\n  first(split(last(split(trim(first(body('Filter_array_text'))?['value']), ' ')), '-'))\n)"
+                            }
+                        }
+                    }
+                },
+                "runAfter": {
+                    "text": [
+                        "SUCCEEDED"
+                    ]
+                }
+            }
+        },
+        "contentVersion": "1.0.0.0",
+        "outputs": {},
+        "triggers": {
+            "slack-sre-entrypoint": {
+                "type": "Request",
+                "kind": "Http"
+            }
+        }
+    },
+    "kind": "Stateful"
+}

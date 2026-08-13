@@ -1,0 +1,137 @@
+name: "Check Pull Request Title Naming"
+
+on:         # Run on all events as this workflow is marked as 
+  push:     # "Require status checks to pass" in the Main branch ruleset
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read        # Required for checkout and paths-filter
+  pull-requests: read   # Required for paths-filter to access PR information
+
+jobs:
+  check-pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check if PR title validation needed
+        id: should_run
+        run: |
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
+            echo "should_run=true" >> $GITHUB_OUTPUT
+            echo "✅ Pull request event - title validation will run"
+          else
+            echo "should_run=false" >> $GITHUB_OUTPUT
+            echo "✅ Push event - PR title validation not applicable"
+          fi
+      
+      - name: Set up Python
+        if: steps.should_run.outputs.should_run == 'true'
+        uses: actions/setup-python@v3
+
+      - name: Validate PR Title
+        if: steps.should_run.outputs.should_run == 'true'
+        run: |
+          echo "Checking PR Title: ${{ github.event.pull_request.title }}"
+          python - <<EOF
+          import sys
+          import re
+          import os
+
+          PR_TITLE_TAGS = {
+              'jira_required': ['feat', 'fix'],
+              'jira_optional': ['chore', 'test', 'revert', 'refactor']
+          }
+
+          async def pr_title_lint(title: str) -> tuple[bool, list[str]]:
+              """
+              Validates if a PR title follows our naming convention.
+              If 'feat' or 'fix' are used, a Jira issue key is required.
+              """
+              result_details = []
+              # Regex for bracketed tags, optional "!" for breaking, and optional "/JIRA-123"
+              title_regex = re.compile(
+                r"(^\\[(?P<tag_name>[a-zA-Z]*)(?P<breaking_flag>(?:!)?)(?P<jira_key>(?:\\/([a-zA-Z]+-[0-9]+))?)\\])(?P<summary>.+$)"
+              )
+              revert_regex_no_quotes = r'^revert\s+(?P<revert_title>[^"]*)'
+              revert_regex_quotes = r'^revert\s+"(?P<revert_title>[^"]*)"'
+
+              title_match = title_regex.match(title)
+              revert_title_match = re.match(revert_regex_no_quotes, title, re.IGNORECASE)
+              revert_title_match_quotes = re.match(revert_regex_quotes, title, re.IGNORECASE)
+
+              if title_match:
+                  groups = title_match.groupdict()
+                  if groups['tag_name'].lower() in PR_TITLE_TAGS['jira_required'] and groups['jira_key']:
+                      result_details.append("✅ Tag and Jira issue key included")
+                      return True, result_details
+                  elif groups['tag_name'].lower() in PR_TITLE_TAGS['jira_optional']:
+                      result_details.append("✅ Tag included")
+                      return True, result_details
+                  else:
+                      result_details.append("❌ PR Tag is invalid and/or missing a Jira issue key")
+                      return False, result_details
+
+              elif revert_title_match:
+                  revert_groups = revert_title_match.groupdict()
+                  reverted_title = revert_groups.get('revert_title', '')
+                  if revert_title_match_quotes:
+                      revert_groups_quotes = revert_title_match_quotes.groupdict()
+                      reverted_title = reverted_title or revert_groups_quotes.get('revert_title', '')
+
+                  title_match = title_regex.match(reverted_title)
+                  if title_match:
+                      groups = title_match.groupdict()
+                      if groups['tag_name'].lower() in PR_TITLE_TAGS['jira_required'] and groups['jira_key']:
+                          result_details.append("✅ Tag and Jira issue key included (Revert case)")
+                          return True, result_details
+                      elif groups['tag_name'].lower() in PR_TITLE_TAGS['jira_optional']:
+                          result_details.append("✅ Tag included (Revert case)")
+                          return True, result_details
+                      else:
+                          result_details.append("❌ PR Tag is invalid and/or missing a Jira issue key (Revert case)")
+                          return False, result_details
+
+              return False, ["❌ PR name doesn't match the correct format"]
+
+          import asyncio
+
+          # Escape quotes in the PR title to prevent syntax issues
+          pr_title = """${{ github.event.pull_request.title }}""".replace('"', '\\"').replace("'", "\\'")
+          
+          # Create new event loop
+          loop = asyncio.new_event_loop()
+          asyncio.set_event_loop(loop)
+          try:
+              lint_result, lint_details = loop.run_until_complete(pr_title_lint(pr_title))
+          finally:
+              loop.close()
+
+          if not lint_result:
+              os.system(f'echo "Your PR title does NOT meet the guidelines."')
+              for detail in lint_details:
+                  os.system(f'echo "::error::{detail}"')
+              os.system(f'echo "Please visit the PR title guidelines page for more information: https://ailevate.atlassian.net/wiki/x/A4AYBQ."')
+              sys.exit(1)
+          else:
+              os.system(f'echo "Your PR title meets the guidelines."')
+          EOF
+
+  # This job ensures the workflow always has a successful status check
+  # for push events (since PR title check only applies to pull requests)
+  validation-status:
+    runs-on: ubuntu-latest
+    needs: [check-pr-title]
+    if: always()  # Always run this job
+    steps:
+    - name: Check validation result
+      run: |
+        if [ "${{ github.event_name }}" == "push" ]; then
+          echo "✅ Push event - PR title check not applicable"
+          exit 0
+        elif [ "${{ needs.check-pr-title.result }}" == "success" ]; then
+          echo "✅ PR title validation passed"
+          exit 0
+        else
+          echo "❌ PR title validation failed"
+          exit 1
+        fi

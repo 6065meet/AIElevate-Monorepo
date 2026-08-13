@@ -1,0 +1,39 @@
+/* Custom list marker styles for prose in dark mode */
+.prose.prose-invert ol > li::marker,
+.prose.prose-invert ul > li::marker {
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* Remove margin-bottom from paragraphs inside main bullet items */
+.prose > p,
+.prose > h1,
+.prose > h2,
+.prose > h3,
+.prose > h4,
+.prose > h5,
+.prose > h6 {
+  margin-top: 0 !important;
+}
+.prose ul,
+.prose ol {
+  margin-top: 0 !important;
+  margin-bottom: 1.5em !important;
+}
+.prose ol > li > p {
+  margin-bottom: 0 !important;
+}
+.prose ol > li,
+.prose ul > li {
+  line-height: 1.5 !important;
+  margin-bottom: 0.25em !important;
+}
+/* Lettered sub-bullets for second-level ordered lists */
+.prose ol ol {
+  list-style-type: lower-alpha;
+}
+
+/* Roman numerals for third-level ordered lists */
+.prose ol ol ol {
+  list-style-type: lower-roman;
+}

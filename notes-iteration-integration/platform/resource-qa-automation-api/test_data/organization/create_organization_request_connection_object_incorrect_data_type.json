@@ -1,0 +1,11 @@
+{
+  "name": "API Automation Organization",
+  "ehr_vendor_id": "nextgen",
+  "administrators": ["apiautomationadmin@ailevatetest.onmicrosoft.com"],
+  "connection": {
+    "name": 123,
+    "type": 123,
+    "frequency": 123,
+    "config": 123   
+  }
+}

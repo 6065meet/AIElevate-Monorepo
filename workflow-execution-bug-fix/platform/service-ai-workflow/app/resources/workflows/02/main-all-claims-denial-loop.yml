@@ -1,0 +1,1420 @@
+app:
+  description: 'main-all-claims-denial-loop'
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: main-all-claims-denial-loop
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: package
+  value:
+    plugin_unique_identifier: junjiem/db_query:0.0.9@71dd0abfb3f98529b6b9a8c79ccf079edda4d9e05bce2481e9d29c471d761a0c
+kind: app
+version: 0.4.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: 1751490621935-source-1751490867856-target
+      selected: false
+      source: '1751490621935'
+      sourceHandle: source
+      target: '1751490867856'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        sourceType: http-request
+        targetType: code
+      id: 1755210880485-source-1755218585822-target
+      selected: false
+      source: '1755210880485'
+      sourceHandle: source
+      target: '1755218585822'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        sourceType: loop-start
+        targetType: http-request
+      id: 1755210864999start-source-1755270162359-target
+      source: 1755210864999start
+      sourceHandle: source
+      target: '1755270162359'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        sourceType: http-request
+        targetType: code
+      id: 1755270162359-source-1755270165042-target
+      source: '1755270162359'
+      sourceHandle: source
+      target: '1755270165042'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: loop
+        targetType: end
+      id: 1755210864999-source-1755274789502-target
+      source: '1755210864999'
+      sourceHandle: source
+      target: '1755274789502'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: loop
+      id: 1755527669504-source-1755210864999-target
+      selected: false
+      source: '1755527669504'
+      sourceHandle: source
+      target: '1755210864999'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        sourceType: code
+        targetType: http-request
+      id: 1755218585822-source-1755218605112-target
+      source: '1755218585822'
+      sourceHandle: source
+      target: '1755218605112'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: 1751490867856-source-1757703486718-target
+      selected: false
+      source: '1751490867856'
+      sourceHandle: source
+      target: '1757703486718'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1757703621047-source-1757703647802-target
+      source: '1757703621047'
+      sourceHandle: source
+      target: '1757703647802'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: 1757703647802-source-1757703486718-target
+      source: '1757703647802'
+      sourceHandle: source
+      target: '1757703486718'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        sourceType: code
+        targetType: if-else
+      id: 1755270165042-source-1758460285575-target
+      source: '1755270165042'
+      sourceHandle: source
+      target: '1758460285575'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        sourceType: if-else
+        targetType: http-request
+      id: 1758460285575-true-1755210880485-target
+      source: '1758460285575'
+      sourceHandle: 'true'
+      target: '1755210880485'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        sourceType: if-else
+        targetType: loop-end
+      id: 1758460285575-false-1758460306302-target
+      source: '1758460285575'
+      sourceHandle: 'false'
+      target: '1758460306302'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: code
+      id: 1751490596097-source-1758739952321-target
+      source: '1751490596097'
+      sourceHandle: source
+      target: '1758739952321'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: 1758739952321-source-1757703621047-target
+      source: '1758739952321'
+      sourceHandle: source
+      target: '1757703621047'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: tool
+      id: 1758739952321-source-1751490621935-target
+      source: '1758739952321'
+      sourceHandle: source
+      target: '1751490621935'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: 1757703486718-source-1755210524609-target
+      source: '1757703486718'
+      sourceHandle: source
+      target: '1755210524609'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1755210524609-source-1755527669504-target
+      source: '1755210524609'
+      sourceHandle: source
+      target: '1755527669504'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: host
+          max_length: 48
+          options: []
+          required: true
+          type: text-input
+          variable: host
+        - label: port
+          max_length: 48
+          options: []
+          required: true
+          type: number
+          variable: port
+        - label: user
+          max_length: 48
+          options: []
+          required: true
+          type: text-input
+          variable: user
+        - label: password
+          max_length: 48
+          options: []
+          required: true
+          type: text-input
+          variable: password
+        - label: database
+          max_length: 48
+          options: []
+          required: true
+          type: text-input
+          variable: database
+        - label: org_id
+          max_length: 48
+          options: []
+          required: true
+          type: text-input
+          variable: org_id
+        - label: run_by_timestamp
+          max_length: 256
+          options: []
+          required: true
+          type: text-input
+          variable: run_by_timestamp
+        - label: is_notes
+          max_length: 256
+          options: []
+          required: true
+          type: text-input
+          variable: is_notes
+        - label: connection_id
+          max_length: 256
+          options: []
+          required: true
+          type: text-input
+          variable: connection_id
+      height: 298
+      id: '1751490596097'
+      position:
+        x: -397.4999568290259
+        y: 137.8289280553107
+      positionAbsolute:
+        x: -397.4999568290259
+        y: 137.8289280553107
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        is_team_authorization: true
+        output_schema: null
+        paramSchemas:
+        - auto_generate: null
+          default: mysql
+          form: llm
+          human_description:
+            en_US: Used for selecting the database type, mysql, oracle, oracle11g,
+              postgresql or mssql.
+            ja_JP: Used for selecting the database type, mysql, oracle, oracle11g,
+              postgresql or mssql.
+            pt_BR: Used for selecting the database type, mysql, oracle, oracle11g,
+              postgresql or mssql.
+            zh_Hans: 用于选择数据库类型，mysql、oracle、oracle11g、postgresql或mssql。
+          label:
+            en_US: Database type
+            ja_JP: Database type
+            pt_BR: Database type
+            zh_Hans: 数据库类型
+          llm_description: ''
+          max: null
+          min: null
+          name: db_type
+          options:
+          - label:
+              en_US: MySQL
+              ja_JP: MySQL
+              pt_BR: MySQL
+              zh_Hans: MySQL
+            value: mysql
+          - label:
+              en_US: Oracle
+              ja_JP: Oracle
+              pt_BR: Oracle
+              zh_Hans: Oracle
+            value: oracle
+          - label:
+              en_US: Oracle11g
+              ja_JP: Oracle11g
+              pt_BR: Oracle11g
+              zh_Hans: Oracle11g
+            value: oracle11g
+          - label:
+              en_US: PostgreSQL
+              ja_JP: PostgreSQL
+              pt_BR: PostgreSQL
+              zh_Hans: PostgreSQL
+            value: postgresql
+          - label:
+              en_US: Microsoft SQL Server
+              ja_JP: Microsoft SQL Server
+              pt_BR: Microsoft SQL Server
+              zh_Hans: Microsoft SQL Server
+            value: mssql
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: localhost
+          form: llm
+          human_description:
+            en_US: Database hostname or IP address (Original string, not URL-encoded
+              string).
+            ja_JP: Database hostname or IP address (Original string, not URL-encoded
+              string).
+            pt_BR: Database hostname or IP address (Original string, not URL-encoded
+              string).
+            zh_Hans: 数据库的主机名或IP地址（原始字符串，非URL编码字符串）。
+          label:
+            en_US: Database Host
+            ja_JP: Database Host
+            pt_BR: Database Host
+            zh_Hans: 数据库地址
+          llm_description: ''
+          max: null
+          min: null
+          name: db_host
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Database port.
+            ja_JP: Database port.
+            pt_BR: Database port.
+            zh_Hans: 数据库的端口。
+          label:
+            en_US: Port
+            ja_JP: Port
+            pt_BR: Port
+            zh_Hans: 端口
+          llm_description: ''
+          max: null
+          min: null
+          name: db_port
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Database username (Original string, not URL-encoded string).
+            ja_JP: Database username (Original string, not URL-encoded string).
+            pt_BR: Database username (Original string, not URL-encoded string).
+            zh_Hans: 数据库的用户名（原始字符串，非URL编码字符串）。
+          label:
+            en_US: Username
+            ja_JP: Username
+            pt_BR: Username
+            zh_Hans: 用户名
+          llm_description: ''
+          max: null
+          min: null
+          name: db_username
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Database password (Original string, not URL-encoded string).
+            ja_JP: Database password (Original string, not URL-encoded string).
+            pt_BR: Database password (Original string, not URL-encoded string).
+            zh_Hans: 数据库的密码（原始字符串，非URL编码字符串）。
+          label:
+            en_US: Password
+            ja_JP: Password
+            pt_BR: Password
+            zh_Hans: 密码
+          llm_description: ''
+          max: null
+          min: null
+          name: db_password
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: secret-input
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Database name (Original string, not URL-encoded string).
+            ja_JP: Database name (Original string, not URL-encoded string).
+            pt_BR: Database name (Original string, not URL-encoded string).
+            zh_Hans: 数据库的名称（原始字符串，非URL编码字符串）。
+          label:
+            en_US: Database name
+            ja_JP: Database name
+            pt_BR: Database name
+            zh_Hans: 库名
+          llm_description: ''
+          max: null
+          min: null
+          name: db_name
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 'Database properties, for example: alt_host=host1&alt_host=host2&ssl_cipher=%2Fpath%2Fto%2Fcrt'
+            ja_JP: 'Database properties, for example: alt_host=host1&alt_host=host2&ssl_cipher=%2Fpath%2Fto%2Fcrt'
+            pt_BR: 'Database properties, for example: alt_host=host1&alt_host=host2&ssl_cipher=%2Fpath%2Fto%2Fcrt'
+            zh_Hans: 数据库属性，例如：alt_host=host1&alt_host=host2&ssl_cipher=%2Fpath%2Fto%2Fcrt
+          label:
+            en_US: Database properties
+            ja_JP: Database properties
+            pt_BR: Database properties
+            zh_Hans: 数据库属性
+          llm_description: ''
+          max: null
+          min: null
+          name: db_properties
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 'SQL query statement, for example: select * from tbl_name'
+            ja_JP: 'SQL query statement, for example: select * from tbl_name'
+            pt_BR: 'SQL query statement, for example: select * from tbl_name'
+            zh_Hans: SQL查询语句，例如：select * from tbl_name
+          label:
+            en_US: Query SQL
+            ja_JP: Query SQL
+            pt_BR: Query SQL
+            zh_Hans: SQL查询语句
+          llm_description: 'SQL query statement, for example: select * from tbl_name'
+          max: null
+          min: null
+          name: query_sql
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: markdown
+          form: form
+          human_description:
+            en_US: Used for selecting the output format, markdown or json.
+            ja_JP: Used for selecting the output format, markdown or json.
+            pt_BR: Used for selecting the output format, markdown or json.
+            zh_Hans: 用于选择输出格式，markdown或json。
+          label:
+            en_US: Output format
+            ja_JP: Output format
+            pt_BR: Output format
+            zh_Hans: 输出格式
+          llm_description: ''
+          max: null
+          min: null
+          name: output_format
+          options:
+          - label:
+              en_US: MARKDOWN
+              ja_JP: MARKDOWN
+              pt_BR: MARKDOWN
+              zh_Hans: MARKDOWN
+            value: markdown
+          - label:
+              en_US: JSON
+              ja_JP: JSON
+              pt_BR: JSON
+              zh_Hans: JSON
+            value: json
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: select
+        params:
+          db_host: ''
+          db_name: ''
+          db_password: ''
+          db_port: ''
+          db_properties: ''
+          db_type: ''
+          db_username: ''
+          output_format: ''
+          query_sql: ''
+        provider_id: junjiem/db_query/db_query
+        provider_name: junjiem/db_query/db_query
+        provider_type: builtin
+        selected: false
+        title: get_claims
+        tool_configurations:
+          output_format:
+            type: constant
+            value: json
+        tool_description: A tool for Database SQL query.
+        tool_label: SQL Query
+        tool_name: sql_query
+        tool_node_version: '2'
+        tool_parameters:
+          db_host:
+            type: mixed
+            value: '{{#1751490596097.host#}}'
+          db_name:
+            type: mixed
+            value: '{{#1751490596097.database#}}'
+          db_password:
+            type: mixed
+            value: '{{#1751490596097.password#}}'
+          db_port:
+            type: constant
+            value: 1433
+          db_properties:
+            type: mixed
+            value: ''
+          db_type:
+            type: constant
+            value: mssql
+          db_username:
+            type: mixed
+            value: '{{#1751490596097.user#}}'
+          query_sql:
+            type: mixed
+            value: "WITH DeniedServiceLines AS (\n    SELECT\n        td.charge_id,\n\
+              \        td.trans_id,\n        td.create_timestamp\n    FROM trans_detail\
+              \ td\n    WHERE td.paid_amt = 0\n        AND td.allowed_amt = 0\n  \
+              \      AND td.create_timestamp > '{{#1758739952321.result#}}'\n),\n\
+              UnresolvedDeniedLines AS (\n    SELECT dsl.*\n    FROM DeniedServiceLines\
+              \ dsl\n    WHERE NOT EXISTS (\n        SELECT 1\n        FROM trans_detail\
+              \ td2\n        WHERE td2.charge_id = dsl.charge_id\n          AND td2.rebill_ind\
+              \ = 'Y'\n    )\n),\nLatestDeniedPerCharge AS (\n    SELECT *,\n    \
+              \       ROW_NUMBER() OVER (PARTITION BY charge_id ORDER BY create_timestamp\
+              \ DESC) AS rn\n    FROM UnresolvedDeniedLines\n),\nLatestUnresolvedDeniedLines\
+              \ AS (\n    SELECT charge_id, trans_id, create_timestamp\n    FROM LatestDeniedPerCharge\n\
+              \    WHERE rn = 1\n),\nDeniedWithClaimTransID AS (\n    SELECT\n   \
+              \     lud.charge_id,\n        lud.trans_id,\n        ctd.claim_trans_id,\n\
+              \        lud.create_timestamp AS denial_timestamp\n    FROM LatestUnresolvedDeniedLines\
+              \ lud\n    JOIN claim_trans_detail ctd ON ctd.trans_id = lud.trans_id\n\
+              ),\nFinalResult AS (\n    SELECT\n        dwc.claim_trans_id,\n    \
+              \    cc.claim_id,\n        cc.create_timestamp AS claim_create_timestamp,\n\
+              \        dwc.denial_timestamp,\n        dwc.trans_id\n    FROM DeniedWithClaimTransID\
+              \ dwc\n    CROSS APPLY (\n        SELECT TOP 1 claim_id, create_timestamp\n\
+              \        FROM claim_charges\n        WHERE charge_id = dwc.charge_id\n\
+              \          AND create_timestamp < dwc.denial_timestamp\n        ORDER\
+              \ BY create_timestamp DESC\n    ) cc\n),\nDedupedFinal AS (\n    SELECT\
+              \ *,\n           ROW_NUMBER() OVER (PARTITION BY claim_id ORDER BY denial_timestamp\
+              \ DESC) AS rn\n    FROM FinalResult\n)\nSELECT claim_trans_id, claim_id,\
+              \ claim_create_timestamp, denial_timestamp, trans_id\nFROM DedupedFinal\n\
+              WHERE rn = 1;"
+        type: tool
+      height: 90
+      id: '1751490621935'
+      position:
+        x: 400.2967995588018
+        y: 286.98545543803374
+      positionAbsolute:
+        x: 400.2967995588018
+        y: 286.98545543803374
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "# FORMAT_TASKS\nimport json\nfrom typing import Any, List, Dict\nfrom\
+          \ datetime import datetime\n\ndef main(raw_json: List[Dict[str, Any]]):\n\
+          \    \"\"\"\n    raw_json is what the SQL node emits:\n    [\n      { \"\
+          records\": [ {...}, {...}, ... ] }\n    ]\n    \"\"\"\n    records = raw_json[0].get(\"\
+          records\", []) if raw_json else []\n\n    for item in records:\n       \
+          \ # Add status field\n        item[\"status\"] = \"not_started\"\n\n   \
+          \     # Convert cc_created_at to ISO 8601 format\n        if \"claim_create_timestamp\"\
+          \ in item:\n            try:\n                dt = datetime.strptime(item[\"\
+          claim_create_timestamp\"], \"%Y-%m-%d %H:%M:%S\")\n                item[\"\
+          claim_create_timestamp\"] = dt.strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n      \
+          \      except ValueError:\n                # If format is wrong or conversion\
+          \ fails, skip or handle accordingly\n                pass\n\n        if\
+          \ \"denial_timestamp\" in item:\n            try:\n                dt =\
+          \ datetime.strptime(item[\"denial_timestamp\"], \"%Y-%m-%d %H:%M:%S\")\n\
+          \                item[\"denial_timestamp\"] = dt.strftime(\"%Y-%m-%dT%H:%M:%SZ\"\
+          )\n            except ValueError:\n                # If format is wrong\
+          \ or conversion fails, skip or handle accordingly\n                pass\n\
+          \n    # Wrap each item with a \"body\" key\n    transformed_array = [{\"\
+          body\": item} for item in records]\n\n    #json_string = json.dumps(transformed_array)\n\
+          \n    return {\"tasks\": transformed_array}\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          tasks:
+            children: null
+            type: array[object]
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Format incoming claim objects
+        type: code
+        variables:
+        - value_selector:
+          - '1751490621935'
+          - json
+          variable: raw_json
+      height: 84
+      id: '1751490867856'
+      position:
+        x: 781.8708932940015
+        y: 286.98545543803374
+      positionAbsolute:
+        x: 781.8708932940015
+        y: 286.98545543803374
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        author: '[ai]levate'
+        desc: ''
+        height: 163
+        selected: false
+        showAuthor: true
+        text: '{"root":{"children":[{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+          14px;","text":"starting_timestamp: 2025-06-01 07:27:55.803","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+          14px;","text":"claim_volume_limit: 10","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""},{"children":[],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""}],"direction":"ltr","format":"","indent":0,"type":"root","version":1}}'
+        theme: blue
+        title: ''
+        type: ''
+        width: 240
+      height: 163
+      id: '1751546050980'
+      position:
+        x: 159.09454511227466
+        y: -254.092507022959
+      positionAbsolute:
+        x: 159.09454511227466
+        y: -254.092507022959
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-note
+      width: 240
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-476
+            key: ''
+            type: text
+            value: '{{#1757703486718.result#}}'
+          type: raw-text
+        desc: ''
+        headers: Content-Type:application/json
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Bulk elastic push
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claim_processing/docs/bulk
+        variables: []
+      height: 172
+      id: '1755210524609'
+      position:
+        x: 1549.1198775099979
+        y: 137.8289280553107
+      positionAbsolute:
+        x: 1549.1198775099979
+        y: 137.8289280553107
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        break_conditions: []
+        desc: ''
+        error_handle_mode: terminated
+        height: 349
+        logical_operator: and
+        loop_count: 100
+        selected: true
+        start_node_id: 1755210864999start
+        title: Loop
+        type: loop
+        width: 1891.9122936171984
+      height: 349
+      id: '1755210864999'
+      position:
+        x: 2453.128593812726
+        y: -186.11729662330464
+      positionAbsolute:
+        x: 2453.128593812726
+        y: -186.11729662330464
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 1892
+      zIndex: 1
+    - data:
+        desc: ''
+        isInLoop: true
+        selected: false
+        title: ''
+        type: loop-start
+      draggable: false
+      height: 48
+      id: 1755210864999start
+      parentId: '1755210864999'
+      position:
+        x: 24
+        y: 68
+      positionAbsolute:
+        x: 2477.128593812726
+        y: -118.11729662330464
+      selectable: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-loop-start
+      width: 44
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-195
+            key: ''
+            type: text
+            value: "{\n  \"size\": 30,\n  \"query\": {\n    \"term\": {\n      \"\
+              status\": \"not_started\"\n    }\n  },\n  \"sort\": [\n    {\n     \
+              \ \"claim_create_timestamp\": {\n        \"order\": \"asc\"\n      }\n\
+              \    }\n  ]\n}"
+          type: json
+        desc: ''
+        headers: Content-Type:application/json
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Pull X claims from elastic
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claim_processing/search
+        variables: []
+      height: 172
+      id: '1755210880485'
+      parentId: '1755210864999'
+      position:
+        x: 1028.0000000000002
+        y: 65
+      positionAbsolute:
+        x: 3481.1285938127266
+        y: -121.11729662330464
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "import json\ndef main(response_body):\n    parsed_json = json.loads(response_body)\n\
+          \    id_objects = [\n        {\n            \"doc_id\": hit[\"_id\"],\n\
+          \            \"claim_id\": hit[\"_source\"][\"claim_id\"],\n           \
+          \ \"claim_trans_id\": hit[\"_source\"][\"claim_trans_id\"],\n          \
+          \  \"trans_id\": hit[\"_source\"][\"trans_id\"]\n        }\n        for\
+          \ hit in parsed_json[\"hits\"][\"hits\"]\n    ]\n\n    ids_array_for_input\
+          \ = str(id_objects)\n\n    return {\n        \"result\": ids_array_for_input\n\
+          \    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Format claims from elastic
+        type: code
+        variables:
+        - value_selector:
+          - '1755210880485'
+          - body
+          variable: response_body
+      height: 84
+      id: '1755218585822'
+      parentId: '1755210864999'
+      position:
+        x: 1334.3007270871074
+        y: 65
+      positionAbsolute:
+        x: 3787.4293208998333
+        y: -121.11729662330464
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-923
+            key: ''
+            type: text
+            value: "{\n    \"inputs\": {\n\t\t\t\"host\": \"{{#1751490596097.host#}}\"\
+              ,\n            \"port\": \"{{#1751490596097.port#}}\",\n\t\t\t\"user\"\
+              : \"{{#1751490596097.user#}}\",\n            \"password\": \"{{#1751490596097.password#}}\"\
+              ,\n\t\t\t\"database\": \"{{#1751490596097.database#}}\",\n         \
+              \   \"org_id\": \"{{#1751490596097.org_id#}}\",\n            \"array_of_ids\"\
+              : \"{{#1755218585822.result#}}\",\n            \"is_notes\": \"{{#1751490596097.is_notes#}}\"\
+              ,\n            \"connection_id\": \"{{#1751490596097.connection_id#}}\"\
+              \n\t\t},\n\t\t\"response_mode\": \"streaming\",\n    \"user\": \"abc-123\"\
+              \n}"
+          type: raw-text
+        desc: 'main-all-claims-denial-iteration'
+        headers: 'Content-Type:application/json
+
+          Authorization:Bearer {PLACEHOLDER_ACCESS_KEY}'
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: false
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Invoke iteration block wf
+        type: http-request
+        url: http://dify-nginx.dify.svc.cluster.local/v1/workflows/run
+        variables: []
+      height: 138
+      id: '1755218605112'
+      parentId: '1755210864999'
+      position:
+        x: 1631.9122936171984
+        y: 65
+      positionAbsolute:
+        x: 4085.0408874299246
+        y: -121.11729662330464
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        author: mfeiny
+        desc: ''
+        height: 153
+        selected: false
+        showAuthor: true
+        text: '{"root":{"children":[{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+          14px;","text":"timestamp: 2025-06-24 00:00:00.817","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textStyle":"font-size:
+          14px;","textFormat":0}],"direction":"ltr","format":"","indent":0,"type":"root","version":1,"textStyle":"font-size:
+          14px;"}}'
+        theme: blue
+        title: ''
+        type: ''
+        width: 355
+      height: 153
+      id: '1755264464657'
+      position:
+        x: 747.3165670721771
+        y: -275.3319728103314
+      positionAbsolute:
+        x: 747.3165670721771
+        y: -275.3319728103314
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-note
+      width: 355
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-379
+            key: ''
+            type: text
+            value: "{\n  \"size\": 0,\n  \"query\": {\n    \"term\": {\n      \"status\"\
+              : \"not_started\"\n    }\n  }\n}"
+          type: json
+        desc: ''
+        headers: Content-Type:application/json
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Count non_started docs
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claim_processing/search
+        variables: []
+      height: 172
+      id: '1755270162359'
+      parentId: '1755210864999'
+      position:
+        x: 128.00000000000023
+        y: 65
+      positionAbsolute:
+        x: 2581.1285938127266
+        y: -121.11729662330464
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "import json\ndef main(response_body):\n    parsed_json = json.loads(response_body)\n\
+          \    # Extract the value\n    value = parsed_json[\"hits\"][\"total\"][\"\
+          value\"]\n    return {\n        \"result\": value\n    }\n\n    \"{\\\"\
+          hits\\\":{\\\"total\\\":{\\\"value\\\":110,\\\"relation\\\":\\\"eq\\\"},\\\
+          \"max_score\\\":null,\\\"hits\\\":[]}}\"\n"
+        code_language: python3
+        desc: ''
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        outputs:
+          result:
+            children: null
+            type: number
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Extract non_started docs
+        type: code
+        variables:
+        - value_selector:
+          - '1755270162359'
+          - body
+          variable: response_body
+      height: 84
+      id: '1755270165042'
+      parentId: '1755210864999'
+      position:
+        x: 428
+        y: 65
+      positionAbsolute:
+        x: 2881.128593812726
+        y: -121.11729662330464
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        desc: ''
+        outputs: []
+        selected: false
+        title: End 2
+        type: end
+      height: 54
+      id: '1755274789502'
+      position:
+        x: 4470.417108542049
+        y: 92.74890492456242
+      positionAbsolute:
+        x: 4470.417108542049
+        y: 92.74890492456242
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "import time\n\ndef main():\n    time.sleep(2)  # Delay for 2 seconds\n\
+          \    return {\n        \"result\": \"Elastic Delay Successful\"\n    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Elastic Delay
+        type: code
+        variables: []
+      height: 84
+      id: '1755527669504'
+      position:
+        x: 1921.651940077048
+        y: 137.8289280553107
+      positionAbsolute:
+        x: 1921.651940077048
+        y: 137.8289280553107
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "\ndef main(existing_claim_ids, incoming_objects):\n    # Convert existing_claim_ids\
+          \ to a set for faster lookup\n    existing_set = set(existing_claim_ids)\n\
+          \n    # Keep only incoming objects whose claim_id is NOT in existing_set\n\
+          \    filtered_batch = [\n        obj for obj in incoming_objects \n    \
+          \    if obj[\"body\"][\"claim_id\"] not in existing_set\n    ]\n\n    json_string\
+          \ = json.dumps(filtered_batch)\n\n    return {\n        \"result\": json_string\n\
+          \    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Format tasks not in index
+        type: code
+        variables:
+        - value_selector:
+          - '1757703647802'
+          - result
+          variable: existing_claim_ids
+        - value_selector:
+          - '1751490867856'
+          - tasks
+          variable: incoming_objects
+      height: 84
+      id: '1757703486718'
+      position:
+        x: 1146.0491147700534
+        y: 137.8289280553107
+      positionAbsolute:
+        x: 1146.0491147700534
+        y: 137.8289280553107
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-153
+            key: ''
+            type: text
+            value: "{\n  \"_source\": [\"claim_id\"],\n  \"query\": {\n    \"match_all\"\
+              : {}\n  },\n  \"size\": 10000\n}\n"
+          type: json
+        desc: ''
+        headers: Content-Type:application/json
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Get all claim_id currently in index
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claim_processing/search
+        variables: []
+      height: 172
+      id: '1757703621047'
+      position:
+        x: 400.2967995588018
+        y: 30.9533667628896
+      positionAbsolute:
+        x: 400.2967995588018
+        y: 30.9533667628896
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "import json\n\ndef main(es_response_str):\n    try:\n        # Parse\
+          \ JSON string into a Python dictionary\n        data = json.loads(es_response_str)\n\
+          \    except json.JSONDecodeError as e:\n        return {\"error\": f\"Invalid\
+          \ JSON: {str(e)}\"}\n\n    # Make sure hits structure is present\n    if\
+          \ not isinstance(data, dict) or \"hits\" not in data or \"hits\" not in\
+          \ data[\"hits\"]:\n        return {\"error\": \"Missing 'hits.hits' in Elasticsearch\
+          \ response\"}\n\n    # Extract claim_id values, skip those without it\n\
+          \    claim_ids = [\n        hit[\"_source\"][\"claim_id\"]\n        for\
+          \ hit in data[\"hits\"][\"hits\"]\n        if \"_source\" in hit and \"\
+          claim_id\" in hit[\"_source\"]\n    ]\n\n    return {\"result\": claim_ids}\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: array[string]
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Format all claim_ids
+        type: code
+        variables:
+        - value_selector:
+          - '1757703621047'
+          - body
+          variable: es_response_str
+      height: 84
+      id: '1757703647802'
+      position:
+        x: 781.8708932940015
+        y: 30.9533667628896
+      positionAbsolute:
+        x: 781.8708932940015
+        y: 30.9533667628896
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: ≠
+            id: 7fb5d1ab-2fba-428e-97bc-d7b848a35dad
+            value: '0'
+            varType: number
+            variable_selector:
+            - '1755270165042'
+            - result
+          id: 'true'
+          logical_operator: and
+        desc: ''
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        selected: false
+        title: Check if there are any non started docs left
+        type: if-else
+      height: 126
+      id: '1758460285575'
+      parentId: '1755210864999'
+      position:
+        x: 728.0000000000002
+        y: 65
+      positionAbsolute:
+        x: 3181.1285938127266
+        y: -121.11729662330464
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        desc: ''
+        isInIteration: false
+        isInLoop: true
+        loop_id: '1755210864999'
+        selected: false
+        title: Exit Loop
+        type: loop-end
+      height: 54
+      id: '1758460306302'
+      parentId: '1755210864999'
+      position:
+        x: 1028.0000000000002
+        y: 275
+      positionAbsolute:
+        x: 3481.1285938127266
+        y: 88.88270337669536
+      sourcePosition: right
+      targetPosition: left
+      type: custom-simple
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "from datetime import datetime, timedelta\n\ndef main():\n    now =\
+          \ datetime.now().replace(microsecond=(datetime.now().microsecond // 1000)\
+          \ * 1000)\n    one_year_ago = now - timedelta(days=365)\n    formatted_one_year_ago\
+          \ = one_year_ago.strftime(\"%Y-%m-%d %H:%M:%S.%f\")[:-3]\n    return {\"\
+          result\": formatted_one_year_ago}"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Get one year ago timestamp
+        type: code
+        variables: []
+      height: 84
+      id: '1758739952321'
+      position:
+        x: -55.83488944544666
+        y: 137.8289280553107
+      positionAbsolute:
+        x: -55.83488944544666
+        y: 137.8289280553107
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: -576.7793546572057
+      y: 364.9086569949045
+      zoom: 0.5519057824859904

@@ -1,0 +1,58 @@
+trigger: none
+pr: none
+
+name: ${{ parameters.customer }}-${{ parameters.environment }}-lab-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+
+- name: scenario
+  displayName: Scenario
+  values:
+    - elasticsearch
+  default: elasticsearch
+
+variables:
+- group: app-cert-wildcard-${{ parameters.environment }}
+- template: templates/vars/aks-vars.yaml
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+
+stages:
+  - template: templates/lab.yaml
+    parameters:
+      arm_connection: ${{ parameters.arm_connection }}
+      customer: ${{ parameters.customer }}
+      environment: ${{ parameters.environment }}
+      location: ${{ parameters.location }}

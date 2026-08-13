@@ -1,0 +1,378 @@
+{
+  "mappings": {
+    "properties": {
+      "id": {
+        "type": "keyword"
+      },
+      "encounter": {
+        "properties": {
+          "id": {
+            "type": "keyword"
+          },
+          "checkin": {
+            "type": "date",
+            "format": "strict_date_optional_time"
+          },
+          "checkout": {
+            "type": "date",
+            "format": "strict_date_optional_time"
+          }
+        }
+      },
+      "organization_id": {
+        "type": "keyword"
+      },
+      "summary": {
+        "type": "keyword"
+      },
+      "patient": {
+        "properties": {
+          "id": {
+            "type": "keyword"
+          },
+          "firstname": {
+            "type": "keyword"
+          },
+          "middlename": {
+            "type": "keyword"
+          },
+          "lastname": {
+            "type": "keyword"
+          },
+          "birthdate": {
+            "type": "date",
+            "format": "strict_date"
+          },
+          "address": {
+            "type": "keyword"
+          },
+          "city": {
+            "type": "keyword"
+          },
+          "country": {
+            "type": "keyword"
+          },
+          "sex": {
+            "type": "keyword"
+          }
+        }
+      },
+      "provider": {
+        "properties": {
+          "firstname": {
+            "type": "keyword"
+          },
+          "middlename": {
+            "type": "keyword"
+          },
+          "lastname": {
+            "type": "keyword"
+          },
+          "npi": {
+            "type": "keyword"
+          }
+        }
+      },
+      "payer": {
+        "properties": {
+          "id": {
+            "type": "keyword"
+          },
+          "name": {
+            "type": "keyword"
+          }
+        }
+      },
+      "status": {
+        "type": "keyword"
+      },
+      "recommendation": {
+        "properties": {
+          "created_at": {
+            "type": "date",
+            "format": "strict_date_optional_time"
+          },
+          "confidence_score": {
+            "type": "float"
+          },
+          "x12_837": {
+            "type": "keyword"
+          },
+          "summary": {
+            "type": "keyword"
+          },
+          "analysis": {
+            "properties": {
+              "instructions": {
+                "type": "keyword"
+              },
+              "rationale": {
+                "type": "keyword"
+              }
+            }
+          }
+        }
+      },
+      "services": {
+        "type": "nested",
+        "properties": {
+          "id": {
+            "type": "keyword"
+          },
+          "dates": {
+            "properties": {
+              "start": {
+                "type": "keyword"
+              },
+              "end": {
+                "type": "keyword"
+              }
+            }
+          },
+          "payment": {
+            "properties": {
+              "billed_amount": {
+                "type": "float"
+              },
+              "allowed_amount": {
+                "type": "float"
+              },
+              "paid_amount": {
+                "type": "float"
+              },
+              "denied_amount": {
+                "type": "float"
+              },
+              "potential_amount": {
+                "type": "float"
+              }
+            }
+          },
+          "diagnosis": {
+            "type": "nested",
+            "properties": {
+              "value": {
+                "type": "keyword"
+              },
+              "type": {
+                "type": "keyword"
+              },
+              "description": {
+                "type": "keyword"
+              },
+              "citation": {
+                "properties": {
+                  "id": {
+                    "type": "keyword"
+                  }
+                }
+              }
+            }
+          },
+          "procedure": {
+            "properties": {
+              "value": {
+                "type": "keyword"
+              },
+              "type": {
+                "type": "keyword"
+              },
+              "description": {
+                "type": "keyword"
+              }
+            }
+          },
+          "adjustments": {
+            "type": "nested",
+            "properties": {
+              "nature": {
+                "type": "keyword"
+              },
+              "type": {
+                "type": "keyword"
+              },
+              "created_at": {
+                "type": "date",
+                "format": "strict_date_optional_time"
+              },
+              "amount": {
+                "type": "float"
+              },
+              "carc_code": {
+                "type": "keyword"
+              },
+              "rarc_code": {
+                "type": "keyword"
+              },
+              "description": {
+                "type": "keyword"
+              }
+            }
+          },
+          "recommendation": {
+            "properties": {
+              "created_at": {
+                "type": "date",
+                "format": "strict_date_optional_time"
+              },
+              "confidence_score": {
+                "type": "float"
+              },
+              "payment": {
+                "properties": {
+                  "billed_amount": {
+                    "type": "float"
+                  },
+                  "allowed_amount": {
+                    "type": "float"
+                  },
+                  "paid_amount": {
+                    "type": "float"
+                  },
+                  "denied_amount": {
+                    "type": "float"
+                  },
+                  "potential_amount": {
+                    "type": "float"
+                  }
+                }
+              },
+              "diagnosis": {
+                "type": "nested",
+                "properties": {
+                  "value": {
+                    "type": "keyword"
+                  },
+                  "type": {
+                    "type": "keyword"
+                  },
+                  "description": {
+                    "type": "keyword"
+                  },
+                  "citation": {
+                    "properties": {
+                      "id": {
+                        "type": "keyword"
+                      }
+                    }
+                  }
+                }
+              },
+              "procedure": {
+                "properties": {
+                  "value": {
+                    "type": "keyword"
+                  },
+                  "type": {
+                    "type": "keyword"
+                  },
+                  "description": {
+                    "type": "keyword"
+                  }
+                }
+              },
+              "analysis": {
+                "properties": {
+                  "instructions": {
+                    "type": "keyword"
+                  },
+                  "rationale": {
+                    "type": "keyword"
+                  }
+                }
+              },
+              "summary": {
+                "type": "keyword"
+              },
+              "citations": {
+                "type": "nested",
+                "properties": {
+                  "id": {
+                    "type": "keyword"
+                  },
+                  "type": {
+                    "type": "keyword"
+                  },
+                  "value": {
+                    "type": "keyword"
+                  },
+                  "code": {
+                    "type": "keyword"
+                  },
+                  "description": {
+                    "type": "keyword"
+                  },
+                  "page": {
+                    "type": "long"
+                  },
+                  "link": {
+                    "type": "keyword"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "created_at": {
+        "type": "date",
+        "format": "strict_date_optional_time"
+      },
+      "updated_at": {
+        "type": "date",
+        "format": "strict_date_optional_time"
+      },
+      "source_created_at": {
+        "type": "date",
+        "format": "strict_date_optional_time"
+      },
+      "source_modified_at": {
+        "type": "date",
+        "format": "strict_date_optional_time"
+      },
+      "created_at_dt": {
+        "type": "date",
+        "format": "strict_date_optional_time||epoch_millis"
+      },
+      "updated_at_dt": {
+        "type": "date",
+        "format": "strict_date_optional_time||epoch_millis"
+      },
+      "write_off_ratio": {
+        "type": "float"
+      },
+      "accounts_receivable": {
+        "type": "float"
+      },
+      "revenue_recollection_rate": {
+        "type": "float"
+      },
+      "potential_revenue_rate": {
+        "type": "float"
+      },
+      "service_totals": {
+        "properties": {
+          "billed_amount": {
+            "type": "float"
+          },
+          "allowed_amount": {
+            "type": "float"
+          },
+          "paid_amount": {
+            "type": "float"
+          },
+          "denied_amount": {
+            "type": "float"
+          },
+          "potential_amount": {
+            "type": "float"
+          }
+        }
+      }
+    },
+    "_source": {
+      "enabled": true
+    },
+    "dynamic": "strict"
+  }
+}

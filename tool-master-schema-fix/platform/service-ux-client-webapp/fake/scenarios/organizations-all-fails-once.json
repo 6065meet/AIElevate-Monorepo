@@ -1,0 +1,22 @@
+{
+  "_sourceScenario": "single-organization",
+  "name": "Organizations API Fails Once",
+  "description": "Injects a one-time failure on /organizations/all to validate EHR connection recovery behavior.",
+  "manualTest": {
+    "steps": [
+      "Open /ehr-connection/2 and verify the first organizations request fails.",
+      "Verify the full-page 'Unable to Load Organizations' error appears immediately after that single failure (no retries).",
+      "Click 'Reload Page' and verify organizations load successfully.",
+      "Confirm the connection error banner is not displayed when no organization status is in error."
+    ],
+    "expected": "Only the first /organizations/all request fails and the error page shows immediately; reloading succeeds."
+  },
+  "api_faults": {
+    "organizations_all": {
+      "enabled": true,
+      "failuresRemaining": 1,
+      "statusCode": 503,
+      "message": "Simulated one-time organizations list failure"
+    }
+  }
+}

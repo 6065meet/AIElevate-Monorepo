@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: dify-weaviate
+  namespace: dify
+spec:
+  selector:
+    matchLabels:
+      app: dify-weaviate
+  serviceName: dify-weaviate
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: dify-weaviate
+        platform: <-platform->
+    spec:
+      serviceAccountName: dify-weaviate
+      terminationGracePeriodSeconds: 60 # Increased for graceful shutdown
+      nodeSelector:
+        pool: platform
+      containers:
+        - name: dify-weaviate
+          image: semitechnologies/weaviate:1.19.0
+          ports:
+            - containerPort: 8080
+              name: weaviate-p
+          resources:
+            limits:
+              cpu: 500m
+              memory: 1024Mi
+            requests:
+              cpu: 100m
+              memory: 102Mi
+          env:
+            - name: QUERY_DEFAULTS_LIMIT
+              value: "25"
+            - name: AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED
+              value: "false"
+            - name: PERSISTENCE_DATA_PATH
+              value: "/var/lib/weaviate"
+            - name: DEFAULT_VECTORIZER_MODULE
+              value: "none"
+            - name: AUTHENTICATION_APIKEY_ENABLED
+              value: "true"
+            - name: AUTHENTICATION_APIKEY_ALLOWED_KEYS
+              valueFrom:
+                secretKeyRef:
+                  name: dify-credentials
+                  key: weaviate-api-key
+            - name: AUTHENTICATION_APIKEY_USERS
+              value: "hello@dify.ai"
+            - name: AUTHORIZATION_ADMINLIST_ENABLED
+              value: "true"
+            - name: AUTHORIZATION_ADMINLIST_USERS
+              value: "hello@dify.ai"
+          readinessProbe:
+            httpGet:
+              path: /v1/.well-known/ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            - name: weaviate-data
+              mountPath: /var/lib/weaviate
+      volumes:
+        - name: weaviate-data
+          persistentVolumeClaim:
+            claimName: dify-weaviate-data
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-weaviate
+  namespace: dify
+  labels:
+    app: service-ai-llm
+    platform: <-platform->
+spec:
+  selector:
+    app: dify-weaviate
+  type: ClusterIP
+  clusterIP: None # Required for StatefulSet stable networking
+  ports:
+    - name: weaviate
+      protocol: TCP
+      port: 8080
+      targetPort: 8080

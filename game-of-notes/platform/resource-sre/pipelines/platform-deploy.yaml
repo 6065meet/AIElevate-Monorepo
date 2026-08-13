@@ -1,0 +1,2276 @@
+trigger: none
+pr: none
+
+name: ${{ parameters.customer }}-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+
+- name: dns_prefix
+  displayName: DNS Prefix
+  default: none
+
+- name: tag
+  displayName: Tag
+  default: stable
+
+- name: relay
+  values:
+    - true
+    - false
+  displayName: Relay
+  default: false
+
+- name: scenario
+  displayName: Scenario
+  values:
+    - fully
+    - platform
+  default: fully
+
+- name: elasticsearch
+  displayName: Where is Elasticsearch
+  values:
+    - saas
+    - on-prem
+  default: saas
+
+- name: restore
+  values:
+    - true
+    - false
+  displayName: Restore Elasticsearch
+  default: false
+
+- name: lab
+  values:
+    - true
+    - false
+  displayName: Lab is included
+  default: false
+
+variables:
+- group: grafana-cloud
+- group: azure-foundry-secrets
+- group: app-cert-wildcard-${{ parameters.environment }}
+- group: ailevate-${{ parameters.environment }}-config
+- group: launchdarkly-${{ parameters.environment }}
+- group: elasticsearch-blob-contributor
+- template: templates/vars/aks-vars.yaml
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+- name: tag
+  value: ${{ parameters.tag }}
+- name: platform_url
+  ${{ if eq(parameters.environment,'prod') }}:
+    value: '${{ parameters.dns_prefix }}.ailevate.com'
+  ${{ elseif eq(parameters.customer,'nightly') }}:
+    value: 'app-nightly.${{ parameters.environment }}-env.eng.ailevate.com'
+  ${{ elseif eq(parameters.customer,'nightlyop') }}:
+    value: 'app-nightlyop.${{ parameters.environment }}-env.eng.ailevate.com'
+  ${{ else }}:
+    value: 'app.${{ parameters.environment }}-env.eng.ailevate.com'
+
+stages:
+  - ${{ if eq(parameters.scenario, 'fully') }}:
+    - stage: DeployInfraBase
+      displayName: Deploy Infra Base
+      pool:
+        name: global-aks
+      variables:
+        platform_subnet_cidr: 192.168.0.0/17
+        ${{ if eq(parameters.elasticsearch, 'saas') }}:
+          elastic_subnet_cidr: 192.168.128.0/22
+        ${{ else }}:
+          elastic_subnet_cidr: null
+      jobs:
+      - job: DeployInfraBase
+        workspace:
+          clean: all
+        steps:
+        - checkout: self
+          fetchDepth: 1
+          fetchTags: false
+
+        - task: AzureKeyVault@2
+          displayName: Fetch SRE vault secrets
+          inputs:
+            azureSubscription: global_azdo_sre
+            KeyVaultName: ailevate-sre-vault
+            SecretsFilter: ailevate-whitelist-addresses
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch Sub ID
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $sub = (Get-AzContext).Subscription.Id
+              Write-Host "##vso[task.setvariable variable=subscription_id;]$sub"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - template: templates/terraform.yaml
+          parameters:
+            arm_connection: ${{ parameters.arm_connection }}
+            working_directory: resource-sre/infra/envs/agentic-platform-base
+            terraform_state_key: ${{ parameters.customer }}-${{ parameters.environment }}
+            keep_state: false
+
+        - task: AzurePowerShell@5
+          displayName: Set Public IP locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Set-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -scope PublicIp
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - template: templates/notify-deployment-error.yaml
+
+      - job: DeployCustomerStorage
+        dependsOn:
+          - DeployInfraBase
+        workspace:
+          clean: all
+        steps:
+        - checkout: self
+          fetchDepth: 1
+          fetchTags: false
+
+        - task: AzureKeyVault@2
+          displayName: Fetch SRE vault secrets
+          inputs:
+            azureSubscription: global_azdo_sre
+            KeyVaultName: ailevate-sre-vault
+            SecretsFilter: ailevate-whitelist-addresses-storage
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch Sub ID
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $sub = (Get-AzContext).Subscription.Id
+              Write-Host "##vso[task.setvariable variable=subscription_id;]$sub"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch AKS Platform Subnet ID
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $ErrorActionPreference = "Stop"
+              $rgName   = "${{ parameters.customer }}-${{ parameters.environment }}"
+              $vnetName = "${{ parameters.customer }}-${{ parameters.environment }}-vnet"
+              $subnetName = "platform-subnet"
+              # Get VNet; handle not found gracefully, then throw
+              $vnet = Get-AzVirtualNetwork -ResourceGroupName $rgName -Name $vnetName -ErrorAction SilentlyContinue
+              if (-not $vnet) {
+                throw "Missing required virtual network - $vnetName"
+              }
+              $subnet = $vnet.Subnets | Where-Object { $_.Name -eq $subnetName }
+              if (-not $subnet) {
+                throw "Missing required subnet - $subnetName"
+              }
+              $aksSubnetId = $subnet.Id
+              Write-Host "Found subnet - $subnetName ($aksSubnetId)"
+              Write-Host "##vso[task.setvariable variable=aks_platform_subnet_id]$aksSubnetId"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch AKS ES Subnet ID
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $ErrorActionPreference = "Stop"
+
+              if ("${{ parameters.elasticsearch }}" -eq "saas") {
+                $rgName   = "${{ parameters.customer }}-${{ parameters.environment }}"
+                $vnetName = "${{ parameters.customer }}-${{ parameters.environment }}-vnet"
+                $subnetName = "elastic-subnet"
+
+                $vnet = Get-AzVirtualNetwork -ResourceGroupName $rgName -Name $vnetName -ErrorAction SilentlyContinue
+                if (-not $vnet) {
+                  throw "Missing required virtual network - $vnetName"
+                }
+                $subnet = $vnet.Subnets | Where-Object { $_.Name -eq $subnetName }
+                if (-not $subnet) {
+                  throw "Missing required subnet - $subnetName"
+                }
+                $aksSubnetId = $subnet.Id
+                Write-Host "Found subnet - $subnetName ($aksSubnetId)"
+                Write-Host "##vso[task.setvariable variable=aks_elasticsearch_subnet_id]$aksSubnetId"
+              }
+              else {
+                Write-Host "Not SaaS → setting aks_elasticsearch_subnet_id to null"
+                Write-Host "##vso[task.setvariable variable=aks_elasticsearch_subnet_id]null"
+              }
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Ensure SA name uniqueness
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+              Write-Host "Checking for existing storage account in resource group: $resourceGroupName"
+
+              $storageAccount = Get-AzStorageAccount -ResourceGroupName $resourceGroupName `
+                | Where-Object {
+                    $_.StorageAccountName -match "store" -and $_.Tags.role -eq "CustomerStore"
+                  }
+
+              if ($null -eq $storageAccount) {
+                Write-Host "Storage account not found, ensuring unique name..."
+                $baseName = "${{ parameters.customer }}${{ parameters.environment }}store"
+                $saName = $baseName
+                $maxAttempts = 10
+                $attempt = 0
+
+                do {
+                  $availability = Get-AzStorageAccountNameAvailability -Name $saName
+                  $saNameAvailable = $availability.NameAvailable
+
+                  if (-not $saNameAvailable) {
+                    Write-Host "Storage account name '$saName' is not available. Generating a new suffix..."
+                    $randomSuffix = -join ((65..90) | Get-Random -Count 4 | ForEach-Object { [char]$_ })
+                    $saName = ($baseName + $randomSuffix.ToLower())
+                  }
+
+                  $attempt++
+                  if ($attempt -ge $maxAttempts) {
+                    Write-Error "Failed to find a unique storage account name after $maxAttempts attempts."
+                    exit 1
+                  }
+
+                } until ($saNameAvailable)
+
+                Write-Host "Unique storage account name found: $saName"
+                Write-Host "##vso[task.setvariable variable=sa_name;]$saName"
+              } else {
+                Write-Host "Matching storage account already exists: $($storageAccount.StorageAccountName). Aborting."
+                exit 1
+              }
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - template: templates/terraform.yaml
+          parameters:
+            arm_connection: ${{ parameters.arm_connection }}
+            working_directory: resource-sre/infra/envs/agentic-platform-storage
+            terraform_state_key: ${{ parameters.customer }}-${{ parameters.environment }}
+            keep_state: false
+
+        - task: AzurePowerShell@5
+          displayName: Set storage locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Set-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -scope Storage -storageAccount $(sa_name)
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - template: templates/notify-deployment-error.yaml
+
+      - job: DeployCustomerVault
+        dependsOn:
+          - DeployInfraBase
+        workspace:
+          clean: all
+        steps:
+        - checkout: self
+          fetchDepth: 1
+          fetchTags: false
+
+        - task: AzureKeyVault@2
+          displayName: Fetch SRE vault secrets
+          inputs:
+            azureSubscription: global_azdo_sre
+            KeyVaultName: ailevate-sre-vault
+            SecretsFilter: ailevate-whitelist-addresses,azdo-principal-object-id
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch Sub ID
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $sub = (Get-AzContext).Subscription.Id
+              Write-Host "##vso[task.setvariable variable=subscription_id;]$sub"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch AKS Platform Subnet ID
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $ErrorActionPreference = "Stop"
+              $rgName   = "${{ parameters.customer }}-${{ parameters.environment }}"
+              $vnetName = "${{ parameters.customer }}-${{ parameters.environment }}-vnet"
+              $subnetName = "platform-subnet"
+              # Get VNet; handle not found gracefully, then throw
+              $vnet = Get-AzVirtualNetwork -ResourceGroupName $rgName -Name $vnetName -ErrorAction SilentlyContinue
+              if (-not $vnet) {
+                throw "Missing required virtual network - $vnetName"
+              }
+              $subnet = $vnet.Subnets | Where-Object { $_.Name -eq $subnetName }
+              if (-not $subnet) {
+                throw "Missing required subnet - $subnetName"
+              }
+              $aksSubnetId = $subnet.Id
+              Write-Host "Found subnet - $subnetName ($aksSubnetId)"
+              Write-Host "##vso[task.setvariable variable=aks_platform_subnet_id]$aksSubnetId"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch AKS ES Subnet ID
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $ErrorActionPreference = "Stop"
+
+              if ("${{ parameters.elasticsearch }}" -eq "saas") {
+                $rgName   = "${{ parameters.customer }}-${{ parameters.environment }}"
+                $vnetName = "${{ parameters.customer }}-${{ parameters.environment }}-vnet"
+                $subnetName = "elastic-subnet"
+
+                $vnet = Get-AzVirtualNetwork -ResourceGroupName $rgName -Name $vnetName -ErrorAction SilentlyContinue
+                if (-not $vnet) {
+                  throw "Missing required virtual network - $vnetName"
+                }
+                $subnet = $vnet.Subnets | Where-Object { $_.Name -eq $subnetName }
+                if (-not $subnet) {
+                  throw "Missing required subnet - $subnetName"
+                }
+                $aksSubnetId = $subnet.Id
+                Write-Host "Found subnet - $subnetName ($aksSubnetId)"
+                Write-Host "##vso[task.setvariable variable=aks_elasticsearch_subnet_id]$aksSubnetId"
+              }
+              else {
+                Write-Host "Not SaaS → setting aks_elasticsearch_subnet_id to null"
+                Write-Host "##vso[task.setvariable variable=aks_elasticsearch_subnet_id]null"
+              }
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzureCLI@2
+          displayName: Salt KV name to be unique
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            scriptType: pscore
+            scriptLocation: inlineScript
+            inlineScript: |
+              $sub = $(az account show --query id -o tsv)
+              $rand = (-join (( 0x41..0x5A) | Get-Random -Count 6 | % {[char]$_})).ToLower()
+              $kvname = $("${{ parameters.customer }}-${{ parameters.environment }}-$rand")
+              $body = @"
+              {
+                "name": '$kvname',
+                "type": 'Microsoft.KeyVault/vaults'
+              }
+              "@
+
+              $check=$(az rest --method post --headers "Content-Type=application/json" --url "https://management.azure.com/subscriptions/$sub/providers/Microsoft.KeyVault/checkNameAvailability?api-version=2019-09-01" --body $body | jq '.nameAvailable')
+              while(-not $check)
+              {
+                $check=$(az rest --method post --headers "Content-Type=application/json" --url "https://management.azure.com/subscriptions/$sub/providers/Microsoft.KeyVault/checkNameAvailability?api-version=2019-09-01" --body $body | jq '.nameAvailable')
+                $rand = (-join (( 0x41..0x5A) | Get-Random -Count 6  | % {[char]$_})).ToLower()
+                $kvname = $("${{ parameters.customer }}-${{ parameters.environment }}-$rand)")
+              }
+              write-host "##vso[task.setvariable variable=salt;]$rand"
+
+        - template: templates/terraform.yaml
+          parameters:
+            arm_connection: ${{ parameters.arm_connection }}
+            working_directory: resource-sre/infra/envs/agentic-platform-key-vault
+            terraform_state_key: ${{ parameters.customer }}-${{ parameters.environment }}
+            keep_state: false
+
+        - ${{ if or(in(parameters.environment, 'dev', 'test', 'staging'), in(parameters.customer, 'nightly', 'nightlyop')) }}:
+          - task: AzurePowerShell@5
+            displayName: Assign Key Vault Secrets User role to Engineering Group
+            inputs:
+              azureSubscription: ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+                $engineerGroupObjectId = "ea10d753-17ca-4b0a-8d13-156992cc3667" # Group name: "Ailevate Development Cluster Users"
+
+                $kv = Get-AzKeyVault -ResourceGroupName $resourceGroupName | Select-Object -First 1
+
+                New-AzRoleAssignment `
+                    -ObjectId $engineerGroupObjectId `
+                    -RoleDefinitionName "Key Vault Secrets User" `
+                    -Scope $kv.ResourceId
+
+                Write-Host "Granted Key Vault Secrets User role to Engineering Group"
+              azurePowerShellVersion: LatestVersion
+            retryCountOnTaskFailure: 3
+
+        - template: templates/notify-deployment-error.yaml
+
+  - stage: DeployPlatformCluster
+    displayName: Deploy Platform Cluster
+    pool:
+      name: global-aks
+    ${{ if eq(parameters.scenario,'fully') }}:
+      dependsOn:
+        - DeployInfraBase
+    ${{ else }}:
+      dependsOn: []
+    variables:
+      aks_max_pod_number: 100
+      role: platform
+      vnet_id: null
+      es_ilb_ip: null
+      k8s_node_vm_size: Standard_D4as_v5
+    jobs:
+    - job: DeployPlatformCluster
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzureKeyVault@2
+        displayName: Fetch SRE vault secrets
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: acr-resource-id,ailevate-whitelist-addresses
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch Sub ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $sub = (Get-AzContext).Subscription.Id
+            Write-Host "##vso[task.setvariable variable=subscription_id;]$sub"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Find latest AKS patch version
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $location = "${{ parameters.location }}"
+            $aksMinor = "$(aks_minor_version)"
+            $patchVersion = Get-AzAksVersion -Location $location | Where-Object { $_.OrchestratorVersion -match $aksMinor } | Select-Object -ExpandProperty OrchestratorVersion | Sort-Object -Descending | Select-Object -First 1
+            Write-Output "Found $patchVersion for $location location"
+            Write-Host "##vso[task.setvariable variable=aks_version]$patchVersion"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch ResourceGroup ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $ErrorActionPreference = "Stop"
+            $rgName = "${{ parameters.customer }}-${{ parameters.environment }}"
+            # Try to get RG; don't throw yet so we can emit a nice error
+            $rg = Get-AzResourceGroup -Name $rgName -ErrorAction SilentlyContinue
+            if (-not $rg) {
+              throw "Missing required resource group - $rgName"
+            }
+            $rgId = $rg.ResourceId
+            Write-Host "Found resource group: $rgName ($rgId)"
+            Write-Host "##vso[task.setvariable variable=resource_group_id]$rgId"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch AKS Subnet ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $ErrorActionPreference = "Stop"
+            $rgName   = "${{ parameters.customer }}-${{ parameters.environment }}"
+            $vnetName = "${{ parameters.customer }}-${{ parameters.environment }}-vnet"
+            $subnetName = "platform-subnet"
+            # Get VNet; handle not found gracefully, then throw
+            $vnet = Get-AzVirtualNetwork -ResourceGroupName $rgName -Name $vnetName -ErrorAction SilentlyContinue
+            if (-not $vnet) {
+              throw "Missing required virtual network - $vnetName"
+            }
+            $subnet = $vnet.Subnets | Where-Object { $_.Name -eq $subnetName }
+            if (-not $subnet) {
+              throw "Missing required subnet - $subnetName"
+            }
+            $aksSubnetId = $subnet.Id
+            Write-Host "Found subnet - $subnetName ($aksSubnetId)"
+            Write-Host "##vso[task.setvariable variable=aks_subnet_id]$aksSubnetId"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch Key Vault ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+            $kv = Get-AzKeyVault -ResourceGroupName $resourceGroupName | Select-Object -First 1
+            $kvId = $kv.ResourceId
+            Write-Host "Found KV - $kv"
+            Write-Host "##vso[task.setvariable variable=key_vault_id]$kvId"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch SA details
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+            Write-Host "Checking if Storage is available..."
+            $storageAccount = Get-AzStorageAccount -ResourceGroupName $resourceGroupName `
+              | Where-Object {
+                  $_.StorageAccountName -match "store" -and $_.Tags.role -eq "CustomerStore"
+                }
+            if ($null -eq $storageAccount) {
+              Write-Host "Storage account not found. Aborting."
+              exit 1
+            } else {
+              $saName = $($storageAccount.StorageAccountName)
+              $saId = $($storageAccount.Id)
+              Write-Host "Found $saId"
+              Write-Host "##vso[task.setvariable variable=storage_resource_group;]$resourceGroupName"
+              Write-Host "##vso[task.setvariable variable=storage_name;]$saName"
+              Write-Host "##vso[task.setvariable variable=storage_id;]$saId"
+            }
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - template: templates/terraform.yaml
+        parameters:
+          arm_connection: ${{ parameters.arm_connection }}
+          working_directory: resource-sre/infra/envs/agentic-platform
+          terraform_state_key: ${{ parameters.customer }}-${{ parameters.environment }}
+          keep_state: false
+
+      - ${{ if eq(parameters.environment, 'test') }}:
+        - template: templates/private-agent-deploy.yaml
+          parameters:
+            arm_connection: ${{ parameters.arm_connection }}
+            agent_pool: platform-aks
+            agent_tag: v0.3
+            platform: $(platform)
+            flavor: ci
+            aks_node: system
+
+      - ${{ if ne(parameters.environment, 'test') }}:
+        - template: templates/private-agent-deploy.yaml
+          parameters:
+            arm_connection: ${{ parameters.arm_connection }}
+            agent_pool: platform-aks
+            agent_tag: v0.3
+            platform: $(platform)
+            flavor: cd
+            aks_node: system
+
+      - ${{ if or(in(parameters.environment, 'dev', 'test', 'staging'), in(parameters.customer, 'nightly', 'nightlyop')) }}:
+        - task: AzurePowerShell@5
+          displayName: Assign AKS Cluster User Role to Engineering Group
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroupName = "$(platform)"
+              $aksClusterName = "$(platform)-platform"
+              $engineerGroupObjectId = "ea10d753-17ca-4b0a-8d13-156992cc3667" # Group name: "Ailevate Development Cluster Users"
+
+              $aks = Get-AzAksCluster -ResourceGroupName $resourceGroupName -Name $aksClusterName
+              New-AzRoleAssignment -ObjectId $engineerGroupObjectId `
+                -RoleDefinitionName "Azure Kubernetes Service Cluster User Role" `
+                -Scope $aks.Id
+
+              Write-Host "Granted AKS Cluster User Role to Ailevate Engineering group"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace tokens in StorageClass
+        inputs:
+          targetFiles: azurefile-shared-sc.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/infra
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f azurefile-shared-sc.yaml
+        displayName: Deploy StorageClass
+        workingDirectory: resource-sre/infra
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Set AKS locks
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptPath: resource-sre/pipeline-scripts/Set-Locks.ps1
+          ScriptArguments: -customer $(customer) -environment $(environment) -aksCluster "$(customer)-$(environment)-platform" -scope aksCluster
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Set RG locks
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptPath: resource-sre/pipeline-scripts/Set-Locks.ps1
+          ScriptArguments: -customer $(customer) -environment $(environment) -scope ResourceGroup
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - template: templates/notify-deployment-error.yaml
+
+  - ${{ if eq(parameters.elasticsearch, 'saas') }}:
+    - stage: DeployElasticsearch
+      displayName: Deploy Elasticsearch
+      pool:
+        name: global-aks
+      ${{ if eq(parameters.scenario,'fully') }}:
+        dependsOn:
+          - DeployInfraBase
+      ${{ else }}:
+        dependsOn: []
+      variables:
+        aks_max_pod_number: 100
+        role: elastic
+        es_ilb_ip: 192.168.131.254
+        cpu: 3000m
+        memory: 12Gi
+        jvmheap: 6g
+        k8s_node_vm_size: Standard_D4as_v5
+      jobs:
+      - job: DeployElasticsearch
+        workspace:
+          clean: all
+        steps:
+        - checkout: self
+          fetchDepth: 1
+          fetchTags: false
+
+        - task: AzureKeyVault@2
+          displayName: Fetch SRE vault secrets
+          inputs:
+            azureSubscription: global_azdo_sre
+            KeyVaultName: ailevate-sre-vault
+            SecretsFilter: acr-resource-id,ailevate-whitelist-addresses
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch Sub ID
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $sub = (Get-AzContext).Subscription.Id
+              Write-Host "##vso[task.setvariable variable=subscription_id;]$sub"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Find latest AKS patch version
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $location = "${{ parameters.location }}"
+              $aksMinor = "$(aks_minor_version)"
+              $patchVersion = Get-AzAksVersion -Location $location | Where-Object { $_.OrchestratorVersion -match $aksMinor } | Select-Object -ExpandProperty OrchestratorVersion | Sort-Object -Descending | Select-Object -First 1
+              Write-Output "Found $patchVersion for $location location"
+              Write-Host "##vso[task.setvariable variable=aks_version]$patchVersion"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch ResourceGroup ID
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $ErrorActionPreference = "Stop"
+              $rgName = "${{ parameters.customer }}-${{ parameters.environment }}"
+              # Try to get RG; don't throw yet so we can emit a nice error
+              $rg = Get-AzResourceGroup -Name $rgName -ErrorAction SilentlyContinue
+              if (-not $rg) {
+                throw "Missing required resource group - $rgName"
+              }
+              $rgId = $rg.ResourceId
+              Write-Host "Found resource group: $rgName ($rgId)"
+              Write-Host "##vso[task.setvariable variable=resource_group_id]$rgId"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch AKS Vnet and Subnet ID
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $ErrorActionPreference = "Stop"
+              $rgName   = "${{ parameters.customer }}-${{ parameters.environment }}"
+              $vnetName = "${{ parameters.customer }}-${{ parameters.environment }}-vnet"
+              $subnetName = "elastic-subnet"
+              # Get VNet; handle not found gracefully, then throw
+              $vnet = Get-AzVirtualNetwork -ResourceGroupName $rgName -Name $vnetName -ErrorAction SilentlyContinue
+              if (-not $vnet) {
+                throw "Missing required virtual network - $vnetName"
+              }
+              $subnet = $vnet.Subnets | Where-Object { $_.Name -eq $subnetName }
+              if (-not $subnet) {
+                throw "Missing required subnet - $subnetName"
+              }
+              $aksSubnetId = $subnet.Id
+              $vnetId = $vnet.Id
+              Write-Host "Found subnet - $subnetName ($aksSubnetId)"
+              Write-Host "##vso[task.setvariable variable=aks_subnet_id]$aksSubnetId"
+              Write-Host "##vso[task.setvariable variable=vnet_id]$vnetId"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch Key Vault ID
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+              $kv = Get-AzKeyVault -ResourceGroupName $resourceGroupName | Select-Object -First 1
+              $kv
+              $kvId = $kv.ResourceId
+              $kvName = $kv.VaultName
+              Write-Host "##vso[task.setvariable variable=key_vault_id]$kvId"
+              Write-Host "##vso[task.setvariable variable=platform_kv]$kvName"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            Write-Host "##vso[task.setvariable variable=storage_id;]none"
+          displayName: Set empty ES scope
+
+        - template: templates/terraform.yaml
+          parameters:
+            arm_connection: ${{ parameters.arm_connection }}
+            working_directory: resource-sre/infra/envs/agentic-platform
+            terraform_state_key: ${{ parameters.customer }}-${{ parameters.environment }}
+            keep_state: false
+
+        - task: AzureCLI@2
+          inputs: 
+            azureSubscription: ${{ parameters.arm_connection }}
+            scriptType: pscore
+            scriptLocation: inlineScript
+            inlineScript: |
+              az aks get-credentials --resource-group ${{ parameters.customer }}-${{ parameters.environment }} --name "${{ parameters.customer }}-${{ parameters.environment }}-elastic" --overwrite-existing
+          displayName: Connect AKS
+
+        - pwsh: |
+            kubectl create namespace elastic-system 
+            kubectl create namespace elastic  
+          workingDirectory: resource-sre/elastic
+          displayName: Create namespaces
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            helm repo add elastic https://helm.elastic.co                 
+            helm repo update  
+          displayName: Add Elastic repo
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            helm upgrade --install elastic-operator elastic/eck-operator `
+              --namespace elastic-system `
+              --version 3.1.0 `
+              --set=installCRDs=true `
+              --set=managedNamespaces="{elastic}" `
+              --set=nodeSelector.pool=system `
+              --set "tolerations[0].key=pool" `
+              --set "tolerations[0].operator=Equal" `
+              --set "tolerations[0].value=system" `
+              --set "tolerations[0].effect=NoSchedule" `
+              --set=resources.requests.cpu=100m `
+              --set=resources.requests.memory=256Mi `
+              --set=resources.limits.cpu=200m `
+              --set=resources.limits.memory=512Mi
+          displayName: Install Elastic Operator
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Fetch SA details
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+              Write-Host "Checking if Storage is available..."
+              $storageAccount = Get-AzStorageAccount -ResourceGroupName $resourceGroupName `
+                | Where-Object {
+                    $_.StorageAccountName -match "store" -and $_.Tags.role -eq "CustomerStore"
+                  }
+              if ($null -eq $storageAccount) {
+                Write-Host "Storage account not found. Aborting."
+                exit 1
+              } else {
+                $saName = $($storageAccount.StorageAccountName)
+                Write-Host "Found $saName"
+                Write-Host "##vso[task.setvariable variable=sa_name;]$saName"
+              }
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: replacetokens@6
+          displayName: Replace Elastic tokens
+          inputs:
+            targetFiles: |
+              elasticsearch.yaml
+              es-azure-auth-secret.yaml
+              es-azure-keystore-secret.yaml
+              es-loadbalancer.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/elastic
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f es-azure-auth-secret.yaml
+            kubectl apply -f es-azure-keystore-secret.yaml
+            kubectl apply -f es-loadbalancer.yaml
+            kubectl apply -f es-network-policy.yaml
+          workingDirectory: resource-sre/elastic
+          displayName: Deploy Elastic secrets
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f elasticsearch.yaml
+          workingDirectory: resource-sre/elastic
+          displayName: Deploy Elasticsearch
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            $ErrorActionPreference = 'Stop'
+
+            $ns   = 'elastic'
+            $name = 'platform'
+            $label = "elasticsearch.k8s.elastic.co/cluster-name=$name"
+            $timeoutSec = 600
+
+            Write-Host "==> Waiting for Elasticsearch pods to appear..."
+            $deadline = (Get-Date).AddSeconds($timeoutSec)
+            do {
+              $pods = kubectl get pods -n $ns -l $label -o name 2>$null
+              if ($LASTEXITCODE -eq 0 -and $pods) { break }
+              Start-Sleep -Seconds 5
+            } while ((Get-Date) -lt $deadline)
+
+            if (-not $pods) {
+              throw "No pods found with label '$label' in namespace '$ns' within $timeoutSec seconds."
+            }
+
+            Write-Host "==> Pods detected. Waiting for Ready..."
+            kubectl wait pod -n $ns -l $label --for=condition=Ready --timeout=${timeoutSec}s
+            if ($LASTEXITCODE -ne 0) {
+              throw "Pods did not become Ready within $timeoutSec seconds."
+            }
+
+            Write-Host "All Elasticsearch pods are Ready."
+          displayName: Wait for Elasticsearch pods Ready
+
+        - ${{ if eq(parameters.restore, true) }}:
+          - pwsh: |
+              $ErrorActionPreference = 'Stop'
+              $agentNs = $env:AGENT_NS   # self-hosted agent namespace (default: 'default')
+              if ([string]::IsNullOrWhiteSpace($agentNs)) { $agentNs = 'default' }
+
+              $np = @"
+              apiVersion: networking.k8s.io/v1
+              kind: NetworkPolicy
+              metadata:
+                name: es-restore-fence
+                namespace: elastic
+              spec:
+                podSelector:
+                  matchLabels:
+                    elasticsearch.k8s.elastic.co/cluster-name: platform
+                policyTypes: [Ingress]
+                ingress:
+                - from:
+                  - namespaceSelector:
+                      matchLabels:
+                        kubernetes.io/metadata.name: $agentNs
+                  ports:
+                  - protocol: TCP
+                    port: 9200
+              "@
+
+              $np | kubectl apply -f -
+              Write-Host "Applied temporary NetworkPolicy es-restore-fence. Allow only namespace '$agentNs')."
+            displayName: Fence ES
+            env:
+              AGENT_NS: default
+
+        - ${{ if or(in(parameters.environment, 'dev', 'test', 'staging'), in(parameters.customer, 'nightly', 'nightlyop')) }}:
+          - task: AzurePowerShell@5
+            displayName: Assign AKS Cluster User Role to Engineering Group
+            inputs:
+              azureSubscription: ${{ parameters.arm_connection }}
+              ScriptType: InlineScript
+              Inline: |
+                $resourceGroupName = "$(platform)"
+                $aksClusterName = "$(platform)-elastic"
+                $engineerGroupObjectId = "ea10d753-17ca-4b0a-8d13-156992cc3667" # Group name: "Ailevate Development Cluster Users"
+
+                $aks = Get-AzAksCluster -ResourceGroupName $resourceGroupName -Name $aksClusterName
+                New-AzRoleAssignment -ObjectId $engineerGroupObjectId `
+                  -RoleDefinitionName "Azure Kubernetes Service Cluster User Role" `
+                  -Scope $aks.Id
+
+                Write-Host "Granted AKS Cluster User Role to Ailevate Engineering group"
+              azurePowerShellVersion: LatestVersion
+            retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Set AKS locks
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptPath: resource-sre/pipeline-scripts/Set-Locks.ps1
+            ScriptArguments: -customer $(customer) -environment $(environment) -aksCluster "$(customer)-$(environment)-elastic" -scope aksCluster
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Put ES user to Az Key Vault
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $esUser = "elastic"
+              $SecureStringPwd = ConvertTo-SecureString $esUser -AsPlainText -Force
+              Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name "es-user" -SecretValue $SecureStringPwd
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Put ES password to Az Key Vault
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $timeout  = [TimeSpan]::FromMinutes(2)
+              $deadline = (Get-Date).Add($timeout)
+              $esPassword = $null
+              $attempt = 0
+              while ((Get-Date) -lt $deadline) {
+                  $attempt++
+                  try {
+                      $esPassword = & kubectl get secret -n elastic platform-es-elastic-user -o jsonpath="{.data.elastic}" | base64 --decode 2>$null
+                  } catch {
+                      $esPassword = $null
+                  }
+                  if (-not [string]::IsNullOrWhiteSpace($esPassword)) { break }
+                  # Backoff: 2s, 4s, 8s (cap 8s)
+                  $sleep = [Math]::Min(8, [Math]::Pow(2, [Math]::Min($attempt, 3)))
+                  $remaining = [int][Math]::Ceiling(($deadline - (Get-Date)).TotalSeconds)
+                  if ($remaining -le 0) { break }
+                  Start-Sleep -Seconds ([Math]::Min($sleep, $remaining))
+              }
+              if (-not $esPassword) {
+                  Write-Error "Timed out after 2 minutes waiting for secret 'platform-es-elastic-user' in namespace 'elastic'."
+                  exit 1
+              }
+              $SecureStringPwd = ConvertTo-SecureString $esPassword -AsPlainText -Force
+              Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name "es-password" -SecretValue $SecureStringPwd
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Put ES URL to Az Key Vault
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $esUrl = "https://elasticsearch.${{ parameters.customer }}.${{ parameters.environment }}.local:9200"
+              $SecureStringPwd = ConvertTo-SecureString $esUrl -AsPlainText -Force
+              Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name "es-url" -SecretValue $SecureStringPwd
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Put ES CRT to Az Key Vault
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              # Extract the ES certificate from ES secret
+              kubectl -n elastic get secret platform-es-http-ca-internal -o jsonpath='{.data.tls\.crt}' | base64 -d > es-http-ca.pem
+              # Set certificate as secret in Azure Key Vault
+              $secretName = "es-http-ca"
+              $certContent = Get-Content -Path "es-http-ca.pem" -Raw
+              Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name $secretName -SecretValue (ConvertTo-SecureString $certContent -AsPlainText -Force) | Out-Null
+              # Cleanup local file
+              Remove-Item "es-http-ca.pem" -Force
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+        - ${{ if in(parameters.environment, 'dev', 'test', 'staging') }}:
+          - pwsh: |
+              kubectl apply -f kibana.yaml
+            workingDirectory: resource-sre/elastic
+            displayName: Deploy Kibana
+            retryCountOnTaskFailure: 3
+
+        - template: templates/notify-deployment-error.yaml
+
+  - ${{ if eq(parameters.scenario, 'fully') }}:
+    - stage: PopulateVaultSecrets
+      displayName: Populate Vault Secrets
+      pool:
+        name: global-aks
+      ${{ if eq(parameters.elasticsearch, 'saas') }}:
+        dependsOn:
+          - DeployPlatformCluster
+          - DeployElasticsearch
+      ${{ else }}:
+        dependsOn:
+          - DeployPlatformCluster
+      jobs:
+      - job: PopulateVaultSecrets
+        workspace:
+          clean: all
+        steps:
+        - checkout: none
+
+        - task: AzureCLI@2
+          inputs: 
+            azureSubscription: ${{ parameters.arm_connection }}
+            scriptType: pscore
+            scriptLocation: inlineScript
+            inlineScript: |
+              az aks get-credentials --resource-group ${{ parameters.customer }}-${{ parameters.environment }} --name "${{ parameters.customer }}-${{ parameters.environment }}-platform" --overwrite-existing
+          displayName: Connect AKS
+
+        - task: AzurePowerShell@5
+          displayName: Fetch Key Vault
+          inputs:
+            azureSubscription:  ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+              $kv = Get-AzKeyVault -ResourceGroupName $resourceGroupName | Select-Object -First 1
+              $kvName = $kv.VaultName
+              Write-Host "Found KV - $kv"
+              Write-Host "##vso[task.setvariable variable=platform_kv]$kvName"
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Put KV name to Az Keyvault
+          inputs:
+            azureSubscription:  ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $SecureStringPwd = ConvertTo-SecureString '$(platform_kv)' -AsPlainText -Force
+              Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name "key-vault-name" -SecretValue $SecureStringPwd
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Put Tenant ID to Az Keyvault
+          inputs:
+            azureSubscription:  ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $tenantId = (Get-AzTenant).Id
+              $SecureStringPwd = ConvertTo-SecureString $tenantId -AsPlainText -Force
+              Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name "tenant-id" -SecretValue $SecureStringPwd
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Put Egress IP to Az Keyvault
+          inputs:
+            azureSubscription:  ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+              $pipName  = "${{ parameters.customer }}-${{ parameters.environment }}-egress"
+              $egressIp = (Get-AzPublicIpAddress -ResourceGroupName $resourceGroupName -Name $pipName).IpAddress
+              $SecureStringPwd = ConvertTo-SecureString $egressIp -AsPlainText -Force
+              Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name "platform-aks-egress-ip" -SecretValue $SecureStringPwd
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+  - ${{ if eq(parameters.restore, true) }}:
+    - stage: RestoreElasticsearch
+      displayName: Restore Elasticsearch
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      dependsOn:
+        - DeployElasticsearch
+      jobs:
+      - job: RestoreElasticsearch
+        workspace:
+          clean: all
+        steps:
+        - checkout: self
+          fetchDepth: 1
+          fetchTags: false
+
+        - template: templates/restore-elasticsearch.yaml
+          parameters:
+            arm_connection: ${{ parameters.arm_connection }}
+            location: ${{ parameters.location }}
+            environment: ${{ parameters.environment }}
+            customer: ${{ parameters.customer }}
+
+        - template: templates/notify-deployment-error.yaml
+
+  - stage: DeployMonitoring
+    displayName: Deploy Monitoring
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ variables.platform }}
+    ${{ if eq(parameters.restore, true) }}:
+      dependsOn:
+        - RestoreElasticsearch
+    ${{ elseif eq(parameters.elasticsearch, 'saas') }}:
+      dependsOn:
+        - DeployPlatformCluster
+        - DeployElasticsearch
+    ${{ else }}:
+      dependsOn:
+        - DeployPlatformCluster
+    jobs:
+    - job: DeployMonitoring
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - template: templates/monitoring.yaml
+
+      - ${{ if eq(parameters.elasticsearch, 'saas') }}:
+        - task: AzurePowerShell@5
+          displayName: Fetch KeyVault
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+              Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzureKeyVault@2
+          displayName: Fetch ES vault secrets
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            KeyVaultName: $(platform_kv)
+            SecretsFilter: es-user,es-password,es-url
+          retryCountOnTaskFailure: 3
+
+        - task: replacetokens@6
+          displayName: Replace tokens in OTEL
+          inputs:
+            targetFiles: otel-configmap-saas.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/monitoring
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f otel-configmap-saas.yaml
+          workingDirectory: resource-sre/monitoring
+          displayName: Deploy OTEL ConfigMap
+          retryCountOnTaskFailure: 3
+
+      - ${{ if eq(parameters.elasticsearch, 'on-prem') }}:
+        - task: replacetokens@6
+          displayName: Replace tokens in OTEL
+          inputs:
+            targetFiles: otel-configmap-on-prem.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/monitoring
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f otel-configmap-on-prem.yaml
+          workingDirectory: resource-sre/monitoring
+          displayName: Deploy OTEL ConfigMap
+          retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f otel-collector.yaml
+        workingDirectory: resource-sre/monitoring
+        displayName: Deploy OTEL Collector
+        retryCountOnTaskFailure: 3
+
+      - template: templates/notify-deployment-error.yaml
+
+  - stage: DeployIngressController
+    displayName: Deploy Ingress Controller
+    ${{ if eq(parameters.restore, true) }}:
+      dependsOn:
+        - RestoreElasticsearch
+    ${{ elseif eq(parameters.elasticsearch, 'saas') }}:
+      dependsOn:
+        - DeployPlatformCluster
+        - DeployElasticsearch
+    ${{ else }}:
+      dependsOn:
+        - DeployPlatformCluster
+    jobs:
+    - job: DeployPlatformIngressController
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - pwsh: |
+          helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+          helm repo update
+        displayName: Add ingress-nginx repository
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          helm upgrade --install ailevate ingress-nginx/ingress-nginx `
+            --namespace kube-system `
+            --set controller.config.keep-alive-requests=500 `
+            --set controller.labels.app=ailevate-ingress-nginx-controller `
+            --set controller.labels.platform=$(platform) `
+            --set controller.service.externalTrafficPolicy=Local `
+            --set controller.opentelemetry.enabled=true `
+            --set controller.config.enable-opentelemetry=true `
+            --set controller.extraEnvs[0].name=OTEL_EXPORTER_OTLP_ENDPOINT `
+            --set controller.extraEnvs[0].value="http://otel-collector.monitoring.svc.cluster.local:4317" `
+            --set controller.extraEnvs[1].name=OTEL_SERVICE_NAME `
+            --set controller.extraEnvs[1].value="nginx-ingress" `
+            --set controller.config.server-snippet='add_header X-Trace-Id $opentelemetry_trace_id always;' `
+            --version v4.12.1
+        displayName: Install NginX Controller
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          While (!((kubectl get service -l app.kubernetes.io/name=ingress-nginx --namespace kube-system -o json | ConvertFrom-Json).items[0].status.loadBalancer.ingress.ip)) {
+              Write-Output "Waiting for Azure load balancer to issue IP for Ingress Controller"
+              Start-Sleep -Seconds 30
+          }
+
+          $ingressIp = (kubectl get service -l app.kubernetes.io/name=ingress-nginx --namespace kube-system -o json | ConvertFrom-Json).items[0].status.loadBalancer.ingress.ip
+          Write-Output "Given address is: "$ingressIp
+          Write-Host "##vso[task.setvariable variable=controllerIp]$ingressIp"
+        displayName: Stalk Ingress IP
+        retryCountOnTaskFailure: 3
+
+      - template: templates/notify-deployment-error.yaml
+
+    - ${{ if and(eq(parameters.elasticsearch, 'saas'), in(parameters.environment, 'dev', 'test', 'staging')) }}:
+      - job: DeployElasticIngressController
+        pool:
+          name: global-aks
+        workspace:
+          clean: all
+        steps:
+        - checkout: self
+          fetchDepth: 1
+          fetchTags: false
+
+        - task: AzureCLI@2
+          inputs: 
+            azureSubscription: ${{ parameters.arm_connection }}
+            scriptType: pscore
+            scriptLocation: inlineScript
+            inlineScript: |
+              az aks get-credentials --resource-group ${{ parameters.customer }}-${{ parameters.environment }} --name "${{ parameters.customer }}-${{ parameters.environment }}-elastic" --overwrite-existing
+          displayName: Connect AKS
+
+        - pwsh: |
+            helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+            helm repo update
+          displayName: Add ingress-nginx repository
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            helm upgrade --install ailevate ingress-nginx/ingress-nginx `
+              --namespace kube-system `
+              --set controller.config.keep-alive-requests=500 `
+              --set controller.labels.app=ailevate-ingress-nginx-controller `
+              --set controller.labels.platform=$(platform) `
+              --set controller.service.externalTrafficPolicy=Local `
+              --set controller.opentelemetry.enabled=true `
+              --set controller.config.enable-opentelemetry=true `
+              --set controller.extraEnvs[0].name=OTEL_EXPORTER_OTLP_ENDPOINT `
+              --set controller.extraEnvs[0].value="http://otel-collector.monitoring.svc.cluster.local:4317" `
+              --set controller.extraEnvs[1].name=OTEL_SERVICE_NAME `
+              --set controller.extraEnvs[1].value="nginx-ingress" `
+              --set controller.config.server-snippet='add_header X-Trace-Id $opentelemetry_trace_id always;' `
+              --version v4.12.1
+          displayName: Install NginX Controller
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            While (!((kubectl get service -l app.kubernetes.io/name=ingress-nginx --namespace kube-system -o json | ConvertFrom-Json).items[0].status.loadBalancer.ingress.ip)) {
+                Write-Output "Waiting for Azure load balancer to issue IP for Ingress Controller"
+                Start-Sleep -Seconds 30
+            }
+
+            $ingressIp = (kubectl get service -l app.kubernetes.io/name=ingress-nginx --namespace kube-system -o json | ConvertFrom-Json).items[0].status.loadBalancer.ingress.ip
+            Write-Output "Given address is: "$ingressIp
+            Write-Host "##vso[task.setvariable variable=controllerIp]$ingressIp"
+          displayName: Stalk Ingress IP
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            switch ('${{ parameters.customer }}') {
+                'nightly' { $kibanaHost = 'kibana-nightly' }
+                'nightlyop' { $kibanaHost = 'kibana-nightlyop' }
+                'ailevate' { $kibanaHost = 'kibana' }
+                default {
+                    Write-Error "Customer ${{ parameters.customer }} not supported"
+                    exit 1
+                }
+            }
+            Write-Host "##vso[task.setvariable variable=kibana-host]$kibanaHost"
+          displayName: Set kibana host
+
+        - task: AzurePowerShell@5
+          displayName: Create Kibana DNS Record
+          inputs:
+            azureSubscription: global_azdo_sre
+            ScriptPath: resource-sre/pipeline-scripts/Set-DnsRecord.ps1
+            ScriptArguments: -platformUrl "$(kibana-host).${{ parameters.environment }}-env.eng.ailevate.com" -ip $(controllerIp) -platform "$(platform)" -zoneName "ailevate.com"
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            Write-Host "##vso[task.setvariable variable=base64-wildcard-app-cert]$(base64-wildcard-app-cert-${{ parameters.environment }})"
+            Write-Host "##vso[task.setvariable variable=base64-wildcard-app-key]$(base64-wildcard-app-key-${{ parameters.environment }})"
+          displayName: Wildcard Cert Transform
+
+        - task: replacetokens@6
+          displayName: Replace wildcard tokens
+          inputs:
+            targetFiles: |
+              resource-sre/elastic/wildcard-app-cert-secret.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f wildcard-app-cert-secret.yaml
+          displayName: Deploy app-cert-secret
+          workingDirectory: resource-sre/elastic
+          retryCountOnTaskFailure: 3
+
+        - task: replacetokens@6
+          displayName: Replace DNS name in Kibana ingress
+          inputs:
+            targetFiles: kibana-ingress.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/ingress
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+              kubectl apply -f kibana-ingress.yaml
+              if($?){
+                Write-Output " Ingress Kibana is deployed successfully"
+              }
+              else
+              {
+                Write-Output "Retrying deployment of Kibana ingress"
+                kubectl apply -f kibana-ingress.yaml
+                if (-not $?) {
+                    Write-Output "Failed to deploy Kibana ingress"
+                    Exit 1
+                }
+              }
+          workingDirectory: resource-sre/ingress
+          displayName: Deploy Kibana Ingress
+          retryCountOnTaskFailure: 3
+
+        - template: templates/notify-deployment-error.yaml
+
+  - stage: DeployAiServices
+    displayName: Deploy AI Services
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ variables.platform }}
+    dependsOn:
+      - DeployMonitoring
+      - DeployIngressController
+    variables:
+      namespace: ai
+    jobs:
+    - job: DeployAiServices
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzurePowerShell@5
+        displayName: Fetch KeyVault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+            Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzureKeyVault@2
+        displayName: Fetch PolicyBot API Key
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: policy-bot-api-key
+        retryCountOnTaskFailure: 3
+
+      - task: AzureKeyVault@2
+        displayName: Fetch Ai secrets
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          KeyVaultName: '$(platform_kv)'
+          SecretsFilter: key-vault-name,tenant-id
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f ai-files-pvc.yaml
+        displayName: Deploy files PVC
+        workingDirectory: resource-sre/ai
+        retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace tokens in TT
+        inputs:
+          targetFiles: |
+            tt-configmap.yaml
+            tt-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/ai
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f tt-configmap.yaml
+        workingDirectory: resource-sre/ai
+        displayName: Deploy TT config
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f tt-secret.yaml
+        workingDirectory: resource-sre/ai
+        displayName: Deploy TT secret
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          Write-Host "##vso[task.setvariable variable=ld_client_side_id]$(launchdarkly-${{ parameters.environment }}-env-client-side-id)"
+          Write-Host "##vso[task.setvariable variable=ld_sdk_key]$(launchdarkly-${{ parameters.environment }}-env-sdk-key)"
+        displayName: LD Transform
+
+      - task: replacetokens@6
+        displayName: Replace tokens in LD
+        inputs:
+          targetFiles: |
+            ld-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/ai
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f ld-secret.yaml
+        workingDirectory: resource-sre/ai
+        displayName: Deploy LD config
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          # Generate 32 random bytes
+          $bytes = New-Object byte[] 32
+          # Convert to URL-safe Base64 with padding
+          [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+          $key = [Convert]::ToBase64String($bytes) -replace '\+', '-' -replace '/', '_'
+          # Save for the next steps
+          Write-Host "##vso[task.setvariable variable=fernet_key]$key"
+        displayName: Generate Fernet Key
+
+      - task: replacetokens@6
+        displayName: Replace Fernet Key
+        inputs:
+          targetFiles: |
+            cs-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/ai
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f cs-secret.yaml
+        workingDirectory: resource-sre/ai
+        displayName: Deploy CS secret
+        retryCountOnTaskFailure: 3
+
+      - task: AzureCLI@2
+        inputs: 
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            $kubeletId = az aks show -g "${{ parameters.customer }}-${{ parameters.environment }}" `
+              -n "${{ parameters.customer }}-${{ parameters.environment }}-platform" `
+              --query "identityProfile.kubeletidentity.clientId" -o tsv
+            Write-Host "##vso[task.setvariable variable=kubelet-id]$kubeletId"
+        displayName: Fetch Kubelet ID
+        retryCountOnTaskFailure: 3
+
+      - task: AzureCLI@2
+        inputs: 
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            Write-Host "Retrieving UAMI Client ID from Azure Managed Identity..."
+            $uamiClientId = az identity show `
+              --name "${{ parameters.customer }}-${{ parameters.environment }}-platform-uami" `
+              --resource-group "${{ parameters.customer }}-${{ parameters.environment }}" `
+              --query "clientId" -o tsv
+            Write-Output "Given ID is: $uamiClientId"
+            Write-Host "##vso[task.setvariable variable=uami_client_id;]$uamiClientId"
+        displayName: Fetch UAMI Client ID
+        retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace UAMI Client ID
+        inputs:
+          targetFiles: |
+            uami-platform-sa.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/ai
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f uami-platform-sa.yaml
+        workingDirectory: resource-sre/ai
+        displayName: Deploy UAMI SA
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ai-gateway
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ai-gateway tokens
+        inputs:
+          targetFiles: |
+            service-ai-gateway/service-ai-gateway.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ai-gateway.yaml
+        displayName: Deploy ai-gateway
+        workingDirectory: service-ai-gateway
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ai-claim
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ai-claim tokens
+        inputs:
+          targetFiles: |
+            service-ai-claim/service-ai-claim.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ai-claim.yaml
+        displayName: Deploy ai-claim
+        workingDirectory: service-ai-claim
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ai-data
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ai-data tokens
+        inputs:
+          targetFiles: |
+            service-ai-data/service-ai-data.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ai-data.yaml
+        displayName: Deploy ai-data
+        workingDirectory: service-ai-data
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ai-executor
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ai-executor tokens
+        inputs:
+          targetFiles: |
+            service-ai-executor/service-ai-executor.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ai-executor.yaml
+        displayName: Deploy ai-executor
+        workingDirectory: service-ai-executor
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ai-llm
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ai-llm tokens
+        inputs:
+          targetFiles: |
+            service-ai-llm/service-ai-llm.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ai-llm.yaml
+        displayName: Deploy ai-llm
+        workingDirectory: service-ai-llm
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ai-mcp-tools-manager
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ai-mcp-tools tokens
+        inputs:
+          targetFiles: |
+            service-ai-mcp-tools-manager/service-ai-mcp-tools-manager.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ai-mcp-tools-manager.yaml
+        displayName: Deploy ai-tools
+        workingDirectory: service-ai-mcp-tools-manager
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ai-mcp-server
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ai-mcp-server tokens
+        inputs:
+          targetFiles: |
+            service-ai-mcp-server/service-ai-mcp-server.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ai-mcp-server.yaml
+        displayName: Deploy ai-mcp-tools-manager
+        workingDirectory: service-ai-mcp-server
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ai-connection-manager
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ai-connection-manager tokens
+        inputs:
+          targetFiles: |
+            service-ai-connection-manager/service-ai-connection-manager.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ai-connection-manager.yaml
+        displayName: Deploy ai-connection-manager
+        workingDirectory: service-ai-connection-manager
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ai-workflow
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ai-workflow tokens
+        inputs:
+          targetFiles: |
+            service-ai-workflow/service-ai-workflow.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ai-workflow.yaml
+        displayName: Deploy ai-workflow
+        workingDirectory: service-ai-workflow
+        retryCountOnTaskFailure: 3
+
+  - stage: DeployFrontServices
+    displayName: Deploy Front Services
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ variables.platform }}
+    dependsOn:
+      - DeployMonitoring
+      - DeployIngressController
+    variables:
+      namespace: front
+    jobs:
+    - job: DeployFrontServices
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - pwsh: |
+          kubectl apply -f ux-api-webapp-pvc.yaml
+        displayName: Deploy api-webapp PVC
+        workingDirectory: resource-sre/front
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f ux-files-pvc.yaml
+        displayName: Deploy files PVC
+        workingDirectory: resource-sre/front
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f ux-report-generator-pvc.yaml
+        displayName: Deploy report-generator PVC
+        workingDirectory: resource-sre/front
+        retryCountOnTaskFailure: 3
+
+      - task: AzureKeyVault@2
+        displayName: Fetch SRE vault secrets
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: send-grid-api-key
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          Write-Host "##vso[task.setvariable variable=base64-wildcard-app-cert]$(base64-wildcard-app-cert-${{ parameters.environment }})"
+          Write-Host "##vso[task.setvariable variable=base64-wildcard-app-key]$(base64-wildcard-app-key-${{ parameters.environment }})"
+        displayName: Wildcard Cert Transform
+
+      - task: replacetokens@6
+        displayName: Replace front tokens
+        inputs:
+          targetFiles: |
+            resource-sre/front/middleware-secret.yaml
+            resource-sre/front/sendgrid-secret.yaml
+            resource-sre/front/frontend-secret.yaml
+            resource-sre/front/wildcard-app-cert-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          Write-Host "##vso[task.setvariable variable=ld_client_side_id]$(launchdarkly-${{ parameters.environment }}-env-client-side-id)"
+          Write-Host "##vso[task.setvariable variable=ld_sdk_key]$(launchdarkly-${{ parameters.environment }}-env-sdk-key)"
+        displayName: LD Transform
+
+      - task: replacetokens@6
+        displayName: Replace tokens in LD
+        inputs:
+          targetFiles: |
+            ld-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/front
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f ld-secret.yaml
+        workingDirectory: resource-sre/front
+        displayName: Deploy LD config
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f middleware-secret.yaml
+        displayName: Deploy middleware-secret
+        workingDirectory: resource-sre/front
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f sendgrid-secret.yaml
+        displayName: Deploy sendgrid-secret
+        workingDirectory: resource-sre/front
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f frontend-secret.yaml
+        displayName: Deploy frontend-secret
+        workingDirectory: resource-sre/front
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f wildcard-app-cert-secret.yaml
+        displayName: Deploy app-cert-secret
+        workingDirectory: resource-sre/front
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ux-api-webapp
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ux-api-webapp tokens
+        inputs:
+          targetFiles: |
+            service-ux-api-webapp/service-ux-api-webapp.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ux-api-webapp.yaml
+        displayName: Deploy service-ux-api-webapp
+        workingDirectory: service-ux-api-webapp
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ux-client-webapp
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ux-client-webapp tokens
+        inputs:
+          targetFiles: |
+            service-ux-client-webapp/service-ux-client-webapp.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ux-client-webapp.yaml
+        displayName: Deploy service-ux-client-webapp
+        workingDirectory: service-ux-client-webapp
+        retryCountOnTaskFailure: 3
+
+      - template: templates/acr-get-manifest-data.yaml
+        parameters:
+          service: service-ux-report-generator
+          tag: ${{ parameters.tag }}
+
+      - task: replacetokens@6
+        displayName: Replace ux-report-generator tokens
+        inputs:
+          targetFiles: |
+            service-ux-report-generator/service-ux-report-generator.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f service-ux-report-generator.yaml
+        displayName: Deploy service-ux-report-generator
+        workingDirectory: service-ux-report-generator
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          $ingressIp = (kubectl get service -l app.kubernetes.io/name=ingress-nginx --namespace kube-system -o json | ConvertFrom-Json).items[0].status.loadBalancer.ingress.ip
+          Write-Output "Found address is: "$ingressIp
+          Write-Host "##vso[task.setvariable variable=controllerIp]$ingressIp"
+        displayName: Fetch NginX LoadBalancer IP
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Create App DNS Record
+        inputs:
+          azureSubscription: global_azdo_sre
+          ScriptPath: resource-sre/pipeline-scripts/Set-DnsRecord.ps1
+          ScriptArguments: -platformUrl "$(platform_url)" -ip $(controllerIp) -platform "$(platform)" -zoneName "ailevate.com"
+          azurePowerShellVersion: LatestVersion
+          pwsh: true
+        retryCountOnTaskFailure: 3
+
+      - ${{ if in(parameters.environment, 'dev', 'test', 'staging') }}:
+        - pwsh: |
+            $regex = '/api(/|$)(.*)'
+            Write-Output "Set ingress path to: "$regex
+            Write-Host "##vso[task.setvariable variable=regex]$regex"
+          displayName: Set ingress path variable for service-ux-api-webapp-ingress.yaml
+          retryCountOnTaskFailure: 3
+      - ${{ else }}:
+        - pwsh: |
+            # The negative lookahead (?!/swagger) excludes /api/swagger endpoints from production routing for security purposes.
+            $regex = '/api(?!/swagger)(/|$)(.*)'
+            Write-Output "Set ingress path to: $regex"
+            Write-Host "##vso[task.setvariable variable=regex]$regex"
+          displayName: Set ingress path variable for service-ux-api-webapp-ingress.yaml
+          retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace ingress tokens
+        inputs:
+          targetFiles: |
+            service-ux-client-webapp-ingress.yaml
+            service-ux-api-webapp-ingress.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/ingress
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+            kubectl apply -f service-ux-client-webapp-ingress.yaml
+            if($?){
+              Write-Output " Ingress service-ux-client-webapp is deployed successfully"
+            }
+            else
+            {
+              Write-Output "Retrying deployment of service-ux-client-webapp ingress"
+              kubectl apply -f service-ux-client-webapp-ingress.yaml
+              if (-not $?) {
+                  Write-Output "Failed to deploy service-ux-client-webapp ingress"
+                  Exit 1
+              }
+            }
+        workingDirectory: resource-sre/ingress
+        displayName: Deploy ux-client-webapp Ingress
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+            kubectl apply -f service-ux-api-webapp-ingress.yaml
+            if($?){
+              Write-Output " Ingress service-ux-api-webapp is deployed successfully"
+            }
+            else
+            {
+              Write-Output "Retrying deployment of service-ux-api-webapp ingress"
+              kubectl apply -f service-ux-api-webapp-ingress.yaml
+              if (-not $?) {
+                  Write-Output "Failed to deploy service-ux-api-webapp ingress"
+                  Exit 1
+              }
+            }
+        workingDirectory: resource-sre/ingress
+        displayName: Deploy ux-api-webapp Ingress
+        retryCountOnTaskFailure: 3
+
+      - template: templates/notify-deployment-error.yaml
+
+  # Only for prod environments, if Relay option choosen
+  - ${{ if and(eq(parameters.relay, 'true'), eq(parameters.environment, 'prod')) }}:
+    - stage: DeployRelay
+      displayName: Deploy Relay
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      dependsOn:
+        - DeployFrontServices
+        - DeployAiServices
+      variables:
+        namespace: relay
+      jobs:
+      - job: DeployRelay
+        workspace:
+          clean: all
+        steps:
+        - checkout: self
+          fetchDepth: 1
+          fetchTags: false
+
+        - pwsh: |
+            kubectl apply -f namespace.yaml
+          workingDirectory: resource-sre/relay
+          displayName: Create namespace
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            Write-Host "##vso[task.setvariable variable=base64-wildcard-app-cert]$(base64-wildcard-app-cert-prod)"
+            Write-Host "##vso[task.setvariable variable=base64-wildcard-app-key]$(base64-wildcard-app-key-prod)"
+          displayName: Wildcard Cert Transform
+
+        - script: |
+            CHISEL_PASSWORD=$(openssl rand -hex 32)
+            echo "##vso[task.setvariable variable=chisel-password;issecret=true]$CHISEL_PASSWORD"
+          displayName: Generate chisel password
+
+        - script: |
+            set -euo pipefail
+            KEYFILE="${{ parameters.customer }}_chisel_host"
+
+            # Generate ED25519 keypair with empty passphrase
+            ssh-keygen -t ed25519 -N '' -C 'chisel-host relay' -f "./${KEYFILE}"
+
+            # Base64 encode
+            CHISEL_HOSTKEY_64="$(base64 -w 0 < "./${KEYFILE}")"
+            CHISEL_PUB_64="$(base64 -w 0 < "./${KEYFILE}.pub")"
+
+            # Set secret pipeline variables for later tasks
+            echo "##vso[task.setvariable variable=chisel-hostkey-b64;issecret=true]${CHISEL_HOSTKEY_64}"
+            echo "##vso[task.setvariable variable=chisel-pub-b64;issecret=true]${CHISEL_PUB_64}"
+
+            # Clean up key files
+            shred -u "./${KEYFILE}" "./${KEYFILE}.pub" || rm -f "./${KEYFILE}" "./${KEYFILE}.pub"
+          displayName: Generate chisel hostkey
+
+        - task: AzurePowerShell@5
+          displayName: Fetch KeyVault
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+              Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Put chisel hostkey in Az Keyvault
+          inputs:
+            azureSubscription:  ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $SecureStringPwd = ConvertTo-SecureString $(chisel-hostkey-b64) -AsPlainText -Force
+              Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name "chisel-hostkey-b64" -SecretValue $SecureStringPwd
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Put chisel hostkey in Az Keyvault
+          inputs:
+            azureSubscription:  ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $SecureStringPwd = ConvertTo-SecureString $(chisel-pub-b64) -AsPlainText -Force
+              Set-AzKeyVaultSecret -VaultName "$(platform_kv)" -Name "chisel-pub-b64" -SecretValue $SecureStringPwd
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+        - task: replacetokens@6
+          displayName: Replace relay tokens
+          inputs:
+            targetFiles: |
+              resource-sre/relay/envoy.yaml
+              resource-sre/relay/chisel-server.yaml
+              resource-sre/relay/chisel-auth.yaml
+              resource-sre/relay/chisel-hostkey.yaml
+              resource-sre/relay/wildcard-app-cert-secret.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl label namespace relay monitor=enabled
+          displayName: Enable namespace monitoring
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f envoy-configmap.yaml
+          workingDirectory: resource-sre/relay
+          displayName: Deploy Envoy config
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f envoy.yaml
+          workingDirectory: resource-sre/relay
+          displayName: Deploy Envoy
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f wildcard-app-cert-secret.yaml
+          workingDirectory: resource-sre/relay
+          displayName: Deploy WC key/cert
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f chisel-auth.yaml
+          workingDirectory: resource-sre/relay
+          displayName: Deploy Chisel Auth
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f chisel-hostkey.yaml
+          workingDirectory: resource-sre/relay
+          displayName: Deploy Chisel Hostkey
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f chisel-server.yaml
+          workingDirectory: resource-sre/relay
+          displayName: Deploy Chisel Hostkey
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            While (!((kubectl get svc -n relay chisel-server-lb -o json | ConvertFrom-Json).status.loadbalancer.ingress.ip)) {
+                Write-Output "Waiting for Azure load balancer to issue IP for Chisel"
+                Start-Sleep -Seconds 30
+            }
+
+            $chiselIp = (kubectl get svc -n relay chisel-server-lb -o json | ConvertFrom-Json).status.loadbalancer.ingress.ip
+            Write-Output "Given address is: "$chiselIp
+            Write-Host "##vso[task.setvariable variable=chiselIp]$chiselIp"
+          displayName: Stalk Chisel LB
+          retryCountOnTaskFailure: 3
+
+        - task: AzurePowerShell@5
+          displayName: Create Chisel DNS Record
+          inputs:
+            azureSubscription: global_azdo_sre
+            ScriptPath: resource-sre/pipeline-scripts/Set-DnsRecord.ps1
+            ScriptArguments: -platformUrl "${{ parameters.customer }}-relay" -ip $(chiselIp) -platform "$(platform)" -zoneName "ailevate.com"
+            azurePowerShellVersion: LatestVersion
+            pwsh: true
+          retryCountOnTaskFailure: 3
+
+        - template: templates/notify-deployment-error.yaml
+
+  - ${{ if and(eq(parameters.customer, 'nightly'), eq(parameters.environment, 'prod')) }}:
+    - template: templates/configure-nightly.yaml
+      parameters:
+        arm_connection: ${{ parameters.arm_connection }}
+        customer: ${{ parameters.customer }}
+        environment: ${{ parameters.environment }}
+
+  - ${{ if eq(parameters.lab, 'true') }}:
+    - template: templates/lab.yaml
+      parameters:
+        arm_connection: ${{ parameters.arm_connection }}
+        customer: ${{ parameters.customer }}
+        environment: ${{ parameters.environment }}
+        location: ${{ parameters.location }}

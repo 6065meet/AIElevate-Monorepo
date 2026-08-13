@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: relational-postgres
+    environment:
+      POSTGRES_USER: relational_user
+      POSTGRES_PASSWORD: relational_password
+      POSTGRES_DB: relational_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relational_user -d relational_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: relational-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  relational-data:
+    build:
+      context: ..
+      dockerfile: service-ai-relational-data/Dockerfile
+    container_name: relational-data-service
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: relational_user
+      POSTGRES_PASSWORD: relational_password
+      POSTGRES_DATABASE: relational_db
+      REDIS_URL: redis://redis:6379/0
+      LOG_LEVEL: INFO
+      ENVIRONMENT: local
+      LAUNCHDARKLY_SDK_KEY: "your-launchdarkly-sdk-key"
+      AILEVATE_CUSTOMER_ENVIRONMENT: local
+    volumes:
+      - ./app:/app/service-ai-relational-data/app
+      - ../library-schemas-common:/app/library-schemas-common
+    command: poetry run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  postgres_data:
+    driver: local

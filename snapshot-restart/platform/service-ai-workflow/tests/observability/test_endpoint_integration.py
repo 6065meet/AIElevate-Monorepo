@@ -1,0 +1,275 @@
+"""Integration tests for execution_context usage in pipeline endpoints."""
+
+from unittest.mock import AsyncMock, patch
+
+import pytest
+from haystack import tracing
+from library_ai_executions import ExecutionContext, ExecutionRecorder, ExecutionStatus
+
+from app.observability import HaystackExecutionTracer, execution_context
+
+
+@pytest.fixture
+def mock_execution_recorder():
+    """Provide a mock ExecutionRecorder."""
+    recorder = AsyncMock(spec=ExecutionRecorder)
+    recorder.initialize = AsyncMock()
+    recorder.update_status = AsyncMock()
+    recorder.add_step = AsyncMock()
+    return recorder
+
+
+@pytest.fixture
+def setup_global_tracer():
+    """Set up the global Haystack tracer for tests."""
+    tracer = HaystackExecutionTracer()
+    tracing.enable_tracing(tracer)
+    yield tracer
+    # Cleanup after test
+    tracing.disable_tracing()
+
+
+def test_context_set_and_reset():
+    """Test that HaystackExecutionTracer context management works."""
+    ctx = ExecutionContext(
+        execution_id="exec-123",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+
+    token = HaystackExecutionTracer.set_context(ctx)
+    assert HaystackExecutionTracer.get_context() == ctx
+
+    HaystackExecutionTracer.reset_context(token)
+    assert HaystackExecutionTracer.get_context() is None
+
+
+@pytest.mark.asyncio
+async def test_execution_context_usage(setup_global_tracer):
+    """Test that execution_context properly manages ExecutionContext."""
+    ctx = ExecutionContext(
+        execution_id="exec-123",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+
+    with patch("app.observability.haystack_tracer.ExecutionRecorder") as mock_cls:
+        mock_recorder = AsyncMock()
+        mock_cls.return_value = mock_recorder
+        async with execution_context(ctx):
+            # Verify context is set
+            assert HaystackExecutionTracer.get_context() == ctx
+
+    # Verify context is cleared after exit
+    assert HaystackExecutionTracer.get_context() is None
+
+
+@pytest.mark.asyncio
+async def test_execution_context_initialize_is_called(setup_global_tracer):
+    """Test that execution_context calls initialize on the recorder."""
+    ctx = ExecutionContext(
+        execution_id="exec-123",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+
+    with patch("app.observability.haystack_tracer.ExecutionRecorder") as mock_cls:
+        mock_recorder = AsyncMock()
+        mock_cls.return_value = mock_recorder
+        async with execution_context(ctx):
+            # Context should be set and accessible
+            current_ctx = HaystackExecutionTracer.get_context()
+            assert current_ctx is not None
+            assert current_ctx.execution_id == "exec-123"
+
+
+@pytest.mark.asyncio
+async def test_execution_context_error_handling(setup_global_tracer):
+    """Test that execution_context handles errors properly."""
+    ctx = ExecutionContext(
+        execution_id="exec-123",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+
+    test_error = RuntimeError("Pipeline execution failed")
+
+    with patch("app.observability.haystack_tracer.ExecutionRecorder") as mock_cls:
+        mock_recorder = AsyncMock()
+        mock_cls.return_value = mock_recorder
+        with pytest.raises(RuntimeError):
+            async with execution_context(ctx):
+                raise test_error
+
+    # Verify context is cleared even after error
+    assert HaystackExecutionTracer.get_context() is None
+
+
+@pytest.mark.asyncio
+async def test_concurrent_execution_contexts_isolated(setup_global_tracer):
+    """Test that concurrent executions maintain isolated contexts."""
+    import asyncio
+
+    results = []
+
+    async def run_execution(exec_id):
+        ctx = ExecutionContext(
+            execution_id=exec_id,
+            organization_id="org-1",
+            pipeline_name=f"pipeline-{exec_id}",
+        )
+
+        async with execution_context(ctx):
+            # Record the execution_id we see
+            current_ctx = HaystackExecutionTracer.get_context()
+            results.append(current_ctx.execution_id)
+            # Simulate some work
+            await asyncio.sleep(0.01)
+
+    with patch("app.observability.haystack_tracer.ExecutionRecorder") as mock_cls:
+        mock_recorder = AsyncMock()
+        mock_cls.return_value = mock_recorder
+        # Run two concurrent executions
+        await asyncio.gather(run_execution("exec-1"), run_execution("exec-2"))
+
+    # Verify both execution IDs were recorded
+    assert len(results) == 2
+    assert "exec-1" in results
+    assert "exec-2" in results
+    # Verify no context leakage after execution
+    assert HaystackExecutionTracer.get_context() is None
+
+
+@pytest.mark.asyncio
+async def test_execution_context_without_tracer_raises_error():
+    """Test that execution_context raises error when tracer not configured."""
+    ctx = ExecutionContext(
+        execution_id="exec-123",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+
+    # Ensure tracing is disabled
+    tracing.disable_tracing()
+
+    with pytest.raises(
+        RuntimeError, match="HaystackExecutionTracer not set as global tracer"
+    ):
+        async with execution_context(ctx):
+            pass
+
+
+@pytest.mark.asyncio
+async def test_execution_context_initializes_execution(setup_global_tracer):
+    """Test that execution_context calls initialize_execution."""
+    ctx = ExecutionContext(
+        execution_id=None,
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+
+    with patch(
+        "app.observability.haystack_tracer.ExecutionRecorder"
+    ) as mock_recorder_class:
+        mock_recorder = AsyncMock()
+        mock_recorder.start_execution.return_value = "new-exec-123"
+        mock_recorder.end_execution = AsyncMock()
+        mock_recorder_class.return_value = mock_recorder
+
+        async with execution_context(ctx) as execution_id:
+            assert execution_id == "new-exec-123"
+
+
+@pytest.mark.asyncio
+async def test_execution_context_calls_end_execution(setup_global_tracer):
+    """Test that execution_context calls end_execution on completion."""
+    ctx = ExecutionContext(
+        execution_id="exec-123",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+
+    with patch(
+        "app.observability.haystack_tracer.ExecutionRecorder"
+    ) as mock_recorder_class:
+        mock_recorder = AsyncMock()
+        mock_recorder.end_execution = AsyncMock()
+        mock_recorder_class.return_value = mock_recorder
+
+        async with execution_context(ctx):
+            pass
+
+        mock_recorder.end_execution.assert_called_once_with(ExecutionStatus.SUCCESS)
+
+
+@pytest.mark.asyncio
+async def test_execution_context_end_execution_error_handling(setup_global_tracer):
+    """Test that execution_context handles end_execution errors."""
+    ctx = ExecutionContext(
+        execution_id="exec-123",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+
+    with patch(
+        "app.observability.haystack_tracer.ExecutionRecorder"
+    ) as mock_recorder_class:
+        mock_recorder = AsyncMock()
+        mock_recorder.end_execution.side_effect = RuntimeError(
+            "Failed to end execution"
+        )
+        mock_recorder_class.return_value = mock_recorder
+
+        # Should not raise, should log error
+        async with execution_context(ctx):
+            pass
+
+        mock_recorder.end_execution.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_execution_context_initialize_error_propagates(setup_global_tracer):
+    """Test that initialization errors are propagated."""
+    ctx = ExecutionContext(
+        execution_id=None,
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+
+    with patch(
+        "app.observability.haystack_tracer.ExecutionRecorder"
+    ) as mock_recorder_class:
+        mock_recorder = AsyncMock()
+        mock_recorder.start_execution.side_effect = RuntimeError(
+            "Failed to start execution"
+        )
+        mock_recorder_class.return_value = mock_recorder
+
+        with pytest.raises(RuntimeError, match="Failed to start execution"):
+            async with execution_context(ctx):
+                pass
+
+
+@pytest.mark.asyncio
+async def test_execution_context_clears_context_on_error(setup_global_tracer):
+    """Test that execution_context clears context even when user code raises."""
+    ctx = ExecutionContext(
+        execution_id="exec-123",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+
+    with patch(
+        "app.observability.haystack_tracer.ExecutionRecorder"
+    ) as mock_recorder_class:
+        mock_recorder = AsyncMock()
+        mock_recorder_class.return_value = mock_recorder
+
+        try:
+            async with execution_context(ctx):
+                raise ValueError("User code error")
+        except ValueError:
+            pass
+
+        # Context should be cleared
+        assert HaystackExecutionTracer.get_context() is None

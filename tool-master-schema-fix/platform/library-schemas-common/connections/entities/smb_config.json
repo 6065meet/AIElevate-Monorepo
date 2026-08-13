@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/smb_config.json",
+  "title": "SMB Config",
+  "description": "Configuration parameters for an SMB file share connection.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["smb"],
+      "default": "smb",
+      "description": "SMB config discriminator."
+    },
+    "host": {
+      "type": "string",
+      "description": "Hostname or IP address of the SMB server."
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "default": 445,
+      "description": "Port number for the SMB server."
+    },
+    "share": {
+      "type": "string",
+      "description": "Name of the SMB share."
+    },
+    "user": {
+      "type": "string",
+      "description": "Username for SMB authentication."
+    },
+    "password": {
+      "type": "string",
+      "description": "Password for SMB authentication."
+    },
+    "domain": {
+      "type": ["string", "null"],
+      "description": "Optional Windows or Active Directory domain for NTLM authentication."
+    },
+    "database": {
+      "type": ["string", "null"],
+      "description": "Legacy compatibility field. SMB connections use share for the file share name."
+    }
+  },
+  "required": ["type", "host", "share", "user", "password"]
+}

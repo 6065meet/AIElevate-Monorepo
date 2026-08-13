@@ -1,0 +1,13 @@
+{
+  "name": "API Automation Connection Updated <unique_string>",
+  "type": "sql",
+  "frequency": "hourly",
+  "config": {
+    "type": "sql",
+    "host": "<ehr_connection_host>",
+    "port": "<ehr_connection_port>",
+    "user": "<ehr_connection_username>",
+    "password": "<ehr_connection_password>",
+    "database": "<ehr_connection_database>"
+  }
+}

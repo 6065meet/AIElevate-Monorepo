@@ -1,0 +1,87 @@
+name: Storybook tests
+
+on:
+  pull_request:
+    paths:
+      - "service-design-system/**"
+      - ".github/workflows/storybook_tests.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "service-design-system/**"
+      - ".github/workflows/storybook_tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storybook-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-sb:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: service-design-system
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.21.1
+          cache: npm
+          cache-dependency-path: service-design-system/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Clear Storybook and Vite caches
+        run: rm -rf node_modules/.cache/storybook node_modules/.vite .vitest
+
+      - name: Prepare debug log folder
+        run: mkdir -p .ci-logs
+
+      - name: Run CI tests
+        env:
+          CI: true
+          STORYBOOK_DISABLE_TELEMETRY: 1
+          STORYBOOK_TEST: true
+          DEBUG: storybook:*
+        run: |
+          set -o pipefail
+          npm run test 2>&1 | tee .ci-logs/test-ci.log
+
+      - name: Collect debug diagnostics
+        if: failure()
+        run: |
+          {
+            echo "Node version:"
+            node -v
+            echo
+            echo "NPM version:"
+            npm -v
+            echo
+            echo "Vitest version:"
+            npx vitest --version
+            echo
+            echo "Storybook cache tree:"
+            ls -laR node_modules/.cache/storybook || true
+            echo
+            echo "Vite cache tree:"
+            ls -laR node_modules/.vite || true
+          } > .ci-logs/environment-and-cache.txt
+
+      - name: Upload debug artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: storybook-test-debug-logs
+          path: service-design-system/.ci-logs
+          if-no-files-found: ignore

@@ -1,0 +1,50 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - service-ai-data
+      - service-ai-workflow
+      - service-ai-executor
+      - service-ai-claim
+      - library-python-common
+
+pr: none
+
+name: claims-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+  default: dev
+
+variables:
+- group: ailevate-${{ parameters.environment }}-config
+- name: customer
+  value: ailevate
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ailevate-${{ parameters.environment }}
+- name: location
+  value: eastus2
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-web-$(Build.BuildId)'
+
+stages:
+  - stage: RunClaimsWebTests
+    displayName: Run Claims Web Tests
+    pool:
+      name: global-aks
+      demands:
+        - AI_PLATFORM -equals global-ci
+    jobs:
+    - template: ../resource-qa-automation-web/automated-claims-web-test.yaml
+      parameters:
+        environment: ${{ parameters.environment }}
+        isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'

@@ -1,0 +1,20 @@
+{
+  "_sourceScenario": "claim-flow-v2",
+  "name": "Claim Flow Versioning V1 Only",
+  "description": "Claim Flow scenario with only version 1 enabled and selected as the default.",
+  "feature-flags": {
+    "release-ux-ai-8166-enable-claimflow-version": {
+      "versions": [
+        {
+          "value": 1,
+          "enabled": true
+        },
+        {
+          "value": 2,
+          "enabled": false
+        }
+      ],
+      "defaultVersion": 1
+    }
+  }
+}

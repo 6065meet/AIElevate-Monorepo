@@ -1,0 +1,51 @@
+{
+    "mappings": {
+        "dynamic": false,
+        "properties": {
+            "org_id": {
+                "type": "keyword"
+            },
+            "ehr_vendor_id": {
+                "type": "keyword"
+            },
+            "mapping_name": {
+                "type": "text",
+                "fields": {
+                    "keyword": {
+                        "type": "keyword",
+                        "ignore_above": 256
+                    }
+                }
+            },
+            "status": {
+                "type": "keyword"
+            },
+            "version": {
+                "type": "integer"
+            },
+            "field_mappings": {
+                "type": "object",
+                "enabled": true
+            },
+            "created_at": {
+                "type": "date"
+            },
+            "updated_at": {
+                "type": "date"
+            }
+        }
+    },
+    "settings": {
+        "index": {
+            "routing": {
+                "allocation": {
+                    "include": {
+                        "_tier_preference": "data_content"
+                    }
+                }
+            },
+            "number_of_shards": "1",
+            "number_of_replicas": "1"
+        }
+    }
+}

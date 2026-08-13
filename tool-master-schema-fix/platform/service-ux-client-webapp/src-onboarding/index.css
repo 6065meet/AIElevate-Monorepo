@@ -1,0 +1,6 @@
+@import "@/service-design-system/index.css";
+
+/* Quick visual debugging helper for onboarding only */
+.debug {
+  outline: 1px solid red;
+}

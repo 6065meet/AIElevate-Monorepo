@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/email_digest/email_digest_scheduler.json",
+  "title": "Email Digest Scheduler",
+  "description": "Configuration for a scheduled report delivery, defining frequency, recipients, and execution parameters.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this scheduler configuration."
+    },
+    "title": {
+      "type": "string",
+      "description": "Name of the scheduler (for a given report)."
+    },
+    "email_subject": {
+      "type": "string",
+      "description": "Subject line for the report email."
+    },
+    "recipients": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "email"
+      },
+      "description": "List of email addresses to receive the scheduled report."
+    },
+    "start_on": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO date and time (with timezone) when the scheduler should start executing."
+    },
+    "frequency": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly",
+        "monthly",
+        "quarterly"
+      ],
+      "description": "Frequency at which the report should be generated and sent."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "error"
+      ],
+      "description": "Current status of the scheduler. Only 'active' or 'inactive' are selectable in the UI."
+    },
+    "crontab": {
+      "type": "string",
+      "description": "Computed crontab expression according to the schedule configuration."
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "email_subject",
+    "recipients",
+    "start_on",
+    "frequency",
+    "status",
+    "crontab"
+  ],
+  "additionalProperties": false
+}

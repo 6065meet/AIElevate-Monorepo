@@ -1,0 +1,116 @@
+trigger: none
+pr: none
+
+name: deploy-ml-infra-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_production
+    - global_azdo_dev
+  default: global_azdo_production
+
+- name: environment
+  displayName: Environment
+  values:
+    - prod
+    - dev
+  default: prod
+
+- name: location
+  displayName: Azure Region
+  values:
+    - eastus2
+  default: eastus2
+
+variables:
+- name: bicep_params_file
+  value: resource-sre/ml-infra/parameters/${{ parameters.environment }}-${{ parameters.location }}.bicepparam
+
+stages:
+  - stage: DeployMLInfra
+    displayName: Deploy ML Infrastructure - ${{ parameters.environment }}-${{ parameters.location }}
+    pool:
+      vmImage: Ubuntu-22.04
+    jobs:
+    - job: DeployMLInfra
+      displayName: Deploy ML Infrastructure
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+
+      # - task: AzureCLI@2
+      #   displayName: Validate Bicep
+      #   inputs:
+      #     azureSubscription: ${{ parameters.arm_connection }}
+      #     scriptType: bash
+      #     scriptLocation: inlineScript
+      #     inlineScript: |
+      #       az bicep install
+      #       az deployment sub validate \
+      #         --location ${{ parameters.location }} \
+      #         --template-file resource-sre/ml-infra/main.bicep \
+      #         --parameters $(bicep_params_file)
+
+      - task: AzureCLI@2
+        displayName: Validate Bicep
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            az deployment sub validate \
+              --location ${{ parameters.location }} \
+              --template-file resource-sre/ml-infra/main.bicep \
+              --parameters $(bicep_params_file)
+
+      - task: AzureCLI@2
+        displayName: What-if
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            az deployment sub what-if \
+              --location ${{ parameters.location }} \
+              --template-file resource-sre/ml-infra/main.bicep \
+              --parameters $(bicep_params_file)
+
+      - task: AzureCLI@2
+        displayName: Deploy
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            az deployment sub create \
+              --name ml-infra-${{ parameters.environment }}-${{ parameters.location }}-$(Build.BuildId) \
+              --location ${{ parameters.location }} \
+              --template-file resource-sre/ml-infra/main.bicep \
+              --parameters $(bicep_params_file)
+
+      - task: AzureCLI@2
+        displayName: Verify resources
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            RG="ml-${{ parameters.environment }}-${{ parameters.location }}"
+
+            echo "================================================="
+            echo "ML Infrastructure - Deployment Summary"
+            echo "================================================="
+            echo "Environment: ${{ parameters.environment }}"
+            echo "Region:      ${{ parameters.location }}"
+            echo "RG:          $RG"
+            echo "-------------------------------------------------"
+
+            az resource list \
+              --resource-group $RG \
+              --query "[].{Name:name, Type:type}" \
+              --output table
+
+            echo "================================================="

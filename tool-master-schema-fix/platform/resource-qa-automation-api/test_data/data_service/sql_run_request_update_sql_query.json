@@ -1,0 +1,10 @@
+{
+  "connection_id": "<connection_id>",
+  "sql": "UPDATE table_name set subject='AI Automation Test' where person_id='123' and enc_id='123'",
+  "params": {
+    "additionalProp1": {}
+  },
+  "limit": 10,
+  "timeout_ms": 1000,
+  "explain": false
+}

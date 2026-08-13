@@ -1,0 +1,418 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "actions": {
+            "Is_it_BatchedCI": {
+                "type": "If",
+                "expression": {
+                    "and": [
+                        {
+                            "equals": [
+                                "@triggerBody()?['reason']",
+                                "BatchedCI"
+                            ]
+                        }
+                    ]
+                },
+                "actions": {
+                    "Get_AAD_Token": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                            "method": "POST",
+                            "headers": {
+                                "Content-Type": "application/x-www-form-urlencoded"
+                            },
+                            "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=', variables('azdoTokenScope'))"
+                        },
+                        "runtimeConfiguration": {
+                            "contentTransfer": {
+                                "transferMode": "Chunked"
+                            }
+                        }
+                    },
+                    "Trigger_Dev_Update": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                            "method": "POST",
+                            "headers": {
+                                "Authorization": "Bearer @{body('Get_AAD_Token')?['access_token']}",
+                                "Content-Type": "application/json"
+                            },
+                            "body": {
+                                "resources": {
+                                    "repositories": {
+                                        "self": {
+                                            "refName": "@{variables('branch')}"
+                                        }
+                                    }
+                                },
+                                "templateParameters": "@outputs('DevAzDoPayload')"
+                            }
+                        },
+                        "runAfter": {
+                            "DevAzDoPayload": [
+                                "SUCCEEDED"
+                            ]
+                        },
+                        "runtimeConfiguration": {
+                            "contentTransfer": {
+                                "transferMode": "Chunked"
+                            }
+                        }
+                    },
+                    "DevAzDoPayload": {
+                        "type": "Compose",
+                        "inputs": {
+                            "service_option": "@{triggerBody()?['ciName']}",
+                            "requester": "cd-dispatcher",
+                            "arm_connection": "global_azdo_dev",
+                            "customer": "ailevate",
+                            "environment": "dev",
+                            "location": "eastus2",
+                            "platform_url": "app.dev-env.eng.ailevate.com",
+                            "build_id": "@{triggerBody()?['ciBuildId']}",
+                            "commit": "@{triggerBody()?['commit']}",
+                            "tag": "main"
+                        },
+                        "runAfter": {
+                            "Get_AAD_Token": [
+                                "SUCCEEDED"
+                            ]
+                        }
+                    },
+                    "TestAzDoPayload": {
+                        "type": "Compose",
+                        "inputs": {
+                            "service_option": "@{triggerBody()?['ciName']}",
+                            "requester": "cd-dispatcher",
+                            "arm_connection": "global_azdo_dev",
+                            "customer": "ailevate",
+                            "environment": "test",
+                            "location": "eastus2",
+                            "platform_url": "app.test-env.eng.ailevate.com",
+                            "build_id": "@{triggerBody()?['ciBuildId']}",
+                            "commit": "@{triggerBody()?['commit']}",
+                            "tag": "main"
+                        },
+                        "runAfter": {
+                            "Get_AAD_Token": [
+                                "SUCCEEDED"
+                            ]
+                        }
+                    },
+                    "Trigger_Test_Update": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                            "method": "POST",
+                            "headers": {
+                                "Authorization": "Bearer @{body('Get_AAD_Token')?['access_token']}",
+                                "Content-Type": "application/json"
+                            },
+                            "body": {
+                                "resources": {
+                                    "repositories": {
+                                        "self": {
+                                            "refName": "@{variables('branch')}"
+                                        }
+                                    }
+                                },
+                                "templateParameters": "@outputs('TestAzDoPayload')"
+                            }
+                        },
+                        "runAfter": {
+                            "TestAzDoPayload": [
+                                "SUCCEEDED"
+                            ]
+                        },
+                        "runtimeConfiguration": {
+                            "contentTransfer": {
+                                "transferMode": "Chunked"
+                            }
+                        }
+                    }
+                },
+                "else": {
+                    "actions": {
+                        "Switch": {
+                            "type": "Switch",
+                            "expression": "@triggerBody()?['reason']",
+                            "default": {
+                                "actions": {
+                                    "Print_reason": {
+                                        "type": "Compose",
+                                        "inputs": "@triggerBody()?['reason']"
+                                    }
+                                }
+                            },
+                            "cases": {
+                                "ailevate-staging": {
+                                    "actions": {
+                                        "StagingAzDoPayload": {
+                                            "type": "Compose",
+                                            "inputs": {
+                                                "service_option": "@{triggerBody()?['ciName']}",
+                                                "requester": "cd-dispatcher",
+                                                "arm_connection": "global_azdo_dev",
+                                                "customer": "ailevate",
+                                                "environment": "staging",
+                                                "location": "eastus2",
+                                                "platform_url": "app.staging-env.eng.ailevate.com",
+                                                "build_id": "@{triggerBody()?['ciBuildId']}",
+                                                "commit": "@{triggerBody()?['commit']}",
+                                                "tag": "staging"
+                                            }
+                                        },
+                                        "Get_AAD_Token_Staging": {
+                                            "type": "Http",
+                                            "inputs": {
+                                                "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                                                "method": "POST",
+                                                "headers": {
+                                                    "Content-Type": "application/x-www-form-urlencoded"
+                                                },
+                                                "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=', variables('azdoTokenScope'))"
+                                            },
+                                            "runAfter": {
+                                                "StagingAzDoPayload": [
+                                                    "SUCCEEDED"
+                                                ]
+                                            },
+                                            "runtimeConfiguration": {
+                                                "contentTransfer": {
+                                                    "transferMode": "Chunked"
+                                                }
+                                            }
+                                        },
+                                        "Trigger_Staging_Update": {
+                                            "type": "Http",
+                                            "inputs": {
+                                                "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                                                "method": "POST",
+                                                "headers": {
+                                                    "Authorization": "Bearer @{body('Get_AAD_Token_Staging')?['access_token']}",
+                                                    "Content-Type": "application/json"
+                                                },
+                                                "body": {
+                                                    "resources": {
+                                                        "repositories": {
+                                                            "self": {
+                                                                "refName": "@{variables('branch')}"
+                                                            }
+                                                        }
+                                                    },
+                                                    "templateParameters": "@outputs('StagingAzDoPayload')"
+                                                }
+                                            },
+                                            "runAfter": {
+                                                "Get_AAD_Token_Staging": [
+                                                    "SUCCEEDED"
+                                                ]
+                                            },
+                                            "runtimeConfiguration": {
+                                                "contentTransfer": {
+                                                    "transferMode": "Chunked"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "case": "ailevate-staging"
+                                },
+                                "ailevate-prod": {
+                                    "actions": {
+                                        "ProdAzDoPayload": {
+                                            "type": "Compose",
+                                            "inputs": {
+                                                "service_option": "@{triggerBody()?['ciName']}",
+                                                "requester": "cd-dispatcher",
+                                                "arm_connection": "global_azdo_production",
+                                                "customer": "ailevate",
+                                                "environment": "prod",
+                                                "location": "eastus2",
+                                                "platform_url": "demo.ailevate.com",
+                                                "build_id": "@{triggerBody()?['ciBuildId']}",
+                                                "commit": "@{triggerBody()?['commit']}",
+                                                "tag": "stable"
+                                            }
+                                        },
+                                        "Get_AAD_Token_Production": {
+                                            "type": "Http",
+                                            "inputs": {
+                                                "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                                                "method": "POST",
+                                                "headers": {
+                                                    "Content-Type": "application/x-www-form-urlencoded"
+                                                },
+                                                "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=', variables('azdoTokenScope'))"
+                                            },
+                                            "runAfter": {
+                                                "ProdAzDoPayload": [
+                                                    "SUCCEEDED"
+                                                ]
+                                            },
+                                            "runtimeConfiguration": {
+                                                "contentTransfer": {
+                                                    "transferMode": "Chunked"
+                                                }
+                                            }
+                                        },
+                                        "Trigger_Production_Update": {
+                                            "type": "Http",
+                                            "inputs": {
+                                                "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                                                "method": "POST",
+                                                "headers": {
+                                                    "Authorization": "Bearer @{body('Get_AAD_Token_Production')?['access_token']}",
+                                                    "Content-Type": "application/json"
+                                                },
+                                                "body": {
+                                                    "resources": {
+                                                        "repositories": {
+                                                            "self": {
+                                                                "refName": "@{variables('branch')}"
+                                                            }
+                                                        }
+                                                    },
+                                                    "templateParameters": "@outputs('ProdAzDoPayload')"
+                                                }
+                                            },
+                                            "runAfter": {
+                                                "Get_AAD_Token_Production": [
+                                                    "SUCCEEDED"
+                                                ]
+                                            },
+                                            "runtimeConfiguration": {
+                                                "contentTransfer": {
+                                                    "transferMode": "Chunked"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "case": "ailevate-prod"
+                                }
+                            }
+                        }
+                    }
+                },
+                "runAfter": {
+                    "_Azure_DevOps_REST_API_Token_Scope": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Init_AzDO_API_Version": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "apiVersion",
+                            "type": "string",
+                            "value": "7.1"
+                        }
+                    ]
+                },
+                "runAfter": {}
+            },
+            "Init_branch": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "branch",
+                            "type": "string",
+                            "value": "refs/heads/main"
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Init_AzDO_API_Version": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Init_Pipeline_ID": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "pipelineId",
+                            "type": "string",
+                            "value": "34"
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Init_branch": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Init_status": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "status",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Init_Pipeline_ID": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "_Azure_DevOps_REST_API_Token_Scope": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "azdoTokenScope",
+                            "type": "string",
+                            "value": "499b84ac-1321-427f-aa17-267ca6975798/.default"
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Init_status": [
+                        "SUCCEEDED"
+                    ]
+                }
+            }
+        },
+        "contentVersion": "1.0.0.0",
+        "outputs": {},
+        "triggers": {
+            "cd-dispatcher": {
+                "type": "Request",
+                "kind": "Http",
+                "inputs": {
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "ciName": {
+                                "type": "string"
+                            },
+                            "reason": {
+                                "type": "string"
+                            },
+                            "ciBuildId": {
+                                "type": "string"
+                            },
+                            "commit": {
+                                "type": "string"
+                            },
+                            "branch": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "kind": "Stateful"
+}

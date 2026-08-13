@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/virgo/customer_contact.json",
+  "title": "CustomerContact",
+  "description": "Contact person associated with a customer enterprise.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for the customer contact"
+    },
+    "customer_enterprise_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Reference to the parent customer enterprise",
+      "x-foreign-key": {
+        "table": "customer_enterprise",
+        "column": "id",
+        "onDelete": "CASCADE"
+      }
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Contact email address",
+      "maxLength": 255
+    },
+    "first_name": {
+      "type": "string",
+      "description": "Contact's first name",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "middle_name": {
+      "type": ["string", "null"],
+      "description": "Contact's middle name or initial",
+      "maxLength": 100,
+      "default": null
+    },
+    "last_name": {
+      "type": "string",
+      "description": "Contact's last name",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this contact was created"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this contact was last updated"
+    }
+  },
+  "required": ["id", "customer_enterprise_id", "email", "first_name", "last_name", "created_at", "updated_at"],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "id": "950e8400-e29b-41d4-a716-446655440000",
+      "customer_enterprise_id": "850e8400-e29b-41d4-a716-446655440000",
+      "email": "jane.smith@acmehealthcare.com",
+      "first_name": "Jane",
+      "middle_name": "M",
+      "last_name": "Smith",
+      "created_at": "2025-01-10T09:30:00Z",
+      "updated_at": "2025-10-20T14:30:00Z"
+    }
+  ]
+}

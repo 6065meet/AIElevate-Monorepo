@@ -1,0 +1,25 @@
+name: Keep figma-tokens branch alive
+
+# The repo auto-deletes head branches on PR merge, but `figma-tokens` is the
+# permanent push target for the Tokens Studio plugin (free tier can only push
+# to its configured branch — see service-design-system/tokens/SYNC_SETUP.md).
+# When the branch is deleted, recreate it from the current default branch —
+# which after a merge is exactly the state it should reset to.
+
+on: delete
+
+permissions:
+  contents: write
+
+jobs:
+  recreate:
+    if: github.event.ref_type == 'branch' && github.event.ref == 'figma-tokens'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Recreate figma-tokens from default branch
+        run: git push origin HEAD:refs/heads/figma-tokens

@@ -1,0 +1,7 @@
+{
+  "pageSize": 20,
+  "sort": {
+    "field": "encounterId",
+    "order": "asc"
+  }
+}

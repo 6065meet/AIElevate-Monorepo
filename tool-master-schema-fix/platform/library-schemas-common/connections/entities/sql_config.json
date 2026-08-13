@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/sql_config.json",
+  "title": "SQL Config",
+  "description": "Configuration parameters for a SQL database connection.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["sql"],
+      "default": "sql",
+      "description": "SQL config discriminator."
+    },
+    "host": {
+      "type": "string",
+      "description": "Hostname or IP address of the SQL server."
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "description": "Port number to connect to the SQL server."
+    },
+    "user": {
+      "type": "string",
+      "description": "Username for SQL authentication."
+    },
+    "password": {
+      "type": "string",
+      "description": "Password for SQL authentication."
+    },
+    "database": {
+      "type": "string",
+      "description": "Name of the SQL database to connect to."
+    },
+    "share": {
+      "type": ["string", "null"],
+      "description": "Legacy optional field tolerated by the connection-manager SQL model."
+    }
+  },
+  "required": ["type", "host", "port", "user", "password", "database"]
+}

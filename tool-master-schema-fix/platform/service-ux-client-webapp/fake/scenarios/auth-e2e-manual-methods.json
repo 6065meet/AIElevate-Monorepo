@@ -1,0 +1,44 @@
+{
+  "_sourceScenario": "full-production",
+  "name": "Auth E2E Manual Methods",
+  "description": "Disables Entra auto-login while keeping methods active so Magic Link and Internal Login can be tested deterministically.",
+  "manualTest": {
+    "objective": "Manually validate Magic Link and Internal Login frontend behavior without Entra auto-login interference.",
+    "preconditions": [
+      "Switch to this scenario using POST /scenarios/switch/auth-e2e-manual-methods.",
+      "Open /login and verify both Continue with Email and Continue with Internal login buttons are visible."
+    ],
+    "steps": [
+      "Magic Link: Continue with Email, submit a valid email, choose manual code entry, enter 555555.",
+      "Observe redirect to /login?error=email_invalid_code and verify disableAutoLogin is true.",
+      "Internal Login: open internal login route from the login button.",
+      "Submit invalid-email and verify client-side validation blocks request.",
+      "Submit internal-denied@example.com and verify access denied handling.",
+      "Submit internal-user@example.com and verify successful navigation away from /internal-login."
+    ],
+    "expectedResults": [
+      "Magic Link invalid code flow surfaces a handled login error and disables auto-login.",
+      "Internal login covers validation error, denied response, and success response paths.",
+      "All flows remain local to fake mode and do not affect shared environments."
+    ]
+  },
+  "feature-flags": {
+    "permanent-ux-ai-12497-enable-internal-endpoints": true
+  },
+  "loginMethods": [
+    {
+      "id": "microsoft",
+      "name": "Microsoft EntraID",
+      "description": "Microsoft Entra ID authentication",
+      "active": true,
+      "auto_login": false
+    },
+    {
+      "id": "email",
+      "name": "Email",
+      "description": "Use email for Magic Link",
+      "active": true,
+      "auto_login": false
+    }
+  ]
+}

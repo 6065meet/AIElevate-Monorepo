@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Deploy to Dev Platform</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1f1f1f;
+      --input-bg: #ffffff;
+      --input-border: #ccc;
+      --button-bg: #6264A7;
+      --button-hover: #4b4e91;
+      --success: #92c353;
+      --error: #d13438;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1e1e1e;
+        --text: #eaeaea;
+        --input-bg: #2a2a2a;
+        --input-border: #555;
+        --button-bg: #8a8cd9;
+        --button-hover: #6264A7;
+        --success: #57a300;
+        --error: #ff5f5f;
+      }
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 400px;
+      margin: 50px auto;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: var(--bg);
+      color: var(--text);
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    select, input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 16px;
+      border-radius: 6px;
+      background-color: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--input-border);
+      box-sizing: border-box;
+    }
+
+    button {
+      background-color: var(--button-bg);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      position: relative;
+    }
+
+    button:hover {
+      background-color: var(--button-hover);
+    }
+
+    .status {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .spinner::after {
+      content: '';
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      margin-left: 10px;
+      border: 2px solid var(--button-bg);
+      border-top: 2px solid transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <h2>Deploy to Dev Platform</h2>
+
+  <label for="service">Service</label>
+  <select id="service">
+    <option disabled selected>Loading...</option>
+  </select>
+
+  <label for="pr">PR Number</label>
+  <select id="pr">
+    <option disabled selected>Loading...</option>
+  </select>
+
+  <button onclick="deploy()">Deploy</button>
+  <div class="status" id="status"></div>
+
+  <script src="https://res.cdn.office.net/teams-js/2.13.0/js/MicrosoftTeams.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

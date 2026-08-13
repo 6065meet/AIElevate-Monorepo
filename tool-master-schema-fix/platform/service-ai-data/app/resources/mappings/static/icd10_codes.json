@@ -1,0 +1,23 @@
+{
+  "mappings": {
+    "properties": {
+      "code": { "type": "keyword" },
+      "code_normalized": { "type": "keyword" },
+      "short_desc": { "type": "text" },
+      "long_desc": { "type": "text" },
+      "chapter": { "type": "keyword" },
+      "chapter_range": { "type": "keyword" },
+      "category3": { "type": "keyword" },
+      "parent_code": { "type": "keyword" },
+      "is_billable": { "type": "boolean" },
+      "is_header": { "type": "boolean" },
+      "fiscal_year": { "type": "keyword" },
+      "run_id": { "type": "keyword" },
+      "is_active": { "type": "boolean" },
+      "effective_start": { "type": "date", "format": "strict_date_optional_time||strict_date" },
+      "effective_end": { "type": "date", "format": "strict_date_optional_time||strict_date" }
+    },
+    "_source": { "enabled": true },
+    "dynamic": "strict"
+  }
+}

@@ -1,0 +1,136 @@
+name: Notify SRE team when manifest changes
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, reopened]
+    paths:
+      - 'service-*/*.yaml'
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  detect-cd-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      cd-files-changed: ${{ steps.filter.outputs.cd_files }}
+      changed-files: ${{ steps.filter.outputs.cd_files_files }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for CD deployment file changes
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          list-files: shell
+          filters: |
+            cd_files:
+              - 'service-*/*.yaml'
+              - '!service-*/*.ci.yaml'
+
+  notify-slack:
+    needs: detect-cd-changes
+    runs-on: ubuntu-latest
+    if: needs.detect-cd-changes.outputs.cd-files-changed == 'true'
+    steps:
+      - name: Extract service names from changed files
+        id: extract_services
+        env:
+          CHANGED_FILES: ${{ needs.detect-cd-changes.outputs.changed-files }}
+        run: |
+          echo "Changed files: $CHANGED_FILES"
+          
+          # Extract service names from filenames
+          services=""
+          for file in $CHANGED_FILES; do
+            # Extract filename from path (e.g., service-ai-claim/service-ai-claim.yaml -> service-ai-claim.yaml)
+            filename=$(basename "$file")
+            # Remove .yaml extension
+            service_name="${filename%.yaml}"
+            # Skip .ci.yaml files (double check)
+            if [[ ! "$filename" =~ \.ci\.yaml$ ]]; then
+              if [ -z "$services" ]; then
+                services="$service_name"
+              else
+                services="$services, $service_name"
+              fi
+            fi
+          done
+          
+          echo "Extracted services: $services"
+          echo "services=$services" >> $GITHUB_OUTPUT
+
+      - name: Send Slack notification
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SRE_SLACK_OBSERVABILION_WEBHOOK_MANIFEST_CHANGE_URL }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          SERVICES: ${{ steps.extract_services.outputs.services }}
+          ACTOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          # Escape special characters for JSON
+          escaped_title=$(echo "$PR_TITLE" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g')
+          escaped_services=$(echo "$SERVICES" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g')
+          
+          # Create Slack message payload
+          payload=$(cat <<EOF
+          {
+            "channel": "#notify-sre-deployment",
+            "username": "Observabilion",
+            "icon_emoji": ":rocket:",
+            "attachments": [
+              {
+                "color": "#FFA500",
+                "fallback": "CD deployment manifest changed in PR #${PR_NUMBER}",
+                "title": "👁️ A Deployment Manifest is being changed",
+                "title_link": "${PR_URL}",
+                "fields": [
+                  {
+                    "title": "PR Title",
+                    "value": "${escaped_title}",
+                    "short": false
+                  },
+                  {
+                    "title": "Affected Service(s)",
+                    "value": "${escaped_services}",
+                    "short": false
+                  },
+                  {
+                    "title": "PR Number",
+                    "value": "<${PR_URL}|#${PR_NUMBER}>",
+                    "short": true
+                  },
+                  {
+                    "title": "Author",
+                    "value": "${ACTOR}",
+                    "short": true
+                  }
+                ],
+                "footer": "Platform Monorepo",
+                "footer_icon": "https://platform.slack-edge.com/img/default_application_icon.png",
+                "ts": $(date +%s)
+              }
+            ]
+          }
+          EOF
+          )
+          
+          # Send to Slack
+          set -o pipefail
+          response=$(curl -sS --fail -X POST -H 'Content-type: application/json' \
+            --data "$payload" \
+            "$SLACK_WEBHOOK_URL") || {
+            echo "Error: Failed to send Slack notification (HTTP error from curl)."
+            exit 1
+          }
+          
+          if [ "$response" != "ok" ]; then
+            echo "Error: Slack API returned a non-ok response: $response"
+            exit 1
+          fi
+          
+          echo "Slack notification sent successfully"
+          echo "Response: $response"

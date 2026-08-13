@@ -1,0 +1,17 @@
+{
+  "name": "API Automation Organization",
+  "ehr_vendor_id": "nextgen",
+  "administrators": [
+    "abcdefxyz"
+  ],
+  "connections": [
+    {
+      "name": "API Automation Connection",
+      "type": "abc",
+      "frequency": "biweekly",
+      "config": {
+        "type": "sql"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "library-common-metrics",
+  "version": "0.1.0",
+  "description": "Prometheus common metric collection library for Node.js services",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "npm run clean && tsc",
+    "dev": "tsc --watch",
+    "test": "jest --detectOpenHandles",
+    "test:coverage": "jest --coverage --detectOpenHandles",
+    "check:code": "tsc --noEmit",
+    "format:code": "biome format --write ./src",
+    "format:code:ci": "biome format ./src",
+    "lint:code": "biome check --fix ./src",
+    "lint:code:ci": "biome check ./src",
+    "precommit": "npm run check:code && npm run format:code && npm run lint:code && npm run test",
+    "precommit:ci": "npm run check:code && npm run format:code:ci && npm run lint:code:ci && npm run test",
+    "lint": "biome check --fix",
+    "format": "biome format --write",
+    "clean": "rimraf dist"
+  },
+  "keywords": [
+    "prometheus",
+    "metrics",
+    "observability",
+    "nodejs"
+  ],
+  "author": "Ailevate LLC",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.13.2",
+    "express": "^5.1.0",
+    "prom-client": "^15.1.3",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.7",
+    "@types/express": "^5.0.5",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.10.1",
+    "@types/supertest": "^6.0.3",
+    "jest": "^30.2.0",
+    "supertest": "^7.1.4",
+    "ts-jest": "^29.4.5",
+    "typescript": "^5.9.3"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md"
+  ]
+}

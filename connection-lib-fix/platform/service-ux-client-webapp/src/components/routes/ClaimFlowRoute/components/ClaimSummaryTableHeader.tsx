@@ -1,0 +1,34 @@
+import { BasicMenu, MenuItem } from '@ailevate/design-system'
+import { DownloadIcon } from 'lucide-react'
+import PageHeader from '@/src/components/ui/PageHeader'
+import type { FileItemType } from '@/src/entities/types'
+import { useTypedI18n } from '@/src/hooks/useTypedI18n'
+
+interface ClaimSummaryTableHeaderProps {
+  onExport: (type: FileItemType) => void
+}
+
+export const ClaimSummaryTableHeader = ({
+  onExport
+}: ClaimSummaryTableHeaderProps) => {
+  const { t } = useTypedI18n()
+  const iconClassName = 'w-[1.25rem] h-[1.25rem]'
+
+  return (
+    <div className="flex justify-between">
+      {/* Header */}
+      <PageHeader
+        title={t('routes.claimFlow.title')}
+        instructions={t('routes.claimFlow.description')}
+      />
+      <div className="flex gap-2 print:hidden">
+        <BasicMenu data-testid="claimflow-universal-menu" variant="ghost">
+          <MenuItem onAction={() => onExport('CSV')}>
+            <DownloadIcon className={iconClassName} />
+            {t('common.labels.exportCsv')}
+          </MenuItem>
+        </BasicMenu>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/api_auth.json",
+  "title": "API Auth Config",
+  "description": "Strict API authentication configuration union.",
+  "anyOf": [
+    { "$ref": "./api_auth_none.json" },
+    { "$ref": "./api_auth_bearer.json" },
+    { "$ref": "./api_auth_basic.json" },
+    { "$ref": "./api_auth_api_key.json" },
+    { "$ref": "./api_auth_oauth2_client_credentials.json" }
+  ]
+}

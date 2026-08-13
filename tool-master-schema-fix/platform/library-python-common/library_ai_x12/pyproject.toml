@@ -1,0 +1,45 @@
+[tool.poetry]
+name = "library-ai-x12"
+version = "0.1.0"
+description = "Ailevate X12 healthcare EDI parsing and generation (835 today, 837 to follow)"
+authors = ["Ted O'Meara <ted.omeara@ailevate.com>"]
+readme = "README.md"
+
+packages = [
+  { include = "library_ai_x12" }
+]
+include = [
+  { path = "library_ai_x12/codes/data/*.json", format = ["sdist", "wheel"] }
+]
+
+[tool.poetry.dependencies]
+python = ">=3.14,<4.0"
+# Optional: pydantic output of master_schema entities. The core parser
+# (parse_835) is dependency-free; install `library-ai-x12[pydantic]` to also
+# emit generated master_schema pydantic models.
+pydantic = { version = "^2.11", optional = true }
+library-ai-pydantic-model-generator = { path = "../library_ai_pydantic_model_generator", develop = true, optional = true }
+
+[tool.poetry.extras]
+pydantic = ["pydantic", "library-ai-pydantic-model-generator"]
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.0.3"
+ruff = "^0.14.3"
+black = "^26.3.1"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "UP", "B", "SIM", "I", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

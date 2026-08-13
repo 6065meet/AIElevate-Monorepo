@@ -1,0 +1,19 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Checkbox.stories";
+
+<Meta of={Stories} />
+
+# Checkbox
+
+The `Checkbox` component is used to allow for user input, either as a single line or multiline text.
+It can be used as a stand-in for <code>&lt;input type="text" /&gt;</code> or <code>&lt;textarea /&gt;</code>, but with additional features such as
+validation, error messages, label, and more.
+
+## Usage
+
+Use the `Checkbox` component to provide users with an interactive UI element.
+
+<ArgTypes of={Stories} />
+<Canvas>
+  <Story />
+</Canvas>

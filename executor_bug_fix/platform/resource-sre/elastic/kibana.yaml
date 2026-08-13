@@ -1,0 +1,96 @@
+# ------------------------------------------------------------------------------
+# Kibana (ECK) — Ephemeral, break-glass instance on prod environments
+# ------------------------------------------------------------------------------
+# Intent:
+# - Spin up Kibana only during incident/debug (“break the glass”).
+# - Keep it simple and private: access via `kubectl port-forward` (no LoadBalancer).
+# - Do NOT steal CPU from Elasticsearch: schedule on the *system* node pool.
+# - Match ES version
+#
+# How you’ll use it:
+#  1) kubectl -n elastic apply -f this-file.yaml
+#  2) kubectl -n elastic wait --for=condition=ready pod -l kibana.k8s.elastic.co/name=platform
+#  3) kubectl -n elastic port-forward svc/platform-kb-http 5601:5601
+#  4) Open http://localhost:5601  (TLS disabled here because port-forward is already TLS
+#     from your laptop → API server; this avoids extra cert hassle for break-glass)
+#  5) When finished: kubectl -n elastic delete kibana platform will be performed by automation
+# ------------------------------------------------------------------------------
+
+apiVersion: kibana.k8s.elastic.co/v1
+kind: Kibana
+metadata:
+  name: platform
+  namespace: elastic
+spec:
+  # Must match Elasticsearch major.minor to avoid compatibility issues.
+  version: 9.1.4
+
+  # Single pod — ephemeral usage only.
+  count: 1
+
+  # Reference to the Elasticsearch cluster managed by ECK in the same namespace.
+  elasticsearchRef:
+    name: platform
+
+  # HTTP service config.
+  http:
+    # We disable Kibana’s own TLS because we’ll connect via kubectl port-forward,
+    # which is already secured by TLS to the API server. If you ever front this
+    # with an ingress or ILB, flip this to "false" (enable self-signed) or
+    # supply your own cert.
+    tls:
+      selfSignedCertificate:
+        disabled: true
+    # Service type remains ClusterIP (default) — no external exposure.
+    # If you *temporarily* need an internal LoadBalancer instead of port-forward,
+    # you can add:
+    # service:
+    #   spec:
+    #     type: LoadBalancer
+    #     annotations:
+    #       service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+    #     # loadBalancerIP: <static-private-ip>   # optional, if you pre-allocate one
+
+  # Optional inline Kibana settings. Keep minimal for break-glass.
+  config:
+    server.host: "0.0.0.0"
+
+  podTemplate:
+    spec:
+      # Give Kibana a short window to shut down cleanly on deletion/eviction.
+      terminationGracePeriodSeconds: 60
+
+      # Security context helps with file permissions.
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+
+      # Place Kibana on the *system* node pool so it doesn’t contend with ES CPU/heap.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: pool
+                    operator: In
+                    values: ["system"]
+
+      # If system pool is tainted (e.g., pool=system:NoSchedule), uncomment:
+      # tolerations:
+      #   - key: "pool"
+      #     operator: "Equal"
+      #     value: "system"
+      #     effect: "NoSchedule"
+
+      containers:
+        - name: kibana
+          # Small but responsive for ad-hoc sessions.
+          # Requests == limits keeps QoS=Guaranteed (less surprise throttling).
+          resources:
+            requests:
+              cpu: "500m"
+              memory: 1Gi
+            limits:
+              cpu: "1"
+              memory: 2Gi

@@ -1,0 +1,58 @@
+[tool.poetry]
+name = "library-ai-redis-client"
+version = "0.1.0"
+description = "Internal Redis client, cache, key, and lock primitives"
+authors = ["Ailevate Team <dev@ailevate.com>"]
+readme = "README.md"
+packages = [
+  { include = "library_ai_redis_client" }
+]
+
+[tool.poetry.dependencies]
+python = ">=3.12,<4.0"
+redis = "^5.0.1"
+pydantic = "^2.8.0"
+pydantic-settings = ">=2.14.2,<3.0"
+black = "^26.3.1"
+ruff = "^0.14.3"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "^9.0.3"
+pytest-asyncio = "*"
+pytest-cov = "*"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "UP", "B", "SIM", "I"]
+extend-select = ["D"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["library_ai_redis_client"]
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"
+docstring-code-format = true
+docstring-code-line-length = 20
+
+[tool.mypy]
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "--verbose --cov=library_ai_redis_client --cov-report=term-missing"
+testpaths = ["tests"]
+
+pygments = "^2.20.0"
+pyjwt = "2.13.0"
+python-dotenv = "^1.2.2"
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

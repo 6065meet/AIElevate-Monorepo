@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ailevate-design-system-precommit
+        name: ailevate-design-system-precommit
+        entry: bash -c "npm run --prefix service-design-system precommit:ci"
+        language: system
+        stages: [pre-commit]
+        always_run: true

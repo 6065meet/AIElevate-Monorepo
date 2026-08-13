@@ -1,0 +1,75 @@
+[tool.poetry]
+name = "service-sre-virgo-api"
+version = "0.1.0"
+description = "Virgo API Service - Business logic and authentication layer for Virgo application"
+authors = ["Ailevate SRE Team <sre@ailevate.com>"]
+readme = "README.md"
+packages = [{ include = "app" }]
+
+[tool.poetry.scripts]
+# Call library scripts directly (defined in the library packages themselves)
+generate-pydantic-models = "pydantic_scripts.generate_pydantic_models:main"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.121.3"
+uvicorn = {extras = ["standard"], version = "^0.35.0"}
+pydantic = {extras = ["email"], version = "^2.12.0"}
+pydantic-settings = "^2.0"
+python-dotenv = "^1.0.0"
+httpx = "^0.28.1"
+prometheus-client = "^0.21.1"
+h11 = "^0.16.0"
+# Authentication dependencies
+python-jose = {extras = ["cryptography"], version = "^3.3.0"}
+passlib = {extras = ["bcrypt"], version = "^1.7.4"}
+itsdangerous = "^2.1.2"
+# Session management
+flask-session = "^0.8.0"
+# Email
+sendgrid = "^6.11.0"
+
+# Local libraries
+library-ai-logging = { path = "../library-python-common/library_ai_logging", develop = true }
+library-ai-tracing = { path = "../library-python-common/library_ai_tracing", develop = true }
+library-ai-api-client = { path = "../library-python-common/library_ai_api_client", develop = true }
+library-ai-pydantic-model-generator = { path = "../library-python-common/library_ai_pydantic_model_generator", develop = true }
+jinja2 = "^3.1.6"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0.0"
+pytest-asyncio = "^0.26.0"
+pytest-cov = "^6.0.0"
+pytest-mock = "^3.14.0"
+ruff = "^0.8.0"
+black = "^25.1.0"
+pre-commit = "^4.3.0"
+faker = "^18.6.2"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle
+  "F",   # Pyflakes
+  "UP",  # pyupgrade
+  "B",   # flake8-bugbear
+  "SIM", # flake8-simplify
+  "I",   # isort
+  "D",   # pydocstyle
+]
+ignore = ["B008", "D100", "D101", "D102", "D103", "D104", "D105", "D107"]  # Allow function calls in argument defaults (FastAPI pattern)
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+addopts = "--verbose"
+testpaths = [
+    "tests"
+]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

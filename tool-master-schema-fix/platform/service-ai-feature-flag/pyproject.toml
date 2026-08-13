@@ -1,0 +1,54 @@
+[tool.poetry]
+name = "service-ai-feature-flag"
+version = "0.1.0"
+description = "Facade service for LaunchDarkly-backed feature flag evaluation"
+authors = ["Ailevate Platform <platform@ailevate.com>"]
+readme = "README.md"
+packages = [{ include = "app" }]
+
+[tool.poetry.dependencies]
+python = ">=3.14,<4.0"
+fastapi = "~0.136.0"
+starlette = ">=1.3.1"
+uvicorn = "^0.34.0"
+prometheus-client = "^0.21.1"
+pydantic-settings = ">=2.14.2,<3.0"
+
+library-ai-logging = { path = "../library-python-common/library_ai_logging", develop = true }
+library-ai-tracing = { path = "../library-python-common/library_ai_tracing", develop = true }
+library-ai-lifecycle-management = { path = "../library-python-common/library_ai_lifecycle_management", develop = true }
+library-ai-feature-flags = { path = "../library-python-common/library_ai_feature_flags", develop = true }
+launchdarkly-server-sdk = "^9.0.0"
+idna = ">=3.15"
+setuptools = "^83.0.0"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+pytest = "^9.0.3"
+pytest-asyncio = "^1.3.0"
+pytest-cov = "^6.0.0"
+httpx = "^0.28.1"
+debugpy = "^1.8.17"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "UP",
+  "B",
+  "SIM",
+  "I",
+  "D",
+]
+
+[tool.pytest.ini_options]
+addopts = "--verbose -q --disable-warnings"
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

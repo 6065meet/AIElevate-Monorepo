@@ -1,0 +1,17 @@
+{
+  "$id": "file:///schemas/claim_log_events/entities/input_output.json",
+  "title": "InputOutput",
+  "description": "Input and output data for a claim log event step.",
+  "type": "object",
+  "properties": {
+    "inputs": {
+      "type": "object",
+      "description": "Input data provided to the claim log event step"
+    },
+    "outputs": {
+      "type": "object",
+      "description": "Output data produced by the claim log event step"
+    }
+  },
+  "additionalProperties": false
+}

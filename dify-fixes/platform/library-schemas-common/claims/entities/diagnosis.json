@@ -1,0 +1,41 @@
+{
+  "$id": "file:///schemas/claims/entities/diagnosis.json",
+  "title": "Diagnosis",
+  "description": "Diagnosis coding details (e.g., ICD-10-CM) associated with a claim or service.",
+  "type": "object",
+  "properties": {
+    "value": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Diagnosis code value in the specified system (e.g., ICD-10-CM); null if absent or removed."
+    },
+    "type": {
+      "type": "string",
+      "description": "Coding system for the diagnosis (e.g., ICD-10-CM)."
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of the diagnosis."
+    },
+    "citation": {
+      "type": "object",
+      "description": "Reference to supporting guidance or source material.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifier of the supporting citation or source."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type"
+  ],
+  "additionalProperties": false
+}

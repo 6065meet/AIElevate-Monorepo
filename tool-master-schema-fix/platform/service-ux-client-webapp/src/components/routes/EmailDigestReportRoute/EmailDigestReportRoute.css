@@ -1,0 +1,91 @@
+.email-digest-report-header {
+  background: var(
+    --dark-blue,
+    linear-gradient(
+      125deg,
+      var(--secondary-secondary-800, #142d52) 29.34%,
+      var(--secondary-secondary-500, #4073bf) 168.27%
+    )
+  );
+}
+
+/* Prevent long unbroken tokens from overflowing the report header. */
+.email-digest-report-title {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Deliberately literal (AI-14917): this report is a light-only, standalone
+   email/print-style page whose backgrounds never follow the app theme, but its
+   token values do flip with the OS theme (ThemeHeadTemplate lightOrDark).
+   A mode-aware token (e.g. --tokens-base-text) would turn this dark band light
+   under a dark OS while the footer copy stays text-white/60. */
+.email-digest-report-footer {
+  background: #252525;
+}
+
+.email-digest-report-download-overlay {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 50;
+}
+
+.email-digest-report-card-header-copy {
+  min-width: 0;
+}
+
+.email-digest-report-card-header-metric {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: flex-end;
+  min-width: 6rem;
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* PDF export/capture uses print-mode; keep the full document canvas white so
+   no themed background can show beneath the footer. Deliberately literal
+   (AI-14917): --tokens-base-bg is mode-aware and would go dark under a dark
+   OS, but the exported PDF canvas must always be white. */
+html.email-digest-report-mode.print-mode,
+body.email-digest-report-mode.print-mode {
+  background-color: #ffffff;
+}
+
+@media print {
+  .email-digest-report-download-overlay {
+    display: none;
+  }
+
+  /* Remove outer page chrome — only the report content should print */
+  .email-digest-report-page {
+    background: white !important;
+    padding: 0 !important;
+  }
+
+  /* Keep the header gradient block intact — don't split logo from title */
+  .email-digest-report-header {
+    break-inside: avoid;
+  }
+
+  /* Prevent a page break immediately after a card's coloured banner;
+     this keeps the banner visually attached to at least the first row below it */
+  .email-digest-report-card-header {
+    break-after: avoid;
+  }
+
+  /* Best-effort: try to keep each widget on the same page.
+     The browser will ignore this hint when the widget is taller than one page */
+  .email-digest-report-widget {
+    break-inside: avoid;
+  }
+
+  /* Nested cards inside a larger widget need their own print boundary;
+     otherwise the browser is forced to split the parent widget mid-card. */
+  .email-digest-report-sub-widget {
+    break-inside: avoid;
+  }
+}

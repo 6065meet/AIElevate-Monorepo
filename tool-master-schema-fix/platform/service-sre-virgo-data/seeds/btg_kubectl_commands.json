@@ -1,0 +1,54 @@
+[
+  {
+    "command": "kubectl get pods -n {namespace}",
+    "description": "List all pods in the specified namespace"
+  },
+  {
+    "command": "kubectl get pods -n {namespace} -o wide",
+    "description": "List all pods with node and IP details"
+  },
+  {
+    "command": "kubectl describe pod {pod_name} -n {namespace}",
+    "description": "Show full details and events for a specific pod"
+  },
+  {
+    "command": "kubectl logs {pod_name} -n {namespace} --tail=100",
+    "description": "Stream the last 100 log lines from a pod"
+  },
+  {
+    "command": "kubectl logs {pod_name} -n {namespace} --tail=100 --previous",
+    "description": "Show the last 100 lines from a previously crashed container"
+  },
+  {
+    "command": "kubectl logs {pod_name} -n {namespace} -f",
+    "description": "Follow (tail -f) live log output from a pod"
+  },
+  {
+    "command": "kubectl get events -n {namespace} --sort-by='.lastTimestamp'",
+    "description": "List namespace events sorted by most recent"
+  },
+  {
+    "command": "kubectl top pods -n {namespace}",
+    "description": "Show CPU and memory usage for all pods in the namespace"
+  },
+  {
+    "command": "kubectl rollout status deployment/{deployment_name} -n {namespace}",
+    "description": "Watch the rollout status of a deployment"
+  },
+  {
+    "command": "kubectl rollout restart deployment/{deployment_name} -n {namespace}",
+    "description": "Perform a rolling restart of a deployment"
+  },
+  {
+    "command": "kubectl get configmap {configmap_name} -n {namespace} -o yaml",
+    "description": "Dump a configmap as YAML for inspection"
+  },
+  {
+    "command": "kubectl describe service {service_name} -n {namespace}",
+    "description": "Show service endpoints and selectors"
+  },
+  {
+    "command": "Other",
+    "description": "Custom or unspecified kubectl command"
+  }
+]

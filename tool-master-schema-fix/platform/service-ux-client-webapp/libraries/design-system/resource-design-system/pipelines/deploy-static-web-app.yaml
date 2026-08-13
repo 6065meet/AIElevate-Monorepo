@@ -1,0 +1,55 @@
+# Azure DevOps Pipeline for Azure Static Web Apps
+
+# Triggers the pipeline on pushes or pull requests to the main branch
+trigger:
+- main
+
+pr:
+- main
+
+# Use a Microsoft-hosted agent
+# Can not use 'global-aks' because of error: launch-docker.sh: line 1: docker: command not found
+pool:
+  vmImage: 'ubuntu-latest'
+
+jobs:
+- job: build_and_deploy
+  displayName: 'Build and Deploy Static Web App'
+  steps:
+    # Checks out your repository code, including submodules.
+  - checkout: self
+    submodules: true
+    lfs: false
+    # Gets SWA token and saves it to a variable for the build process to use.
+  - task: AzureCLI@2
+    displayName: 'Get SWA Token'
+    inputs:
+      azureSubscription: '$(AZURE_SERVICE_SPN)'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        # Fail if any command fails
+        set -e
+        SWA_SCRAPED_TOKEN=$(az staticwebapp secrets list --name "$(AZURE_PROJECT_NAME)-webapp" | jq -r '.properties.apiKey')
+        echo $SWA_SCRAPED_TOKEN
+        echo "##vso[task.setvariable variable=SWA_DEPLOYMENT_TOKEN;]$SWA_SCRAPED_TOKEN"
+
+    # Deploys the app to Azure Static Web Apps.
+    # This single task handles:
+    # 1. Deploying to production on a push to 'main'.
+    # 2. Creating/updating a staging environment for a pull request.
+    # 3. The SWA service automatically cleans up the staging environment when the PR is closed.
+  - task: AzureStaticWebApp@0
+    inputs:
+      # You must create a secret variable in your pipeline's settings.
+      # Go to Pipelines -> Library -> Create a variable group OR
+      # Edit your pipeline -> Variables -> New variable.
+      # Name the variable 'SWA_DEPLOYMENT_TOKEN' and paste your token value.
+      # Make sure to select 'Keep this value secret'.
+      azure_static_web_apps_api_token: $(SWA_DEPLOYMENT_TOKEN)
+      production_branch: main
+      ###### Repository/Build Configurations ######
+      app_location: '$(GITHUB_APP_LOCATION)'
+      api_location: ''
+      output_location: '$(GITHUB_OUTPUT_LOCATION)'
+      ###### End of Repository/Build Configurations ######

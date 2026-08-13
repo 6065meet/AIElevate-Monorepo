@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Cron Job Execution",
+  "description": "Individual execution record for a cron job. Tracks execution status, timing, and error information.",
+  "required": [
+    "service",
+    "jobId",
+    "jobName",
+    "startedAt",
+    "status",
+    "executionCount"
+  ],
+  "properties": {
+    "service": {
+      "type": "string",
+      "description": "Service identifier (e.g., 'service-ux-api-webapp', 'service-ux-report-generator')"
+    },
+    "jobId": {
+      "type": "string",
+      "description": "Identifier of the job that was executed"
+    },
+    "jobName": {
+      "type": "string",
+      "description": "Human-readable name of the job"
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when execution started"
+    },
+    "completedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when execution completed"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["running", "success", "failed"],
+      "description": "Current execution status"
+    },
+    "durationMs": {
+      "type": "integer",
+      "description": "Execution duration in milliseconds",
+      "minimum": 0
+    },
+    "error": {
+      "type": "string",
+      "description": "Error message if execution failed"
+    },
+    "executionCount": {
+      "type": "integer",
+      "description": "Sequential execution number for this job",
+      "minimum": 1
+    }
+  }
+}

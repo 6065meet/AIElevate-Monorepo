@@ -1,0 +1,662 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/hopi.json",
+  "title": "History of Present Illness",
+  "description": "History of present illness record",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_caef2a3e": "SELECT pe.complaint FROM claims c JOIN patient_encounter pe ON c.enc_id = pe.enc_id WHERE c.claim_id = {CLAIM_ID}",
+      "q_3bb027f8": "SELECT txt_note FROM HOPI_ex_ WHERE person_id = {PERSON_ID} AND enc_id = {ENC_ID}",
+      "q_21a4c9c4": "SELECT create_timestamp FROM claims WHERE claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "ChiefComplaint": {
+      "type": "string",
+      "description": "Chief complaint",
+      "x-discovery": {
+        "semantic_type": "patient_chief_complaint",
+        "alternative_names": [
+          "Chief Complaint",
+          "CC",
+          "CCOMPLAINT",
+          "Presenting Complaint",
+          "Primary Complaint",
+          "Main Complaint",
+          "Reason for Visit",
+          "Reason for Encounter",
+          "Reason for Admission",
+          "Reason for Referral",
+          "Reason for Consultation",
+          "Reason for Service",
+          "Reason for Care",
+          "Reason for Evaluation",
+          "Reason for Presentation"
+        ],
+        "description_for_llm": "The 'Chief Complaint' field represents the primary reason a patient seeks medical care, typically recorded in their own words. It is a free-text field that captures the patient's main symptom, concern, or issue that prompted them to visit a healthcare provider. This field is distinct from other complaint or diagnosis fields as it specifically represents the patient's initial presentation rather than subsequent findings or diagnoses. In EDI 837 claims, the chief complaint information may be included in the clinical information segments (such as the CLM or HI segments) to provide context for the services rendered. The chief complaint is important for both clinical care (to understand the patient's perspective and guide initial assessment) and claim processing (to provide context for the services billed).",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bChiefComplaint\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bCC\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bCCOMPLAINT\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bChiefComplaint\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(Chief|Presenting|Primary|Main)Complaint\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b(Reason for)(Visit|Encounter|Admission|Referral|Consultation|Service|Care|Evaluation|Presentation)\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b(Complaint|Reason)\\b.*\\b(Chief|Presenting|Primary|Main)\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b(Visit|Encounter|Admission|Referral|Consultation|Service|Care|Evaluation|Presentation)\\b.*\\bReason\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\b(secondary|tertiary)Complaint\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b(diagnosis|dx|problem|condition)\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\b(assessment|plan|note|summary)\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_encounters",
+            "history_of_present_illness",
+            "clinical_notes",
+            "visit_details",
+            "chief_complaints",
+            "patient_visits",
+            "admission_records",
+            "emergency_department_visits"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            5,
+            255
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (ChiefComplaint IS NOT NULL AND ChiefComplaint <> '')"
+          ],
+          "sample_values": [
+            "Chest pain for 2 hours",
+            "Difficulty breathing after falling",
+            "Severe headache with nausea",
+            "Abdominal pain and vomiting",
+            "Worried about possible heart attack",
+            "Persistent cough for 3 days",
+            "Swelling in left ankle after sprain",
+            "Fever and body aches for 2 days"
+          ],
+          "not_examples": [
+            "Hypertension",
+            "Type 2 Diabetes",
+            "Normal physical exam",
+            "Patient is 55 years old",
+            "Visited for annual check-up",
+            "No complaints"
+          ],
+          "query_context": "The ChiefComplaint field is commonly used in WHERE clauses to filter encounters based on specific symptoms or issues, such as: SELECT * FROM patient_encounters WHERE ChiefComplaint LIKE '%chest pain%'; It's often included in SELECT statements to understand the primary reason for visits, especially in emergency department or urgent care settings. When analyzing patterns in patient presentations, this field is frequently used in GROUP BY and COUNT operations to identify common complaints, such as: SELECT ChiefComplaint, COUNT(*) FROM patient_encounters GROUP BY ChiefComplaint ORDER BY COUNT(*) DESC;"
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients/{id}/encounters",
+            "/api/v1/clinical-notes",
+            "/api/v1/history-of-present-illness",
+            "/api/v1/visit-details",
+            "/api/v1/consultations"
+          ],
+          "json_paths": [
+            "$.encounter.historyOfPresentIllness.chiefComplaint",
+            "$.clinicalNote.content.historyOfPresentIllness.chiefComplaint",
+            "$.visitDetails.patientInfo.chiefComplaint",
+            "$.consultation.reasonForVisit"
+          ],
+          "fhir_mappings": [
+            "Encounter.reasonCode.text",
+            "Observation.valueString",
+            "ClinicalImpression.finding.item.text"
+          ],
+          "hl7_segments": [
+            "PV1-45 (Reason for Visit)",
+            "DG1-3 (Diagnosis Description)",
+            "OBR-3 (Placer Order Number)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[a-zA-Z0-9 .,!?-]{1,255}$",
+          "format_rules": [
+            "Must be a string",
+            "Length 1-255 characters",
+            "Can include common punctuation and spaces",
+            "No special characters that could be used for injection attacks"
+          ],
+          "business_rules": [
+            "Must be present for all new patient encounters",
+            "Should be concise but descriptive (typically 1-3 sentences)",
+            "Must match the reason for visit documented in the encounter",
+            "Should follow standard medical documentation conventions",
+            "Must not contain PHI or sensitive information"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_age",
+            "patient_gender",
+            "visit_date",
+            "diagnosis",
+            "treatment"
+          ],
+          "required_for": [
+            "clinical_decision_making",
+            "billing_and_coding",
+            "quality_reporting",
+            "research_studies"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id",
+            "patient_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "q_caef2a3e",
+        "mappings": [
+          {
+            "sql_table": "patient_encounter",
+            "sql_column": "complaint"
+          }
+        ],
+        "sql_query": "SELECT pe.complaint FROM claims c JOIN patient_encounter pe ON c.enc_id = pe.enc_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [patient_encounter.complaint] as the most promising candidate based on column name similarity to 'patient_chief_complaint' and the fact that it's a varchar type which matches the expected data types. Validation: The sample values show a mix of clinical notes and some entries that look like chief complaints (e.g., 'ECHO/cardiomyopathy', 'ABI-REST&EXERCISE-PVD'). The statistics show it's a varchar field with a max length of 40, which is within the expected length range of 5-255. While not all values are perfect chief complaints, the column name and data type make it the best match among the candidates."
+      }
+    },
+    "Note": {
+      "type": "string",
+      "description": "Clinical note",
+      "x-discovery": {
+        "semantic_type": "clinical_note_hpi",
+        "alternative_names": [
+          "Clinical_note",
+          "HPI_note",
+          "Patient_note",
+          "Provider_note",
+          "Encounter_note",
+          "Visit_note",
+          "Progress_note",
+          "Assessment_note",
+          "Chief_complaint_note",
+          "Illness_history_note",
+          "Medical_note",
+          "Documentation_note",
+          "SOAP_note"
+        ],
+        "description_for_llm": "The 'Note' field in the context of a 'History of Present Illness' record represents a clinical documentation entry that captures detailed information about a patient's current health condition, symptoms, and related clinical observations. This field typically contains free-text information entered by healthcare providers, documenting the patient's subjective experience, objective findings, and initial assessment of the illness. It is distinct from structured data fields that might contain specific coded information about diagnoses or procedures. In EDI 837 claim formats, while this specific field might not map directly to a standard segment, the information contained within it could be reflected in various clinical documentation segments that support the claim narrative. The note is crucial for both clinical care (providing context for treatment decisions) and claim processing (supporting the medical necessity of services rendered). It provides a narrative context that complements structured clinical data elements.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bnote\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bhpi_note\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclinical_note\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_note\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_note\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bencounter_note\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bvisit_note\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprogress_note\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bassessment_note\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_note\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bdocumentation\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_.*",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprocedure_.*",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bcode_.*",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_encounters",
+            "clinical_notes",
+            "hpi_records",
+            "visit_details",
+            "provider_notes",
+            "admission_notes",
+            "emergency_department_visits",
+            "progress_notes"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "text",
+            "ntext",
+            "clob",
+            "longtext"
+          ],
+          "typical_length_range": [
+            50,
+            5000
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (CHAR_LENGTH(Note) >= 50)",
+            "CHECK (CHAR_LENGTH(Note) <= 5000)"
+          ],
+          "sample_values": [
+            "Patient presents with a 3-day history of worsening chest pain and shortness of breath. Pain is described as sharp, located in the left anterior chest, and radiating to the left arm. No associated nausea or diaphoresis.",
+            "The patient reports a sudden onset of severe headache, photophobia, and neck stiffness. Vitals show fever of 101.2\u00b0F. No history of similar episodes.",
+            "Subjective: Patient states they've had a persistent dry cough for 2 weeks, with no improvement from OTC medications. Objective: Clear breath sounds, no wheezing or crackles.",
+            "HPI: 45-year-old male with a 1-week history of progressive jaundice, dark urine, and pruritus. No abdominal pain or fever. History of heavy alcohol use.",
+            "Patient denies chest pain but reports palpitations and dizziness. No syncope. EKG shows sinus tachycardia. Blood pressure is 130/85.",
+            "The patient has a 2-day history of right lower quadrant abdominal pain, nausea, and low-grade fever. Pain is constant and worsens with movement.",
+            "HPI: 68-year-old female with a 6-month history of fatigue, weight loss, and night sweats. No recent travel or sick contacts. History of type 2 diabetes.",
+            "Patient presents with a 1-day history of severe left knee pain after twisting injury. Pain is 8/10, swelling present, and range of motion limited."
+          ],
+          "not_examples": [
+            "12345",
+            "2023-04-15",
+            "A123",
+            "1",
+            "Chest pain",
+            "98.6\u00b0F"
+          ],
+          "query_context": "The 'Note' field is commonly used in WHERE clauses to search for specific symptoms, diagnoses, or clinical findings, such as: SELECT * FROM clinical_notes WHERE Note LIKE '%chest pain%' AND Note LIKE '%radiating to arm%'; It's often joined with patient identifiers and encounter information to provide context for structured data, for example: SELECT p.patient_id, e.encounter_date, n.Note FROM patients p JOIN encounters e ON p.patient_id = e.patient_id JOIN clinical_notes n ON e.encounter_id = n.encounter_id WHERE n.Note_type = 'HPI'; The field may also be used in full-text search queries to find relevant clinical documentation across large datasets of patient encounters."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients/{id}/clinical-notes",
+            "/api/v1/encounters/{id}/hpi",
+            "/api/v1/documents/clinical-notes",
+            "/api/v1/fhir/Note"
+          ],
+          "json_paths": [
+            "$.clinicalNotes[0].hpi",
+            "$.note.hpi",
+            "$.content.historyOfPresentIllness",
+            "$.sections.hpi.text"
+          ],
+          "fhir_mappings": [
+            "Note.text",
+            "Observation.valueString (with HPI code)"
+          ],
+          "hl7_segments": [
+            "PV1-8 (for related provider info)",
+            "OBX-3 (with HPI code)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9 .,;:()\\-@#&'\"/\\\\\\n\\r\\t]+\\b",
+          "format_rules": [
+            "Must be a string",
+            "Length 10-5000 characters",
+            "Allow line breaks and basic formatting",
+            "Allow medical terminology and abbreviations"
+          ],
+          "business_rules": [
+            "Must be present for clinical documentation",
+            "Should follow standard HPI documentation structure",
+            "Must include relevant symptoms and timeline",
+            "Requires clinician review/approval",
+            "Cannot contain PHI in unsecured notes"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "clinical_note_ros",
+            "clinical_note_pe",
+            "diagnosis",
+            "medication_list",
+            "allergy_list"
+          ],
+          "required_for": [
+            "clinical_decision_support",
+            "risk_assessment",
+            "care_plan_development",
+            "research_studies"
+          ],
+          "depends_on": [
+            "patient_id",
+            "encounter_id",
+            "org_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "clinical_note_ros",
+            "clinical_note_pe",
+            "diagnosis",
+            "medication_list",
+            "allergy_list"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "q_3bb027f8",
+        "mappings": [
+          {
+            "sql_table": "HOPI_ex_",
+            "sql_column": "txt_note"
+          }
+        ],
+        "sql_query": "SELECT txt_note FROM HOPI_ex_ WHERE person_id = '1D73E076-2FF3-4531-81E7-4847AFCC45D0' AND enc_id = 'FDE98E57-E2F9-48A2-BEF6-6EAF80291E17'",
+        "note": "Triage: Selected [HOPI_ex_.txt_note, notes.textdata, encounter_notes.textdata, patient_notes.txt_template_name, enterprise_prefs.save_chart_note_ind]. Validation: HOPI_ex_.txt_note contains clinical notes about history of present illness with appropriate format and content. The sample values show detailed patient symptoms and clinical observations, matching the expected format for clinical_note_hpi. Decision: HOPI_ex_.txt_note is a strong match for clinical_note_hpi as it contains structured clinical documentation about patients' current health conditions and symptoms."
+      }
+    },
+    "create_timestamp": {
+      "type": "string",
+      "description": "Record creation timestamp",
+      "x-discovery": {
+        "semantic_type": "record_creation_date_time",
+        "alternative_names": [
+          "record_creation_timestamp",
+          "date_time_created",
+          "created_at",
+          "creation_date",
+          "timestamp_of_creation",
+          "record_date",
+          "entry_date",
+          "created_on",
+          "system_creation_date",
+          "initial_entry_timestamp",
+          "date_time_of_entry",
+          "record_entry_date_time"
+        ],
+        "description_for_llm": "The 'create_timestamp' field represents the exact date and time when a 'History of Present Illness' record was first created in the electronic health record (EHR) system. This timestamp is crucial for tracking the chronology of patient information and ensuring data integrity by identifying when clinical documentation was initially entered. It is typically stored as a datetime value in ISO 8601 format (YYYY-MM-DDTHH:MM:SS) or another standardized format depending on the EHR system. This field should not be confused with 'last_modified_timestamp' or 'updated_at' fields, which track when the record was last changed rather than when it was first created. In EDI 837 claims, similar date/time fields are used in various loops and segments to track when information was generated or submitted, but this specific field is more relevant to clinical documentation than to claims processing. The creation timestamp is important for clinical care as it helps establish the timeline of symptoms, diagnoses, and treatments, and for quality assurance purposes to track when documentation occurred.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bcreate_timestamp\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\brecord_creation_timestamp\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcreated_at\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bcreation_date\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\btimestamp_of_creation\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\brecord_date\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bentry_date\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bcreated_on\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bdate_time_created\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bdate_time_of_entry\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bmodified_.*",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bupdated_.*",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bversion_.*",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "history_of_present_illness",
+            "clinical_documents",
+            "patient_encounters",
+            "medical_records",
+            "admission_notes",
+            "progress_notes",
+            "problem_list",
+            "care_team_notes"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "date",
+            "datetime",
+            "datetime2",
+            "timestamp",
+            "text"
+          ],
+          "typical_length_range": [
+            19,
+            25
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK constraint to validate date/time format (if stored as string)",
+            "DEFAULT constraint with current timestamp (if stored as datetime type)"
+          ],
+          "sample_values": [
+            "2023-04-15T14:30:45",
+            "2023-04-15 14:30:45",
+            "2023-04-15 14:30:45.123",
+            "2023-04-15T14:30:45Z",
+            "2023-04-15T14:30:45-05:00",
+            "2023-04-15 14:30:45.0000000",
+            "2023-04-15 14:30:45.000"
+          ],
+          "not_examples": [
+            "2023-04-15",
+            "14:30:45",
+            "04/15/2023 14:30:45",
+            "2023-04-15T14:30",
+            "2023-04-15T14:30:45.1234",
+            "15-04-2023 14:30:45"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter records based on when they were created, such as finding all records created in the last 24 hours: `WHERE create_timestamp >= DATEADD(hour, -24, GETUTCDATE())`. It's often used in JOIN operations to match records with other tables based on creation time, especially when synchronizing with external systems or auditing data changes. The field is frequently used in ORDER BY clauses to sort records chronologically by their creation date: `ORDER BY create_timestamp DESC`."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patient-records",
+            "/api/v1/clinical-notes",
+            "/api/v1/history-of-present-illness",
+            "/api/v1/encounters",
+            "/api/v1/visit-notes"
+          ],
+          "json_paths": [
+            "$.patient.historyOfPresentIllness.create_timestamp",
+            "$.encounter.notes.record_creation_date_time",
+            "$.clinicalDocument.effectiveTime",
+            "$.historyOfPresentIllness.timestamp"
+          ],
+          "fhir_mappings": [
+            "Observation.effective[x].instant",
+            "Encounter.period.start"
+          ],
+          "hl7_segments": [
+            "A01-7 (Admit date/time)",
+            "PV1-44 (Date/Time of Consult)",
+            "OBR-7 (Date/Time of Test Request)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[+-]\\d{2}:\\d{2}|Z)$",
+          "format_rules": [
+            "Must be in ISO 8601 format",
+            "Must include date and time components",
+            "Must be a valid datetime value"
+          ],
+          "business_rules": [
+            "Must be present (required field)",
+            "Must be earlier than any update timestamps",
+            "Must match the timestamp format used throughout the system",
+            "Must be consistent with the clinical document creation date",
+            "Must be set when the record is first created and not modified afterward"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "encounter_id",
+            "provider_id",
+            "chief_complaint",
+            "history_of_present_illness_text"
+          ],
+          "required_for": [
+            "data_lineage_tracking",
+            "temporal_analysis",
+            "record_retention_policies",
+            "regulatory_compliance"
+          ],
+          "depends_on": [
+            "patient_id",
+            "encounter_id",
+            "org_id"
+          ],
+          "privacy_level": "low"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "q_21a4c9c4",
+        "mappings": [
+          {
+            "sql_table": "HOPI_",
+            "sql_column": "create_timestamp"
+          }
+        ],
+        "sql_query": "SELECT create_timestamp FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [HOPI_.create_timestamp, Histories_Master_.create_timestamp, patient_encounter.create_timestamp, encounter_notes.create_timestamp, notes.create_timestamp]. Validation: All candidates have 'create_timestamp' columns with datetime values. However, only HOPI_.create_timestamp directly matches the field definition as it specifically mentions 'History of Present Illness' records, which is what the 'record_creation_date_time' field refers to according to the definition. The sample values for HOPI_.create_timestamp also match the expected format (datetime with millisecond precision). Decision: HOPI_.create_timestamp is the best match for 'record_creation_date_time' as it directly corresponds to the 'History of Present Illness' records mentioned in the field definition and has the correct datetime format."
+      }
+    }
+  }
+}

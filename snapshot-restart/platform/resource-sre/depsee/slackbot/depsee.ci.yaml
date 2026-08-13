@@ -1,0 +1,80 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - resource-sre/depsee/slackbot
+pr:
+  autoCancel: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - resource-sre/depsee/slackbot
+
+variables:
+  - name: vmImage
+    value: Ubuntu-22.04
+
+jobs:
+  - job: BuildAndTest
+    pool:
+      vmImage: $(vmImage)
+    steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - script: |
+          # Install Deno
+          curl -fsSL https://deno.land/install.sh | sh
+          echo 'export PATH="$HOME/.deno/bin:$PATH"' >> ~/.bashrc
+          export PATH="$HOME/.deno/bin:$PATH"
+          
+          # Verify Deno installation
+          deno --version
+        displayName: Install Deno
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$PATH"
+          cd resource-sre/depsee/slackbot
+          
+          # Check TypeScript compilation
+          echo "Checking TypeScript compilation..."
+          deno task check
+        displayName: TypeScript Compilation Check
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$PATH"
+          cd resource-sre/depsee/slackbot
+          
+          # Check code formatting
+          echo "Checking code formatting..."
+          deno task fmt:check
+        displayName: Code Formatting Check
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$PATH"
+          cd resource-sre/depsee/slackbot
+          
+          # Check linting
+          echo "Running linter..."
+          deno task lint
+        displayName: Linting Check
+
+      - script: |
+          export PATH="$HOME/.deno/bin:$PATH"
+          cd resource-sre/depsee/slackbot
+          
+          # Run tests with coverage
+          echo "Running tests with coverage..."
+          deno task test:coverage
+        displayName: Run Tests and Generate Coverage
+        env:
+          STORAGE_ACCOUNT_NAME: "mock_sa"
+          SAS_TOKEN_ENVIRONMENTS: "mock_sas_token_env"
+          SAS_TOKEN_SERVICES: "mock_sas_token_svc"
+          SAS_TOKEN_BUILDS: "mock_sas_token_builds"

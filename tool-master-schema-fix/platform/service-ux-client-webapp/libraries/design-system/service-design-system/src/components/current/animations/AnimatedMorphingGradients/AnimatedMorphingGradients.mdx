@@ -1,0 +1,20 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./AnimatedMorphingGradients.stories";
+
+<Meta of={Stories} />
+
+# AnimatedMorphingGradients
+
+The `AnimatedMorphingGradients` component is used to display an animated gradient that morphs between colors.
+The colors animate on their own but also track the mouse cursor, creating an interactive and visually appealing effect.
+
+## Usage
+
+Use the `AnimatedMorphingGradients` component to provide users with an interactive and visually appealing UI element.
+By default, it will take the width and height of its parent container.
+To customize the size, you can pass the `width` and `height` props.
+You can also control wether or not the children passed in get the text styles or not by passing the `applyTextStyles` prop.
+You can manually control whether or not it is paused by passing the `isPaused` prop, but please note that animations will be 
+disabled if the user has prefers-reduced-motion set to reduced or if the window is not currently focused.
+
+<ArgTypes of={Stories} />

@@ -1,0 +1,37 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+
+  redis-seed:
+    image: redis:7-alpine
+    depends_on:
+      - redis
+    environment:
+      - REDIS_SEED_ENTRIES=${REDIS_SEED_ENTRIES:-}
+    command:
+      - sh
+      - -c
+      - |
+        if [ -z "$REDIS_SEED_ENTRIES" ]; then
+          exit 0
+        fi
+        until redis-cli -h redis ping >/dev/null 2>&1; do
+          sleep 1
+        done
+        printf "%s\n" "$REDIS_SEED_ENTRIES" | while IFS=' ' read -r key_b64 value_b64; do
+          [ -z "$key_b64" ] && continue
+          key=$(printf '%s' "$key_b64" | base64 -d)
+          value=$(printf '%s' "$value_b64" | base64 -d)
+          redis-cli -h redis SET "$key" "$value" >/dev/null
+        done
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    depends_on:
+      - redis
+    ports:
+      - "${REDIS_COMMANDER_PORT:-6380}:8081"

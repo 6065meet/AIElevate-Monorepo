@@ -1,0 +1,85 @@
+# Description
+# Deploy Private agent in AKS cluster from k8s-global
+parameters:
+- name: arm_connection
+- name: agent_pool
+- name: agent_tag
+- name: platform
+- name: flavor
+- name: aks_node
+
+steps:
+- pwsh: |
+    $tag="${{ parameters.agent_tag }}"
+    $pool="${{ parameters.agent_pool }}"
+    $flavor="${{ parameters.flavor }}"
+    $aksNode="${{ parameters.aks_node }}"
+    Write-Host "##vso[task.setvariable variable=agent_tag;]$tag"
+    Write-Host "##vso[task.setvariable variable=agent_pool;]$pool"
+    Write-Host "##vso[task.setvariable variable=flavor;]$flavor"
+    Write-Host "##vso[task.setvariable variable=pool;]$aksNode"
+  displayName: Set agent parameters as variable
+  name: SetVariables
+
+- pwsh: |
+    Write-Host $(agent_tag)
+    Write-Host $(agent_pool)
+    Write-Host $(flavor)
+  displayName: Print agent metadata
+  name: CheckVariables
+
+- task: AzureCLI@2
+  inputs: 
+    azureSubscription: ${{ parameters.arm_connection }}
+    scriptType: pscore
+    scriptLocation: inlineScript
+    inlineScript: |
+      az aks get-credentials --resource-group ${{ parameters.platform }} --name "${{ parameters.platform }}-platform" --overwrite-existing
+  displayName: Connect AKS
+
+- task: AzureKeyVault@2
+  displayName: Get AzDO PAT for agent pool
+  inputs:
+    azureSubscription: global_azdo_sre
+    KeyVaultName: ailevate-sre-vault
+    SecretsFilter: azdo-private-agent-pat
+  retryCountOnTaskFailure: 3
+
+- task: replacetokens@6
+  displayName: Replace tokens in K8S manifest
+  inputs:
+    targetFiles: |
+      azdo-agent.yaml
+      azdo-pat-secret.yaml
+    tokenPattern: custom
+    tokenPrefix: '<-'
+    tokenSuffix: '->'
+    rootDirectory: resource-sre/azdoagents
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    kubectl delete clusterrolebinding azdo-agent --ignore-not-found=true
+    kubectl apply -f azdo-pat-secret.yaml
+    kubectl apply -f azdo-agent.yaml
+  workingDirectory: resource-sre/azdoagents
+  displayName: Deploy azdo agent
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    $pods = (kubectl get pods -o json | ConvertFrom-Json).items.metadata.name | Where-Object {$_ -match '^agent'}
+    foreach ($pod in $pods) {         
+        $startTime = Get-Date
+        $endTime = $startTime.AddMinutes(10)              
+        do {
+            $currentTime = Get-Date
+            $podStatus = (kubectl get pod $pod -o json | ConvertFrom-Json).status.phase
+            Write-Host "Waiting for running $pod pod, current state is $podStatus"
+            Start-Sleep -Seconds 5              
+        } until (($podStatus -eq "Running") -or ($currentTime -ge $endTime))              
+        if ($podStatus -eq "Running") {
+            Write-Host "Pod $pod is $podStatus."
+        } else {
+            throw "There is something wrong with $pod, please investigate."
+        }
+    }
+  displayName: Wait for AzDO agent pod running

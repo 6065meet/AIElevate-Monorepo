@@ -1,0 +1,78 @@
+import { Meta, Controls, Story, Canvas } from '@storybook/addon-docs/blocks'
+import * as AlertDialogStories from './AlertDialog.stories'
+
+<Meta of={AlertDialogStories} />
+
+# AlertDialog Dialog
+
+The `AlertDialog` component extends the `Dialog` component to provide a specialized modal for displaying information or feedback that requires acknowledgment from the user.
+
+## Features
+
+- Modal by default - captures user focus until acknowledged
+- No Escape key dismissal - users must click the OK button to proceed
+- No close (X) button - forces user interaction with the OK button
+- Single footer button (OK) to acknowledge the information
+
+## Usage
+
+```tsx
+import { AlertDialog } from '@ailevate/design-system'
+
+export function InfoAlert() {
+  const handleOk = () => {
+    // Handle OK logic
+    console.log('User acknowledged the alert')
+  }
+
+  return (
+    <AlertDialog
+      triggerButtonLabel="Show Information"
+      title="Information"
+      content="This is an informational message that requires acknowledgment."
+      okLabel="OK"
+      onOk={handleOk}
+    />
+  )
+}
+```
+
+### With Async Callback
+
+The `onOk` callback can be an async function that returns a boolean value to control whether the dialog should close:
+
+```tsx
+import { AlertDialog } from '@ailevate/design-system'
+
+export function AsyncAlertExample() {
+  const handleOk = async () => {
+    // Simulate API call or any async operation
+    try {
+      await logUserAcknowledgment()
+      return true // Dialog will close
+    } catch (error) {
+      console.error('Failed to log acknowledgment:', error)
+      return false // Dialog will stay open
+    }
+  }
+
+  return (
+    <AlertDialog
+      triggerButtonLabel="Show Important Notice"
+      title="Terms Updated"
+      content="Our terms of service have been updated. Please acknowledge that you've read and understand the changes."
+      okLabel="I Understand"
+      onOk={handleOk}
+    />
+  )
+}
+```
+
+## AlertDialog Types
+
+The AlertDialog component can be styled differently to represent different types of messages:
+
+
+### With Trigger Button
+
+<Canvas of={AlertDialogStories.WithTriggerButton} />

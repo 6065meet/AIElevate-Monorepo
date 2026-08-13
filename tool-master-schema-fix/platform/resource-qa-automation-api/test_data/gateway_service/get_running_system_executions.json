@@ -1,0 +1,26 @@
+{
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "term": {
+            "organization_id": "system"
+          }
+        },
+        {
+          "term": {
+            "status": "running"
+          }
+        }
+      ]
+    }
+  },
+  "sort": [
+    {
+      "start_time": {
+        "order": "desc"
+      }
+    }
+  ],
+  "size": 200
+}

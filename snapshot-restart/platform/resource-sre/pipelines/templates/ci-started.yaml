@@ -1,0 +1,58 @@
+# ci-started.yaml
+# Template for CI pipelines to register service at the beginning of the run.
+# Call this at the START of the CI pipeline with evaluated condition 'Build.Reason' = 'BatchedCI'
+
+steps:
+- pwsh: |
+    if ("$(Build.Reason)" -in @("BatchedCI", "IndividualCI")) {
+        Write-Host "Detected build reason $(Build.Reason), calling ci-started endpoint..."
+    }
+    else {
+        Write-Host "Detected build reason $(Build.Reason), skipping ci-started API registration."
+    }
+  displayName: Evaluate build reason
+
+- task: AzureKeyVault@2
+  displayName: Fetch API details
+  continueOnError: true
+  inputs:
+    azureSubscription: global_azdo_sre
+    KeyVaultName: ailevate-integrations
+    SecretsFilter: https-api-ci-started,ado-apim-subscription-key
+  condition: eq(variables['Build.Reason'], 'BatchedCI')
+  retryCountOnTaskFailure: 3
+
+- pwsh: |
+    $endpoint = $env:HTTPS_API_CI_STARTED
+    $headers = @{
+        "Content-Type"                 = "application/json"
+        "Ocp-Apim-Subscription-Key"    = '$(ado-apim-subscription-key)'
+    }
+    if (![string]::IsNullOrEmpty($endpoint)) {
+      try {
+        Write-Host "Starting trigger ci-started API..."
+        Write-Host "Time - $((Get-Date).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss"))"
+        Write-Host "Service - $(serviceName)"
+        Write-Host "Commit - $(Build.SourceVersion)"
+        $payload = @{
+          commit_hash  = "$(Build.SourceVersion)"
+          service_name = "$(serviceName)"
+          pr_number    = "0"
+          ci_build_id  = "$(Build.BuildId)"
+        } | ConvertTo-Json -Depth 2
+        $response = Invoke-RestMethod -Uri $endpoint `
+                                      -Method POST `
+                                      -Body $payload `
+                                      -Headers $headers
+        Write-Host "ci-started API called successfully."
+      }
+      catch {
+        Write-Warning "Non-blocking: Failed to call API. Error: $($_.Exception.Message)"
+      }
+    } else {
+      Write-Error "Something is off, can't call API"
+    }
+  displayName: Trigger ci-started API
+  condition: eq(variables['Build.Reason'], 'BatchedCI')
+  env:
+    HTTPS_API_CI_STARTED: $(https-api-ci-started)

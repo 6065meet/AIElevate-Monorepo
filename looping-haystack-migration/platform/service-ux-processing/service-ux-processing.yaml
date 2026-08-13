@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-ux-processing
+  namespace: front
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-ux-processing
+  template:
+    metadata:
+      labels:
+        app: service-ux-processing
+        platform: <-platform->
+    spec:
+      nodeSelector:
+        pool: platform
+      containers:
+        - name: service-ux-processing
+          image: ailevate.azurecr.io/service-ux-processing:<-tag->
+          imagePullPolicy: Always
+          env:
+            - name: APP_BASE_URL
+              value: 'https://<-platform_url->'
+            - name: NODE_ENV
+              value: <-environment->
+            - name: API_GATEWAY_URL
+              value: 'http://service-ai-gateway.ai.svc.cluster.local:8000'
+            - name: AUTHENTICATION_INDEX
+              value: 'authentication_configurations'
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector.monitoring.svc.cluster.local:4317
+            - name: AILEVATE_CUSTOMER_NAME
+              value: <-customer->
+            - name: AILEVATE_CUSTOMER_ENVIRONMENT
+              value: <-environment->
+            - name: AILEVATE_CUSTOMER_BUILD_ID
+              value: "<-build_id->"
+          ports:
+            - containerPort: 4001
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1024Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            successThreshold: 1
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4001
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ux-processing
+  namespace: front
+  labels:
+    app: service-ux-processing
+    platform: <-platform->
+spec:
+  selector:
+    app: service-ux-processing
+  ports:
+    - name: service-ux-processing
+      protocol: TCP
+      port: 4001
+      targetPort: 4001
+  type: ClusterIP

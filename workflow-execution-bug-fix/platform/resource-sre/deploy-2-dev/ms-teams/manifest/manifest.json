@@ -1,0 +1,40 @@
+{
+    "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.11/MicrosoftTeams.schema.json",
+    "manifestVersion": "1.11",
+    "version": "1.0.0",
+    "id": "2F19D946-452F-4CC6-82B9-74A8412D44FC",
+    "packageName": "com.ailevate.deploy2dev",
+    "name": {
+      "short": "Deploy2Dev",
+      "full": "Deploy to Dev Cluster"
+    },
+    "description": {
+      "short": "Deploy services to the dev cluster directly from Teams.",
+      "full": "Use this app to trigger deployments of your services to the dev Kubernetes environment directly from Teams. Supports PR-based deployments."
+    },
+    "icons": {
+      "color": "color.png",
+      "outline": "outline.png"
+    },
+    "accentColor": "#6264A7",
+    "staticTabs": [
+      {
+        "entityId": "deploy2devtab",
+        "name": "Deploy",
+        "contentUrl": "https://deploy2dev.z20.web.core.windows.net/",
+        "websiteUrl": "https://deploy2dev.z20.web.core.windows.net/",
+        "scopes": ["personal"]
+      }
+    ],
+    "permissions": ["identity", "messageTeamMembers"],
+    "validDomains": [
+      "deploy2dev.z20.web.core.windows.net"
+    ],
+    "developer": {
+      "name": "Ailevate SRE",
+      "websiteUrl": "https://ailevate.atlassian.net/wiki/spaces/eng/pages/204701698/Deploy+2+Dev+Environment",
+      "privacyUrl": "https://ailevate.atlassian.net/wiki/spaces/eng/pages/204701698/Deploy+2+Dev+Environment",
+      "termsOfUseUrl": "https://ailevate.atlassian.net/wiki/spaces/eng/pages/204701698/Deploy+2+Dev+Environment"
+    }
+  }
+  

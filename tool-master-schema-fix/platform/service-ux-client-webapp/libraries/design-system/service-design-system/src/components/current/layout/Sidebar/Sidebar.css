@@ -1,0 +1,56 @@
+/*
+ * Fade button labels alongside the sidebar's width animation. While the
+ * width transitions, the slot sections and the rail-toggle wrapper carry
+ * data-animating="true" and
+ * data-collapsed holds the TARGET state — so collapsing fades labels out
+ * (fill-mode holds them at 0 until the rail removes them) and expanding
+ * fades the freshly mounted labels in.
+ *
+ * The duration mirrors the component's animationDuration via a custom
+ * property set on the aside; under prefers-reduced-motion the animating
+ * window is 0ms, so these rules effectively never apply.
+ */
+.ailevate-sidebar [data-animating="true"][data-collapsed="true"]
+  .ailevate-button-label {
+  animation: ailds-sidebar-label-fade-out
+    var(--ailds-sidebar-animation-duration, 300ms) forwards;
+}
+
+.ailevate-sidebar
+  [data-animating="true"][data-collapsed="false"]
+  .ailevate-button-label {
+  animation: ailds-sidebar-label-fade-in
+    var(--ailds-sidebar-animation-duration, 300ms);
+}
+
+@keyframes ailds-sidebar-label-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ailds-sidebar-label-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * In the rail, a classic scrollbar (8px in the app's scrollbar styling)
+ * would eat into the ~44px column and clip the 36px icon buttons. Hide it
+ * on the collapsed slot sections and keep wheel/touch scrolling (the
+ * activity-bar pattern). Expanded sidebars keep their scrollbar.
+ */
+.ailevate-sidebar section[data-collapsed="true"] {
+  scrollbar-width: none;
+}
+.ailevate-sidebar section[data-collapsed="true"]::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}

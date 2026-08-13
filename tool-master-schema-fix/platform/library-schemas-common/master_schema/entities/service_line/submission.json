@@ -1,0 +1,1975 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/service_line_submission.json",
+  "title": "Service Line Submission",
+  "description": "Original claim submission information for a service line",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_17799337": "SELECT c.amt FROM charges c JOIN claim_charges cc ON c.charge_id = cc.charge_id WHERE cc.claim_id = {CLAIM_ID}",
+      "q_d435862e": "SELECT claim_detail.hcpcs_modifier_1, claim_detail.hcpcs_modifier_2, claim_detail.hcpcs_code_modifier_4, claim_detail.hcpcs_modifier_3, hcpcs_procedure_code, units_of_service FROM claim_detail WHERE claim_id = {CLAIM_ID}",
+      "q_c36935b7": "SELECT MAX(pi.service_date) AS latest_service_date FROM patient_images pi JOIN claims c ON pi.person_id = c.person_id WHERE c.claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "amountBilled": {
+      "type": "number",
+      "description": "Amount billed for the service",
+      "x-discovery": {
+        "semantic_type": "service_line_billed_amount",
+        "alternative_names": [
+          "billed_amount",
+          "charge_amount",
+          "service_charge",
+          "line_item_billed",
+          "amount_charged",
+          "billed_service_amount",
+          "service_line_charge",
+          "total_billed",
+          "line_billed_amount",
+          "billed_value",
+          "service_amount",
+          "charge_for_service"
+        ],
+        "description_for_llm": "This field represents the total amount that the provider has billed for a specific service line on a healthcare claim. It reflects the charge for the service rendered to the patient and is typically a numeric value representing a monetary amount. In EDI 837 claims, this information would appear in the service line (2400) loop, specifically in the AMT segment with the \"B\" qualifier which indicates the billed amount. This field is crucial for claim processing as it represents what the provider is seeking payment for, helping the payer determine the appropriate reimbursement amount and calculate the allowed amount and any patient responsibility. It should be distinguished from \"amount_paid\" or \"allowed_amount\" which represent what was actually paid or approved by the payer, and from \"submitted_charge\" which might be a pre-billing amount.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bamountBilled\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bbilled_amount\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcharge_amount\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bservice_charge\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bline_item_billed\\b",
+                "weight": 4.2
+              },
+              {
+                "pattern": "\\bamount_charged\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bbilled_service_amount\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bservice_line_charge\\b",
+                "weight": 3.3
+              },
+              {
+                "pattern": "\\btotal_billed\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bline_billed_amount\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_amount\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_billed\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bamount_paid\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\ballowed_amount\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bsubmitted_charge\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bbilled_value\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_service_lines",
+            "service_line_submissions",
+            "healthcare_claim_details",
+            "provider_billed_services",
+            "claim_line_items",
+            "medical_service_charges",
+            "billing_service_lines",
+            "claim_transactions"
+          ],
+          "data_types": [
+            "decimal",
+            "numeric",
+            "float",
+            "money"
+          ],
+          "typical_length_range": [
+            10,
+            2
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (amountBilled >= 0)"
+          ],
+          "sample_values": [
+            "150.00",
+            "875.50",
+            "23.75",
+            "1200.00",
+            "45.99",
+            "0.00",
+            "3456.78",
+            "99.95"
+          ],
+          "not_examples": [
+            "\"Fifty dollars\"",
+            "\"Allowed\"",
+            "\"Patient responsibility\"",
+            "\"Submitted\"",
+            "\"Paid in full\"",
+            "\"To be determined\""
+          ],
+          "query_context": "The amountBilled field is commonly used in queries to calculate total revenue, analyze billing patterns, or compare against allowed amounts and payments. It's typically joined with claim headers or patient information tables to provide context about the billing. In WHERE clauses, it's often used to filter claims by specific billing ranges or to identify outliers in billing amounts."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/billing/service-lines",
+            "/api/v1/submissions/service-line"
+          ],
+          "json_paths": [
+            "$.claim.serviceLines[0].billedAmount",
+            "$.submission.serviceLine.billedAmount",
+            "$.billing.serviceLine.amountBilled"
+          ],
+          "fhir_mappings": [
+            "Claim.item.price",
+            "Claim.item.detail.price"
+          ],
+          "hl7_segments": [
+            "CHG-2"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\d+(\\.\\d{1,2})?$",
+          "format_rules": [
+            "Must be numeric with optional decimal places",
+            "Up to 2 decimal places allowed",
+            "Must be >= 0"
+          ],
+          "business_rules": [
+            "Required for all submitted service lines",
+            "Must match sum of individual charges if multiple services",
+            "Cannot exceed maximum allowable amount for service",
+            "Must be consistent with provider contract pricing"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "service_line_code",
+            "service_date",
+            "patient_id",
+            "claim_id",
+            "diagnosis_code"
+          ],
+          "required_for": [
+            "claims processing and adjudication",
+            "revenue cycle management",
+            "financial reporting",
+            "auditing and compliance"
+          ],
+          "depends_on": [
+            "claim_id",
+            "service_line_id",
+            "org_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_17799337",
+        "mappings": [
+          {
+            "sql_table": "charges",
+            "sql_column": "amt"
+          }
+        ],
+        "sql_query": "SELECT c.amt FROM charges c JOIN claim_charges cc ON c.charge_id = cc.charge_id WHERE cc.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [charges.amt, file_archive_era.total_billed, claim_transactions.allowed_amt, claims.pat_amt_paid, claim_detail.pat_paid_amt]. Validation: The 'charges.amt' column contains numeric values with decimal precision that match the expected format for service line billed amounts. The sample values show typical billing amounts (e.g., 50.00, 31.80) and the statistics confirm a wide range of values consistent with billed service line amounts. The description also matches, as it represents the total amount charged for a specific healthcare service or line item. Decision: 'charges.amt' is the best match for 'service_line_billed_amount' as it meets all validation criteria."
+      }
+    },
+    "diagnosisPointers": {
+      "type": "array",
+      "description": "Diagnosis pointers",
+      "items": {
+        "type": "string"
+      },
+      "x-discovery": {
+        "semantic_type": "diagnosis_pointer",
+        "alternative_names": [
+          "diagnosis_code_reference",
+          "dx_pointer",
+          "diagnosis_link",
+          "dx_link",
+          "diagnosis_reference",
+          "clinical_diagnosis_pointer",
+          "medical_diagnosis_pointer",
+          "diagnosis_code_link",
+          "dx_pointer_value",
+          "diagnosis_code_pointer",
+          "clinical_dx_pointer",
+          "medical_dx_pointer"
+        ],
+        "description_for_llm": "Diagnosis pointers are reference indicators used in healthcare claims to link specific services or procedures to the corresponding diagnosis codes. In the context of a service line submission, these pointers establish the relationship between the service provided and the medical conditions that necessitated the service. They typically appear as numeric values (1-25) that correspond to diagnosis codes listed in a separate section of the claim. In EDI 837 claims, diagnosis pointers are found in the LX (Service Line) loop, specifically in the DX (Diagnosis) segment with the DX.01 qualifier. These pointers are critical for claim processing as they help payers determine medical necessity and appropriate reimbursement for services rendered.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bdiagnosisPointers\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_code_reference\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclinical_diagnosis_pointer\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bmedical_diagnosis_pointer\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bdiagnosis_link\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclinical_dx_pointer\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bmedical_dx_pointer\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bdiagnosis_reference\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bdiagnosis.*pointer\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bdx.*pointer\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_code\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bdx_code\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bpointer\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_service_lines",
+            "service_line_submissions",
+            "healthcare_service_line",
+            "claim_procedures",
+            "service_line_dx",
+            "procedure_diagnosis_link",
+            "claim_line_items",
+            "dx_pointer_mapping"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            1,
+            3
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (value between 1 and 25) for numeric types",
+            "CHECK (value matches pattern of 1-25 with optional commas) for string types",
+            "FOREIGN KEY (if linked to a diagnosis code table)"
+          ],
+          "sample_values": [
+            "1",
+            "3",
+            "1,2",
+            "1,3,5",
+            "12",
+            "15,16",
+            "25",
+            "1,2,3,4,5"
+          ],
+          "not_examples": [
+            "A1",
+            "DX1",
+            "26",
+            "0",
+            "1.5",
+            "ICD-10-CM"
+          ],
+          "query_context": "This field is typically used to join service line information with diagnosis codes, such as: SELECT * FROM claim_service_lines s JOIN diagnosis_codes d ON s.diagnosisPointers = d.pointer_id. It's commonly used in WHERE clauses to filter specific service lines related to certain diagnoses, like: SELECT * FROM service_line_submissions WHERE diagnosisPointers LIKE '%3%'. When multiple pointers are stored, queries often use string functions to extract individual values, such as: SELECT * FROM claim_procedures WHERE CAST(diagnosisPointers AS VARCHAR) = '5' OR CAST(diagnosisPointers AS VARCHAR) = '7'."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/service-lines",
+            "/api/v1/claim-submissions"
+          ],
+          "json_paths": [
+            "$.claim.serviceLines[0].diagnosisPointers",
+            "$.submission.serviceLine.diagnosisPointer"
+          ],
+          "fhir_mappings": [
+            "Claim.diagnosis.diagnosisReference"
+          ],
+          "hl7_segments": [
+            "DG1 for diagnosis information"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(DX[1-9A-D])\\b",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 2-3 characters",
+            "Must start with 'DX' followed by a number or letter"
+          ],
+          "business_rules": [
+            "Must reference valid diagnosis codes in the claim",
+            "Cannot be null for service lines with diagnosis requirements",
+            "Must follow payer-specific formatting guidelines",
+            "Should match the sequence of diagnoses listed in the claim header"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "diagnosis_codes",
+            "procedure_code",
+            "service_date",
+            "patient_id",
+            "claim_id"
+          ],
+          "required_for": [
+            "claims_processing",
+            "medical_necessity_determination",
+            "coding_compliance",
+            "utilization_review"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id",
+            "service_line_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [charges.icd9cm_code_id_5, CARD_DAP_.icd9cm_code_id, patient_diagnosis.PROBLEM_TYPE_SNOMED_CODE, assessment_impression_plan_.txt_icd9cm_code_id, order_.actDiagnosisCode]. Validation: None of the top 5 candidates contained numeric values (1-25) or comma-separated numeric values that would indicate diagnosis pointers. All candidates contained ICD-9/ICD-10 codes or SNOMED codes, which are different from diagnosis pointers. Decision: No column in the database appears to contain diagnosis pointers as defined in the field definition."
+      }
+    },
+    "lineNumber": {
+      "type": "string",
+      "description": "Service line number",
+      "x-discovery": {
+        "semantic_type": "claim_service_line_number",
+        "alternative_names": [
+          "ServiceLineNumber",
+          "LineItemNumber",
+          "ServiceLineID",
+          "ClaimLineItemNumber",
+          "ServiceLineNumberOnClaim",
+          "LineNumberOnClaim",
+          "ServiceLineSequenceNumber",
+          "ClaimServiceLineNumber",
+          "LineNumber",
+          "ServiceLineNo",
+          "ClaimLineNo",
+          "ServiceLineItemNumber"
+        ],
+        "description_for_llm": "The 'lineNumber' field represents the sequential identifier for a specific service line on a healthcare claim. It is used to organize and track individual services provided to a patient, with each line representing a distinct service or procedure. In the context of EDI 837 claims, this field typically appears in the service line loop (2400) to identify the position of the service line within the claim. The field is usually a numeric value formatted as a string, with no specific pattern requirements beyond being a unique identifier for each service line. It is distinct from other identifiers like claim control numbers or patient identifiers, as it specifically refers to the position of a service within the claim rather than uniquely identifying the claim itself or the patient. This field is critical for claim processing as it helps ensure accurate tracking and reimbursement of individual services provided.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\blineNumber\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bServiceLineNumber\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bClaimLineItemNumber\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bServiceLineID\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bClaimServiceLineNumber\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bServiceLineNo\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bClaimLineNo\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bServiceLineSequenceNumber\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bServiceLineNumberOnClaim\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bLineNumberOnClaim\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bServiceLineItemNumber\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*lineNumber\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*lineNumber\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bclaimControlNumber\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bpatientID\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bclaimNumber\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bsequenceNumber\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\blineItem\\b",
+                "weight": -2.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_service_lines",
+            "service_line_details",
+            "claim_procedures",
+            "claim_services",
+            "claim_line_items",
+            "service_line_submission",
+            "claim_service_line_submission",
+            "claim_service_line_mapping"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            1,
+            3
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (lineNumber ~ '^[0-9]+$')",
+            "UNIQUE (claim_id, lineNumber)"
+          ],
+          "sample_values": [
+            "1",
+            "2",
+            "3",
+            "12",
+            "123",
+            "1A",
+            "2B",
+            "3C"
+          ],
+          "not_examples": [
+            "837",
+            "1234567890",
+            "PAT12345",
+            "20230101",
+            "123.45",
+            "ABC123"
+          ],
+          "query_context": "The lineNumber field is typically used in JOIN operations to link service line details to other tables containing information about the specific services or procedures. For example: JOIN claim_procedures p ON s.lineNumber = p.lineNumber AND s.claim_id = p.claim_id. It is commonly used in WHERE clauses to filter for specific service lines within a claim, such as: WHERE lineNumber = '3'. The field is also used in sorting operations to ensure service lines are processed in the correct order: ORDER BY lineNumber."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/claim-lines",
+            "/api/v1/submissions"
+          ],
+          "json_paths": [
+            "$.claim.serviceLines[0].lineNumber",
+            "$.submission.serviceLine.lineNumber"
+          ],
+          "fhir_mappings": [
+            "Claim.item.sequence"
+          ],
+          "hl7_segments": [
+            "SBR-1"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[0-9A-Za-z-]{1,10}\\b",
+          "format_rules": [
+            "Must be alphanumeric with optional hyphens",
+            "Length 1-10 characters",
+            "No spaces allowed"
+          ],
+          "business_rules": [
+            "Must be unique within a claim",
+            "Must be sequential starting from 1",
+            "Cannot be null or empty",
+            "Must match corresponding service line item"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "service_date",
+            "procedure_code",
+            "diagnosis_code",
+            "charge_amount"
+          ],
+          "required_for": [
+            "claim_processing",
+            "billing_calculation",
+            "reimbursement_determination",
+            "audit_trail"
+          ],
+          "depends_on": [
+            "claim_id"
+          ],
+          "privacy_level": "none"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [patient_encounter.pwk_attach_ctrl_nbr, patient_encounter.ud_billing_collections2, patient_encounter.mrkt_details, patient_encounter.remarks, patient_encounter.ud_billing_collections3]. Validation: None of the top 5 candidates match the expected format for claim_service_line_number. The sample values for these columns do not align with the expected numeric values formatted as strings (e.g., '1', '2', '3', '12', '123'). Decision: No column in the provided list matches the definition and format requirements for claim_service_line_number."
+      }
+    },
+    "modifiers": {
+      "type": "array",
+      "description": "Procedure modifiers",
+      "items": {
+        "type": "string"
+      },
+      "x-discovery": {
+        "semantic_type": "procedure_modifier",
+        "alternative_names": [
+          "procedure_modifiers",
+          "service_modifiers",
+          "modifiers",
+          "procedure_code_modifiers",
+          "service_line_modifiers",
+          "hcpcs_modifiers",
+          "cpt_modifiers",
+          "billing_modifiers",
+          "claim_modifiers",
+          "procedure_mod",
+          "service_mod",
+          "modifiers_code",
+          "mod",
+          "mod1",
+          "mod2",
+          "mod3",
+          "mod4"
+        ],
+        "description_for_llm": "Procedure modifiers are additional codes used in healthcare claims to provide specific information about a procedure or service that affects billing, payment, or processing. These modifiers indicate circumstances such as multiple procedures, anatomical location, or special circumstances that modify the standard billing of a procedure code. In EDI 837 claims, modifiers typically appear in the service line (loop 2400) as part of the procedure code segment (SVC) in positions MOD1 through MOD4. They are distinct from procedure codes themselves, which describe the actual service provided, and from diagnosis codes, which explain why the service was provided. Proper use of modifiers is critical for accurate claim processing, as they can affect reimbursement rates, determine if a service is covered, and provide important clinical context for the care delivered.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bmodifiers\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprocedure_modifiers\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bservice_modifiers\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprocedure_code_modifiers\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_line_modifiers\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bhccpcs_modifiers\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bmodifiers_code\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bmod(1|2|3|4)\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bprocedure_mod\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bservice_mod\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": ".*modifier.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*modifiers\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*modifiers\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bdiagnosis.*modifier\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprocedure_code\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bhcpcs_code\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bcpt_code\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bmodifier_description\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "service_line",
+            "claim_procedure",
+            "procedure_line",
+            "service_line_modifiers",
+            "claim_service",
+            "procedure_detail",
+            "encounter_procedure",
+            "submission_line"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "string"
+          ],
+          "typical_length_range": [
+            2,
+            4
+          ],
+          "constraints": [
+            "NULL",
+            "CHECK (modifier_values_are_valid)",
+            "FOREIGN KEY (if referencing a code table)"
+          ],
+          "sample_values": [
+            "59",
+            "5926",
+            "2659",
+            "5952",
+            "5978",
+            "597826",
+            "597852",
+            "597859"
+          ],
+          "not_examples": [
+            "12345",
+            "A1",
+            "59-26",
+            "5926X",
+            "592",
+            "592678"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter claims based on specific modifiers, such as 'SELECT * FROM service_line WHERE modifiers LIKE '%59%''. It's often joined with a modifier code table to get descriptions of the modifiers, like 'JOIN modifier_codes ON SUBSTRING(modifiers, 1, 2) = modifier_codes.code'. Queries may use string functions to extract individual modifiers, for example: 'SELECT SUBSTRING(modifiers, 1, 2) AS mod1, SUBSTRING(modifiers, 3, 2) AS mod2 FROM service_line'. The field is frequently used in aggregate queries to count or analyze usage of specific modifiers across claims."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/service-lines",
+            "/api/v1/procedures"
+          ],
+          "json_paths": [
+            "$.claim.serviceLines[0].modifiers",
+            "$.procedure.modifiers",
+            "$.serviceLine.modifiers"
+          ],
+          "fhir_mappings": [
+            "Procedure.modifier",
+            "Claim.item.modifier"
+          ],
+          "hl7_segments": [
+            "PV1-19 for procedure modifiers",
+            "PR1-6 for procedure modifiers"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Z0-9]{2,4}\\b",
+          "format_rules": [
+            "Must be 2-4 alphanumeric characters",
+            "Must be uppercase",
+            "Must be a single word without spaces"
+          ],
+          "business_rules": [
+            "Must be valid procedure modifiers according to payer guidelines",
+            "Cannot exceed 4 modifiers per service line",
+            "Must match allowed modifiers for the specific procedure code",
+            "Required for certain procedure types as defined by regulations"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "procedure_code",
+            "procedure_description",
+            "service_date",
+            "provider_id"
+          ],
+          "required_for": [
+            "claims_processing",
+            "revenue_cycle_management",
+            "coding_accuracy_verification",
+            "utilization_review"
+          ],
+          "depends_on": [
+            "claim_id",
+            "service_line_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.75,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_d435862e",
+        "mappings": [
+          {
+            "sql_table": "claim_detail",
+            "sql_column": "hcpcs_modifier_1"
+          },
+          {
+            "sql_table": "claim_detail",
+            "sql_column": "hcpcs_modifier_2"
+          },
+          {
+            "sql_table": "claim_detail",
+            "sql_column": "hcpcs_code_modifier_4"
+          },
+          {
+            "sql_table": "claim_detail",
+            "sql_column": "hcpcs_modifier_3"
+          },
+          {
+            "sql_table": "charges",
+            "sql_column": "modifier_1"
+          }
+        ],
+        "sql_query": "SELECT claim_detail.hcpcs_modifier_1, claim_detail.hcpcs_modifier_2, claim_detail.hcpcs_code_modifier_4, claim_detail.hcpcs_modifier_3 FROM claim_detail WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claim_detail.hcpcs_modifier_1, claim_detail.hcpcs_modifier_2, claim_detail.hcpcs_code_modifier_4, claim_detail.hcpcs_modifier_3, charges.modifier_1] based on column names containing 'modifier' and their data types (char or varchar) which match the expected data types for procedure modifiers. Validation: The sample data shows values like '26', '25', '59', 'LD', 'RC', 'LC', 'XU', '77', '76', 'SA', 'JZ', 'GW', 'AI', 'LT', 'RT', '93', '95', 'KX', 'FS', '57', '50', 'GC', 'Q0', 'TC', 'NC', 'XP', '78', 'RI', '62', 'LM', '22', 'XS', 'GQ', 'GT', '51', 'GZ', 'QJ', '2 ', 'GV', 'GY', 'U7', 'XE', 'MA', '96', '99', 'Q1', 'E7', '87', '89', '05', '55', 'U6', 'TH', 'RR', '54', '27', '40', '1 ', '14', '`2', '21', '8F', '8 ', '71', '73', '74', 'FA', 'C ', 'DB', 'E1', 'I ', 'I1', 'I6', 'Q ', 'QR', 'RD', 'N ', 'L '], which are all valid procedure modifier codes. These values match the expected format of 2-4 character alphanumeric codes. The data types for these columns are char or varchar, which aligns with the expected data types. The business rules are also satisfied as these columns are used to store procedure modifiers in healthcare claims, with multiple modifiers per service line. Decision: These columns collectively represent the procedure modifiers in the database."
+      }
+    },
+    "procedureCode": {
+      "type": "string",
+      "description": "Procedure code (CPT/HCPCS)",
+      "x-discovery": {
+        "semantic_type": "procedure_code",
+        "alternative_names": [
+          "procedure_code",
+          "cpt_code",
+          "hcpcs_code",
+          "procedure_identifier",
+          "service_code",
+          "procedure_number",
+          "procedure_id",
+          "procedure_value",
+          "procedure_type_code",
+          "service_line_procedure_code",
+          "medical_procedure_code",
+          "clinical_procedure_code"
+        ],
+        "description_for_llm": "This field represents a standardized code identifying a specific medical, surgical, or diagnostic procedure performed on a patient. It contains either a CPT code (a 5-digit numeric code) or an HCPCS code (which can be alphanumeric), used for billing and reimbursement purposes. This field is distinct from diagnosis codes (which identify medical conditions) and procedure modifiers (which provide additional information about the procedure). In EDI 837 claims, this field appears in the service line loop (2400 loop) under the SV1 segment, specifically in the SV102 position. It is critical for claim processing as it determines what services are being billed for and what reimbursement rates apply, while also helping track procedures across the healthcare system.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bprocedureCode\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprocedure_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprocedure_identifier\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bcpt_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bhcpcs_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_code\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprocedure_number\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprocedure_id\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bprocedure_value\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bprocedure_type_code\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bservice_line_procedure_code\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bmedical_procedure_code\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bclinical_procedure_code\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_procedure_code\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprocedure_code_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bdiagnosis_code\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprocedure_modifier\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprocedure_description\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bprocedure_name\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bcode\\b",
+                "weight": -2.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "service_line_submission",
+            "claim_procedures",
+            "procedure_codes",
+            "medical_services",
+            "billing_service_lines",
+            "procedure_billing",
+            "claim_details",
+            "edi_837_service_lines"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            5,
+            7
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (format validation for CPT/HCPCS)",
+            "FOREIGN KEY to procedure code reference table"
+          ],
+          "sample_values": [
+            "99213",
+            "J1000",
+            "A9200",
+            "99490",
+            "G0101",
+            "96116",
+            "T1015",
+            "99203"
+          ],
+          "not_examples": [
+            "I10",
+            "E11.9",
+            "25",
+            "59",
+            "123456",
+            "ABC12"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter for specific procedures, such as: SELECT * FROM claim_procedures WHERE procedureCode = '99213'; It's frequently joined to a reference table containing procedure code descriptions, like: JOIN procedure_codes p ON c.procedureCode = p.code; The field is also used in aggregate queries to count procedure occurrences or calculate reimbursement totals, for example: SELECT procedureCode, COUNT(*) as count FROM service_line_submission GROUP BY procedureCode;"
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims/service-lines",
+            "/api/v1/submissions/procedures",
+            "/api/v1/encounters/procedures"
+          ],
+          "json_paths": [
+            "$.serviceLine.procedureCode",
+            "$.submission.lineItems[].procedureCode",
+            "$.encounter.procedure.code"
+          ],
+          "fhir_mappings": [
+            "Procedure.code.coding.code",
+            "Claim.item.procedureCodeableConcept.coding.code"
+          ],
+          "hl7_segments": [
+            "PR1-2 (Procedure Code)",
+            "PV1-19 (Procedure Code)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b([A-Z]{3,5}\\d{2,5}|\\d{5})\\b",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 5-8 characters",
+            "Follows standard coding systems like CPT, HCPCS, or ICD-10-PCS"
+          ],
+          "business_rules": [
+            "Must be valid procedure code from an approved coding system",
+            "Must match the procedure description in the same service line",
+            "Cannot be null for submitted claims",
+            "Must be consistent with the service date and provider specialty"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "procedureDate",
+            "providerId",
+            "diagnosisCode",
+            "serviceLineNumber",
+            "chargeAmount"
+          ],
+          "required_for": [
+            "claimProcessing",
+            "reimbursementCalculation",
+            "clinicalAnalytics",
+            "qualityReporting"
+          ],
+          "depends_on": [
+            "claimId",
+            "orgId"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.85,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_d435862e",
+        "mappings": [
+          {
+            "sql_table": "claim_detail",
+            "sql_column": "hcpcs_procedure_code"
+          }
+        ],
+        "sql_query": "SELECT hcpcs_procedure_code FROM claim_detail WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected claim_detail.hcpcs_procedure_code as the most promising candidate. Validation: The column contains both CPT codes (numeric) and HCPCS codes (alphanumeric) such as '99214', '99232', '99238', '0075T', and '0149T', which matches the expected format for procedure codes. The column has 3,342,070 non-null entries with 771 unique codes, and the length of the codes ranges from 4 to 9 characters, which is consistent with the expected length range of 5-7 characters. Decision: This column is a strong match for the 'procedure_code' field as it contains standardized medical procedure codes used for billing and reimbursement purposes."
+      }
+    },
+    "procedureDescription": {
+      "type": "string",
+      "description": "Procedure description",
+      "x-discovery": {
+        "semantic_type": "procedure_description",
+        "alternative_names": [
+          "procedure_description",
+          "procedure_code_description",
+          "service_description",
+          "service_line_description",
+          "procedure_name",
+          "procedure_title",
+          "service_title",
+          "procedure_text",
+          "service_text",
+          "procedure_detail",
+          "service_detail",
+          "procedure_explanation"
+        ],
+        "description_for_llm": "The procedure_description field represents a textual explanation of a specific medical procedure performed on a patient. This field provides a human-readable description of the service code (such as CPT or HCPCS) that was used to bill for the service, giving context to what was actually performed. In the EDI 837 claim format, this information typically appears in the PRV (Professional Service) loop, specifically in the NM1 segment with the entity identifier code for the procedure. It's important to distinguish this from the procedure_code field, which contains the standardized numeric or alphanumeric code used for billing. The procedure description is crucial for claim processing as it helps payers understand the service provided, verify coding accuracy, and determine appropriate reimbursement. In clinical care, it provides valuable context about the treatments and interventions delivered to the patient.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bprocedureDescription\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprocedure_description\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bprocedure_code_description\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bservice_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_line_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprocedure_name\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprocedure_title\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_title\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprocedure_text\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bservice_text\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bprocedure_detail\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bservice_detail\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bprocedure_explanation\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": ".*procedure_desc.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*procedure.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*procedure.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprocedure_code\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bprocedure_id\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bprocedure_date\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bprocedure_type\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_procedures",
+            "service_line_details",
+            "medical_services",
+            "procedure_submissions",
+            "billing_service_lines",
+            "clinical_procedures",
+            "edi_837_service_lines",
+            "patient_treatment_services"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            10,
+            255
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (description_length_limit)"
+          ],
+          "sample_values": [
+            "Excision of sebaceous cyst, neck",
+            "Laparoscopic cholecystectomy with intraoperative cholangiogram",
+            "Repair of laceration, forearm, 5 cm",
+            "Injections, corticosteroid, shoulder, 3 sites",
+            "Endoscopic removal of foreign body from esophagus",
+            "Closed reduction of displaced fracture, radius",
+            "Evaluation and management of acute bronchitis",
+            "Cardiac stress test with nuclear imaging"
+          ],
+          "not_examples": [
+            "99213",
+            "12000",
+            "2023-04-15",
+            "123456789",
+            "A",
+            "12345-6789"
+          ],
+          "query_context": "The procedureDescription field is commonly used in WHERE clauses to filter for specific procedures, such as: 'SELECT * FROM claim_procedures WHERE procedureDescription LIKE '%laparoscopic%';'. It's also used in JOIN operations with procedure code tables to provide human-readable context for billing codes, for example: 'JOIN procedure_codes ON claim_procedures.procedureCode = procedure_codes.code'. Additionally, this field is often included in SELECT statements to provide clarity in reports about the services rendered to patients."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/service-lines",
+            "/api/v1/procedures"
+          ],
+          "json_paths": [
+            "$.claim.serviceLines[0].procedureDescription",
+            "$.procedure.description",
+            "$.submission.lineItems[0].procedureDescription"
+          ],
+          "fhir_mappings": [
+            "Claim.item.procedureCode.text",
+            "Procedure.code.text",
+            "Encounter.procedure.code.text"
+          ],
+          "hl7_segments": [
+            "PR1-3 (Procedure Description)",
+            "PV1-19 (Procedure Code)",
+            "DG1-3 (Diagnosis Description)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9\\s\\.\\-]{5,250}\\b",
+          "format_rules": [
+            "Must be alphanumeric with spaces, periods, and hyphens allowed",
+            "Length 5-250 characters",
+            "Should not contain special characters except spaces, periods, and hyphens"
+          ],
+          "business_rules": [
+            "Must match a valid CPT/HCPCS procedure code description",
+            "Required for all submitted service lines",
+            "Should correspond to the procedure code in the same service line",
+            "Cannot be null or empty",
+            "Description should accurately reflect the procedure performed"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "procedureCode",
+            "dateOfService",
+            "providerId",
+            "patientId",
+            "diagnosisCode"
+          ],
+          "required_for": [
+            "claims_processing",
+            "quality_reporting",
+            "reimbursement_calculations",
+            "clinical_audits"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After examining all potential candidates, I couldn't find a column that clearly contains procedure descriptions as defined in the requirements. The 'patient_encounter.mrkt_comments' column contained some procedure codes but not full descriptions, and other columns either contained different types of information or were not populated with meaningful data."
+      }
+    },
+    "referenceId": {
+      "type": "string",
+      "description": "Reference identifier",
+      "x-discovery": {
+        "semantic_type": "claim_line_reference_id",
+        "alternative_names": [
+          "referenceId",
+          "reference_id",
+          "claimLineReferenceId",
+          "claim_line_reference_id",
+          "serviceLineReferenceId",
+          "service_line_reference_id",
+          "REF01",
+          "REF02",
+          "claim_line_id",
+          "service_line_id",
+          "line_item_reference",
+          "submission_reference",
+          "tracking_number",
+          "claim_line_number"
+        ],
+        "description_for_llm": "The claim_line_reference_id is a unique identifier assigned to a specific service line within a healthcare claim submission. It serves as a tracking mechanism to link individual services rendered to their corresponding claim line in the submission. This field is typically a string value that may follow specific formatting rules depending on the payer or system requirements. It is distinct from the overall claim identifier, which references the entire claim rather than individual service lines. In EDI 837 transactions, this would typically appear in the REF segment (Reference Information) with appropriate qualifiers to identify the specific reference type. The reference ID is crucial for claim processing as it allows for precise tracking and reconciliation of individual services, especially when claims are adjusted, denied, or require resubmission.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\breferenceId\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaimLineReferenceId\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bserviceLineReferenceId\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\breference_id\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclaim_line_reference_id\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_line_reference_id\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bREF01\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bREF02\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b.*reference.*id.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*line.*reference.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*claim.*line.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*reference.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*reference.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bclaim_id\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bservice_id\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bpatient_reference.*",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\b.*tracking.*number.*",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_lines",
+            "service_line_submissions",
+            "claim_line_references",
+            "claim_adjustments",
+            "claim_denials",
+            "claim_resubmissions",
+            "claim_line_mappings",
+            "claim_line_transactions"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            10,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK"
+          ],
+          "sample_values": [
+            "CLAIM12345-LINE001",
+            "20230401-ABC123-002",
+            "SL-2023-04-01-0001",
+            "1234567890-1",
+            "REF-837-20230401-001",
+            "A1B2C3D4E5-6",
+            "20230401-000001",
+            "123456-7890-12"
+          ],
+          "not_examples": [
+            "123456789",
+            "20230401",
+            "ABC123",
+            "CLAIM12345",
+            "1234567890",
+            "2023-04-01"
+          ],
+          "query_context": "The referenceId field is commonly used in JOIN operations to link service lines to their corresponding claim adjustments, denials, or resubmissions. It is frequently used in WHERE clauses to filter for specific service lines within a claim submission, especially when tracking the status or processing history of individual services. In queries, it may be joined with tables like claim_adjustments or claim_denials on the referenceId field to retrieve detailed information about specific service line processing outcomes."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/claim-lines",
+            "/api/v1/submissions"
+          ],
+          "json_paths": [
+            "$.claim.serviceLines[0].referenceId",
+            "$.submission.serviceLine.referenceId"
+          ],
+          "fhir_mappings": [
+            "Claim.item.sequence",
+            "ClaimResponse.item.sequence"
+          ],
+          "hl7_segments": [
+            "RXE-1",
+            "RXD-1"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z][A-Za-z0-9]{9,49}\\b",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 10-50 chars",
+            "Must start with a letter",
+            "No spaces allowed"
+          ],
+          "business_rules": [
+            "Must match existing claim line in database",
+            "Must be unique within submission",
+            "Required for all submitted claims",
+            "Format must follow organizational standards"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "service_date",
+            "procedure_code",
+            "diagnosis_code",
+            "charge_amount"
+          ],
+          "required_for": [
+            "claim_adjudication",
+            "payment_processing",
+            "audit_trail",
+            "reimbursement_calculation"
+          ],
+          "depends_on": [
+            "claim_id"
+          ],
+          "privacy_level": "none"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [claim_charges.charge_id, claim_detail.sequence_nbr, patient_encounter.pwk_attach_ctrl_nbr, patient_medication.prior_auth_id, claim_detail.extra_narrative_data]. Validation: None of these columns contained values that matched the expected claim_line_reference_id format. Additional candidates were checked but none showed values that matched the required pattern of alphanumeric strings with a mix of letters and numbers, following a specific format for claim line references."
+      }
+    },
+    "serviceDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of service",
+      "x-discovery": {
+        "semantic_type": "service_date",
+        "alternative_names": [
+          "service_date",
+          "date_of_service",
+          "service_day",
+          "service_datetime",
+          "service_occurrence_date",
+          "encounter_date",
+          "visit_date",
+          "procedure_date",
+          "treatment_date",
+          "care_date",
+          "clinical_service_date",
+          "healthcare_service_date"
+        ],
+        "description_for_llm": "The 'serviceDate' field represents the specific date and time when a healthcare service was rendered to a patient. It is a critical piece of information in both clinical documentation and billing processes, as it establishes when care was provided and helps determine the appropriate reimbursement. This field is typically formatted as a date-time string (e.g., 'YYYY-MM-DDTHH:MM:SS') to capture both the calendar date and the time of service. It should not be confused with the 'admission_date' or 'discharge_date' which refer to hospitalization periods, or with the 'claim_submission_date' which indicates when the claim was submitted for processing. In the EDI 837 format, this information is typically found in the 'SV1' segment under the 'Service Date' qualifier (e.g., SV102). The service date is essential for claim processing as it helps determine coverage eligibility, coordination of benefits, and timely filing limits set by insurance carriers. It also plays a key role in clinical care by establishing the timeline of treatment and care delivery.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bservice_date\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bserviceDay\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bservice_datetime\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_occurrence_date\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bencounter_date\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bvisit_date\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bprocedure_date\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\btreatment_date\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*_date\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*_date\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\badmission_date\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bdischarge_date\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bclaim_submission_date\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "service_line",
+            "claim_service",
+            "encounter_service",
+            "procedure_line",
+            "billing_line",
+            "clinical_service",
+            "claim_detail",
+            "service_submission"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "date",
+            "datetime",
+            "datetime2",
+            "timestamp"
+          ],
+          "typical_length_range": [
+            10,
+            25
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (valid date format)",
+            "CHECK (date within valid range)"
+          ],
+          "sample_values": [
+            "'2023-04-15T14:30:00'",
+            "'2023-04-15T14:30:00Z'",
+            "'2023-04-15T14:30:00-05:00'",
+            "'2023-04-15'",
+            "'2023-04-15 14:30:00'",
+            "'2023-04-15 14:30:00.000'",
+            "'2023-04-15T14:30'",
+            "'2023-04-15T14:30:00.000-05:00'"
+          ],
+          "not_examples": [
+            "'2023-04-15 14:30:00' (claim submission date)",
+            "'2023-04-15' (admission date)",
+            "'2023-04-15T14:30:00' (discharge date)",
+            "'2023-04-15T14:30:00' (prescription date)",
+            "'2023-04-15T14:30:00' (authorization date)",
+            "'2023-04-15T14:30:00' (appointment date)"
+          ],
+          "query_context": "The serviceDate field is commonly used in WHERE clauses to filter services by specific date ranges, such as \"WHERE serviceDate BETWEEN '2023-04-01' AND '2023-04-30'\", and in JOIN operations to link service lines with other tables based on timing. It's frequently used in aggregate queries to analyze service volume by date, and when working with claims, it helps determine coverage eligibility by comparing it to policy effective dates."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/service-lines",
+            "/api/v1/encounters"
+          ],
+          "json_paths": [
+            "$.claim.serviceLines[0].serviceDate",
+            "$.encounter.period.start"
+          ],
+          "fhir_mappings": [
+            "Claim.item.servicedDate",
+            "Encounter.period.start"
+          ],
+          "hl7_segments": [
+            "PV1-4 (Admission Date/Time)",
+            "DG1-13 (Date/Time of Diagnosis)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(19|20)\\d\\d-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)\\b",
+          "format_rules": [
+            "Must be in ISO 8601 format (YYYY-MM-DDTHH:MM:SS)",
+            "Must be a valid date-time value",
+            "Must not be in the future"
+          ],
+          "business_rules": [
+            "Must be after the patient's admission date if applicable",
+            "Must be within the coverage period of the insurance plan",
+            "Must match the date range of the encounter if available",
+            "Cannot be null for submitted claims"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "service_code",
+            "procedure_code",
+            "provider_id",
+            "patient_id",
+            "claim_id"
+          ],
+          "required_for": [
+            "claims processing",
+            "revenue cycle management",
+            "utilization review",
+            "quality reporting"
+          ],
+          "depends_on": [
+            "claim_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "regex_match"
+          ]
+        }
+      },
+      "x-collection": {
+        "source": "q_c36935b7",
+        "mappings": [
+          {
+            "sql_table": "patient_images",
+            "sql_column": "service_date"
+          }
+        ],
+        "sql_query": "SELECT MAX(pi.service_date) AS latest_service_date FROM patient_images pi JOIN claims c ON pi.person_id = c.person_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [patient_images.service_date, patient_encounter.enc_timestamp, claim_detail.service_from_date, patient_encounter.billable_timestamp, HOPI_ex_.modify_timestamp]. Validation: The 'patient_images.service_date' column contains datetime values that match the expected format for service dates (YYYY-MM-DD HH:MM:SS). The sample values show a clear pattern of service dates, and the statistics confirm a large number of non-null values. The other candidates either don't match the expected format (claim_detail.service_from_date is in numeric format) or represent different types of timestamps (enc_timestamp, billable_timestamp, modify_timestamp). Decision: 'patient_images.service_date' is the best match for the service_date field as it directly represents the date and time when a healthcare service was rendered to a patient."
+      }
+    },
+    "unitsBilled": {
+      "type": "integer",
+      "description": "Units billed",
+      "x-discovery": {
+        "semantic_type": "billed_service_units",
+        "alternative_names": [
+          "billed_units",
+          "service_units",
+          "quantity_billed",
+          "units_of_service",
+          "billed_service_units",
+          "service_line_units",
+          "units_charged",
+          "billed_quantity",
+          "service_quantity",
+          "service_line_quantity",
+          "billed_service_quantity",
+          "service_line_units_billed"
+        ],
+        "description_for_llm": "The 'unitsBilled' field represents the number of units of a specific healthcare service or procedure that were provided to a patient and subsequently billed to an insurance carrier. In the context of claim processing, this field quantifies the amount of service rendered that is being submitted for reimbursement. It is typically represented as an integer value without decimal places, as most healthcare services are billed in whole units. This field is distinct from 'units_rendered' or 'units_performed,' which might indicate the actual number of units of service provided, while 'unitsBilled' specifically refers to the number of units that were actually charged to the insurance company. In EDI 837 claims, this information would typically be found in the service line detail loop (2400) under the appropriate segment for quantity billed. The 'unitsBilled' is a critical component of claim processing as it directly affects reimbursement calculations. Insurance payers use this information to determine the total amount to be paid for the services rendered, based on their fee schedules and payment policies. Accurate reporting of units billed is essential to ensure proper payment and to avoid claim denials or underpayments.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bunitsBilled\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bbilled_service_units\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bbilled_units\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_units\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bquantity_billed\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bunits_of_service\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_line_units\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bunits_charged\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bbilled_quantity\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bservice_quantity\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bservice_line_quantity\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bbilled_service_quantity\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bservice_line_units_billed\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bunits_rendered\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bunits_performed\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bunits_provided\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bunits_delivered\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bunits_requested\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bunits_approved\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bunits_denied\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bunits_allowed\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_service_lines",
+            "service_line_submissions",
+            "billing_transactions",
+            "claim_details",
+            "service_line_billing",
+            "provider_service_units",
+            "claim_line_items",
+            "insurance_claim_services"
+          ],
+          "data_types": [
+            "int",
+            "integer",
+            "smallint",
+            "numeric",
+            "decimal"
+          ],
+          "typical_length_range": null,
+          "constraints": [
+            "NOT NULL",
+            "CHECK (unitsBilled >= 0)"
+          ],
+          "sample_values": [
+            "/** Sample values for unitsBilled **/",
+            "1",
+            "3",
+            "10",
+            "15",
+            "20",
+            "50",
+            "100",
+            "250"
+          ],
+          "not_examples": [
+            "/** Counter-examples for unitsBilled **/",
+            "1.5 (not valid - decimal places not used)",
+            "3 units (not valid - should be numeric only)",
+            "one (not valid - should be numeric)",
+            "-5 (not valid - negative values not allowed)",
+            "0.0 (not valid - decimal places not used)",
+            "\"10\" (not valid if stored as string)"
+          ],
+          "query_context": "The 'unitsBilled' field is commonly used in queries to calculate total reimbursement amounts by multiplying with unit rates. For example: SELECT SUM(unitsBilled * rate) AS total_reimbursement FROM claim_service_lines WHERE claim_id = 12345; It is often used in WHERE clauses to filter claims based on the number of units, such as: SELECT * FROM claim_service_lines WHERE unitsBilled > 10; When joining tables, 'unitsBilled' might be used to match service lines with billing information: JOIN billing_transactions ON claim_service_lines.service_line_id = billing_transactions.service_line_id;"
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/service-lines",
+            "/api/v1/billing-submissions"
+          ],
+          "json_paths": [
+            "$.claim.serviceLines[*].unitsBilled",
+            "$.submission.serviceLine.unitsBilled"
+          ],
+          "fhir_mappings": [
+            "Claim.item.quantity.value"
+          ],
+          "hl7_segments": [
+            "BIL-3 for service unit count"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[0-9]+\\b",
+          "format_rules": [
+            "Must be a non-negative integer",
+            "No decimal points allowed",
+            "No leading zeros unless value is 0"
+          ],
+          "business_rules": [
+            "Must be greater than 0 for billable services",
+            "Cannot exceed maximum allowable units for the service type",
+            "Must match units provided in service documentation",
+            "Required field for all service line submissions"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "service_code",
+            "service_date",
+            "charge_amount",
+            "revenue_code",
+            "procedure_code"
+          ],
+          "required_for": [
+            "billing_calculations",
+            "claims_processing",
+            "reimbursement_determination",
+            "utilization_analysis"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "low"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "sample_query"
+          ]
+        }
+      },
+      "x-collection": {
+        "source": "q_d435862e",
+        "mappings": [
+          {
+            "sql_table": "claim_detail",
+            "sql_column": "units_of_service"
+          }
+        ],
+        "sql_query": "SELECT units_of_service FROM claim_detail WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claim_detail.units_of_service, claim_detail.line_charges, claim_trans_adjustments.quantity, charges.amt, claim_detail.national_drug_price]. Validation: The 'claim_detail.units_of_service' column has numeric values with decimal places (e.g., '1.00', '2.00') that match the expected pattern for units billed. The statistics show a range from -1.00 to 1760.00 with an average of 1.08, which is consistent with billing units. Decision: This column best matches the definition of 'unitsBilled' as it represents the number of units of a specific healthcare service that were billed to an insurance carrier."
+      }
+    },
+    "diagnosisCodes": {
+      "type": "array",
+      "description": "Enriched diagnosis codes",
+      "items": {
+        "$ref": "./diagnosis_code.json"
+      }
+    }
+  }
+}

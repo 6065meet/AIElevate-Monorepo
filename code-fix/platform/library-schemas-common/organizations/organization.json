@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/organizations/organization.json",
+  "title": "Organization",
+  "description": "Organization configuration and settings for healthcare providers and practice management.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the organization"
+    },
+    "name": {
+      "type": "string",
+      "default": "organization_name",
+      "description": "Display name of the organization."
+    },
+    "description": {
+      "type": "string",
+      "default": "",
+      "description": "Human-readable description of the organization."
+    },
+    "frequency": {
+      "$ref": "../connections/connection.json#/properties/frequency"
+    },
+    "connection_id": {
+      "type": "string",
+      "default": "connection_id",
+      "description": "Identifier for the connection configuration used by this organization."
+    },
+    "ehr_vendor_id": {
+      "type": "string",
+      "default": "ehr_vendor_id",
+      "description": "Identifier of the Electronic Health Record (EHR) vendor used by this organization."
+    },
+    "administrators": {
+      "type": "array",
+      "description": "List of administrator identifiers for this organization.",
+      "items": {
+        "type": "string"
+      }
+      ,
+      "default": ["admin_id"]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "default": "1970-01-01T00:00:00+00:00",
+      "description": "Timestamp of the most recent update to this organization record."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "default": "1970-01-01T00:00:00+00:00",
+      "description": "Timestamp when this organization record was created."
+    },
+    "status": {
+      "type": "string",
+      "description": "Current operational status of the organization.",
+      "enum": ["healthy", "disabled", "error", "unknown"]
+      ,
+      "default": "unknown"
+    },
+    "notes": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether notes functionality is enabled for this organization."
+    },
+    "frequency_start_time": {
+      "type": "string",
+      "default": "00:00:00",
+      "description": "Time in which check for claims should happen."
+    }
+  },
+  "required": [
+    "id",
+    "frequency",
+    "frequency_start_time",
+    "name",
+    "created_at",
+    "connection_id",
+    "updated_at",
+    "ehr_vendor_id",
+    "status"
+  ],
+  "additionalProperties": false
+}

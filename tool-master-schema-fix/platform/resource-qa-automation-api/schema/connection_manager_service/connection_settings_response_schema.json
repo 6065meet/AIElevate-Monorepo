@@ -1,0 +1,26 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "frequency": {
+        "type": "string"
+      },
+      "time": {
+        "type": "string"
+      },
+      "config": {
+        "type": "object"
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-ai-claim
+  namespace: ai
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-ai-claim
+  template:
+    metadata:
+      labels:
+        app: service-ai-claim
+        platform: <-platform->
+    spec:
+      containers:
+      - name: service-ai-claim
+        image: ailevate.azurecr.io/service-ai-claim:<-tag->
+        imagePullPolicy: Always
+        env:
+        - name: SERVICE_NAME
+          value: "service-ai-claim"
+        - name: DATA_SERVICE_URL
+          value: "http://service-ai-data:8000"
+        - name: CONNECTIONS_SERVICE_URL
+          value: "http://service-ai-connection-manager:8000"
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://otel-collector.monitoring.svc.cluster.local:4317
+        - name: DIFY_LLM_DISPLAY_NAME
+          value: "Qwen3-32B"
+        - name: AILEVATE_CUSTOMER_NAME
+          value: <-customer->
+        - name: AILEVATE_CUSTOMER_ENVIRONMENT
+          value: <-environment->
+        - name: AILEVATE_CUSTOMER_BUILD_ID
+          value: "<-build_id->"
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            cpu: 500m
+            memory: 512Mi
+          limits:
+            cpu: 1500m
+            memory: 2048Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 5
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+      nodeSelector:
+        pool: platform
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ai-claim
+  namespace: ai
+  labels:
+    app: service-ai-claim
+    platform: <-platform->
+spec:
+  selector:
+    app: service-ai-claim
+  ports:
+    - name: service-ai-claim
+      protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP

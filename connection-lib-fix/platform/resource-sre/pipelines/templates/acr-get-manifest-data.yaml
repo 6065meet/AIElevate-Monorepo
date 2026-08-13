@@ -1,0 +1,32 @@
+# Description
+# Read service manifest info from ACR: Commit SHA, Build ID, ...
+parameters:
+- name: service
+- name: tag
+
+steps:
+- task: AzureCLI@2
+  inputs: 
+    azureSubscription: global_azdo_sre
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      tags=$(az acr manifest list-metadata --registry ailevate  -n ${{ parameters.service }} --query "[?tags && contains(tags, '${{ parameters.tag }}')]" --output json)
+      # Extract SHA (40-char hex)
+      sha=$(echo "$tags" | jq -r '.[0].tags[] | select(test("^[a-f0-9]{40}$"))')
+      # Extract build ID (3+ digit number)
+      buildid=$(echo "$tags" | jq -r '.[0].tags[] | select(test("^[0-9]{3,}$"))')
+      echo "SHA = $sha"
+      echo "Build ID = $buildid"
+      echo "##vso[task.setvariable variable=commit]$sha"
+      echo "##vso[task.setvariable variable=build_id]$buildid"
+  displayName: Get SHA and Build ID from ACR
+  retryCountOnTaskFailure: 3
+
+- script: |
+    echo $(commit)
+  displayName: Print ${{ parameters.service }} commit
+
+- script: |
+    echo $(build_id)
+  displayName: Print ${{ parameters.service }} Build ID

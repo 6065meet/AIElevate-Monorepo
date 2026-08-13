@@ -1,0 +1,77 @@
+[tool.poetry]
+name = "library-ai-llm_client"
+version = "0.1.0"
+description = "Ailevate LLM Service Client"
+authors = ["Matt DeGenaro <matthew.degenaro@ailevate.com>"]
+readme = "README.md"
+
+packages = [
+  { include = "library_ai_llm_client" }
+]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.116.1"
+uvicorn = "^0.34.0"
+structlog = "^25.1.0"
+httpx = "^0.28.1"
+python-dotenv = "*"
+requests = "*"
+openai = "*"
+pydantic = ">=2.0,<3.0"
+pydantic-settings = ">=2.0,<3.0"
+elasticsearch = "*"
+backoff = "*"
+redis = "*"
+urllib3 = ">=2.5.0,<3"
+mcp = ">=1.10.0,<2.0.0"
+
+# Local libraries
+library-ai-api-client = { path = "../library_ai_api_client", develop = true }
+library-ai-logging = { path = "../library_ai_logging", develop = true }
+library-ai-tracing = { path = "../library_ai_tracing", develop = true }
+prometheus-client = "^0.21.1"
+h11 = "^0.16.0"
+fastmcp = "^2.8.0"
+black = "^25.1.0"
+mypy = "^1.17.1"
+commitizen = "^4.9.1"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "*"
+pre-commit = "*"
+pytest-mock = "^3.14.0"
+pytest-asyncio = "^0.25.3"
+pytest-cov = "^6.0.0"
+commitizen = "^4.9.1"
+
+[tool.ruff]
+line-length = 88
+
+
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle
+  "F",   # Pyflakes
+  "UP",  # pyupgrade
+  "B",   # flake8-bugbear
+  "SIM", # flake8-simplify
+  "I",   # isort
+  "D",   # pydocstyle
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core"]
+
+
+[tool.pytest.ini_options]
+addopts = "--verbose"
+testpaths = [
+    "tests"
+]
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

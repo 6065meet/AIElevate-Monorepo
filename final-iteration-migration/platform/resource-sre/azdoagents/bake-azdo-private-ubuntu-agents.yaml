@@ -1,0 +1,103 @@
+# Description
+# Create generic pipeline to deploy ANY flavor of the ubuntu private agents
+# Create input param : 
+# - CD agent
+# - CI agent 
+
+# only setup.sh needs to be maintained separately for all agents 
+# dockerfile needs to be generic one + specific one 
+# start.sh is same for all agents (just azdo stuff happening there)
+
+trigger: none
+pr: none
+
+pool:
+  vmImage: ubuntu-22.04
+
+parameters:
+- name: agent_tag
+  displayName: Tag for agent image
+
+# Find this version from Azure DevOps interface (see instructions here : https://docs.microsoft.com/en-us/azure/devops/pipelines/agents/v2-linux?view=azure-devops#download-and-configure-the-agent )
+- name: ubuntu_agent_version
+  displayName: Ubuntu agent Version
+  default: 4.252.0
+
+- name: ubuntu_agent_flavor
+  displayName: Ubuntu Agent Flavor
+  values:
+    - CI
+    - CD
+  default : CD
+
+variables:
+- name: container_registry
+  value: ailevate
+- name: DOCKER_BUILDKIT
+  value: 1
+- name: ubuntu_agent_flavor
+  value: ${{ parameters.ubuntu_agent_flavor }}
+- name: agent_tag
+  value: ${{ parameters.agent_tag }}
+- name: ubuntu_agent_version
+  value: ${{ parameters.ubuntu_agent_version }}
+
+jobs:
+- job: UbuntuAgent
+  steps:
+  - ${{ if eq(parameters.ubuntu_agent_flavor, 'CI') }}:
+    - pwsh: |
+          $configRootPath="resource-sre/azdoagents/CI"
+          $configSetupPath="$($configRootPath)/setup.sh"
+          Write-Host $configRootPath
+          Write-Host $configSetupPath
+
+          Write-Host "##vso[task.setvariable variable=config_root_path]$configRootPath"
+          Write-Host "##vso[task.setvariable variable=config_setup_path]$configSetupPath"
+          Write-Host "##vso[task.setvariable variable=agent_flavor]ci"
+      displayName: Output Paths
+
+  - ${{ if eq(parameters.ubuntu_agent_flavor, 'CD') }}:
+    - pwsh: |
+          $configRootPath="resource-sre/azdoagents/CD"
+          $configSetupPath="$($configRootPath)/setup.sh"
+          Write-Host $configRootPath
+          Write-Host $configSetupPath
+
+          Write-Host "##vso[task.setvariable variable=config_root_path]$configRootPath"
+          Write-Host "##vso[task.setvariable variable=config_setup_path]$configSetupPath"
+          Write-Host "##vso[task.setvariable variable=agent_flavor]cd"
+      displayName: Output Paths
+
+  - task: replacetokens@6
+    displayName: Replace tokens in AzDO Dockerfile
+    inputs:
+      targetFiles: Dockerfile
+      tokenPattern: custom
+      tokenPrefix: '<-'
+      tokenSuffix: '->'
+      rootDirectory: resource-sre/azdoagents
+    retryCountOnTaskFailure: 3
+
+  - task: Docker@2
+    displayName: Build Ubuntu Agent
+    inputs:
+      containerRegistry: $(container_registry)
+      repository: resource-sre/agent-ubuntu-$(agent_flavor)
+      command: build
+      Dockerfile: resource-sre/azdoagents/Dockerfile
+      buildContext: .
+      arguments: ''
+      tags: |
+        $(agent_tag)
+        latest
+
+  - task: Docker@2
+    displayName: Push Ubuntu Agent
+    inputs:
+      containerRegistry: $(container_registry)
+      repository: resource-sre/agent-ubuntu-$(agent_flavor)
+      command: push
+      tags: |
+        $(agent_tag)
+        latest

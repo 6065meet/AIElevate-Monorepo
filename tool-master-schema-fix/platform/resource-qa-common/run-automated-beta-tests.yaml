@@ -1,0 +1,105 @@
+trigger: none
+pr: none
+
+name: beta-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+  default: dev
+- name: namespace
+  displayName: Namespace
+  type: string
+  default: ai
+- name: app_url
+  displayName: App URL
+  type: string
+  default: https://app.dev-env.eng.ailevate.com
+- name: user_account_domain
+  displayName: User Account Domain
+  type: string
+  default: ailevate.com
+- name: tests_type
+  displayName: Type of Tests
+  values:
+    - ALL
+    - UI
+    - API
+  default: ALL
+
+variables:
+- group: ailevate-${{ parameters.environment }}-config
+- name: customer
+  value: ailevate
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ailevate-${{ parameters.environment }}
+- name: namespace
+  value: ${{ parameters.namespace }}
+- name: app_url
+  value: ${{ parameters.app_url }}
+- name: user_account_domain
+  value: ${{ parameters.user_account_domain }}
+- name: location
+  value: eastus2
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-web-$(Build.BuildId)'
+
+stages:
+  - stage: RunBetaTests
+    pool:
+      name: qa-${{ parameters.environment }}-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-${{ parameters.environment }}
+    displayName: Run Beta Tests
+    jobs:
+      - job: RunBetaTests
+        workspace:
+            clean: all
+        steps:
+        - template: ../resource-sre/pipelines/templates/playground-tests-self-destruction.yaml
+
+        - checkout: self
+
+        - ${{ if eq(parameters.tests_type, 'API') }}:
+          - template: ../resource-qa-automation-api/automated-beta-api-test.yaml
+            parameters:
+              environment: ${{ parameters.environment }}
+              isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+          - template: ../resource-qa-automation-api/post_cleanup_test_data.yaml
+            parameters:
+              isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+        - ${{ elseif eq(parameters.tests_type, 'UI') }}:
+          - template: ../resource-qa-automation-web/automated-beta-web-test.yaml
+            parameters:
+              environment: ${{ parameters.environment }}
+              isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+          - template: ../resource-qa-automation-api/post_cleanup_test_data.yaml
+            parameters:
+              isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+        - ${{ else }}:
+          - template: ../resource-qa-automation-api/automated-beta-api-test.yaml
+            parameters:
+              environment: ${{ parameters.environment }}
+              isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+          - template: ../resource-qa-automation-api/post_cleanup_test_data.yaml
+            parameters:
+              isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+          - template: ../resource-qa-automation-web/automated-beta-web-test.yaml
+            parameters:
+              environment: ${{ parameters.environment }}
+              isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+          - template: ../resource-qa-automation-api/post_cleanup_test_data.yaml
+            parameters:
+              isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'

@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-sre-virgo-data
+  namespace: <-namespace->
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  selector:
+    matchLabels:
+      app: service-sre-virgo-data
+  template:
+    metadata:
+      labels:
+        app: service-sre-virgo-data
+        platform: sre-virgo
+    spec:
+      containers:
+      - name: service-sre-virgo-data
+        image: ailevate.azurecr.io/service-sre-virgo-data:<-tag->
+        imagePullPolicy: Always
+        env:
+        - name: POSTGRES_HOST
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: VIRGO_POSTGRES_HOST
+        - name: POSTGRES_PORT
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: VIRGO_POSTGRES_PORT
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: VIRGO_POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: VIRGO_POSTGRES_PASSWORD
+        - name: POSTGRES_DATABASE
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: VIRGO_POSTGRES_DATABASE
+        - name: VIRGO_API_KEYS
+          valueFrom:
+            secretKeyRef:
+              name: virgo-secret
+              key: VIRGO_API_KEYS
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://otel-collector.monitoring.svc.cluster.local:4317
+        - name: OTEL_SERVICE_NAME
+          value: service-sre-virgo-data
+        - name: PROMETHEUS_ENABLED
+          value: 'true'
+        - name: SERVICE_NAME
+          value: service-sre-virgo-data
+        - name: ENVIRONMENT
+          value: <-environment->
+        - name: LOG_LEVEL
+          value: INFO
+        - name: DISABLE_AUTH
+          value: 'false'
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            cpu: 200m
+            memory: 512Mi
+          limits:
+            cpu: 1000m
+            memory: 2048Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 15
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 10
+          failureThreshold: 60
+      nodeSelector:
+        pool: system
+        
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-sre-virgo-data
+  namespace: <-namespace->
+spec:
+  selector:
+    app: service-sre-virgo-data
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+  type: ClusterIP

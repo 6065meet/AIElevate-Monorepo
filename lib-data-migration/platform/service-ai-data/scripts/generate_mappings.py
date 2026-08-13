@@ -1,0 +1,104 @@
+"""Script to generate Elasticsearch mappings from JSON schemas."""
+
+import sys
+from pathlib import Path
+from typing import NamedTuple
+
+from library_ai_es_mapping_generator import (
+    generate_mapping,
+    get_default_base_document_mapping,
+)
+
+
+class MappingConfig(NamedTuple):
+    """Configuration for a mapping to be generated."""
+
+    schema_file: str  # Path relative to library-schemas-common
+    output_file: str  # Path relative to app/resources/mappings/
+    mapping_name: str  # Descriptive name for the mapping
+
+
+# List of mappings to be auto-generated
+MAPPINGS_TO_GENERATE: list[MappingConfig] = [
+    MappingConfig(
+        schema_file="claims/claim.json",
+        output_file="claims.json",  # Pluralized filename
+        mapping_name="Claim Mapping",
+    ),
+    MappingConfig(
+        schema_file="authentications/authentication_configuration.json",
+        output_file="authentication_configurations.json",
+        mapping_name="Authentication Configuration Mapping",
+    ),
+    MappingConfig(
+        schema_file="organizations/organization.json",
+        output_file="organizations.json",
+        mapping_name="Organization Mapping",
+    ),
+    MappingConfig(
+        schema_file="claim_log_events/claim_log_event.json",
+        output_file="claim_log_events.json",
+        mapping_name="Claim Log Event Mapping",
+    ),
+    MappingConfig(
+        schema_file="connections/connection.json",
+        output_file="connections.json",
+        mapping_name="Connections Mapping",
+    ),
+    # Add more mappings here as needed:
+    # MappingConfig(
+    #     schema_file="claims/entities/patient.json",
+    #     output_file="patients.json",  # Pluralized filename
+    #     mapping_name="Patient Mapping"
+    # ),
+]
+
+
+def main() -> None:
+    """Generate all configured Elasticsearch mappings."""
+    # Setup paths
+    project_root = Path(__file__).parent.parent
+    platform_root = project_root.parent
+    schemas_root = platform_root / "library-schemas-common"
+    mappings_dir = project_root / "app" / "resources" / "mappings"
+
+    # Ensure mappings directory exists
+    mappings_dir.mkdir(parents=True, exist_ok=True)
+
+    print(f"🔄 Generating {len(MAPPINGS_TO_GENERATE)} mapping(s)...")
+
+    # Generate each configured mapping
+    for config in MAPPINGS_TO_GENERATE:
+        schema_path = schemas_root / config.schema_file
+        output_path = mappings_dir / config.output_file
+
+        if not schema_path.exists():
+            print(f"❌ Error: Schema file not found: {schema_path}", file=sys.stderr)
+            sys.exit(1)
+
+        try:
+            print(f"  🗂️ Generating {config.output_file} from {config.schema_file}")
+
+            # Generate mapping using the library
+            mapping = generate_mapping(
+                schema_path=schema_path,
+                base_document_mapping=get_default_base_document_mapping(),
+            )
+
+            # Write mapping to output file
+            import json
+
+            with open(output_path, "w", encoding="utf-8") as f:
+                json.dump(mapping, f, indent=2)
+
+            print(f"  ✅ Successfully generated {config.output_file}")
+
+        except Exception as e:
+            print(f"❌ Error generating {config.output_file}: {e}", file=sys.stderr)
+            sys.exit(1)
+
+    print("🎉 All mappings generated successfully!")
+
+
+if __name__ == "__main__":
+    main()

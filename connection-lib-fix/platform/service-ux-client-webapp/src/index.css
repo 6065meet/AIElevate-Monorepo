@@ -1,0 +1,17 @@
+@import "@ailevate/design-system/index.css";
+@import "@ailevate/design-system/tailwind.css";
+@import "./chart.css";
+@import "./ag-grid-overrides.css";
+@import "./pills.css";
+@import "./generic-styles.css";
+@import "./prose.css";
+@import "./toast.css";
+@import "./misc.css";
+@import "./print.css";
+@import "./scrollbars.css";
+
+/* Menlo font for code blocks */
+.font-menlo {
+  font-family:
+    "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", monospace;
+}

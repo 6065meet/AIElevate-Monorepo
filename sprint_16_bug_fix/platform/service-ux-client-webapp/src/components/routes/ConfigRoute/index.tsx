@@ -1,0 +1,37 @@
+import { Outlet, useMatches, useNavigate } from '@tanstack/react-router'
+import { observer } from 'mobx-react-lite'
+import { useEffect } from 'react'
+import { useStores } from '@/src/hooks/useStores'
+import PageContent from '../../ui/PageContent'
+import ConfigRouteSubmenu from './ConfigRouteSubmenu'
+
+export default observer(function ConfigRoute() {
+  const stores = useStores()
+  const routeMatches = useMatches()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    stores.sidebarStore.setSubpanelContent(ConfigRouteSubmenu)
+
+    // if this is /config, redirect to the first subroute, /config/status
+    const lastMatch = routeMatches[routeMatches.length - 1]
+    const isConfigRoute = lastMatch.routeId === '/config'
+    if (isConfigRoute) {
+      navigate({
+        to: '/config/status',
+        replace: true
+      })
+    }
+
+    // Clear content when this component is unmounted
+    return () => {
+      stores.sidebarStore.clearSubpanelContent()
+    }
+  }, [routeMatches, navigate])
+
+  return (
+    <PageContent className="p-0 screen:p-0">
+      <Outlet />
+    </PageContent>
+  )
+})

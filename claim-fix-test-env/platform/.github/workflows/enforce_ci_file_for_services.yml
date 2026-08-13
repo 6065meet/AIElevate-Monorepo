@@ -1,0 +1,112 @@
+name: Validate CI Files exist for all services
+
+on:         # Run on all events as this workflow is marked as 
+  push:     # "Require status checks to pass" in the Main branch ruleset
+  pull_request:
+
+permissions:
+  contents: read        # Required for checkout and paths-filter
+  pull-requests: read   # Required for paths-filter to access PR information
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services-changed: ${{ steps.filter.outputs.services }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+        
+    - name: Check for service changes
+      uses: dorny/paths-filter@v3
+      id: filter
+      with:
+        filters: |
+          services:
+            - 'service-**'
+
+  check-presence-ci-yaml-file:
+    needs: detect-changes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check if CI file check needed
+        id: should_run
+        run: |
+          if [ "${{ needs.detect-changes.outputs.services-changed }}" == "true" ]; then
+            echo "should_run=true" >> $GITHUB_OUTPUT
+            echo "✅ Service files changed - CI file check will run"
+          else
+            echo "should_run=false" >> $GITHUB_OUTPUT
+            echo "✅ No service files changed - CI file check skipped"
+          fi
+      
+      - name: Check out repository
+        if: steps.should_run.outputs.should_run == 'true'
+        uses: actions/checkout@v3
+
+      - name: Validate Service Folders
+        if: steps.should_run.outputs.should_run == 'true'
+        run: |
+          python <<EOF
+          import os
+          import sys
+
+          # 1. Find all folders at root starting with "service-"
+          root_dir = "."
+          service_folders = [
+              d for d in os.listdir(root_dir)
+              if os.path.isdir(d) and d.startswith("service-")
+          ]
+
+          failure_detected = False
+          result_details = []
+
+          for folder in service_folders:
+              poetry_lock = os.path.join(folder, "poetry.lock")
+              package_json = os.path.join(folder, "package.json")
+
+              # 2. Skip if no poetry.lock or package.json
+              if not (os.path.exists(poetry_lock) or os.path.exists(package_json)):
+                  os.system(f'echo "Skipping {folder} (no poetry.lock or package.json found)"')
+                  continue
+
+              # 3. Ensure a file named "FOLDER_NAME.ci.yaml"
+              #    e.g. if folder = "service-foo", file should be "service-foo.ci.yaml"
+              ci_filename = f"{folder}.ci.yaml"
+              ci_file_path = os.path.join(folder, ci_filename)
+
+              if not os.path.exists(ci_file_path):
+                  failure_detected = True
+                  result_details.append(f"❌ Error: Missing {ci_filename} in {folder}")
+
+          if failure_detected:
+              os.system(f'echo "Some services are missing CI files preventing the CI pipelines to run:"')
+              for detail in result_details:
+                  os.system(f'echo "::error::{detail}"')
+              os.system(f'echo "Please visit the CI YAML file documentation page for more information: https://ailevate.atlassian.net/wiki/x/FAAXCQ."')
+              sys.exit(1)
+          else:
+              os.system(f'echo "✅ All Platform CI files exists."')
+
+          EOF
+
+  # This job ensures the workflow always has a successful status check
+  # even when no service files are changed
+  validation-status:
+    runs-on: ubuntu-latest
+    needs: [detect-changes, check-presence-ci-yaml-file]
+    if: always()  # Always run this job
+    steps:
+    - name: Check validation result
+      run: |
+        if [ "${{ needs.detect-changes.outputs.services-changed }}" == "false" ]; then
+          echo "✅ No service files were changed - CI file check skipped"
+          exit 0
+        elif [ "${{ needs.check-presence-ci-yaml-file.result }}" == "success" ]; then
+          echo "✅ CI file validation passed"
+          exit 0
+        else
+          echo "❌ CI file validation failed"
+          exit 1
+        fi

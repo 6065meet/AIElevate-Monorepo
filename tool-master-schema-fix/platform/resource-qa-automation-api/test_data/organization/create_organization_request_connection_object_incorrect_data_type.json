@@ -1,0 +1,15 @@
+{
+  "name": "API Automation Organization",
+  "ehr_vendor_id": "nextgen",
+  "administrators": [
+    "<admin_user>"
+  ],
+  "connections": [
+    {
+      "name": 123,
+      "type": 123,
+      "frequency": 123,
+      "config": 123
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+    "docs": [
+        {
+          "id": "apistandard",
+          "name": "Standard API",
+          "type": "api",
+          "frequency": "hourly",
+          "time": "00:30:00",
+          "config": {
+            "url": "https://api.example.com/data ",
+            "auth_type": "bearer",
+            "headers": {
+              "Authorization": "Bearer <token>"
+            }
+          }
+        },
+        {
+          "id": "mssqlserver",
+          "name": "SQL Server",
+          "type": "sql",
+          "frequency": "daily",
+          "time": "03:00:00",
+          "config": {
+            "host": "localhost",
+            "port": 5432,
+            "user": "admin",
+            "password": "mysecretpassword",
+            "database": "main_db"
+          }
+        }
+    ]
+}

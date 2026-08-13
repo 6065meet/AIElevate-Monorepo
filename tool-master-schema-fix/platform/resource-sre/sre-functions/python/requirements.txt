@@ -1,0 +1,5 @@
+azure-functions
+azure-functions-durable
+azure-identity
+psycopg2-binary
+requests

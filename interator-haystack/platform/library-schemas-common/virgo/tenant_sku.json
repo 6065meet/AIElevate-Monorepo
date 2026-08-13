@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/virgo/tenant_sku.json",
+  "title": "TenantSKU",
+  "description": "SKU and sizing configuration for a tenant deployment.",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Reference to the tenant (Primary Key and Foreign Key)",
+      "x-primary-key": true,
+      "x-foreign-key": {
+        "table": "tenant",
+        "column": "id",
+        "onDelete": "CASCADE"
+      }
+    },
+    "sku_name": {
+      "type": "string",
+      "description": "Name of the SKU configuration",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "aks_sizing": {
+      "type": "string",
+      "description": "Azure Kubernetes Service sizing specification",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "vm_sizing": {
+      "type": "string",
+      "description": "Virtual machine sizing specification",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "storage_sizing": {
+      "type": "string",
+      "description": "Storage capacity and tier specification",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this SKU configuration was created"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this SKU configuration was last updated"
+    }
+  },
+  "required": ["tenant_id", "sku_name", "aks_sizing", "vm_sizing", "storage_sizing", "created_at", "updated_at"],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "tenant_id": "c50e8400-e29b-41d4-a716-446655440000",
+      "sku_name": "Enterprise Large",
+      "aks_sizing": "Standard_D8s_v3",
+      "vm_sizing": "Standard_E16s_v5",
+      "storage_sizing": "Premium_LRS_1TB",
+      "created_at": "2025-01-15T10:00:00Z",
+      "updated_at": "2025-10-27T12:00:00Z"
+    }
+  ]
+}

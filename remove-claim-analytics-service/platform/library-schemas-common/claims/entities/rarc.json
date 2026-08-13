@@ -1,0 +1,20 @@
+{
+  "$id": "file:///schemas/claims/entities/rarc.json",
+  "title": "Remittance Advice Remark Code (RARC)",
+  "description": "Individual RARC entry applied as part of an adjudication adjustment.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "Remittance Advice Remark Code (e.g., N807)."
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of the RARC (e.g., 'MIPS Payment Adj')."
+    }
+  },
+  "required": [
+    "code"
+  ],
+  "additionalProperties": false
+}

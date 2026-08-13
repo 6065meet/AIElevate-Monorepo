@@ -1,0 +1,6 @@
+{
+	"name": "Test Automation Tool <unique_string>",
+	"description": "This is a tool is created for the testing purpose.",
+	"type": "api",
+	"connection_id": "abcdef"
+}

@@ -1,0 +1,111 @@
+[tool.poetry]
+name = "service-ai-workflow"
+version = "0.1.0"
+description = "AI Workflow Service"
+authors = ["Matt DeGenaro <matthew.degenaro@ailevate.com>"]
+readme = "README.md"
+
+packages = [{ include = "app" }]
+
+[tool.poetry.dependencies]
+python = ">=3.14,<4.0"
+fastapi = "*"
+structlog = "^25.1.0"
+httpx = "^0.28.1"
+pydantic = {extras = ["email"], version = "^2.12.0"}
+elasticsearch = "^8.9.0"
+pydantic-settings = ">=2.0,<3.0"
+urllib3 = ">=2.6.3"
+aiohttp = "^3.13.3"
+filelock = ">=3.20.1"
+psutil = "^5.9"
+
+# Local libraries
+library-ai-logging = { path = "../library-python-common/library_ai_logging", develop = true }
+library-ai-tracing = { path = "../library-python-common/library_ai_tracing", develop = true }
+library-ai-api-client = { path = "../library-python-common/library_ai_api_client", develop = true }
+library-ai-pydantic-model-generator = { path = "../library-python-common/library_ai_pydantic_model_generator", develop = true }
+library-ai-data-client = { path = "../library-python-common/library_ai_data_client", develop = true }
+library-ai-connections-client = { path = "../library-python-common/library_ai_connections_client", develop = true }
+library-ai-akv-client = { path = "../library-python-common/library_ai_akv_client", develop = true }
+library-ai-executions = { path = "../library-python-common/library_ai_executions", develop = true }
+library-ai-claim_client = { path = "../library-python-common/library_ai_claim_client", develop = true }
+library-ai-redis-client = { path = "../library-python-common/library_ai_redis_client", develop = true }
+library-ai-feature-flags = { path = "../library-python-common/library_ai_feature_flags", develop = true }
+
+prometheus-client = "^0.21.1"
+asyncpg = "^0.31.0"
+requests = "^2.32.3"
+h11 = "^0.16.0"
+psycopg2-binary = "^2.9.10"
+python-multipart = "^0.0.22"
+uvicorn = "^0.35.0"
+black = "*"
+pre-commit = "^4.3.0"
+sqlalchemy = "^2.0.43"
+aiosqlite = "^0.21.0"
+aioodbc = "^0.5.0"
+greenlet = "^3.2.4"
+haystack-ai = "^2.21.0"
+elasticsearch-haystack = "^4.1.0"
+pandas = "^2.3.3"
+tenacity = "^9.0.0"
+protobuf = "^6.33.5"
+mcp-haystack = "^1.2.0"
+virtualenv = "^20.36.1"
+
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "*"
+pre-commit = "*"
+pytest-mock = "^3.14.0"
+pytest-asyncio = "^0.26.0"
+pytest-cov = "^6.0.0"
+mock = "^4.0.3"
+virtualenv = "20.36.1"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle
+  "F",   # Pyflakes
+  "UP",  # pyupgrade
+  "B",   # flake8-bugbear
+  "SIM", # flake8-simplify
+  "I",   # isort
+  "D",   # pydocstyle
+]
+ignore = [
+  "B008",  # Allow function calls in argument defaults (FastAPI Depends pattern)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/components/prompts/*.py" = ["E501"]
+"app/components/prompts/**/*.py" = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = [
+    ".",
+    "tests"
+]
+addopts = "--verbose -q"
+testpaths = [
+    "tests"
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:pytest_asyncio",
+    "ignore::DeprecationWarning:asyncio",
+    "ignore:'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction\\(\\) instead:DeprecationWarning:backoff\\._decorator",
+]
+asyncio_mode = "auto"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

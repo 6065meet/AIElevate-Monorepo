@@ -1,0 +1,4 @@
+.custom-red-switch {
+  --switch-selected: 0 100% 50%;
+  --switch-input-background: 0 14% 50%;
+}

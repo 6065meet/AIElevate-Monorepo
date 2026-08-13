@@ -1,0 +1,76 @@
+{
+  "__inputs": [],
+  "__requires": [],
+  "annotations": { "list": [] },
+  "description": "service-ux-client-webapp - Nginx availability only. This service serves a React SPA as static assets. No application-level instrumentation is planned - /metrics returns HTML. Application observability for the frontend layer is covered by service-ux-api-webapp.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "Is Nginx reachable? A value of 1 means the last Prometheus scrape succeeded. A value of 0 means the service is unreachable - the React SPA cannot be served to users.\n\nThis is the only metric collected from this service. It is a static asset server (Nginx) serving a pre-built React SPA. The /metrics endpoint returns the SPA HTML, not Prometheus metrics.\n\nNo further instrumentation is planned for this service:\n- Nginx stub_status not enabled - marginal signal for an asset server\n- Application observability is covered by service-ux-api-webapp\n- Browser-side RUM is out of scope\n\nIf this service goes down, check the pod status and Nginx logs directly.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          },
+          "mappings": [
+            { "options": { "0": { "text": "DOWN" }, "1": { "text": "UP" } }, "type": "value" }
+          ]
+        }
+      },
+      "gridPos": { "h": 6, "w": 4, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "auto" },
+      "title": "Service availability",
+      "type": "stat",
+      "targets": [{
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "expr": "up{app=\"service-ux-client-webapp\", platform=\"$platform\"}",
+        "legendFormat": "{{pod}}",
+        "refId": "A"
+      }]
+    }
+
+  ],
+  "refresh": "1m",
+  "schemaVersion": 38,
+  "tags": ["ux-services", "showcase"],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "definition": "label_values(up{app=\"service-ux-client-webapp\"}, platform)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Platform",
+        "multi": false,
+        "name": "platform",
+        "options": [],
+        "query": {
+          "query": "label_values(up{app=\"service-ux-client-webapp\"}, platform)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "service-ux-client-webapp",
+  "uid": "service-ux-client-webapp-showcase",
+  "version": 1
+}

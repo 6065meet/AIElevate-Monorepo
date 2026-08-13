@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ICD10CM.Tabular>
+    <introduction>
+        <introInfo>Sample for Testing</introInfo>
+    </introduction>
+    <chapter>
+        <name>19</name>
+        <desc>Injury, poisoning and certain other consequences of external causes (S00-T88)</desc>
+        <section id="S40-S49">
+            <desc>Injuries to the shoulder and upper arm (S40-S49)</desc>
+            <diag>
+                <name>S43</name>
+                <desc>Dislocation and sprain of joints and ligaments of shoulder girdle</desc>
+                <diag>
+                    <name>S43.5</name>
+                    <desc>Sprain of acromioclavicular joint</desc>
+                    <diag>
+                        <name>S43.50</name>
+                        <desc>Sprain of unspecified acromioclavicular joint</desc>
+                        <diag>
+                            <name>S43.50XA</name>
+                            <desc>Sprain of unspecified acromioclavicular joint, initial encounter</desc>
+                        </diag>
+                    </diag>
+                </diag>
+            </diag>
+        </section>
+    </chapter>
+    <chapter>
+        <name>5</name>
+        <desc>Mental, Behavioral and Neurodevelopmental disorders (F01-F99)</desc>
+        <section id="F40-F48">
+            <desc>Anxiety, dissociative, stress-related, somatoform and other nonpsychotic mental disorders (F40-F48)</desc>
+            <diag>
+                <name>F45.8</name>
+                <desc>Other somatoform disorders</desc>
+                <excludes1>
+                    <note>sleep related bruxism (G47.63)</note>
+                </excludes1>
+            </diag>
+        </section>
+    </chapter>
+</ICD10CM.Tabular>

@@ -1,0 +1,69 @@
+trigger: none
+pr: none
+
+name: e2e-playground-${{ parameters.environment }}-${{ parameters.commit }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: services
+  displayName: Services (comma-separated)
+  type: string
+
+- name: commit
+  displayName: Commit
+  type: string
+
+- name: pr_number
+  displayName: PR Number
+  type: string
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+  default: dev
+
+variables:
+- group: ailevate-${{ parameters.environment }}-config
+- name: customer
+  value: ailevate
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ailevate-${{ parameters.environment }}
+- name: location
+  value: eastus2
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-web-$(Build.BuildId)'
+
+stages:
+  - stage: RunStablePlaygroundTests
+    displayName: Run Stable Playground Tests
+    pool:
+      name: qa-${{ parameters.environment }}-playground
+      demands:
+        - AI_PLATFORM -equals ailevate-${{ parameters.environment }}
+    lockBehavior: sequential
+    jobs:
+      - job: RunStablePlaygroundTests
+        workspace:
+            clean: all
+        steps:
+        - template: ../resource-sre/pipelines/templates/playground-tests-self-destruction.yaml
+
+        - checkout: self
+
+        - template: ../resource-qa-automation-api/automated-stable-api-test.yaml
+          parameters:
+            environment: ${{ parameters.environment }}
+            isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+        - template: ../resource-qa-automation-web/automated-stable-web-test.yaml
+          parameters:
+            environment: ${{ parameters.environment }}
+            isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+        - template: ../resource-qa-automation-web/automated-claims-web-test.yaml
+          parameters:
+            environment: ${{ parameters.environment }}
+            isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'

@@ -1,0 +1,141 @@
+{
+  "id": "2458200",
+  "encounter": {
+    "id": "4667389"
+  },
+  "organization_id": "2A3xBJ0Bi6KT2J3yD0zK",
+  "summary": "To resolve the denial for CPT 93000 (EKG), locate and submit the missing EKG order documentation to demonstrate medical necessity. If available, also submit the EKG report or results to provide additional clinical evidence.",
+  "patient": {
+    "id": "944204805",
+    "firstname": "Shirley",
+    "middlename": "J",
+    "lastname": "Burroughs",
+    "birthdate": "1938-04-25",
+    "address": "4617 Robinwood",
+    "city": "Waco",
+    "country": "USA",
+    "sex": "F"
+  },
+  "provider": {
+    "firstname": "Harvey",
+    "middlename": "Robert",
+    "lastname": "Chen",
+    "npi": "1144245374"
+  },
+  "payer": {
+    "id": "87726",
+    "name": "UHC HealthSelect MCR Advantage"
+  },
+  "status": "complete",
+  "recommendation": {
+    "created_at": "2026-02-17T13:00:30Z",
+    "confidence_score": 0.95,
+    "x12_837": "\"~CLM*A00004667389*140***11:B:1*Y*A*Y*Y~REF*EA*C7E24DFE7EEE4FCCBE7540E8FE7BE936~HI*ABK:I4821~NM1*DN*1*Chen*Harvey*Robert***XX*1144245374~REF*1G*~NM1*82*1*Chen*Harvey*Robert***XX*1144245374~PRV*PE*PXC*207RC0001X~REF*G2*741784088~NM1*77*2*Waco Cardiology Associates*****XX*1982607735~N3*7125 New Sanger Ave  Ste A~N4*Waco*TX*767124054~LX*1~SV1*HC:93000*140*UN*1***1~DTP*472*D8*20250409~REF*6R*CPPN0WI9ROJP~CLM*A00004667389*140***11:B:1*Y*A*Y*Y~REF*EA*C7E24DFE7EEE4FCCBE7540E8FE7BE936~HI*ABK:I4821~NM1*DN*1*Chen*Harvey*Robert***XX*1144245374~REF*1G*~NM1*82*1*Chen*Harvey*Robert***XX*1144245374~PRV*PE*PXC*207RC0001X~REF*G2*741784088~NM1*77*2*Waco Cardiology Associates*****XX*1982607735~N3*7125 New Sanger Ave  Ste A~N4*Waco*TX*767124054~LX*1~SV1*HC:93000*140*UN*1***1~DTP*472*D8*20250409~REF*6R*CPPN0WI9ROJP\"",
+    "summary": "To resolve the denial for CPT 93000 (EKG), locate and submit the missing EKG order documentation to demonstrate medical necessity. If available, also submit the EKG report or results to provide additional clinical evidence.",
+    "analysis": {
+      "instructions": "Locate and submit the missing EKG order documentation to support the medical necessity of the service.",
+      "rationale": "The denial is due to missing documentation, specifically the EKG order, which is critical to justify the service and demonstrate medical necessity."
+    }
+  },
+  "services": [
+    {
+      "id": "49CA8D45-E215-42FB-96A5-93517A1AA706",
+      "dates": {
+        "start": "2025-04-09T00:00:00Z",
+        "end": "2025-04-09T00:00:00Z"
+      },
+      "payment": {
+        "billed_amount": 140,
+        "allowed_amount": 0,
+        "paid_amount": 0,
+        "denied_amount": 140,
+        "potential_amount": 140
+      },
+      "diagnosis": [
+        {
+          "value": "I48.21",
+          "type": "ICD-10",
+          "description": "Permanent atrial fibrillation",
+          "citation": {
+            "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+          }
+        }
+      ],
+      "procedure": {
+        "value": "93000",
+        "type": "CPT-4",
+        "description": "EKG Global"
+      },
+      "adjustments": [
+        {
+          "nature": "denial",
+          "type": "coding-error",
+          "created_at": "2025-06-20T15:56:53.837000Z",
+          "amount": 140,
+          "carc_code": "CO16",
+          "rarc_code": "N152",
+          "description": "Claim/Service Pending Addtl Info; Missing Replacement Claim Info",
+          "carcs": [
+            {
+              "code": "CO16",
+              "amount": 140,
+              "description": "Claim/Service Pending Addtl Info"
+            }
+          ],
+          "rarcs": [
+            {
+              "code": "N152",
+              "description": "Missing Replacement Claim Info"
+            }
+          ]
+        }
+      ],
+      "recommendation": {
+        "created_at": "2026-02-17T13:00:05Z",
+        "confidence_score": 0.95,
+        "payment": {
+          "billed_amount": 0,
+          "allowed_amount": 0,
+          "paid_amount": 0,
+          "denied_amount": 0,
+          "potential_amount": 0
+        },
+        "diagnosis": [
+          {
+            "value": "R00.10",
+            "type": "ICD-10",
+            "description": "Nonspecific diagnosis for EKG service; need clinical documentation to support medical necessity",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          }
+        ],
+        "procedure": {
+          "value": "93000",
+          "type": "CPT",
+          "description": "Electrocardiogram (EKG)"
+        },
+        "analysis": {
+          "instructions": "Locate and submit the missing EKG order documentation to support the medical necessity of the service.",
+          "rationale": "The denial is due to missing documentation, specifically the EKG order, which is critical to justify the service and demonstrate medical necessity."
+        },
+        "summary": "To resolve the denial for CPT 93000 (EKG), locate and submit the missing EKG order documentation to demonstrate medical necessity. If available, also submit the EKG report or results to provide additional clinical evidence."
+      }
+    }
+  ],
+  "created_at": "2026-02-17T13:00:30Z",
+  "updated_at": "2026-02-17T13:00:30Z",
+  "source_created_at": "2025-05-16T14:00:11.940000Z",
+  "source_modified_at": "2025-05-16T14:01:59.533000Z",
+  "source_claim_guid": "C7E24DFE-7EEE-4FCC-BE75-40E8FE7BE936",
+  "write_off_ratio": 100,
+  "accounts_receivable": 140,
+  "revenue_recollection_rate": 0,
+  "service_totals": {
+    "billed_amount": 140,
+    "allowed_amount": 0,
+    "paid_amount": 0,
+    "denied_amount": 140,
+    "potential_amount": 140
+  }
+}

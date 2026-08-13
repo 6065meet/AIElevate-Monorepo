@@ -1,0 +1,50 @@
+trigger: none
+pr: none
+
+name: e2e-$(Date:yyMMdd)$(Rev:.r)
+
+variables:
+- group: ailevate-test-config
+- name: customer
+  value: ailevate
+- name: environment
+  value: test
+- name: platform
+  value: ailevate-test
+- name: location
+  value: eastus2
+- name: isolatedDir
+  value: '$(Agent.TempDirectory)/resource-qa-automation-web-$(Build.BuildId)'
+
+schedules:
+  - cron: "0 */6 * * *"  # at minute 0, every 6th hour (00:00, 06:00, 12:00, 18:00)
+    displayName: "Run 4 times a day" 
+    branches:
+      include:
+        - main 
+    always: true
+
+stages:
+  - stage: RunBetaAPITests
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ailevate-test
+    displayName: Run Beta API Tests
+    jobs:
+      - template: ../resource-qa-automation-api/automated-beta-api-test.yaml
+        parameters:
+          environment: ${environment}
+          isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'
+
+  - stage: RunBetaWebTests
+    displayName: Run Beta Web Tests
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ variables.platform }}
+    jobs:
+    - template: ../resource-qa-automation-web/automated-beta-web-test.yaml
+      parameters:
+        environment: ${environment}
+        isolatedDir: '$(Agent.TempDirectory)/resource-qa-automation-common-$(Build.BuildId)'

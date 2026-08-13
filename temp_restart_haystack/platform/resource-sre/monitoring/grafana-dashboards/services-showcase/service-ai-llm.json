@@ -1,0 +1,387 @@
+{
+  "__inputs": [],
+  "__requires": [],
+  "annotations": { "list": [] },
+  "description": "service-ai-llm - LLM proxy with adaptive throttling, vllm request latency, streaming performance, and failure tracking. Scoped by platform (customer) and pod. Part of the AI services observability showcase.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Service Health",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "Is the service reachable? A value of 1 means the last scrape succeeded. This service is the LLM proxy - if it is down, no AI features are available to the platform.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          },
+          "mappings": [
+            { "options": { "0": { "text": "DOWN" }, "1": { "text": "UP" } }, "type": "value" }
+          ]
+        }
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 0, "y": 1 },
+      "id": 1,
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "auto" },
+      "title": "Service availability",
+      "type": "stat",
+      "targets": [{
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "expr": "up{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}",
+        "legendFormat": "{{pod}}",
+        "refId": "A"
+      }]
+    },
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "Total HTTP requests per second reaching the LLM proxy. This includes all proxied LLM calls - chat completions, completions, embeddings, and responses. A drop here means the platform has stopped sending requests to the LLM layer. Rate window is hardcoded to 10m to reduce gaps on low-traffic environments.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "reqps",
+          "custom": { "lineWidth": 2, "fillOpacity": 10 }
+        }
+      },
+      "gridPos": { "h": 4, "w": 7, "x": 3, "y": 1 },
+      "id": 2,
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "list", "placement": "bottom" } },
+      "title": "Total request rate",
+      "type": "timeseries",
+      "targets": [{
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "expr": "sum(rate(http_requests_total{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m]))",
+        "legendFormat": "req/s",
+        "refId": "A"
+      }]
+    },
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "Rate of inbound requests rejected by the local adaptive throttle. A non-zero value means the service is actively shedding load to protect the upstream LLM from overload. Sustained rejection rate indicates the adaptive cap is too low or the upstream cannot keep up with demand.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "unit": "reqps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "orange", "value": 0.01 },
+              { "color": "red", "value": 0.1 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 10, "y": 1 },
+      "id": 3,
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "auto" },
+      "title": "Throttle rejection rate",
+      "type": "stat",
+      "targets": [{
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "expr": "rate(llm_throttle_inbound_rejected_total{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m])",
+        "legendFormat": "rejected/s",
+        "refId": "A"
+      }]
+    },
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "Rate of upstream 429 (Too Many Requests) responses from the LLM backend. Each 429 triggers the adaptive throttle controller to reduce the cap. A sustained 429 rate means the upstream is saturated - the throttle will progressively tighten until the upstream recovers.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "unit": "reqps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "orange", "value": 0.01 },
+              { "color": "red", "value": 0.1 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 14, "y": 1 },
+      "id": 4,
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "auto" },
+      "title": "Upstream 429 rate",
+      "type": "stat",
+      "targets": [{
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "expr": "rate(llm_throttle_upstream_429_total{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m])",
+        "legendFormat": "429/s",
+        "refId": "A"
+      }]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "id": 101,
+      "title": "Throttle Behaviour",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "The adaptive throttle cap over time - the maximum number of concurrent requests the service will allow to reach the upstream LLM. The cap starts at the configured value and decreases on upstream 429 responses, then recovers gradually during quiet periods. A declining cap trend means the upstream is under pressure. A stable cap means healthy throughput.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "short",
+          "custom": { "lineWidth": 2, "fillOpacity": 5 }
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "id": 5,
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "min", "max"] } },
+      "title": "Adaptive throttle cap",
+      "type": "timeseries",
+      "targets": [{
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "expr": "llm_throttle_adaptive_cap{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}",
+        "legendFormat": "cap - {{pod}}",
+        "refId": "A"
+      }]
+    },
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "Current request count in the sliding window vs the adaptive cap. When window count approaches the cap, the throttle starts rejecting new inbound requests. This panel shows how close the service is to its throttle limit at any point in time. A window count consistently near the cap under load is healthy - it means the throttle is working as intended.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "short",
+          "custom": { "lineWidth": 2, "fillOpacity": 5 }
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "id": 6,
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] } },
+      "title": "Window count vs cap",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+          "expr": "llm_throttle_window_count{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}",
+          "legendFormat": "window count - {{pod}}",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+          "expr": "llm_throttle_adaptive_cap{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}",
+          "legendFormat": "cap - {{pod}}",
+          "refId": "B"
+        }
+      ]
+    },
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "Inbound allowed vs rejected request rate over time. Allowed requests reach the upstream LLM. Rejected requests are dropped by the local throttle before touching the upstream. The ratio between allowed and rejected tells you how aggressive the throttle is being. Under normal conditions rejected should be zero.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "reqps",
+          "custom": { "lineWidth": 2, "fillOpacity": 5 }
+        }
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 14 },
+      "id": 7,
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] } },
+      "title": "Inbound allowed vs rejected rate",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+          "expr": "rate(llm_throttle_inbound_allowed_total{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m])",
+          "legendFormat": "allowed",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+          "expr": "rate(llm_throttle_inbound_rejected_total{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m])",
+          "legendFormat": "rejected",
+          "refId": "B"
+        }
+      ]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 22 },
+      "id": 102,
+      "title": "LLM Request Latency",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "Average end-to-end LLM request duration by model and request type, derived from _sum / _count. Histogram buckets are not collected - no percentile SLO defined. This metric covers the full round-trip to the upstream LLM including model inference time. Labels: model_name (~2 values), request_type (chat_completion, completion, embedding, other), mcp_enabled (bool), stream_mode (bool). Rate window is hardcoded to 10m.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "s",
+          "custom": { "lineWidth": 2, "fillOpacity": 5 }
+        }
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 23 },
+      "id": 8,
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "last"] } },
+      "title": "Average LLM request duration",
+      "type": "timeseries",
+      "targets": [{
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "expr": "sum by (model_name, request_type) (rate(vllm_request_duration_seconds_sum{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m])) / sum by (model_name, request_type) (rate(vllm_request_duration_seconds_count{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m]))",
+        "legendFormat": "{{model_name}} / {{request_type}}",
+        "refId": "A"
+      }]
+    },
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "Average time to first token for streaming requests, by model. This is the latency a user perceives before seeing any output - the most important UX metric for streaming LLM responses. A sudden increase here means the model is slow to start generating, which may indicate upstream resource contention or cold start issues. Rate window is hardcoded to 10m.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "s",
+          "custom": { "lineWidth": 2, "fillOpacity": 5 }
+        }
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 23 },
+      "id": 9,
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "last"] } },
+      "title": "Average time to first token",
+      "type": "timeseries",
+      "targets": [{
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "expr": "sum by (model_name) (rate(vllm_stream_first_token_duration_seconds_sum{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m])) / sum by (model_name) (rate(vllm_stream_first_token_duration_seconds_count{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m]))",
+        "legendFormat": "{{model_name}}",
+        "refId": "A"
+      }]
+    },
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "Average total streaming duration by model - the time from first byte sent to stream completion. Combined with time to first token, this gives a complete picture of streaming performance: TTFT tells you how long before the user sees anything, total duration tells you how long until they see everything. Rate window is hardcoded to 10m.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "s",
+          "custom": { "lineWidth": 2, "fillOpacity": 5 }
+        }
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 23 },
+      "id": 10,
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "last"] } },
+      "title": "Average total stream duration",
+      "type": "timeseries",
+      "targets": [{
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "expr": "sum by (model_name) (rate(vllm_stream_total_duration_seconds_sum{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m])) / sum by (model_name) (rate(vllm_stream_total_duration_seconds_count{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m]))",
+        "legendFormat": "{{model_name}}",
+        "refId": "A"
+      }]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 31 },
+      "id": 103,
+      "title": "LLM Failures",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "description": "LLM request failure rate by model, request type, and error type. Failures are recorded when an exception propagates from the upstream HTTP call - this captures network errors, timeouts, and upstream errors. Note: infrastructure-level failures (DNS, connection refused) that result in a 503 are not captured here - they appear in http_requests_total{status=503} instead. Rate window is hardcoded to 10m.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "reqps",
+          "custom": { "lineWidth": 2, "fillOpacity": 5 }
+        }
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 32 },
+      "id": 11,
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] } },
+      "title": "LLM failure rate by model / request type / error type",
+      "type": "timeseries",
+      "targets": [{
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "expr": "sum by (model_name, request_type, error_type) (rate(vllm_request_failures_total{app=\"service-ai-llm\", platform=\"$platform\", pod=~\"$pod\"}[10m])) > 0",
+        "legendFormat": "{{model_name}} / {{request_type}} / {{error_type}}",
+        "refId": "A"
+      }]
+    }
+
+  ],
+  "refresh": "1m",
+  "schemaVersion": 38,
+  "tags": ["ai-services", "showcase"],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "definition": "label_values(up{app=\"service-ai-llm\"}, platform)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Platform",
+        "multi": false,
+        "name": "platform",
+        "options": [],
+        "query": {
+          "query": "label_values(up{app=\"service-ai-llm\"}, platform)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+        "definition": "label_values(up{app=\"service-ai-llm\", platform=\"$platform\"}, pod)",
+        "hide": 0,
+        "includeAll": true,
+        "allValue": ".*",
+        "label": "Pod",
+        "multi": true,
+        "name": "pod",
+        "options": [],
+        "query": {
+          "query": "label_values(up{app=\"service-ai-llm\", platform=\"$platform\"}, pod)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "service-ai-llm",
+  "uid": "service-ai-llm",
+  "version": 1
+}

@@ -1,0 +1,40 @@
+variable "name" {
+}
+
+variable "resource_group_name" {
+}
+
+variable "resource_group_id" {
+}
+
+variable "location" {
+}
+
+variable "aks_subnet_id" {
+}
+
+variable "aks_version" {
+}
+
+variable "max_pod_number" {
+  default = "100"
+}
+
+variable "agent_count" {
+  default = "1"
+}
+
+variable "k8s_node_vm_size" {}
+
+variable "os_disk_size_gb" {
+  default = "200"
+}
+
+variable "acr_resource_id" {
+  description = "Attached Azure Container Registry ID"
+}
+
+variable "aks_api_server_authorized_ip_ranges" {
+}
+
+variable "tags" {}

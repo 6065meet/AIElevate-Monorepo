@@ -1,0 +1,213 @@
+name: Codecov - TypeScript Services
+
+on:         # Run on all events as this workflow is marked as 
+  push:     # "Require status checks to pass" in the Main branch ruleset
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read        # Required for checkout and paths-filter
+  pull-requests: read   # Required for paths-filter to access PR information
+
+env:
+  TS_SERVICES: > 
+    service-ux-client-webapp
+    service-ux-client-slack
+    service-ux-client-msteams
+    service-ux-client-public-api
+    service-ux-api-webapp
+    service-ux-report-generator
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      typescript-changed: ${{ steps.filter.outputs.typescript }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+        
+    - name: Check for TypeScript changes
+      uses: dorny/paths-filter@v3
+      id: filter
+      with:
+        filters: |
+          typescript:
+            - 'library-nodejs-common/**'
+            - 'service-ux-client-webapp/**'
+            - 'service-ux-client-slack/**'
+            - 'service-ux-client-msteams/**'
+            - 'service-ux-client-public-api/**'
+            - 'service-ux-api-webapp/**'
+            - 'service-ux-report-generator/**'
+
+  ts-coverage-check:
+    needs: detect-changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check if coverage check needed
+        id: should_run
+        run: |
+          if [ "${{ needs.detect-changes.outputs.typescript-changed }}" == "true" ]; then
+            echo "should_run=true" >> $GITHUB_OUTPUT
+            echo "✅ TypeScript files changed - coverage check will run"
+          else
+            echo "should_run=false" >> $GITHUB_OUTPUT
+            echo "✅ No TypeScript files changed - coverage check skipped"
+          fi
+      
+      - name: Checkout Repository
+        if: steps.should_run.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Node 18
+        if: steps.should_run.outputs.should_run == 'true'
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+  
+      - name: Set up Node.js with Azure DevOps NPM Registry
+        if: steps.should_run.outputs.should_run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          registry-url: 'https://pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/'
+
+      - name: Authenticate NPM to Azure DevOps
+        if: steps.should_run.outputs.should_run == 'true'
+        run: |
+          PAT_TOKEN=$(echo -n ${{ secrets.AZDO_RAW_PAT_NPM_AUTH_READ }} | base64 -w 0)
+
+          echo "//pkgs.dev.azure.com/ailevate/_packaging/npm-registry/npm/registry/:_password=$PAT_TOKEN" > ~/.npmrc
+          echo "//pkgs.dev.azure.com/ailevate/_packaging/npm-registry/npm/registry/:username=VssSessionToken" >> ~/.npmrc
+          echo "email=not-used@example.com"  >> ~/.npmrc
+          echo "//pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/:username=VssSessionToken" >> ~/.npmrc
+          echo "//pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/:_password=$PAT_TOKEN" >> ~/.npmrc
+
+      - name: Build Library Dependencies
+        if: steps.should_run.outputs.should_run == 'true'
+        run: |
+          echo "Building library-nodejs-common dependencies..."
+          
+          # Build tracing library
+          if [ -d "library-nodejs-common/library_front_tracing" ]; then
+            echo "Building library_front_tracing..."
+            cd library-nodejs-common/library_front_tracing
+            npm ci --userconfig=~/.npmrc
+            npm run build
+            cd ../..
+          else
+            echo "library_front_tracing directory not found"
+          fi
+          
+          # Build logging library
+          if [ -d "library-nodejs-common/library_front_logging" ]; then
+            echo "Building library_front_logging..."
+            cd library-nodejs-common/library_front_logging
+            npm ci --userconfig=~/.npmrc
+            npm run build
+            cd ../..
+          else
+            echo "library_front_logging directory not found"
+          fi
+
+      - name: Install Dependencies for All Services
+        if: steps.should_run.outputs.should_run == 'true'
+        run: |
+          for dir in $TS_SERVICES; do
+            if [ -d "$dir" ]; then
+              echo "Installing dependencies for $dir"
+              cd $dir
+              npm install --userconfig=~/.npmrc  || echo "npm install failed in $dir"
+              cd ..
+            else
+              echo "Skipping $dir (directory not found)"
+            fi
+          done
+
+      - name: Run Tests & Collect Coverage for Each Service
+        if: steps.should_run.outputs.should_run == 'true'
+        run: |
+          mkdir -p coverage-reports
+          mkdir -p test-analytics-reports
+          for dir in $TS_SERVICES; do
+            if [ -d "$dir" ]; then
+              echo "Running tests in $dir"
+              cd $dir
+              npm run test -- --coverage --reporter=junit --outputFile=test-analytics.junit.xml || echo "Tests failed in $dir"
+              if [ -f coverage/lcov.info ]; then
+                mv coverage/lcov.info "../coverage-reports/$dir-lcov.info"
+              else
+                echo "⚠️ Coverage report not found in $dir"
+              fi
+              if [ -f test-analytics.junit.xml ]; then
+                mv test-analytics.junit.xml "../test-analytics-reports/test-analytics-$dir.junit.xml"
+              else
+                echo "⚠️ Analytics report not found in $dir"
+              fi
+              cd ..
+            else
+              echo "Skipping $dir (directory not found)"
+            fi
+          done
+
+      - name: Collect coverage and analytics file names
+        if: steps.should_run.outputs.should_run == 'true'
+        id: build_files
+        shell: bash
+        run: |
+          mapfile -t listtc < <(find ./coverage-reports -maxdepth 1 -type f -name '*.info' | sort)
+          mapfile -t listta < <(find ./test-analytics-reports -maxdepth 1 -type f -name '*.xml' | sort)
+          printf -v joinedtc '%s,' "${listtc[@]}"
+          printf -v joinedta '%s,' "${listta[@]}"
+          joinedtc="${joinedtc%,}" # remove trailing comma
+          joinedta="${joinedta%,}" # remove trailing comma
+          echo "filestc=${joinedtc},!./cache" >> "$GITHUB_OUTPUT"
+          echo "filesta=${joinedta},!./cache" >> "$GITHUB_OUTPUT"
+
+      - name: Upload test coverage to Codecov
+        if: steps.should_run.outputs.should_run == 'true'
+        uses: codecov/codecov-action@v4
+        with:
+          directory: ./coverage-reports
+          env_vars: OS,PYTHON
+          fail_ci_if_error: true
+          files: ${{ steps.build_files.outputs.filestc }}
+          name: codecov-test-coverage
+          token: ${{ secrets.CODECOV_TOKEN }}
+          verbose: true
+
+      - name: Upload test analytics to Codecov
+        if: steps.should_run.outputs.should_run == 'true' && !cancelled()
+        uses: codecov/test-results-action@v1
+        with:
+          directory: ./test-analytics-reports
+          env_vars: OS,PYTHON
+          fail_ci_if_error: true
+          files: ${{ steps.build_files.outputs.filesta }}
+          name: codecov-test-results
+          token: ${{ secrets.CODECOV_TOKEN }}
+          verbose: true
+
+  # This job ensures the workflow always has a successful status check
+  # even when no TypeScript files are changed
+  validation-status:
+    runs-on: ubuntu-latest
+    needs: [detect-changes, ts-coverage-check]
+    if: always()  # Always run this job
+    steps:
+    - name: Check validation result
+      run: |
+        if [ "${{ needs.detect-changes.outputs.typescript-changed }}" == "false" ]; then
+          echo "✅ No TypeScript files were changed - codecov skipped"
+          exit 0
+        elif [ "${{ needs.ts-coverage-check.result }}" == "success" ]; then
+          echo "✅ TypeScript codecov passed"
+          exit 0
+        else
+          echo "❌ TypeScript codecov failed"
+          exit 1
+        fi

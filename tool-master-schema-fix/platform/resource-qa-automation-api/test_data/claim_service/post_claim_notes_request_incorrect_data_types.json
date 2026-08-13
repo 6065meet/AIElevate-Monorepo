@@ -1,0 +1,26 @@
+{
+  "connectionId": 123,
+  "createdBy": 123,
+  "noteContent": {
+    "createTimestamp": [
+      123
+    ],
+    "createTimestampTz": "abc",
+    "createdBy": 123,
+    "deleteInd": 123,
+    "description": 123,
+    "lockoutInd": 123,
+    "modifiedBy": 123,
+    "modifyTimestamp": [
+      123
+    ],
+    "modifyTimestampTz": "abc",
+    "personId": 123,
+    "practiceId": 123,
+    "subject": 123,
+    "text": 123
+  },
+  "timestamp": [
+    123
+  ]
+}

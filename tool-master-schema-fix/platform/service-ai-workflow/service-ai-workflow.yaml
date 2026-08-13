@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-ai-workflow
+  namespace: ai
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-ai-workflow
+  template:
+    metadata:
+      labels:
+        app: service-ai-workflow
+        platform: <-platform->
+    spec:
+      terminationGracePeriodSeconds: 60
+      nodeSelector:
+        pool: platform
+      containers:
+      - name: service-ai-workflow
+        image: ailevate.azurecr.io/service-ai-workflow:<-tag->
+        imagePullPolicy: Always
+        env:
+        - name: SERVICE_NAME
+          value: "service-ai-workflow"
+        - name: DATA_SERVICE_URL
+          value: "http://service-ai-data:8000"
+        - name: RELATIONAL_DATA_SERVICE_URL
+          value: "http://service-ai-relational-data:8000"
+        - name: LLM_SERVICE_URL
+          value: "http://service-ai-llm:8000"
+        - name: CLAIM_SERVICE_URL
+          value: "http://service-ai-claim:8000"
+        - name: MCP_SERVER_URL
+          value: "http://service-ai-mcp-server:8000/mcp"
+        - name: CONNECTIONS_SERVICE_URL
+          value: "http://service-ai-connection-manager:8000"
+        - name: REDIS_URL
+          value: "redis://redis:6379"
+        - name: MAX_CONCURRENT_PIPELINES
+          value: "1"
+        - name: CORPUS_MAX_AGE_DAYS
+          value: "90"
+        - name: MAX_CONCURRENT_CLAIMS
+          value: "1"
+        - name: PIPELINE_MAX_FAILURES
+          value: "25"
+        - name: SERVICE_LINE_AGENT_MAX_CONCURRENCY
+          value: "2"
+        - name: CDC_RELEASE_URL
+          value: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/{fiscal_year}/"
+        - name: ICD10_CODES_BATCH_SIZE
+          value: "1000"
+        - name: ICD10_NOTES_BATCH_SIZE
+          value: "1000"
+        - name: ICD10_RULES_BATCH_SIZE
+          value: "1000"
+        - name: ICD10_STALE_AFTER_DAYS
+          value: "90"
+        - name: CMS_COVERAGE_STALE_AFTER_DAYS
+          value: "30"
+        - name: RUN_BY_TIMESTAMP
+          value: "2025-06-01 00:00:00.000" 
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-auth
+              key: REDIS_PASSWORD
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://otel-collector.monitoring.svc.cluster.local:4317
+        - name: AILEVATE_CUSTOMER_NAME
+          value: <-customer->
+        - name: AILEVATE_CUSTOMER_ENVIRONMENT
+          value: <-environment->
+        - name: AILEVATE_CUSTOMER_BUILD_ID
+          value: "<-build_id->"
+        - name: CHAT_OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: tt-secret
+              key: apikey
+        - name: FEATURE_FLAG_SERVICE_URL
+          value: "http://service-ai-feature-flag:8000"
+        ports:
+        - containerPort: 8000
+        lifecycle:
+          preStop:
+            exec:
+              command: ["/bin/sh", "-c", "sleep 3"]
+        resources:
+          requests:
+            cpu: 500m
+            memory: 2Gi
+          limits:
+            cpu: 2000m
+            memory: 3Gi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        volumeMounts:
+          - name: csv-files
+            mountPath: /usr/src/service-ai-workflow/files
+      volumes:
+        - name: csv-files
+          persistentVolumeClaim:
+            claimName: true-pay-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ai-workflow
+  namespace: ai
+  labels:
+    app: service-ai-workflow
+    platform: <-platform->
+spec:
+  selector:
+    app: service-ai-workflow
+  ports:
+    - name: service-ai-workflow
+      protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP

@@ -1,0 +1,152 @@
+<#
+.SYNOPSIS
+  Remove locks from Azure resources.
+.DESCRIPTION
+  Main purpose is to remove locks from resources or resource groups so updates or cleaning can be performed.
+.NOTES
+  Version:        1.0
+  Author:         sre@ailevate.com
+  Creation Date:  16. May 2025.
+#>
+
+[CmdletBinding()]
+param(
+  [Parameter(Mandatory)]
+  $customer,
+
+  [Parameter(Mandatory)]
+  [ValidateSet("dev", "test", "staging", "prod")]
+  $environment,
+
+  [Parameter(Mandatory = $false)]
+  [ValidateSet("CanNotDelete", "ReadOnly")]
+  $lockLevel = "CanNotDelete",
+
+  [Parameter(Mandatory = $false)]
+  [ValidateSet("ResourceGroup", "aksCluster", "Dns", "Storage", "PublicIp", "All")]
+  $scope,
+
+  [Parameter(Mandatory = $false)]
+  $resourceGroup = "$customer-$environment",
+
+  [Parameter(Mandatory = $false)]
+  $aksCluster,
+
+  [Parameter(Mandatory = $false)]
+  $dnsZone = "ailevate.com",
+
+  [Parameter(Mandatory = $false)]
+  $storageAccount
+)
+
+switch ($scope) {
+  ResourceGroup {
+    # Fetch Lock ID
+    $lockId = Get-AzResourceLock -ResourceGroupName $resourceGroup -AtScope |
+    Select-Object -ExpandProperty lockId
+     
+    # Remove lock if any
+    if ($lockId) { 
+      Remove-AzResourceLock -LockId $lockId -Force
+      Write-Output "Resource Group $resourceGroup lock has been removed"
+    }
+    else {
+      Write-Output "Nothing to remove"
+    }
+  }
+  aksCluster {
+    # Set resource type
+    $resourceType = "Microsoft.ContainerService/ManagedClusters"
+    
+    # Fetch Lock ID
+    $lockId = Get-AzResourceLock -ResourceGroupName $resourceGroup `
+      -ResourceName $aksCluster `
+      -ResourceType $resourceType |
+    Where-Object { $_.ResourceId -match $resourceType } |
+    Select-Object -ExpandProperty lockId
+
+    # Remove lock if any
+    if ($lockId) { 
+      Remove-AzResourceLock -LockId $lockId -Force
+      Write-Output "Resource $aksCluster lock has been removed"
+    }
+    else {
+      Write-Output "Nothing to remove"
+    }
+  }
+  Dns {
+    # Set resource type
+    $resourceType = "Microsoft.Network/dnszones"
+
+    # Fetch Lock ID
+    $lockId = Get-AzResourceLock -ResourceGroupName $resourceGroup `
+      -ResourceName $dnsZone `
+      -ResourceType $resourceType |
+    Where-Object { $_.ResourceId -match $resourceType } |
+    Select-Object -ExpandProperty lockId
+
+    # Remove lock if any
+    if ($lockId) { 
+      Remove-AzResourceLock -LockId $lockId -Force
+      Write-Output "Resource $dnsZone lock has been removed"
+    }
+    else {
+      Write-Output "Nothing to remove"
+    }
+  }
+  Storage {
+    # Set resource type
+    $resourceType = "Microsoft.Storage/storageAccounts"
+
+    # Fetch Lock ID
+    $lockId = Get-AzResourceLock -ResourceGroupName $resourceGroup `
+      -ResourceName $storageAccount `
+      -ResourceType $resourceType |
+    Where-Object { $_.ResourceId -match $resourceType } |
+    Select-Object -ExpandProperty lockId
+
+    # Remove lock if any
+    if ($lockId) { 
+      Remove-AzResourceLock -LockId $lockId -Force
+      Write-Output "Resource $storageAccount lock has been removed"
+    }
+    else {
+      Write-Output "Nothing to remove"
+    }
+  }
+  PublicIp {
+    # Set resource type
+    $resourceType = "Microsoft.Network/publicIPAddresses"
+
+    # Fetch Lock ID
+    $lockId = Get-AzResourceLock -ResourceGroupName $resourceGroup `
+      -ResourceName $publicIp `
+      -ResourceType $resourceType |
+    Where-Object { $_.ResourceId -match $resourceType } |
+    Select-Object -ExpandProperty lockId
+
+    # Remove lock if any
+    if ($lockId) { 
+      Remove-AzResourceLock -LockId $lockId -Force
+      Write-Output "Resource $publicIp lock has been removed"
+    }
+    else {
+      Write-Output "Nothing to remove"
+    }
+  }
+  All {
+    # Fetch Lock ID
+    $lockId = Get-AzResourceLock -ResourceGroupName $resourceGroup |
+    Select-Object -ExpandProperty lockId
+
+    foreach ($id in $lockId) {
+      if ($id) {
+        Remove-AzResourceLock -LockId $id -Force
+        Write-Output "lock $id has been removed"
+      } else {
+        Write-Output "Nothing to remove"
+      }
+    }
+  }
+  Default { Write-Output "Nothing to do, unknow scope." }
+}

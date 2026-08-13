@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Apply theme immediately to prevent flash
+      // Add it to both html and body to cover all bases
+      if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark');
+        document.body?.classList.add('dark');
+      }
+    </script>
+    <!-- Critical asset preloading will be handled by the application -->
+    <style>
+      /* Initial loading spinner - shown before React hydrates */
+      /* Matches the LoadingAnimation component from the design-system */
+      /* Background colors match RootLayoutWrapper: #F5F5F5 (light) and #2E2E2E (dark) */
+      #initial-loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: #F5F5F5;
+        z-index: 9999;
+        cursor: wait;
+      }
+      
+      .dark #initial-loader {
+        background-color: #2E2E2E;
+      }
+      
+      /* Triple dot loader - matches design-system LoadingAnimation */
+      .initial-triple-dot {
+        --_g-bgsize: calc(100% / 3) 45%;
+        --_g: no-repeat radial-gradient(circle closest-side, #eb5d29 100%, #eb5d2900);
+        --_g-dis: no-repeat radial-gradient(circle closest-side, #d3d3d3 100%, #d3d3d300);
+        width: 36px;
+        aspect-ratio: 2;
+        background:
+          var(--_g) 0% 100% / var(--_g-bgsize),
+          var(--_g-dis) 50% 100% / var(--_g-bgsize),
+          var(--_g-dis) 100% 100% / var(--_g-bgsize);
+        animation: initial-triple-dot-animation 2.5s infinite linear;
+      }
+      
+      @keyframes initial-triple-dot-animation {
+        10% {
+          background:
+            var(--_g) 0% 0% / var(--_g-bgsize),
+            var(--_g-dis) 50% 100% / var(--_g-bgsize),
+            var(--_g-dis) 100% 100% / var(--_g-bgsize);
+        }
+        20% {
+          background:
+            var(--_g) 0% 100% / var(--_g-bgsize),
+            var(--_g-dis) 50% 100% / var(--_g-bgsize),
+            var(--_g-dis) 100% 100% / var(--_g-bgsize);
+        }
+        30% {
+          background:
+            var(--_g-dis) 0% 100% / var(--_g-bgsize),
+            var(--_g) 50% 100% / var(--_g-bgsize),
+            var(--_g-dis) 100% 100% / var(--_g-bgsize);
+        }
+        40% {
+          background:
+            var(--_g-dis) 0% 100% / var(--_g-bgsize),
+            var(--_g) 50% 0% / var(--_g-bgsize),
+            var(--_g-dis) 100% 100% / var(--_g-bgsize);
+        }
+        50% {
+          background:
+            var(--_g-dis) 0% 100% / var(--_g-bgsize),
+            var(--_g) 50% 100% / var(--_g-bgsize),
+            var(--_g-dis) 100% 100% / var(--_g-bgsize);
+        }
+        60% {
+          background:
+            var(--_g-dis) 0% 100% / var(--_g-bgsize),
+            var(--_g-dis) 50% 100% / var(--_g-bgsize),
+            var(--_g) 100% 100% / var(--_g-bgsize);
+        }
+        70% {
+          background:
+            var(--_g-dis) 0% 100% / var(--_g-bgsize),
+            var(--_g-dis) 50% 100% / var(--_g-bgsize),
+            var(--_g) 100% 0% / var(--_g-bgsize);
+        }
+        80% {
+          background:
+            var(--_g-dis) 0% 100% / var(--_g-bgsize),
+            var(--_g-dis) 50% 100% / var(--_g-bgsize),
+            var(--_g) 100% 100% / var(--_g-bgsize);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <!-- Initial loader shown before React loads -->
+      <div id="initial-loader">
+        <div class="initial-triple-dot" role="status" aria-label="Loading…" aria-live="assertive"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

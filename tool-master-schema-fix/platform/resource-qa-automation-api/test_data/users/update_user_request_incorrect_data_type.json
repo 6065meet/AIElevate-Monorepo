@@ -1,0 +1,8 @@
+{
+  "user": {
+    "name": 1234,
+    "email": "abc",
+    "active": "true",
+    "roles": "abc"
+  }
+}

@@ -1,0 +1,1109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/service_facility.json",
+  "title": "Service Facility",
+  "description": "Service facility location information",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_c88a2150": "SELECT facility_lab_address_line_1 + ' ' + ISNULL(facility_lab_address_line_2, '') + ', ' + facility_lab_city + ', ' + facility_lab_state + ' ' + facility_lab_zip AS full_address, facility_lab_city, facility_lab_id, facility_lab_name, facility_lab_state, facility_lab_zip FROM claims WHERE claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "address": {
+      "type": "string",
+      "description": "Facility address",
+      "x-discovery": {
+        "semantic_type": "service_facility_address",
+        "alternative_names": [
+          "facility_address",
+          "provider_address",
+          "service_location_address",
+          "clinic_address",
+          "hospital_address",
+          "office_address",
+          "location_address",
+          "practice_address",
+          "care_site_address",
+          "service_facility_location",
+          "medical_center_address",
+          "treatment_center_address"
+        ],
+        "description_for_llm": "The 'address' field represents the physical location of a service facility, which is a healthcare organization or site where clinical services are delivered to patients. This field contains the street address, city, state, and ZIP code information necessary to identify the exact location of the facility. It is typically stored as a free-text string without a specific format requirement, though some systems may standardize it using address components. In the context of claim processing, this field is critical for identifying where services were rendered, which is essential for determining appropriate reimbursement rates, verifying provider credentials, and ensuring proper billing. It is distinct from other address fields such as patient addresses or billing addresses, as it specifically identifies the location of the healthcare facility rather than the individual or organization receiving or paying for services. In EDI 837 claims, this information would typically appear in the NM1 segment (for provider information) or the SBR segment (for subscriber information), depending on the specific context of the address. The address is a fundamental piece of information for both clinical care coordination and financial transactions in healthcare.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bservice_facility_address\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\baddress\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(facility|provider|clinic|hospital|office)_address\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_location_address\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(practice|care_site|medical_center|treatment_center)_address\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bservice_.*_address\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*_location_.*\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*_site_.*\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*_address\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\b.*_history_.*\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\b(patient|subscriber|insurer)_address\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b(billing|mailing)_address\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bzip_code\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "service_facility",
+            "provider_facility",
+            "facility_location",
+            "healthcare_site",
+            "clinical_location",
+            "service_center",
+            "medical_facility",
+            "provider_address"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            10,
+            200
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (address IS NOT NULL AND address <> '')"
+          ],
+          "sample_values": [
+            "123 Main Street, Springfield, IL 62704",
+            "456 Oak Avenue, Suite 200, Riverside, CA 92507",
+            "789 Pine Rd, Apt 5B, Lakeside, TX 75001",
+            "1010 Maple Lane, Building C, Room 305, Cleveland, OH 44101",
+            "2222 15th Ave N, Seattle, WA 98101",
+            "5555 South University Drive, Tampa, FL 33620",
+            "9999 West Medical Center Blvd, Houston, TX 77030",
+            "3333 North 1st Street, Phoenix, AZ 85006"
+          ],
+          "not_examples": [
+            "1234 Elm Street, Apt 5, Anytown, USA",
+            "555-123-4567",
+            "John Doe, MD",
+            "12345",
+            "Acme Insurance Co",
+            "12345-6789"
+          ],
+          "query_context": "The 'address' field is commonly used in queries to identify or filter service facilities based on their physical location. It's often included in SELECT statements to provide location context for services rendered, and may be used in WHERE clauses to find facilities within a specific geographic area. When joining tables, this field might be used to link claims data with facility information to determine where services were provided, which is essential for reimbursement calculations and compliance reporting."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/providers",
+            "/api/v1/facilities",
+            "/api/v1/encounters",
+            "/api/v1/organizations"
+          ],
+          "json_paths": [
+            "$.claim.serviceFacility.address",
+            "$.provider.facility.address",
+            "$.facility.address",
+            "$.encounter.location.address"
+          ],
+          "fhir_mappings": [
+            "Organization.address",
+            "Location.address",
+            "Encounter.location.location.address"
+          ],
+          "hl7_segments": [
+            "PV1-19",
+            "ARA-2",
+            "LOC-2"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b\\d+\\s+[A-Za-z]+\\s+[A-Za-z]+.*\\b",
+          "format_rules": [
+            "Must be alphanumeric with spaces and common address punctuation",
+            "Length 10-100 characters",
+            "Must include street number and name",
+            "Must include city, state, and ZIP code"
+          ],
+          "business_rules": [
+            "Must match the address of the facility in the database",
+            "Cannot be null for claims with facility-based services",
+            "Must be a valid US address format",
+            "Must not contain special characters except for common address punctuation",
+            "Must be consistent with other facility information (name, NPI, etc.)"
+          ]
+        },
+        "relationships": {},
+        "discovery_process": {}
+      },
+      "x-collection": {
+        "source": "q_c88a2150",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "facility_lab_address_line_1"
+          }
+        ],
+        "sql_query": "SELECT facility_lab_address_line_1 + ' ' + ISNULL(facility_lab_address_line_2, '') + ', ' + facility_lab_city + ', ' + facility_lab_state + ' ' + facility_lab_zip AS full_address FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.facility_lab_address_line_1, claims.facility_lab_address_line_2, claim_detail.pur_service_address_line_1]. Validation: The 'claims.facility_lab_address_line_1' column contains valid US address formats for service facilities, with sample values like '7125 Sanger Avenue' that match the expected pattern. The second line column has many empty values, and the claim_detail column is completely empty. Decision: 'claims.facility_lab_address_line_1' is the best match for the service_facility_address field."
+      }
+    },
+    "city": {
+      "type": "string",
+      "description": "Facility city",
+      "x-discovery": {
+        "semantic_type": "service_facility_city",
+        "alternative_names": [
+          "facility_city",
+          "provider_city",
+          "location_city",
+          "service_location_city",
+          "city_of_service",
+          "facility_municipality",
+          "provider_municipality",
+          "service_facility_municipality",
+          "city_of_facility",
+          "service_city",
+          "facility_city_name",
+          "provider_city_name"
+        ],
+        "description_for_llm": "The 'city' field represents the municipality where a healthcare service facility is located. This information is crucial for identifying the geographic location of the facility where services were rendered, which is essential for claim processing, insurance verification, and regulatory compliance. The field is typically stored as a string in free text format, containing the name of the city without any specific formatting requirements. It should not be confused with the patient's city of residence or the billing provider's city, as it specifically refers to the physical location of the service facility. In EDI 837 claims, this information is typically found in the NM1 segment of the service facility loop (24D), where it helps identify the specific location of care delivery. Accurate city information is important for determining geographic modifiers, reimbursement rates, and ensuring proper routing of claims to the appropriate insurance payers.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bcity\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bservice_facility_city\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(facility_city|provider_city|location_city)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(service_location_city|city_of_service)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b(facility_municipality|provider_municipality|service_facility_municipality)\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b(city_of_facility|service_city)\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b(facility_city_name|provider_city_name)\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*_city.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_city\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_city\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpatient_city\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bbilling_city\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bresidence_city\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [],
+          "data_types": [],
+          "constraints": [],
+          "sample_values": [],
+          "not_examples": [],
+          "query_context": ""
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/service-facilities",
+            "/api/v1/claims",
+            "/api/v1/facility-locations",
+            "/api/v1/providers"
+          ],
+          "json_paths": [
+            "$.serviceFacility.address.city",
+            "$.location.facility.city",
+            "$.claim.serviceFacility.city"
+          ],
+          "fhir_mappings": [
+            "Organization.address.city",
+            "Location.address.city",
+            "Encounter.location.location.address.city"
+          ],
+          "hl7_segments": [
+            "ADR-4",
+            "PV1-17"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[a-zA-Z\\s\\-]+$",
+          "format_rules": [
+            "Must be alphabetic characters, spaces, and hyphens only",
+            "Length between 2-50 characters",
+            "Cannot contain special characters or numbers"
+          ],
+          "business_rules": [
+            "Must match a valid city name in the system's location database",
+            "Must be consistent with the state and ZIP code fields",
+            "Cannot be null or empty",
+            "Must be a recognized city (not a generic location like 'hospital' or 'clinic')"
+          ]
+        },
+        "relationships": {},
+        "discovery_process": {}
+      },
+      "x-collection": {
+        "source": "q_c88a2150",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "facility_lab_city"
+          }
+        ],
+        "sql_query": "SELECT facility_lab_city FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.facility_lab_city, claim_detail.pur_service_city, claims.patient_city, claims.phys_city, claims.facility_lab_address_line_2]. Validation: The 'claims.facility_lab_city' column contains valid city names (e.g., 'Waco') and has 13 unique city values. The description confirms it represents the city where the facility or laboratory associated with the claim is located, which matches the definition of 'service_facility_city'. The other candidates either contain empty values (claim_detail.pur_service_city, claims.facility_lab_address_line_2) or represent different entities (claims.patient_city for patient residence, claims.phys_city for billing provider's city). Decision: 'claims.facility_lab_city' is the best match for 'service_facility_city' as it specifically represents the city of the service facility where healthcare services were delivered."
+      }
+    },
+    "id": {
+      "type": "string",
+      "description": "Facility identifier",
+      "x-discovery": {
+        "semantic_type": "service_facility_identifier",
+        "alternative_names": [
+          "Facility ID",
+          "Service Facility ID",
+          "Provider Facility ID",
+          "Healthcare Facility Identifier",
+          "Location ID",
+          "Facility Code",
+          "Service Location ID",
+          "Facility NPI",
+          "Facility Taxonomy Code",
+          "Facility Unique Identifier",
+          "Facility Number"
+        ],
+        "description_for_llm": "The 'Facility Identifier' field represents a unique code or number that identifies a specific healthcare facility where services were provided. This identifier is crucial for accurately routing claims and ensuring proper reimbursement, as it links the services to the specific facility that delivered them. The format can vary depending on the standard used, but it typically consists of a numeric or alphanumeric code that follows specific patterns set by regulatory bodies or healthcare organizations. It should not be confused with provider identifiers, which identify the individual healthcare professionals rather than the facility itself. In EDI 837 claims, this field is typically found in the NM1 segment of the service facility loop (24D), where it identifies the facility using a specific qualifier code (e.g., 85 for facility ID). This field is essential for claim processing as it helps determine the correct facility for billing and ensures that services are attributed to the appropriate location for regulatory and reimbursement purposes.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bFacility\\s*ID\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bService\\s*Facility\\s*ID\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bFacility\\s*Code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bService\\s*Location\\s*ID\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bFacility\\s*NPI\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bFacility\\s*Taxonomy\\s*Code\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bFacility\\s*Identifier\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bLocation\\s*ID\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bFacility\\s*Unique\\s*Identifier\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bFacility\\s*Number\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit\\s*Facility\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory\\s*Facility\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bProvider\\s*ID\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bNPI\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bTaxonomy\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "facility_master",
+            "service_facility",
+            "claim_facility",
+            "facility_address",
+            "facility_contact",
+            "facility_reimbursement",
+            "facility_837_mapping",
+            "facility_taxonomy"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            2,
+            20
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK"
+          ],
+          "sample_values": [
+            "85-123456",
+            "FAC-789012",
+            "1234567890",
+            "ABC123FAC",
+            "987654XYZ",
+            "1234-5678-90",
+            "HOSP-001",
+            "851234567890"
+          ],
+          "not_examples": [
+            "123456789",
+            "DR-1234",
+            "9876543210-1234",
+            "12345678901234567890",
+            "NPI-1234567890",
+            "9876543210"
+          ],
+          "query_context": "This field is commonly used in JOIN operations to link claims data to facility information, such as in 'JOIN claim_facility cf ON cf.facility_id = f.id' where f is the facility table. It's frequently used in WHERE clauses to filter data by specific facilities, like 'WHERE id = '85-123456''. The field is also used in aggregations to analyze facility-level performance or billing patterns."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/providers",
+            "/api/v1/facilities",
+            "/api/v1/encounters"
+          ],
+          "json_paths": [
+            "$.claim.serviceFacility.identifier",
+            "$.provider.facility.id",
+            "$.facility.identifier.value",
+            "$.encounter.location.reference"
+          ],
+          "fhir_mappings": [
+            "Claim.facility.identifier",
+            "Encounter.location.reference",
+            "Organization.identifier.value"
+          ],
+          "hl7_segments": [
+            "PV1-17 (Facility ID)",
+            "PV2-3 (Facility Code)",
+            "DG1-19 (Facility ID)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9]{4,20}\\b",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 4-20 characters",
+            "No special characters allowed"
+          ],
+          "business_rules": [
+            "Must match facility ID in master facility table",
+            "Required for all claims with facility services",
+            "Must be unique within the healthcare system",
+            "Should correspond to the NPI or tax ID of the facility"
+          ]
+        },
+        "relationships": {},
+        "discovery_process": {}
+      },
+      "x-collection": {
+        "source": "q_c88a2150",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "facility_lab_id"
+          }
+        ],
+        "sql_query": "SELECT facility_lab_id FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.facility_lab_id, claims.facility_lab_nbr, charges.location_id, claims.location_id, patient_encounter.facility_location_id]. Validation: claims.facility_lab_id has sample values that match the expected format (short alphanumeric strings like '9D971'), which is consistent with the service_facility_identifier definition. The other candidates either have UUIDs (not in expected data types) or are not consistently populated. Decision: claims.facility_lab_id is the best match for the service_facility_identifier."
+      }
+    },
+    "name": {
+      "type": "string",
+      "description": "Facility name",
+      "x-discovery": {
+        "semantic_type": "service_facility_name",
+        "alternative_names": [
+          "facility_name",
+          "service_location_name",
+          "provider_facility_name",
+          "care_site_name",
+          "hospital_name",
+          "clinic_name",
+          "location_name",
+          "rendering_facility_name",
+          "billing_facility_name",
+          "service_facility_title",
+          "facility_title",
+          "care_facility_name"
+        ],
+        "description_for_llm": "The 'name' field represents the official name of a healthcare facility where services are provided to patients. This field is crucial for identifying the specific location where care was delivered, which is essential for accurate billing, reimbursement, and regulatory reporting. The field typically contains a free-text string representing the facility's legal name, which may include details like 'Hospital', 'Clinic', or 'Center' in the name. In EDI 837 claims, this information would typically appear in the NM1 segment of the FAC loop, identifying the facility's name with appropriate qualifiers. It's important to distinguish this field from similar ones like 'billing_provider_name' or 'rendering_provider_name', as it specifically identifies the physical location where services were rendered rather than the provider who billed for or performed the services.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bservice_facility_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bfacility_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcare_site_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bservice_location_name\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprovider_facility_name\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bhospital_name\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclinic_name\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_facility_title\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bfacility_title\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bservice_facility.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": ".*_name$",
+                "weight": 3.0
+              },
+              {
+                "pattern": ".*_title$",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": ".*_history",
+                "weight": -5.0
+              },
+              {
+                "pattern": ".*_provider_name",
+                "weight": -4.5
+              },
+              {
+                "pattern": ".*_billing_name",
+                "weight": -4.0
+              },
+              {
+                "pattern": ".*_address",
+                "weight": -3.0
+              },
+              {
+                "pattern": ".*_code",
+                "weight": -2.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "facility",
+            "service_location",
+            "provider_facility",
+            "hospital",
+            "clinic",
+            "care_center",
+            "medical_center",
+            "health_facility"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            5,
+            200
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "CHECK"
+          ],
+          "sample_values": [
+            "St. Mary's Hospital",
+            "Green Valley Medical Center",
+            "City Health Clinic - Downtown",
+            "University of California Medical Center",
+            "Northwest Regional Health Facility",
+            "Children's Hospital of Philadelphia",
+            "Community Health & Wellness Center",
+            "Mayo Clinic - Rochester Campus"
+          ],
+          "not_examples": [
+            "Dr. John Smith",
+            "ABC Insurance Company",
+            "123 Main Street",
+            "Smith & Associates",
+            "Dr. Jane Doe, MD",
+            "XYZ Billing Services"
+          ],
+          "query_context": "The 'name' field is commonly used in WHERE clauses to filter records by a specific facility, such as \"WHERE facility.name = 'St. Mary's Hospital'\". It's also frequently used in JOIN operations to connect claims data with facility information, like \"JOIN facility ON claims.facility_id = facility.id\". Additionally, this field is often included in SELECT statements to provide context about where services were rendered in reports and analyses."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/providers",
+            "/api/v1/facilities",
+            "/api/v1/encounters"
+          ],
+          "json_paths": [
+            "$.claim.billingFacility.name",
+            "$.provider.serviceFacility.name",
+            "$.facility.name",
+            "$.encounter.location.name"
+          ],
+          "fhir_mappings": [
+            "Claim.billingFacility.name",
+            "Organization.name",
+            "Location.name"
+          ],
+          "hl7_segments": [
+            "PV1-19",
+            "AHA-19"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z0-9\\s\\-\\.,'()]+$",
+          "format_rules": [
+            "Must be alphanumeric with spaces, hyphens, periods, commas, apostrophes, and parentheses",
+            "Length 3-100 characters",
+            "Must not contain special characters like @, #, %, etc."
+          ],
+          "business_rules": [
+            "Must match the name in the facility registry database",
+            "Cannot be null or empty for claims with facility-based services",
+            "Must be consistent with the facility's NPI number if provided",
+            "Should follow the official name format used by the facility's certification"
+          ]
+        },
+        "relationships": {},
+        "discovery_process": {}
+      },
+      "x-collection": {
+        "source": "q_c88a2150",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "facility_lab_name"
+          }
+        ],
+        "sql_query": "SELECT facility_lab_name FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.facility_lab_name, order_.locationName, patient_medication.prescribed_else_location, claims.location_id, charges.location_id]. Validation: The 'claims.facility_lab_name' column contains values like 'Waco Cardiology Associates', 'Clifton Medical Clinic', and 'Coryell Memorial Hospital ER', which match the expected pattern of healthcare facility names. These values are consistent with the sample values provided in the validation criteria (e.g., 'St. Mary's Hospital', 'Green Valley Medical Center'). The column is of type varchar, which matches the expected data types. The values include descriptors like 'Medical Center', 'Clinic', and 'Hospital', which are consistent with the field definition. Decision: 'claims.facility_lab_name' is the best match for the service_facility_name field as it contains the official names of healthcare facilities where services are provided, which is the core requirement of the field definition."
+      }
+    },
+    "state": {
+      "type": "string",
+      "description": "Facility state",
+      "x-discovery": {
+        "semantic_type": "service_facility_state",
+        "alternative_names": [
+          "facility_state",
+          "service_location_state",
+          "provider_facility_state",
+          "location_state",
+          "facility_address_state",
+          "service_facility_address_state",
+          "facility_state_code",
+          "service_facility_state_code",
+          "facility_state_abbreviation",
+          "service_facility_state_abbreviation",
+          "facility_state_name",
+          "service_facility_state_name"
+        ],
+        "description_for_llm": "The 'state' field represents the state where a healthcare service facility is located. It is a critical piece of information for identifying the geographic location of the facility, which is essential for regulatory compliance, insurance claims processing, and determining applicable laws and regulations. The field typically contains a 2-letter state abbreviation (e.g., 'CA' for California) following the standard US postal service format. It should not be confused with the patient's state of residence or the billing provider's state, as it specifically refers to the location of the facility where services were rendered. In EDI 837 claims, this information is typically found in the NM1 segment of the service facility loop (Loop 24D), where it helps identify the facility for claims processing and reimbursement purposes.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bstate\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bfacility_state\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bservice_facility_state\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(facility|service_facility|provider_facility)_state_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(facility|service_facility|provider_facility)_state_abbreviation\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(facility|service_facility|provider_facility)_state_name\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_location_state\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\blocation_state\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b.*_state\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_address_state\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*_facility.*state\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*_location.*state\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*_state\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*_state\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpatient_state\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bbilling_provider_state\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bresidence_state\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bstate_.*_code\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bstate_.*_abbreviation\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bstate_.*_name\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [],
+          "data_types": [],
+          "constraints": [],
+          "sample_values": [],
+          "not_examples": [],
+          "query_context": ""
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/service-facilities",
+            "/api/v1/claims",
+            "/api/v1/providers"
+          ],
+          "json_paths": [
+            "$.serviceFacility.address.state",
+            "$.claim.facility.state",
+            "$.provider.facility.state"
+          ],
+          "fhir_mappings": [
+            "Organization.address.state",
+            "Location.address.state"
+          ],
+          "hl7_segments": [
+            "PV1-17 for facility state"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Z]{2}\\s*$",
+          "format_rules": [
+            "Must be exactly 2 uppercase letters",
+            "Must be a valid US state abbreviation"
+          ],
+          "business_rules": [
+            "Required for all service facility records",
+            "Must match the state in the facility's address information",
+            "Must be one of the 50 US states or DC"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "city",
+            "zip_code",
+            "address",
+            "facility_type",
+            "specialty"
+          ],
+          "required_for": [
+            "geographic_analysis",
+            "state_specific_reporting",
+            "facility_licensing_verification",
+            "regional_resource_allocation"
+          ],
+          "depends_on": [
+            "facility_id",
+            "org_id"
+          ],
+          "privacy_level": "none"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_c88a2150",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "facility_lab_state"
+          }
+        ],
+        "sql_query": "SELECT facility_lab_state FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [facility_lab_state, phys_state, editing_state, refer_provider_state, accident_state]. Validation: facility_lab_state contains state abbreviations (e.g., 'TX ') with a length of 3 characters, matching the expected format of a 2-letter state code with a trailing space. The other candidates either contain different types of state information (phys_state for billing provider, editing_state for processing location, refer_provider_state for referring provider) or are mostly empty (accident_state). Decision: facility_lab_state is the best match for service_facility_state as it represents the state where the healthcare service facility is located."
+      }
+    },
+    "zip": {
+      "type": "string",
+      "description": "Facility ZIP code",
+      "x-discovery": {
+        "semantic_type": "facility_zip_code",
+        "alternative_names": [
+          "zip_code",
+          "postal_code",
+          "facility_zip",
+          "service_facility_zip",
+          "provider_facility_zip",
+          "location_zip",
+          "facility_postal_code",
+          "service_location_zip",
+          "facility_address_zip",
+          "provider_location_zip",
+          "facility_zip_code",
+          "service_facility_postal_code"
+        ],
+        "description_for_llm": "The facility ZIP code represents the postal code of the healthcare facility where services were rendered. This is a string field typically containing 5 digits (in the US) that identifies the geographic location of the service facility. It is distinct from the patient's ZIP code and is used to identify the specific location of the provider. In EDI 837 claims, this information appears in the NM1 segment of the service facility loop (24D) to identify the facility's location. The ZIP code is important for claim processing as it helps determine geographic pricing, reimbursement rates, and regulatory requirements based on the facility's location.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bzip\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bfacility_zip_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpostal_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bfacility_zip\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bservice_facility_zip\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bprovider_facility_zip\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\blocation_zip\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bfacility_postal_code\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bservice_location_zip\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bprovider_location_zip\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_zip\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_zip\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bpatient_zip_code\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bhome_zip\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bmailing_zip\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "service_facility",
+            "provider_facility",
+            "facility_address",
+            "claim_facility",
+            "facility_location",
+            "facility_info",
+            "facility_details",
+            "facility_master"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            5,
+            10
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (zip ~ '^[0-9]{5}(-[0-9]{4})?$')",
+            "CHECK (zip ~ '^[A-Za-z][0-9][A-Za-z] [0-9][A-Za-z][0-9]$')",
+            "CHECK (zip ~ '^[A-Za-z0-9]{3,12}$')"
+          ],
+          "sample_values": [
+            "90210",
+            "10010-1234",
+            "12345",
+            "60601",
+            "98101",
+            "10001",
+            "02139",
+            "94105-6789"
+          ],
+          "not_examples": [
+            "1234",
+            "123456",
+            "ABC123",
+            "12-3456",
+            "123-45-6789",
+            "123 Main St"
+          ],
+          "query_context": "The facility_zip_code field is commonly used in queries to filter or group data by geographic location. It's often used in WHERE clauses to find facilities in specific regions, such as \"WHERE facility_zip_code BETWEEN '90000' AND '90999'\". This field is also frequently used in JOIN operations to connect facility information with geographic pricing tables or reimbursement rate tables based on location. Additionally, it may be used in aggregate queries to analyze claim patterns by ZIP code area."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/facilities",
+            "/api/v1/claims",
+            "/api/v1/providers",
+            "/api/v1/locations"
+          ],
+          "json_paths": [
+            "$.facility.zip",
+            "$.claim.serviceFacility.zip",
+            "$.provider.facility.zip",
+            "$.location.zipCode"
+          ],
+          "fhir_mappings": [
+            "Address.zip",
+            "Organization.address.zip",
+            "Location.address.zip"
+          ],
+          "hl7_segments": [
+            "ADR-12 (Zip/Postal Code)",
+            "LOC-5 (Zip/Postal Code)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\d{5}(-\\d{4})?$",
+          "format_rules": [
+            "Must be numeric with optional hyphen",
+            "Length 5 or 9 characters",
+            "Follows standard zip code format for the country"
+          ],
+          "business_rules": [
+            "Must match facility's address zip code",
+            "Must be valid for the specified country",
+            "Cannot be blank if facility address is provided",
+            "Must be consistent with other location fields"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "facility_city",
+            "facility_state",
+            "facility_address",
+            "facility_name",
+            "facility_id"
+          ],
+          "required_for": [
+            "location_based_reporting",
+            "geographic_analysis",
+            "service_area_eligibility",
+            "claims_processing"
+          ],
+          "depends_on": [
+            "facility_id"
+          ],
+          "privacy_level": "low"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_c88a2150",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "facility_lab_zip"
+          }
+        ],
+        "sql_query": "SELECT facility_lab_zip FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.facility_lab_zip, claims.phys_zip, claim_detail.pur_service_zip, claims.patient_zip, claims.phys_city]. Validation: The 'claims.facility_lab_zip' column contains ZIP code values (e.g., '76710', '767124053') that match the expected format for facility ZIP codes. The column description explicitly states it represents the ZIP code associated with the facility or laboratory where services were provided. Decision: 'claims.facility_lab_zip' is the correct match for the facility ZIP code field."
+      }
+    }
+  }
+}

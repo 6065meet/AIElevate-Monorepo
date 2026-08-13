@@ -1,0 +1,190 @@
+name: Notify SRE pipeline on merge event
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  notify-cd-coordinator:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Notify CD coordinator
+        id: notify
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          # Match GitHub merge commit formats:
+          #   "Merge pull request #123 from ..."  (merge commit)
+          #   "Some PR title (#123)"              (squash merge)
+          commit_subject=$(git log -1 --format=%s)
+          PR=$(echo "$commit_subject" | grep -oP '(?<=Merge pull request #)\d+|(?<=\(#)\d+(?=\)$)' | head -1)
+
+          # Validate PR number exists (reject direct pushes)
+          if [ -z "$PR" ]; then
+            echo "::error::No PR number found in commit message. Direct pushes to main are not allowed."
+            echo "::error::Commit message: $commit_subject"
+            echo "::error::Please create a PR and merge via GitHub UI."
+            echo "api_failed=true" >> $GITHUB_OUTPUT
+            echo "error_detail=No PR number found - direct pushes not allowed" >> $GITHUB_OUTPUT
+            echo "pr_number=" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+
+          # Determine which files changed in this commit
+          changed_files=$(git diff --name-only HEAD~1 HEAD)
+          echo "Changed files:"
+          echo "$changed_files"
+
+          # Filter changed files to only those that trigger CI pipelines.
+          #
+          # Trackable folders (ADO CI pipelines exist for these):
+          #   service-ai-*          - AI microservices (e.g. service-ai-claim, service-ai-workflow)
+          #                           NOTE: excludes 'service-ai' itself (no CI pipeline)
+          #   service-ux-*          - UX services (e.g. service-ux-api-webapp, service-ux-client-webapp)
+          #   library-*             - Shared libraries (nodejs, python, schemas)
+          #                           Changes here trigger CI for all dependent services via ADO
+          #   resource-qa-automation-* - QA automation resources (api, web)
+          #
+          # Non-trackable folders (no CI pipelines, never trigger CD coordination):
+          #   service-sre-*         - SRE internal services
+          #   resource-sre          - SRE resources
+          #   resource-ai           - AI resources (not a service)
+          #   resource-cx           - CX resources (not a service)
+          #   resource-ds           - DS resources (not a service)
+          #   resource-qa-common    - QA common resources
+          #   .github, .git-hooks   - Repository configuration
+          #   Root files            - README, Makefile, package.json, etc.
+          trackable_changes=$(echo "$changed_files" | grep -E '^(service-ai-|service-ux-|library-|resource-qa-automation-)' || true)
+
+          # If no trackable files changed, skip CD coordination entirely.
+          # This avoids unnecessary orchestrator runs and prevents false
+          # "0 services expected" situations in the coordinator.
+          if [ -z "$trackable_changes" ]; then
+            echo "::notice::No trackable services modified - skipping CD coordination"
+            echo "Trackable patterns: service-ai-*, service-ux-*, library-*, resource-qa-automation-*"
+            echo "api_failed=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          echo "Trackable changes detected:"
+          echo "$trackable_changes"
+
+          payload="{\"commit_hash\":\"$SHA\",\"pr_number\":${PR}}"
+          echo "Calling cd-coordinator with payload: $payload"
+
+          set +e
+          response=$(curl -sS --fail -w "\n%{http_code}" -X POST \
+            https://ailevate-sre-apim.azure-api.net/cd/cd-coordinator \
+            -H "Content-Type: application/json" \
+            -H "Ocp-Apim-Subscription-Key: ${{ secrets.SRE_APIM_SUBSCRIPTION_KEY }}" \
+            -d "$payload")
+          curl_exit=$?
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | head -n-1)
+          set -e
+
+          # Treat empty or non-numeric http_code (e.g. DNS/network failure) as a failure
+          if ! [[ "$http_code" =~ ^[0-9]+$ ]]; then
+            http_code="0"
+            body="No HTTP response received (network or DNS failure)"
+          fi
+
+          if [ $curl_exit -ne 0 ] || [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+            echo "api_failed=true" >> $GITHUB_OUTPUT
+            echo "error_detail=HTTP $http_code - $body" >> $GITHUB_OUTPUT
+            echo "pr_number=${PR}" >> $GITHUB_OUTPUT
+            echo "::error::CD coordinator call failed (HTTP $http_code): $body"
+          else
+            echo "api_failed=false" >> $GITHUB_OUTPUT
+            
+            # Extract and log orchestration ID for easy tracking
+            orchestration_id=$(echo "$body" | jq -r '.orchestration_id // "unknown"')
+            echo "::notice::✅ CD coordinator started successfully (HTTP $http_code)"
+            echo "::notice::📋 Orchestration ID: $orchestration_id"
+            echo "::notice::🔗 Track in Azure Portal: Function App → cd-coordinator-orchestrator → Orchestrations"
+            echo "::notice::💡 Search for orchestration ID: $orchestration_id"
+            echo "CD coordinator notified successfully (HTTP $http_code)"
+          fi
+
+      - name: Send Slack alert on failure
+        if: steps.notify.outputs.api_failed == 'true'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SRE_SLACK_OBSERVABILION_WEBHOOK_MANIFEST_CHANGE_URL }}
+          SHA: ${{ github.sha }}
+          ERROR_DETAIL: ${{ steps.notify.outputs.error_detail }}
+          PR_NUMBER: ${{ steps.notify.outputs.pr_number }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          escaped_error=$(printf '%s' "$ERROR_DETAIL" | jq -Rs '.'| sed 's/^"//;s/"$//')
+          pr_link=""
+          if [ -n "$PR_NUMBER" ]; then
+            pr_link="<${REPO_URL}/pull/${PR_NUMBER}|#${PR_NUMBER}>"
+          else
+            pr_link="N/A (direct push)"
+          fi
+
+          payload=$(cat <<EOF
+          {
+            "channel": "#notify-sre-deployment",
+            "username": "Observabilion",
+            "icon_emoji": ":rotating_light:",
+            "attachments": [
+              {
+                "color": "#FF0000",
+                "fallback": "CD coordinator notification failed for commit ${SHA}",
+                "title": ":x: CD Coordinator Notification Failed",
+                "title_link": "${RUN_URL}",
+                "fields": [
+                  {
+                    "title": "Commit",
+                    "value": "${SHA}",
+                    "short": false
+                  },
+                  {
+                    "title": "Pull Request",
+                    "value": "${pr_link}",
+                    "short": true
+                  },
+                  {
+                    "title": "Error",
+                    "value": "${escaped_error}",
+                    "short": false
+                  }
+                ],
+                "footer": "Platform Monorepo",
+                "footer_icon": "https://platform.slack-edge.com/img/default_application_icon.png",
+                "ts": $(date +%s)
+              }
+            ]
+          }
+          EOF
+          )
+
+          echo "Sending Slack alert with payload: $payload"
+
+          set -o pipefail
+          slack_response=$(curl -sS --fail -X POST -H 'Content-type: application/json' \
+            --data "$payload" \
+            "$SLACK_WEBHOOK_URL") || {
+            echo "Error: Failed to send Slack notification"
+            exit 1
+          }
+
+          if [ "$slack_response" != "ok" ]; then
+            echo "Error: Slack API returned: $slack_response"
+            exit 1
+          fi
+
+          echo "Slack alert sent successfully"
+          exit 1

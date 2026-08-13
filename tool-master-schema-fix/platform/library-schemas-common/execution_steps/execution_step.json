@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/executions/execution_step.json",
+  "title": "ExecutionStep",
+  "description": "Record of a single step/component execution within a Haystack pipeline.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": ["string", "null"],
+      "description": "Elasticsearch document ID, populated when reading from the index."
+    },
+    "execution_id": {
+      "type": "string",
+      "description": "Unique identifier for the parent pipeline execution."
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "Identifier of the organization running the pipeline."
+    },
+    "claim_id": {
+      "type": ["string", "null"],
+      "description": "Optional identifier of the claim being processed in this step."
+    },
+    "pipeline_name": {
+      "type": "string",
+      "description": "Name of the pipeline being executed."
+    },
+    "step_uuid": {
+      "type": "string",
+      "description": "Unique identifier for this step execution."
+    },
+    "step_name": {
+      "type": "string",
+      "description": "Name of the component/step being executed (includes operation type)."
+    },
+    "component_name": {
+      "type": ["string", "null"],
+      "description": "Specific component name extracted from Haystack tags (e.g., 'ClaimFormatterNode'), if available."
+    },
+    "description": {
+      "type": ["string", "null"],
+      "description": "Human-readable description of the component."
+    },
+    "status": {
+      "$ref": "./entities/execution_step_statuses.json",
+      "description": "Status of the step execution."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of when the step was recorded."
+    },
+    "timing_scope": {
+      "type": ["string", "null"],
+      "description": "Optional timing hierarchy scope for timing-bearing execution step records."
+    },
+    "started_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of when timed execution for this step began."
+    },
+    "finished_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of when timed execution for this step finished."
+    },
+    "duration_ms": {
+      "type": ["integer", "null"],
+      "description": "Elapsed duration for the step or nested timing record, in milliseconds."
+    },
+    "llm": {
+      "type": ["boolean", "null"],
+      "description": "Whether this step or nested timing record made at least one LLM call."
+    },
+    "llm_calls": {
+      "type": ["integer", "null"],
+      "description": "Number of LLM calls attributed to this step or nested timing record."
+    },
+    "llm_retry_count": {
+      "type": ["integer", "null"],
+      "description": "Number of LLM retries attributed to this step or nested timing record."
+    },
+    "llm_retry_wait_seconds": {
+      "type": ["number", "null"],
+      "description": "Total retry wait time attributed to this step or nested timing record, in seconds."
+    },
+    "parent_component": {
+      "type": ["string", "null"],
+      "description": "Optional logical parent component for nested timing records."
+    },
+    "parent_step_uuid": {
+      "type": ["string", "null"],
+      "description": "Optional parent step UUID for nested timing records."
+    },
+    "reference_id": {
+      "type": ["string", "null"],
+      "description": "Optional claim service-line reference identifier associated with the step."
+    },
+    "environment": {
+      "type": ["string", "null"],
+      "description": "Deployment environment where this execution step was recorded."
+    },
+    "iterations": {
+      "type": ["integer", "null"],
+      "description": "Optional iteration count recorded for nested tool- or LLM-driven substeps."
+    },
+    "tool_calls_made_count": {
+      "type": ["integer", "null"],
+      "description": "Optional number of tool calls requested during this step."
+    },
+    "tool_calls_executed_count": {
+      "type": ["integer", "null"],
+      "description": "Optional number of tool calls that were executed during this step."
+    },
+    "tool_calls_cached_count": {
+      "type": ["integer", "null"],
+      "description": "Optional number of tool call results satisfied from cache during this step."
+    },
+    "tool_names_used": {
+      "type": ["array", "null"],
+      "description": "Optional ordered list of tool names used during this step.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "finalization_attempts": {
+      "type": ["integer", "null"],
+      "description": "Optional number of final structured-output finalization attempts during this step."
+    },
+    "finalization_duration_ms": {
+      "type": ["integer", "null"],
+      "description": "Optional duration spent in finalization logic during this step, in milliseconds."
+    },
+    "repair_attempted": {
+      "type": ["boolean", "null"],
+      "description": "Whether a repair pass was attempted for this step."
+    },
+    "repair_succeeded": {
+      "type": ["boolean", "null"],
+      "description": "Whether a repair pass succeeded for this step."
+    },
+    "repair_missing_fields_count": {
+      "type": ["integer", "null"],
+      "description": "Number of missing fields detected before repair for this step."
+    },
+    "shortlist_candidate_count": {
+      "type": ["integer", "null"],
+      "description": "Optional number of candidate policies in the shortlist phase."
+    },
+    "resolved_policy_count": {
+      "type": ["integer", "null"],
+      "description": "Optional number of resolved policies returned for shortlist analysis."
+    },
+    "candidate_policy_count": {
+      "type": ["integer", "null"],
+      "description": "Optional number of candidate policies considered during policy selection."
+    },
+    "selection_mode": {
+      "type": ["string", "null"],
+      "description": "Optional policy-selection mode or strategy used during coverage analysis."
+    },
+    "selected_policy_id": {
+      "type": ["string", "null"],
+      "description": "Optional selected policy identifier associated with this step."
+    },
+    "policy_text_found": {
+      "type": ["boolean", "null"],
+      "description": "Whether policy text was found during a coverage-analysis substep."
+    },
+    "policy_text_length": {
+      "type": ["integer", "null"],
+      "description": "Optional character length of fetched policy text."
+    },
+    "has_structured_code_lists": {
+      "type": ["boolean", "null"],
+      "description": "Whether deterministic coverage analysis found structured code lists for evaluation."
+    },
+    "coverage_outcome": {
+      "type": ["string", "null"],
+      "description": "Optional coverage-analysis outcome associated with this step."
+    },
+    "error": {
+      "type": ["object", "null"],
+      "description": "Error information if step failed.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Exception type or error code."
+        },
+        "message": {
+          "type": "string",
+          "description": "Error message."
+        }
+      },
+      "required": ["type", "message"]
+    },
+    "metadata": {
+      "type": ["object", "null"],
+      "description": "Optional metadata for the step execution."
+    }
+  },
+  "required": [
+    "execution_id",
+    "organization_id",
+    "pipeline_name",
+    "step_uuid",
+    "step_name",
+    "status",
+    "timestamp"
+  ]
+}

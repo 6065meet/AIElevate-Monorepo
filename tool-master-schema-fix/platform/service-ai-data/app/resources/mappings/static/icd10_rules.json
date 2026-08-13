@@ -1,0 +1,41 @@
+{
+  "mappings": {
+    "properties": {
+      "rule_id": { "type": "keyword" },
+      "rule_type": { "type": "keyword" },
+      "fiscal_year": { "type": "keyword" },
+      "run_id": { "type": "keyword" },
+      "is_active": { "type": "boolean" },
+      "category3": { "type": "keyword" },
+      "anchor_code": { "type": "keyword" },
+      "anchor_code_normalized": { "type": "keyword" },
+      "target_code": { "type": "keyword" },
+      "target_code_normalized": { "type": "keyword" },
+      "target_range_start": { "type": "keyword" },
+      "target_range_start_normalized": { "type": "keyword" },
+      "target_range_end": { "type": "keyword" },
+      "target_range_end_normalized": { "type": "keyword" },
+      "note_id": { "type": "keyword" },
+      "note_type": { "type": "keyword" },
+      "requires_7th_character": { "type": "boolean" },
+      "requires_placeholder_x": { "type": "boolean" },
+      "min_base_characters_before_7th": { "type": "integer" },
+      "seven_character_mode": { "type": "keyword" },
+      "placeholder_strategy": { "type": "keyword" },
+      "base_length_before_7th": { "type": "integer" },
+      "anchor_depth": { "type": "integer" },
+      "rule_scope": { "type": "keyword" },
+      "extension_definitions": {
+        "type": "nested",
+        "properties": {
+          "char": { "type": "keyword" },
+          "description": { "type": "text" }
+        }
+      },
+      "severity": { "type": "keyword" },
+      "allowed_7th_characters": { "type": "keyword" }
+    },
+    "_source": { "enabled": true },
+    "dynamic": "strict"
+  }
+}

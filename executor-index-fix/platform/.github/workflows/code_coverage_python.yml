@@ -1,0 +1,245 @@
+name: Codecov - Python Services
+
+on:         # Run on all events as this workflow is marked as 
+  push:     # "Require status checks to pass" in the Main branch ruleset
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read        # Required for checkout and paths-filter
+  pull-requests: read   # Required for paths-filter to access PR information
+  id-token: write       # Required for codecov
+
+env:
+  PYTHON_SERVICES: > 
+    service-ai-claim
+    service-ai-claims-analytics
+    service-ai-connection-manager
+    service-ai-data
+    service-ai-dify-manager
+    service-ai-executor
+    service-ai-gateway
+    service-ai-llm
+    service-ai-mcp-server
+    service-ai-mcp-tools-manager
+    service-sre-virgo-data
+    service-ai-workflow
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      python-changed: ${{ steps.filter.outputs.python }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+        
+    - name: Check for Python changes
+      uses: dorny/paths-filter@v3
+      id: filter
+      with:
+        filters: |
+          python:
+            - 'library-python-common/**'
+            - 'service-ai-claim/**'
+            - 'service-ai-claims-analytics/**'
+            - 'service-ai-connection-manager/**'
+            - 'service-ai-data/**'
+            - 'service-ai-dify-manager/**'
+            - 'service-ai-executor/**'
+            - 'service-ai-gateway/**'
+            - 'service-ai-llm/**'
+            - 'service-ai-mcp-server/**'
+            - 'service-ai-mcp-tools-manager/**'
+            - 'service-sre-virgo-data/**'
+            - 'service-ai-workflow/**'
+
+  py-coverage-check:
+    needs: detect-changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check if coverage check needed
+        id: should_run
+        run: |
+          if [ "${{ needs.detect-changes.outputs.python-changed }}" == "true" ]; then
+            echo "should_run=true" >> $GITHUB_OUTPUT
+            echo "✅ Python files changed - coverage check will run"
+          else
+            echo "should_run=false" >> $GITHUB_OUTPUT
+            echo "✅ No Python files changed - coverage check skipped"
+          fi
+      
+      - name: Checkout Repository
+        if: steps.should_run.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        if: steps.should_run.outputs.should_run == 'true'
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        if: steps.should_run.outputs.should_run == 'true'
+        run: |
+          pip install poetry
+
+      - name: Install library dependencies
+        if: steps.should_run.outputs.should_run == 'true'
+        run: |
+          # Install Python common libraries and their dependencies
+          if [ -d "library-python-common" ]; then
+            cd library-python-common
+            for lib_dir in */; do
+              if [ -d "$lib_dir" ] && [ -f "$lib_dir/pyproject.toml" ]; then
+                echo "Installing dependencies for library-python-common/$lib_dir"
+                cd "$lib_dir"
+                poetry install --no-interaction || echo "Poetry install failed in library-python-common/$lib_dir"
+                cd ..
+              fi
+            done
+            cd ..
+          fi
+
+      - name: Install dependencies for listed services
+        if: steps.should_run.outputs.should_run == 'true'
+        run: |
+          for dir in $PYTHON_SERVICES; do
+            if [ -d "$dir" ]; then
+              cd "$dir"
+              if [ -f "pyproject.toml" ]; then
+                echo "Installing dependencies for $dir"
+                # Add required library dependencies for services that use our libraries
+                if grep -q "library-ai-logging" pyproject.toml; then
+                  echo "Adding library-ai-logging dependencies to $dir"
+                  poetry add structlog opentelemetry-api --group dev || echo "Failed to add library deps to $dir"
+                fi
+                if grep -q "library-ai-tracing" pyproject.toml; then
+                  echo "Adding library-ai-tracing dependencies to $dir"
+                  # Add any specific dependencies for library-ai-tracing here if needed
+                fi
+                poetry install --no-interaction --no-root || echo "Poetry install failed in $dir"
+                poetry add pytest-cov --group dev
+              else
+                echo "Skipping $dir (no pyproject.toml found)"
+              fi
+              cd ..
+            else
+              echo "Skipping $dir (directory not found)"
+            fi
+          done
+
+      - name: Run generation commands for services  
+        if: steps.should_run.outputs.should_run == 'true'
+        run: |
+          # Run any generate-* commands for services (required for autogenerated mappings and pydantic models)
+          for dir in $PYTHON_SERVICES; do
+            if [ -d "$dir" ]; then
+              echo "Checking for generation commands in $dir"
+              cd "$dir"
+              if [ -f "pyproject.toml" ]; then
+                # Check if any generate-* commands exist in pyproject.toml scripts section
+                if grep -A 10 "\[tool\.poetry\.scripts\]" pyproject.toml | grep -q "^generate-"; then
+                  echo "Found generation commands in $dir"
+                  # Extract and run all generate-* commands from [tool.poetry.scripts] section
+                  generate_commands=$(grep -A 20 "\[tool\.poetry\.scripts\]" pyproject.toml | grep "^generate-" | cut -d'=' -f1 | tr -d '"' | tr -d ' ')
+                  for cmd in $generate_commands; do
+                    echo "Running: poetry run $cmd in $dir"
+                    poetry run "$cmd" || echo "Generation command $cmd failed in $dir"
+                  done
+                else
+                  echo "No generation commands found in $dir"
+                fi
+              else
+                echo "Skipping $dir (no pyproject.toml found)"
+              fi
+              cd ..
+            else
+              echo "Skipping $dir (directory not found)"
+            fi
+          done
+
+      - name: Run test coverage and analytics for each service
+        if: steps.should_run.outputs.should_run == 'true'
+        run: |
+          mkdir -p coverage-reports
+          mkdir -p test-analytics-reports
+          for dir in $PYTHON_SERVICES; do
+            if [ -d "$dir" ]; then
+              echo "Running tests for $dir"
+              cd $dir
+              if [ -f "pyproject.toml" ]; then
+                poetry run python -m pytest --cov=app --cov=services --cov=core --cov-report=xml --cov-report=term --junitxml=junit.xml -o junit_family=legacy  || echo "Tests failed in $dir"
+
+                mv coverage.xml "../coverage-reports/coverage-$dir.xml"
+                mv .coverage "../coverage-reports/.coverage-$dir"
+                mv junit.xml "../test-analytics-reports/junit-$dir.xml"
+              else
+                echo "Skipping $dir (no pyproject.toml found)"
+              fi
+              cd ..
+            else
+              echo "Skipping $dir (directory not found)"
+            fi
+          done
+
+      - name: Collect coverage and analytics file names
+        if: steps.should_run.outputs.should_run == 'true'
+        id: build_files
+        shell: bash
+        run: |
+          mapfile -t listtc < <(find ./coverage-reports -maxdepth 1 -type f -name '*.xml' | sort)
+          mapfile -t listta < <(find ./test-analytics-reports -maxdepth 1 -type f -name '*.xml' | sort)
+          printf -v joinedtc '%s,' "${listtc[@]}"
+          printf -v joinedta '%s,' "${listta[@]}"
+          joinedtc="${joinedtc%,}" # remove trailing comma
+          joinedta="${joinedta%,}" # remove trailing comma
+          echo "filestc=${joinedtc},!./cache" >> "$GITHUB_OUTPUT"
+          echo "filesta=${joinedta},!./cache" >> "$GITHUB_OUTPUT"
+
+      - name: Upload test coverage to Codecov
+        if: steps.should_run.outputs.should_run == 'true'
+        uses: codecov/codecov-action@v4
+        with:
+          directory: ./coverage-reports
+          env_vars: OS,PYTHON
+          fail_ci_if_error: true
+          files: ${{ steps.build_files.outputs.filestc }}
+          name: codecov-test-coverage
+          token: ${{ secrets.CODECOV_TOKEN }}
+          verbose: true
+
+      - name: Upload test analytics to Codecov
+        if: steps.should_run.outputs.should_run == 'true' && !cancelled()
+        uses: codecov/test-results-action@v1
+        with:
+          directory: ./test-analytics-reports
+          env_vars: OS,PYTHON
+          fail_ci_if_error: true
+          files: ${{ steps.build_files.outputs.filesta }}
+          name: codecov-test-results
+          token: ${{ secrets.CODECOV_TOKEN }}
+          verbose: true
+
+  # This job ensures the workflow always has a successful status check
+  # even when no Python files are changed
+  validation-status:
+    runs-on: ubuntu-latest
+    needs: [detect-changes, py-coverage-check]
+    if: always()  # Always run this job
+    steps:
+    - name: Check validation result
+      run: |
+        if [ "${{ needs.detect-changes.outputs.python-changed }}" == "false" ]; then
+          echo "✅ No Python files were changed - codecov skipped"
+          exit 0
+        elif [ "${{ needs.py-coverage-check.result }}" == "success" ]; then
+          echo "✅ Python codecov passed"
+          exit 0
+        else
+          echo "❌ Python codecov failed"
+          exit 1
+        fi

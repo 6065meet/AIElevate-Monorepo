@@ -1,0 +1,23 @@
+{
+  "$id": "file:///schemas/claims/entities/service_dates.json",
+  "title": "ServiceDates",
+  "description": "Service period window including start and end timestamps.",
+  "type": "object",
+  "properties": {
+    "start": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Service start date/time (ISO 8601)."
+    },
+    "end": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Service end date/time (ISO 8601)."
+    }
+  },
+  "required": [
+    "start",
+    "end"
+  ],
+  "additionalProperties": false
+}

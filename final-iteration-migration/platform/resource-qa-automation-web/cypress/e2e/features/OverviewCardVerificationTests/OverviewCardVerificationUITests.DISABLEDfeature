@@ -1,0 +1,49 @@
+@overviewcard
+Feature: Overview Card UI Verification on Dashboard
+
+  Background:
+    Given I am on the Dashboard page
+
+  # Disabling the following test until the dashboard redesign work is complete
+  # Scenario: Display of "Total Claims Resolved" metric section
+  #  Then I should see the Total Claims Resolved section
+
+  # Disabling the following test until the dashboard redesign work is complete
+  # Scenario: Display of "Manual Resolution" claim count text
+  #  Then I should see the Manual Resolution text
+
+  # Disabling the following test until the dashboard redesign work is complete
+  # Scenario: Display of "AI Resolution" claim count text
+  #  Then I should see the AI Resolution text
+
+  # Disabling the following test until the dashboard redesign work is complete
+  # Scenario: Display of "AI Success Rate" metric section
+  #  Then I should see the AI Success Rate section
+
+  # Disabling the following test until the dashboard redesign work is complete
+  # Scenario: Rendering of AI Success Rate chart widget
+  #  Then I should see the AI Success Rate chart
+
+  # Disabling the following test until the dashboard redesign work is complete
+  # Scenario: Verify Revenue Potential section is visible
+  #  Then I should see the Revenue Potential section
+
+  # Disabling the following test until the dashboard redesign work is complete
+  # Scenario: Display of Revenue Potential data section
+  #  Then I should see the Revenue Potential data section
+
+  # Disabling the following test until the dashboard redesign work is complete
+  # Scenario: Display of Write-off Ratio section
+  #  Then I should see the Write-off Ratio section
+
+  # Disabling the following test until the dashboard redesign work is complete
+  # Scenario: Display of Write-off Ratio graph
+  #  Then I should see the Write-off Ratio graph
+
+  # Disabling the following test until the dashboard redesign work is complete
+  # Scenario: Display of AI and Manual icons for Write-off Ratio graph
+  #  Then I should see the AI and Manual icons for the Write-off Ratio graph
+
+#This test case is now eliminated
+  # Scenario: Verify Enable Full Automation button is visible
+  #   Then I should see the Enable Full Automation button

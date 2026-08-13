@@ -1,0 +1,10 @@
+# Ignore everything by default
+**
+
+# Un-ignore the specific directories we need
+!/service-ai-claim/**
+!/library-python-common/**
+
+# Final pixel-perfect and junk ignore
+.DS_Store
+bootstrap.lock

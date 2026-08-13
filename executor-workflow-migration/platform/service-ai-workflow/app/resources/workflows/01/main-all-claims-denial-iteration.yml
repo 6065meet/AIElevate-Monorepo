@@ -1,0 +1,655 @@
+app:
+  description: 'main-all-claims-denial-iteration'
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: main-all-claims-denial-iteration
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.4.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: code
+      id: 1751490596097-source-1755271394092-target
+      source: '1751490596097'
+      sourceHandle: source
+      target: '1755271394092'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1755271394092-source-1755272566458-target
+      source: '1755271394092'
+      sourceHandle: source
+      target: '1755272566458'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        sourceType: iteration-start
+        targetType: code
+      id: 1755272566458start-source-1755272572518-target
+      source: 1755272566458start
+      sourceHandle: source
+      target: '1755272572518'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInLoop: false
+        sourceType: iteration
+        targetType: end
+      id: 1755272566458-source-1751546121041-target
+      source: '1755272566458'
+      sourceHandle: source
+      target: '1751546121041'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        sourceType: iteration-start
+        targetType: code
+      id: 1755272566458start-source-1755285549249-target
+      source: 1755272566458start
+      sourceHandle: source
+      target: '1755285549249'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        sourceType: http-request
+        targetType: http-request
+      id: 1755283461432-source-1755530969608-target
+      source: '1755283461432'
+      sourceHandle: source
+      target: '1755530969608'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        sourceType: iteration-start
+        targetType: code
+      id: 1755272566458start-source-1755633135057-target
+      source: 1755272566458start
+      sourceHandle: source
+      target: '1755633135057'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        sourceType: code
+        targetType: http-request
+      id: 1755272572518-source-1755283461432-target
+      source: '1755272572518'
+      sourceHandle: source
+      target: '1755283461432'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        sourceType: code
+        targetType: http-request
+      id: 1755285549249-source-1755283461432-target
+      source: '1755285549249'
+      sourceHandle: source
+      target: '1755283461432'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        sourceType: code
+        targetType: http-request
+      id: 1755633135057-source-1755283461432-target
+      source: '1755633135057'
+      sourceHandle: source
+      target: '1755283461432'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: host
+          max_length: 48
+          options: []
+          required: true
+          type: text-input
+          variable: host
+        - label: port
+          max_length: 48
+          options: []
+          required: true
+          type: number
+          variable: port
+        - label: user
+          max_length: 48
+          options: []
+          required: true
+          type: text-input
+          variable: user
+        - label: password
+          max_length: 48
+          options: []
+          required: true
+          type: text-input
+          variable: password
+        - label: database
+          max_length: 48
+          options: []
+          required: true
+          type: text-input
+          variable: database
+        - label: org_id
+          max_length: 48
+          options: []
+          required: true
+          type: text-input
+          variable: org_id
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - image
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          label: array_of_ids
+          max_length: 100000
+          options: []
+          required: true
+          type: paragraph
+          variable: array_of_ids
+        - label: is_notes
+          max_length: 256
+          options: []
+          required: true
+          type: text-input
+          variable: is_notes
+        - label: connection_id
+          max_length: 256
+          options: []
+          required: true
+          type: text-input
+          variable: connection_id
+      height: 298
+      id: '1751490596097'
+      position:
+        x: 692.2346525038595
+        y: 286.4660112479307
+      positionAbsolute:
+        x: 692.2346525038595
+        y: 286.4660112479307
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        author: '[ai]levate'
+        desc: ''
+        height: 163
+        selected: false
+        showAuthor: true
+        text: '{"root":{"children":[{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+          14px;","text":"starting_timestamp: 2025-06-01 07:27:55.803","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+          14px;","text":"claim_volume_limit: 10","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""},{"children":[],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""}],"direction":"ltr","format":"","indent":0,"type":"root","version":1}}'
+        theme: blue
+        title: ''
+        type: ''
+        width: 240
+      height: 163
+      id: '1751546050980'
+      position:
+        x: -721.2683383884394
+        y: -118.13968143327277
+      positionAbsolute:
+        x: -721.2683383884394
+        y: -118.13968143327277
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-note
+      width: 240
+    - data:
+        desc: ''
+        outputs: []
+        selected: false
+        title: End
+        type: end
+      height: 54
+      id: '1751546121041'
+      position:
+        x: 3042.4340852380947
+        y: 286.4660112479307
+      positionAbsolute:
+        x: 3042.4340852380947
+        y: 286.4660112479307
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        author: '[ai]levate'
+        desc: ''
+        height: 88
+        selected: false
+        showAuthor: true
+        text: '{"root":{"children":[{"children":[{"detail":0,"format":0,"mode":"normal","style":"","text":"HTTP
+          Request goes to:","type":"text","version":1},{"type":"linebreak","version":1},{"children":[{"detail":0,"format":0,"mode":"normal","style":"","text":"http://dify.dev-env.eng.ailevate.com/app/b612ef90-4e76-422d-9ad3-75d13b96ec5d/workflow","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"link","version":1,"rel":"noreferrer","target":null,"title":null,"url":"http://dify.dev-env.eng.ailevate.com/app/b612ef90-4e76-422d-9ad3-75d13b96ec5d/workflow"}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""}],"direction":"ltr","format":"","indent":0,"type":"root","version":1}}'
+        theme: blue
+        title: ''
+        type: ''
+        width: 240
+      height: 88
+      id: '1751552993532'
+      position:
+        x: 1491.3821001143467
+        y: 174.64158481799058
+      positionAbsolute:
+        x: 1491.3821001143467
+        y: 174.64158481799058
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-note
+      width: 240
+    - data:
+        code: "import ast\ndef main(array_of_ids):\n    all_ids = ast.literal_eval(array_of_ids)\n\
+          \    return {\n        \"result\": all_ids\n    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: array[object]
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Format array of ids
+        type: code
+        variables:
+        - value_selector:
+          - '1751490596097'
+          - array_of_ids
+          variable: array_of_ids
+      height: 84
+      id: '1755271394092'
+      position:
+        x: 1067.6065875391682
+        y: 286.4660112479307
+      positionAbsolute:
+        x: 1067.6065875391682
+        y: 286.4660112479307
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        error_handle_mode: terminated
+        height: 505
+        is_parallel: true
+        iterator_selector:
+        - '1755271394092'
+        - result
+        output_selector:
+        - '1755530969608'
+        - status_code
+        output_type: array[number]
+        parallel_nums: 5
+        selected: false
+        start_node_id: 1755272566458start
+        title: Iteration
+        type: iteration
+        width: 1565
+      height: 505
+      id: '1755272566458'
+      position:
+        x: 1371.6065875391682
+        y: 286.4660112479307
+      positionAbsolute:
+        x: 1371.6065875391682
+        y: 286.4660112479307
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 1565
+      zIndex: 1
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: 1755272566458start
+      parentId: '1755272566458'
+      position:
+        x: 24
+        y: 68
+      positionAbsolute:
+        x: 1395.6065875391682
+        y: 354.4660112479307
+      selectable: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1002
+    - data:
+        code: "def main(task):\n    return {\"result\": task[\"claim_id\"]}"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Extract claim_id
+        type: code
+        variables:
+        - value_selector:
+          - '1755272566458'
+          - item
+          variable: task
+      height: 84
+      id: '1755272572518'
+      parentId: '1755272566458'
+      position:
+        x: 128
+        y: 68
+      positionAbsolute:
+        x: 1499.6065875391682
+        y: 354.4660112479307
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-1594
+            key: ''
+            type: text
+            value: "{\n    \"inputs\": {\n\t\t\t\"claim_id\": \"{{#1755272572518.result#}}\"\
+              ,\n            \"trans_id\": \"{{#1755633135057.result#}}\",\n\t\t\t\
+              \"host\": \"{{#1751490596097.host#}}\",\n            \"port\": \"{{#1751490596097.port#}}\"\
+              ,\n\t\t\t\"user\": \"{{#1751490596097.user#}}\",\n            \"password\"\
+              : \"{{#1751490596097.password#}}\",\n\t\t\t\"database\": \"{{#1751490596097.database#}}\"\
+              ,\n            \"org_id\": \"{{#1751490596097.org_id#}}\"\n\t\t},\n\t\
+              \t\"response_mode\": \"blocking\",\n    \"user\": \"abc-123\"\n}"
+          type: raw-text
+        desc: 'main-master-schema'
+        headers: 'Content-Type:application/json
+
+          Authorization:Bearer {PLACEHOLDER_ACCESS_KEY}'
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: false
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          connect: 300
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+          read: 600
+          write: 600
+        title: Invoke main-master-schema
+        type: http-request
+        url: http://dify-nginx.dify.svc.cluster.local/v1/workflows/run
+        variables: []
+      height: 138
+      id: '1755283461432'
+      parentId: '1755272566458'
+      position:
+        x: 703.2501771799839
+        y: 160.1492421176997
+      positionAbsolute:
+        x: 2074.856764719152
+        y: 446.6152533656304
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "def main(task):\n    return {\"result\": task[\"doc_id\"]}\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Extract doc_id
+        type: code
+        variables:
+        - value_selector:
+          - '1755272566458'
+          - item
+          variable: task
+      height: 84
+      id: '1755285549249'
+      parentId: '1755272566458'
+      position:
+        x: 123.10008085417053
+        y: 251.126072406765
+      positionAbsolute:
+        x: 1494.7066683933388
+        y: 537.5920836546957
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-79
+            key: ''
+            type: text
+            value: "{\n    \"inputs\": {\n            \"claim_id\": \"{{#1755272572518.result#}}\"\
+              ,\n            \"org_id\": \"{{#1751490596097.org_id#}}\",\n       \
+              \     \"q_doc_id\": \"{{#1755285549249.result#}}\",\n            \"\
+              connection_id\": \"{{#1751490596097.connection_id#}}\",\n          \
+              \  \"is_notes\": \"{{#1751490596097.is_notes#}}\"\n\t\t},\n\t\t\"response_mode\"\
+              : \"streaming\",\n    \"user\": \"abc-123\"\n}"
+          type: raw-text
+        desc: 'main-process-single-claim-by-line'
+        headers: 'Content-Type:application/json
+
+          Authorization:Bearer {PLACEHOLDER_ACCESS_KEY}'
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: false
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          connect: 300
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+          read: 600
+          write: 600
+        title: Invoke process single claim
+        type: http-request
+        url: http://dify-nginx.dify.svc.cluster.local/v1/workflows/run
+        variables: []
+      height: 138
+      id: '1755530969608'
+      parentId: '1755272566458'
+      position:
+        x: 991.3359429595457
+        y: 159.62154611910796
+      positionAbsolute:
+        x: 2362.942530498714
+        y: 446.08755736703864
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "def main(task):\n    return {\"result\": str(task[\"trans_id\"])}\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1755272566458'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Extract trans_id
+        type: code
+        variables:
+        - value_selector:
+          - '1755272566458'
+          - item
+          variable: task
+      height: 84
+      id: '1755633135057'
+      parentId: '1755272566458'
+      position:
+        x: 115.59635143922151
+        y: 358.3075007181696
+      positionAbsolute:
+        x: 1487.2029389783897
+        y: 644.7735119661003
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    viewport:
+      x: -275.5666776695841
+      y: 75.66504546877457
+      zoom: 0.6046129438516259

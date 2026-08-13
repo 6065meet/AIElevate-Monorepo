@@ -1,0 +1,140 @@
+@unauthorized.requests
+Feature: API calls with unauthorized requests
+
+  @AI-4961
+  Scenario: Verify that the /organizations/create API returns status 401 when a POST request is sent with invalid cookie
+    When When I send a "POST" request to the endpoint "/organizations/create" with an invalid authentication cookie
+    Then The "POST" "/organizations/create" endpoint should return code "401"
+    And The response body of "POST" "/organizations/create" should contain the unauthorized access message
+
+  @AI-5640
+  Scenario: Verify that the /organizations/<id> API returns status 401 when a PUT request is sent with invalid cookie
+    When When I send a "PUT" request to the endpoint "/organizations/<id>" with an invalid authentication cookie
+    Then The "PUT" "/organizations/<id>" endpoint should return code "401"
+    And The response body of "PUT" "/organizations/<id>" should contain the unauthorized access message
+
+  @AI-5977
+  Scenario: Verify that the /connections/test-connection API returns status 401 when a POST request is sent with invalid cookie
+    When When I send a "POST" request to the endpoint "/connections/test-connection" with an invalid authentication cookie
+    Then The "POST" "/connections/test-connection" endpoint should return code "401"
+    And The response body of "PUT" "/connections/test-connection" should contain the unauthorized access message
+
+  @AI-3032
+  Scenario: Verify that the /auth/email API returns status code 401 when a PUT request is sent with invalid cookie
+    When I send a "PUT" request to the endpoint "/auth/email" with an invalid authentication cookie
+    Then The "PUT" "/auth/email" endpoint should return code "401"
+    And The response body of "PUT" "/auth/email" should contain the unauthorized access message
+
+  @AI-8101
+  Scenario: Verify that the /auth/microsoft API returns status code 401 when a PUT request is sent with invalid cookie
+    When I send a "PUT" request to the endpoint "/auth/microsoft" with an invalid authentication cookie
+    Then The "PUT" "/auth/microsoft" endpoint should return code "401"
+    And The response body of "PUT" "/auth/microsoft" should contain the unauthorized access message
+
+  @AI-5274
+  Scenario: Verify that the /security/config API returns status code 401 when a GET request is sent with invalid cookie
+    When I send a "GET" request to the endpoint "/security/config" with an invalid authentication cookie
+    Then The "GET" "/security/config" endpoint should return code "401"
+    And The response body of "GET" "/security/config" should contain the unauthorized access message
+
+  @AI-5274
+  Scenario: Verify that the /security/config API returns status code 401 when a POST request is sent with invalid cookie
+    When I send a "POST" request to the endpoint "/security/config" with an invalid authentication cookie
+    Then The "POST" "/security/config" endpoint should return code "401"
+    And The response body of "POST" "/security/config" should contain the unauthorized access message
+
+  @AI-8290
+  Scenario: Verify that the /user_management/bulk/update API returns status code 401 when a POST request is sent with invalid cookie
+    When I send a "POST" request to the endpoint "/user_management/bulk/update" with an invalid authentication cookie
+    Then The "POST" "/user_management/bulk/update" endpoint should return code "401"
+    And The response body of "POST" "/user_management/bulk/update" should contain the unauthorized access message
+
+  @AI-8290
+  Scenario: Verify that the /user_management/bulk/delete API returns status code 401 when a POST request is sent with invalid cookie
+    When I send a "POST" request to the endpoint "/user_management/bulk/delete" with an invalid authentication cookie
+    Then The "POST" "/user_management/bulk/delete" endpoint should return code "401"
+    And The response body of "POST" "/user_management/bulk/delete" should contain the unauthorized access message
+  
+  @AI-8286
+  Scenario: Verify that the /user_management/roles/users API returns status code 401 when a POST request is sent with invalid cookie
+    When I send a "POST" request to the endpoint "/user_management/roles/users" with an invalid authentication cookie
+    Then The "POST" "/user_management/roles/users" endpoint should return code "401"
+    And The response body of "POST" "/user_management/roles/users" should contain the unauthorized access message
+
+  @AI-9713
+    Scenario: Verify that the /users/accounts API returns status code 401 when a GET request is sent with invalid cookie
+    When I send a "GET" request to the endpoint "/users/accounts" with an invalid authentication cookie
+    Then The "GET" "/users/accounts" endpoint should return code "401"
+    And The response body of "GET" "/users/accounts" should contain the unauthorized access message
+  
+  @AI-9713
+    Scenario: Verify that the /users/<email> API returns status code 401 when a GET request is sent with invalid cookie
+    When I send a "GET" request to the endpoint "/users/<email>" with an invalid authentication cookie
+    Then The "GET" "/users/<email>" endpoint should return code "401"
+    And The response body of "GET" "/users/<email>" should contain the unauthorized access message
+
+  @AI-9713
+  Scenario: Verify that the /users/<email> API returns status code 401 when a POST request is sent with invalid cookie
+  When I send a "POST" request to the endpoint "/users/<email>" with an invalid authentication cookie
+  Then The "POST" "/users/<email>" endpoint should return code "401"
+  And The response body of "POST" "/users/<email>" should contain the unauthorized access message
+
+  @AI-9713
+  Scenario: Verify that the /users/<email> API returns status code 401 when a DELETE request is sent with invalid cookie
+  When I send a "DELETE" request to the endpoint "/users/<email>" with an invalid authentication cookie
+  Then The "DELETE" "/users/<email>" endpoint should return code "401"
+  And The response body of "DELETE" "/users/<email>" should contain the unauthorized access message
+
+  @AI-9715
+  Scenario: Verify that the /connections/test-connection/<organization_id>/<connection_id> API returns status code 401 when a GET request is sent with invalid cookie
+  When I send a "GET" request to the endpoint "/connections/test-connection/<organization_id>/<connection_id>" with an invalid authentication cookie
+  Then The "GET" "/connections/test-connection/<organization_id>/<connection_id>" endpoint should return code "401"
+  And The response body of "GET" "/connections/test-connection/<organization_id>/<connection_id>" should contain the unauthorized access message
+
+  @AI-9715
+  Scenario: Verify that the /connections/<connection_id> API returns status code 401 when a GET request is sent with invalid cookie
+  When I send a "GET" request to the endpoint "/connections/<connection_id>" with an invalid authentication cookie
+  Then The "GET" "/connections/<connection_id>" endpoint should return code "401"
+  And The response body of "GET" "/connections/<connection_id>" should contain the unauthorized access message
+
+  @AI-9715
+  Scenario: Verify that the /connections/<connection_id> API returns status code 401 when a PUT request is sent with invalid cookie
+  When I send a "PUT" request to the endpoint "/connections/<connection_id>" with an invalid authentication cookie
+  Then The "PUT" "/connections/<connection_id>" endpoint should return code "401"
+  And The response body of "PUT" "/connections/<connection_id>" should contain the unauthorized access message
+  
+  @AI-4960
+  Scenario: Verify that the /organizations/<id> API returns status code 401 when a DELETE request is sent with invalid cookie
+  When I send a "DELETE" request to the endpoint "/organizations/<id>" with an invalid authentication cookie
+  Then The "DELETE" "/organizations/<id>" endpoint should return code "401"
+  And The response body of "DELETE" "/organizations/<id>" should contain the unauthorized access message
+
+  @AI-9716
+  Scenario: Verify that the /organizations/all API returns status code 401 when a GET request is sent with invalid cookie
+  When I send a "GET" request to the endpoint "/organizations/all" with an invalid authentication cookie
+  Then The "GET" "/organizations/all" endpoint should return code "401"
+  And The response body of "GET" "/organizations/all" should contain the unauthorized access message
+
+  @AI-9719
+  Scenario: Verify that the /organizations/<organization_id> API returns status code 401 when a GET request is sent with invalid cookie
+  When I send a "GET" request to the endpoint "/organizations/<organization_id>" with an invalid authentication cookie
+  Then The "GET" "/organizations/<organization_id>" endpoint should return code "401"
+  And The response body of "GET" "/organizations/<organization_id>" should contain the unauthorized access message
+
+  @AI-9717
+  Scenario: Verify that the /organizations/ehr-vendors API returns status code 401 when a GET request is sent with invalid cookie
+  When I send a "GET" request to the endpoint "/organizations/ehr-vendors" with an invalid authentication cookie
+  Then The "GET" "/organizations/ehr-vendors" endpoint should return code "401"
+  And The response body of "GET" "/organizations/ehr-vendors" should contain the unauthorized access message
+
+  @AI-9718
+  Scenario: Verify that the /organizations/status-check API returns status code 401 when a GET request is sent with invalid cookie
+  When I send a "GET" request to the endpoint "/organizations/status-check" with an invalid authentication cookie
+  Then The "GET" "/organizations/status-check" endpoint should return code "401"
+  And The response body of "GET" "/organizations/status-check" should contain the unauthorized access message
+
+  @AI-9815
+  Scenario: Verify that the /user_management/roles API returns status code 401 when a GET request is sent with invalid cookie
+  When I send a "GET" request to the endpoint "/user_management/roles" with an invalid authentication cookie
+  Then The "GET" "/user_management/roles" endpoint should return code "401"
+  And The response body of "GET" "/user_management/roles" should contain the unauthorized access message

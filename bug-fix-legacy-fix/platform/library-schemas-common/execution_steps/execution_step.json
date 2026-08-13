@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/executions/execution_step.json",
+  "title": "ExecutionStep",
+  "description": "Record of a single step/component execution within a Haystack pipeline.",
+  "type": "object",
+  "properties": {
+    "execution_id": {
+      "type": "string",
+      "description": "Unique identifier for the parent pipeline execution."
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "Identifier of the organization running the pipeline."
+    },
+    "claim_id": {
+      "type": ["string", "null"],
+      "description": "Optional identifier of the claim being processed in this step."
+    },
+    "pipeline_name": {
+      "type": "string",
+      "description": "Name of the pipeline being executed."
+    },
+    "step_uuid": {
+      "type": "string",
+      "description": "Unique identifier for this step execution."
+    },
+    "step_name": {
+      "type": "string",
+      "description": "Name of the component/step being executed (includes operation type)."
+    },
+    "component_name": {
+      "type": ["string", "null"],
+      "description": "Specific component name extracted from Haystack tags (e.g., 'ClaimFormatterNode'), if available."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["started", "success", "failed", "skipped", "dispatched"],
+      "description": "Status of the step execution."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of when the step was recorded."
+    },
+    "error": {
+      "type": ["object", "null"],
+      "description": "Error information if step failed.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Exception type or error code."
+        },
+        "message": {
+          "type": "string",
+          "description": "Error message."
+        }
+      },
+      "required": ["type", "message"]
+    },
+    "metadata": {
+      "type": ["object", "null"],
+      "description": "Optional metadata for the step execution.",
+      "properties": {
+        "io_summary": {
+          "type": ["object", "null"],
+          "description": "Input/output summary for LLM nodes.",
+          "properties": {
+            "inputs": {
+              "type": "object",
+              "description": "Summary of input data.",
+              "properties": {
+                "summary": {
+                  "type": "string"
+                },
+                "token_count": {
+                  "type": "integer"
+                },
+                "document_count": {
+                  "type": "integer"
+                },
+                "schema_version": {
+                  "type": "string",
+                  "default": "v1"
+                }
+              },
+              "required": ["summary", "token_count", "document_count"]
+            },
+            "outputs": {
+              "type": "object",
+              "description": "Summary of output data.",
+              "properties": {
+                "summary": {
+                  "type": "string"
+                },
+                "token_count": {
+                  "type": "integer"
+                },
+                "schema_valid": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["summary", "token_count", "schema_valid"]
+            }
+          },
+          "required": ["inputs", "outputs"]
+        }
+      }
+    }
+  },
+  "required": [
+    "execution_id",
+    "organization_id",
+    "pipeline_name",
+    "step_uuid",
+    "step_name",
+    "status",
+    "timestamp"
+  ]
+}

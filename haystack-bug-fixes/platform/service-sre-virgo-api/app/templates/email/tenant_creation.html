@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Tenant Created</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h2 style="color: #2c3e50;">New Tenant Requires Review</h2>
+        
+        <p>
+            A new tenant has been created in the Virgo platform
+            and requires SRE team review:
+        </p>
+        
+        <table style="border-collapse: collapse; margin: 20px 0; width: 100%;">
+            <tr>
+                <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #ddd;">
+                    Tenant ID:
+                </td>
+                <td style="padding: 8px; border-bottom: 1px solid #ddd;">
+                    {{ tenant_id }}
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #ddd;">
+                    Tenant Name:
+                </td>
+                <td style="padding: 8px; border-bottom: 1px solid #ddd;">
+                    {{ tenant_name }}
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #ddd;">
+                    Platform ID:
+                </td>
+                <td style="padding: 8px; border-bottom: 1px solid #ddd;">
+                    {{ platform_id }}
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #ddd;">
+                    Environment:
+                </td>
+                <td style="padding: 8px; border-bottom: 1px solid #ddd;">
+                    {{ environment }}
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #ddd;">
+                    Tenant Type:
+                </td>
+                <td style="padding: 8px; border-bottom: 1px solid #ddd;">
+                    {{ tenant_type }}
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #ddd;">
+                    Status:
+                </td>
+                <td style="padding: 8px; border-bottom: 1px solid #ddd;">
+                    <strong>Under Construction</strong>
+                </td>
+            </tr>
+        </table>
+        
+        <p style="margin-top: 20px;">
+            <strong>Action Required:</strong>
+            Please review the tenant configuration and proceed with
+            infrastructure setup.
+        </p>
+        
+        <p style="margin-top: 30px; color: #7f8c8d;">
+            Best regards,<br>
+            Virgo Platform
+        </p>
+    </div>
+</body>
+</html>

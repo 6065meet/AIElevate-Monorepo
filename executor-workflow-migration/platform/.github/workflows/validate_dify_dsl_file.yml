@@ -1,0 +1,200 @@
+name: Validate Dify DSL Files
+
+on:         # Run on all events as this workflow is marked as 
+  push:     # "Require status checks to pass" in the Main branch ruleset
+  pull_request:
+
+permissions:
+  contents: read        # Required for checkout and paths-filter
+  pull-requests: read   # Required for paths-filter to access PR information
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      yaml-changed: ${{ steps.filter.outputs.yaml }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+        
+    - name: Check for YAML changes
+      uses: dorny/paths-filter@v3
+      id: filter
+      with:
+        filters: |
+          yaml:
+            - '**/workflows/**/*.yml'
+            - '**/workflows/**/*.yaml'
+
+  validate-dify-dsl:
+    needs: detect-changes
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Check if validation needed
+      id: should_run
+      run: |
+        if [ "${{ needs.detect-changes.outputs.yaml-changed }}" == "true" ]; then
+          echo "should_run=true" >> $GITHUB_OUTPUT
+          echo "✅ YAML files changed - validation will run"
+        else
+          echo "should_run=false" >> $GITHUB_OUTPUT
+          echo "✅ No YAML files changed - validation skipped"
+        fi
+    
+    - name: Checkout code
+      if: steps.should_run.outputs.should_run == 'true'
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      if: steps.should_run.outputs.should_run == 'true'
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        
+    - name: Install dependencies
+      if: steps.should_run.outputs.should_run == 'true'
+      run: |
+        python -m pip install --upgrade pip
+        pip install pyyaml
+        
+    - name: Find and validate Dify DSL files
+      if: steps.should_run.outputs.should_run == 'true'
+      run: |
+        python -c "
+        import os
+        import yaml
+        import sys
+        import re
+        from pathlib import Path
+        
+        def validate_main_prefix(value, field_name):
+            '''Validate that a value starts with main- prefix'''
+            if not value or not isinstance(value, str) or not value.startswith('main-'):
+                return f'{field_name} must start with \"main-\", got: {value}'
+            return None
+        
+        def validate_dify_dsl_file(file_path):
+            errors = []
+            
+            # Check if filename has 'main-' prefix
+            filename = os.path.basename(file_path)
+            filename_error = validate_main_prefix(filename, 'Filename')
+            if filename_error:
+                errors.append(filename_error)
+            
+            try:
+                with open(file_path, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                    
+                # Parse YAML
+                try:
+                    data = yaml.safe_load(content)
+                except yaml.YAMLError as e:
+                    errors.append(f'Invalid YAML format: {str(e)}')
+                    return errors
+                
+                # Check app.description exists and is not null/empty
+                if 'app' not in data:
+                    errors.append('Missing \"app\" section')
+                else:
+                    app_section = data['app']
+                    
+                    # Check description
+                    if 'description' not in app_section:
+                        errors.append('Missing \"app.description\" field')
+                    elif not app_section['description'] or not isinstance(app_section['description'], str) or app_section['description'].strip() == '':
+                        errors.append('\"app.description\" must be a non-empty string')
+                    else:
+                        desc_error = validate_main_prefix(app_section['description'], '\"app.description\" value')
+                        if desc_error:
+                            errors.append(desc_error)
+                    
+                    # Check name
+                    if 'name' not in app_section:
+                        errors.append('Missing \"app.name\" field')
+                    elif not app_section['name'] or not isinstance(app_section['name'], str) or app_section['name'].strip() == '':
+                        errors.append('\"app.name\" must be a non-empty string')
+                    else:
+                        name_error = validate_main_prefix(app_section['name'], '\"app.name\" value')
+                        if name_error:
+                            errors.append(name_error)
+                
+                    # Check that app.description matches app.name
+                    if ('description' in app_section and 'name' in app_section and 
+                        app_section['description'] and app_section['name'] and
+                        isinstance(app_section['description'], str) and isinstance(app_section['name'], str)):
+                        if app_section['description'].strip() != app_section['name'].strip():
+                            errors.append(f'\"app.description\" must match \"app.name\". Got description: \"{app_section[\"description\"]}\" and name: \"{app_section[\"name\"]}\"')
+                
+                # Check Authorization:Bearer pattern
+                lines = content.split('\n')
+                for line_num, line in enumerate(lines, 1):
+                    if 'Authorization:Bearer' in line:
+                        # Check if it matches the expected pattern
+                        if 'Authorization:Bearer {PLACEHOLDER_ACCESS_KEY}' not in line:
+                            errors.append(f'Line {line_num}: Authorization:Bearer must be set to \"Authorization:Bearer {{PLACEHOLDER_ACCESS_KEY}}\"')
+                
+            except Exception as e:
+                errors.append(f'Error reading file: {str(e)}')
+            
+            return errors
+        
+        # Find all YAML files in workflows directories (excluding .github/workflows)
+        workflow_files = []
+        for root, dirs, files in os.walk('.'):
+            if '/workflows/' in root or '\\\\workflows\\\\' in root:
+                # Skip .github/workflows directory as those are GitHub Actions workflows, not Dify DSL files
+                if '.github' not in root:
+                    for file in files:
+                        if file.endswith('.yaml') or file.endswith('.yml'):
+                            workflow_files.append(os.path.join(root, file))
+        
+        if not workflow_files:
+            print('No YAML files found in workflows directories')
+            sys.exit(0)
+        
+        print(f'Found {len(workflow_files)} YAML files in workflows directories:')
+        for file in workflow_files:
+            print(f'  {file}')
+        
+        all_errors = []
+        for file_path in workflow_files:
+            print(f'\nValidating: {file_path}')
+            errors = validate_dify_dsl_file(file_path)
+            if errors:
+                print(f'❌ Validation failed for {file_path}:')
+                for error in errors:
+                    print(f'  - {error}')
+                all_errors.extend([f'{file_path}: {error}' for error in errors])
+            else:
+                print(f'✅ {file_path} is valid')
+        
+        if all_errors:
+            print(f'\\n❌ Validation failed with {len(all_errors)} error(s):')
+            for error in all_errors:
+                print(f'  - {error}')
+            sys.exit(1)
+        else:
+            print(f'\\n✅ All {len(workflow_files)} Dify DSL files are valid!')
+        "
+
+  # This job ensures the workflow always has a successful status check
+  # even when no YAML files are changed
+  validation-status:
+    runs-on: ubuntu-latest
+    needs: [detect-changes, validate-dify-dsl]
+    if: always()  # Always run this job
+    steps:
+    - name: Check validation result
+      run: |
+        if [ "${{ needs.detect-changes.outputs.yaml-changed }}" == "false" ]; then
+          echo "✅ No YAML workflow files were changed - validation skipped"
+          exit 0
+        elif [ "${{ needs.validate-dify-dsl.result }}" == "success" ]; then
+          echo "✅ YAML validation passed"
+          exit 0
+        else
+          echo "❌ YAML validation failed"
+          exit 1
+        fi

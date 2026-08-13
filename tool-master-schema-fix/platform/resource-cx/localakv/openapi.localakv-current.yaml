@@ -1,0 +1,346 @@
+openapi: 3.0.3
+info:
+  title: LocalAKV Current API Contract
+  version: 0.1.0
+  description: Strict description of the current LocalAKV API behavior as implemented.
+servers:
+  - url: /api
+paths:
+  /secrets:
+    get:
+      summary: List local secrets
+      parameters:
+        - in: query
+          name: prefix
+          schema:
+            type: string
+        - in: query
+          name: search
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Secret metadata list in success envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListSecretsSuccessEnvelope'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /secrets/{name}:
+    parameters:
+      - in: path
+        name: name
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: '^[A-Za-z0-9-_.]+$'
+
+    head:
+      summary: Check local secret existence by name
+      responses:
+        '200':
+          description: Secret exists (status only)
+        '404':
+          description: Secret does not exist (status only)
+        '400':
+          description: Invalid path parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+    get:
+      summary: Get local secret by name
+      parameters:
+        - in: query
+          name: includeValue
+          required: false
+          schema:
+            type: string
+            enum: ['true', 'false']
+            default: 'true'
+          description: When 'false', value is returned as an empty string.
+      responses:
+        '200':
+          description: Secret found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetSecretSuccessEnvelope'
+        '404':
+          description: Secret not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                secretNotFound:
+                  value:
+                    data: null
+                    error:
+                      code: SECRET_NOT_FOUND
+                      message: Secret my-secret not found
+                    meta:
+                      requestId: req_example
+        '400':
+          description: Invalid query or path parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+    put:
+      summary: Create or update local secret
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PutSecretBody'
+      responses:
+        '200':
+          description: Secret upserted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpsertSecretSuccessEnvelope'
+        '400':
+          description: Invalid path parameters or request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+    delete:
+      summary: Delete local secret
+      responses:
+        '200':
+          description: Delete operation result (true when deleted, false when missing)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteSecretSuccessEnvelope'
+        '400':
+          description: Invalid path parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /secrets/bulk-import:
+    post:
+      summary: Bulk import secrets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [name, value]
+                    properties:
+                      name:
+                        type: string
+                        minLength: 1
+                        maxLength: 255
+                        pattern: '^[A-Za-z0-9-_.]+$'
+                      value:
+                        type: string
+                      contentType:
+                        type: string
+      responses:
+        '200':
+          description: Bulk import completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkImportSuccessEnvelope'
+        '400':
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+components:
+  schemas:
+    ApiMeta:
+      type: object
+      properties:
+        requestId:
+          type: string
+
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          nullable: true
+
+    ErrorEnvelope:
+      type: object
+      required: [data, error]
+      properties:
+        data:
+          type: 'null'
+        error:
+          $ref: '#/components/schemas/ApiError'
+        meta:
+          $ref: '#/components/schemas/ApiMeta'
+
+    Secret:
+      type: object
+      required: [name, value, createdAt, updatedAt]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: '^[A-Za-z0-9-_.]+$'
+        value:
+          type: string
+        contentType:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    SecretMetadata:
+      allOf:
+        - $ref: '#/components/schemas/Secret'
+        - type: object
+          properties:
+            value:
+              readOnly: true
+          required: []
+
+    PutSecretBody:
+      type: object
+      required: [value]
+      properties:
+        value:
+          type: string
+        contentType:
+          type: string
+
+    ListSecretsData:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [name, createdAt, updatedAt]
+            properties:
+              name:
+                type: string
+              contentType:
+                type: string
+              createdAt:
+                type: string
+              updatedAt:
+                type: string
+
+    GetSecretData:
+      type: object
+      required: [secret]
+      properties:
+        secret:
+          $ref: '#/components/schemas/Secret'
+
+    UpsertSecretData:
+      type: object
+      required: [secret]
+      properties:
+        secret:
+          $ref: '#/components/schemas/Secret'
+
+    DeleteSecretData:
+      type: object
+      required: [deleted, name]
+      properties:
+        deleted:
+          type: boolean
+        name:
+          type: string
+
+    BulkImportData:
+      type: object
+      required: [imported]
+      properties:
+        imported:
+          type: integer
+
+    ListSecretsSuccessEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/ListSecretsData'
+        meta:
+          $ref: '#/components/schemas/ApiMeta'
+        error:
+          type: 'null'
+
+    GetSecretSuccessEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/GetSecretData'
+        meta:
+          $ref: '#/components/schemas/ApiMeta'
+        error:
+          type: 'null'
+
+    UpsertSecretSuccessEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/UpsertSecretData'
+        meta:
+          $ref: '#/components/schemas/ApiMeta'
+        error:
+          type: 'null'
+
+    DeleteSecretSuccessEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/DeleteSecretData'
+        meta:
+          $ref: '#/components/schemas/ApiMeta'
+        error:
+          type: 'null'
+
+    BulkImportSuccessEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/BulkImportData'
+        meta:
+          $ref: '#/components/schemas/ApiMeta'
+        error:
+          type: 'null'

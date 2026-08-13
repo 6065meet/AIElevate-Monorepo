@@ -1,0 +1,96 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`snapshot HealthStatusIcon loading 1`] = `
+<DocumentFragment>
+  <div
+    class="relative w-12 h-0"
+  >
+    <div
+      class="ailds-loader ailds-loader--block ailds-loader--block-parent"
+    >
+      <div
+        aria-label="Loading…"
+        aria-live="assertive"
+        class="ailds-loader--triple-dot"
+        data-testid="loading-animation"
+        role="status"
+        style="width: 36px;"
+      />
+    </div>
+  </div>
+</DocumentFragment>
+`;
+
+exports[`snapshot HealthStatusIcon no data 1`] = `<DocumentFragment />`;
+
+exports[`snapshot HealthStatusIcon with error 1`] = `
+<DocumentFragment>
+  <div
+    aria-label="Health check failed!"
+    role="alert"
+    title="Health check failed!"
+  >
+    <svg
+      class="w-[24px] h-[24px]"
+      fill="none"
+      viewBox="0 0 20 21"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <g>
+        <path
+          d="M10.0001 18.8334C14.6025 18.8334 18.3334 15.1024 18.3334 10.5C18.3334 5.89765 14.6025 2.16669 10.0001 2.16669C5.39771 2.16669 1.66675 5.89765 1.66675 10.5C1.66675 15.1024 5.39771 18.8334 10.0001 18.8334Z"
+          fill="#DC2626"
+          stroke="#DC2626"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+        />
+        <path
+          d="M10 7.16669V10.5M10 13.8334H10.0083"
+          stroke="#fff"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+        />
+      </g>
+    </svg>
+  </div>
+</DocumentFragment>
+`;
+
+exports[`snapshot HealthStatusIcon with good data 1`] = `<DocumentFragment />`;
+
+exports[`snapshot HealthStatusIcon with unhealthy status 1`] = `
+<DocumentFragment>
+  <div
+    aria-label="Health status error!"
+    role="alert"
+    title="Health status error!"
+  >
+    <svg
+      class="w-[24px] h-[24px]"
+      fill="none"
+      viewBox="0 0 20 21"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <g>
+        <path
+          d="M10.0001 18.8334C14.6025 18.8334 18.3334 15.1024 18.3334 10.5C18.3334 5.89765 14.6025 2.16669 10.0001 2.16669C5.39771 2.16669 1.66675 5.89765 1.66675 10.5C1.66675 15.1024 5.39771 18.8334 10.0001 18.8334Z"
+          fill="#DC2626"
+          stroke="#DC2626"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+        />
+        <path
+          d="M10 7.16669V10.5M10 13.8334H10.0083"
+          stroke="#fff"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+        />
+      </g>
+    </svg>
+  </div>
+</DocumentFragment>
+`;

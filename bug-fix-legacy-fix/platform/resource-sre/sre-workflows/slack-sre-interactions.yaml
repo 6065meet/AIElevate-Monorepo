@@ -1,0 +1,231 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "actions": {
+            "Filter_array": {
+                "type": "Query",
+                "inputs": {
+                    "from": "@triggerBody()?['$formdata']",
+                    "where": "@equals(item()?['key'], 'payload')"
+                },
+                "runAfter": {}
+            },
+            "Parse_JSON": {
+                "type": "ParseJson",
+                "inputs": {
+                    "content": "@body('Filter_array')[0]['value']",
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string"
+                            },
+                            "user": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string"
+                                    },
+                                    "username": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "actions": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "action_id": {
+                                            "type": "string"
+                                        },
+                                        "value": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "response_url": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "runAfter": {
+                    "Filter_array": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Compose": {
+                "type": "Compose",
+                "inputs": {
+                    "user": "@{body('Parse_JSON')?['user']['username']}",
+                    "action": "@{body('Parse_JSON')?['actions'][0]['action_id']}",
+                    "platform": "@{body('Parse_JSON')?['actions'][0]['value']}",
+                    "response_url": "@{body('Parse_JSON')?['response_url']}"
+                },
+                "runAfter": {
+                    "Parse_JSON": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Switch": {
+                "type": "Switch",
+                "expression": "@body('Parse_JSON')?['actions'][0]['action_id']",
+                "default": {
+                    "actions": {
+                        "Print_action": {
+                            "type": "Compose",
+                            "inputs": "@body('Parse_JSON')?['actions'][0]['action_id']"
+                        }
+                    }
+                },
+                "cases": {
+                    "discard_deploy": {
+                        "actions": {
+                            "Slack_discard_deploy": {
+                                "type": "Http",
+                                "inputs": {
+                                    "uri": "@body('Parse_JSON')?['response_url']",
+                                    "method": "POST",
+                                    "headers": {
+                                        "Content-Type": "application/json"
+                                    },
+                                    "body": {
+                                        "response_type": "ephemeral",
+                                        "replace_original": true,
+                                        "delete_original": true
+                                    }
+                                },
+                                "runtimeConfiguration": {
+                                    "contentTransfer": {
+                                        "transferMode": "Chunked"
+                                    }
+                                }
+                            }
+                        },
+                        "case": "discard_deploy"
+                    },
+                    "force_deploy": {
+                        "actions": {
+                            "Compose_AzDO_payload_redeploy": {
+                                "type": "Compose",
+                                "inputs": {
+                                    "arm_connection": "@if(\n    equals(outputs('platform'), 'nightly-prod'),\n    'global_azdo_production',\n    'global_azdo_dev'\n)",
+                                    "customer": "nightly",
+                                    "environment": "@split(outputs('platform'), '-')[1]",
+                                    "location": "eastus2",
+                                    "scenario": "nightly",
+                                    "soft_destroy": "true"
+                                },
+                                "runAfter": {
+                                    "platform": [
+                                        "SUCCEEDED"
+                                    ]
+                                }
+                            },
+                            "Get_AAD_Token_redeploy": {
+                                "type": "Http",
+                                "inputs": {
+                                    "uri": "@concat('https://login.microsoftonline.com/', appsetting('AzureDevOpsTenantId'), '/oauth2/v2.0/token')",
+                                    "method": "POST",
+                                    "headers": {
+                                        "Content-Type": "application/x-www-form-urlencoded"
+                                    },
+                                    "body": "@concat('grant_type=client_credentials&client_id=', appsetting('AzureDevOpsClientId'), '&client_secret=', appsetting('AzureDevOpsClientSecret'), '&scope=499b84ac-1321-427f-aa17-267ca6975798/.default')"
+                                },
+                                "runAfter": {
+                                    "Compose_AzDO_payload_redeploy": [
+                                        "SUCCEEDED"
+                                    ]
+                                },
+                                "runtimeConfiguration": {
+                                    "contentTransfer": {
+                                        "transferMode": "Chunked"
+                                    }
+                                }
+                            },
+                            "Trigger_redeploy": {
+                                "type": "Http",
+                                "inputs": {
+                                    "uri": "https://dev.azure.com/ailevate/Platform/_apis/pipelines/45/runs?api-version=7.1",
+                                    "method": "POST",
+                                    "headers": {
+                                        "Authorization": "Bearer @{body('Get_AAD_Token_redeploy')?['access_token']}",
+                                        "Content-Type": "application/json"
+                                    },
+                                    "body": {
+                                        "resources": {
+                                            "repositories": {
+                                                "self": {
+                                                    "refName": "refs/heads/main"
+                                                }
+                                            }
+                                        },
+                                        "templateParameters": "@outputs('Compose_AzDO_payload_redeploy')"
+                                    }
+                                },
+                                "runAfter": {
+                                    "Get_AAD_Token_redeploy": [
+                                        "SUCCEEDED"
+                                    ]
+                                },
+                                "runtimeConfiguration": {
+                                    "contentTransfer": {
+                                        "transferMode": "Chunked"
+                                    }
+                                }
+                            },
+                            "Slack_redeploy": {
+                                "type": "Http",
+                                "inputs": {
+                                    "uri": "@body('Parse_JSON')?['response_url']",
+                                    "method": "POST",
+                                    "headers": {
+                                        "Content-Type": "application/json"
+                                    },
+                                    "body": {
+                                        "response_type": "ephemeral",
+                                        "replace_original": true,
+                                        "text": "🔁 *Force deployment* for `@{outputs('platform')}` has been triggered.\n\nThis will take some time - the platform must first be removed, then redeployed.\n\n🗑️ Destroy pipeline: <https://dev.azure.com/ailevate/Platform/_build?definitionId=45|Track Destroy Pipeline>\n🚀 Deploy pipeline: <https://dev.azure.com/ailevate/Platform/_build?definitionId=7|Track Deploy Pipeline>"
+                                    }
+                                },
+                                "runAfter": {
+                                    "Get_AAD_Token_redeploy": [
+                                        "SUCCEEDED"
+                                    ]
+                                },
+                                "runtimeConfiguration": {
+                                    "contentTransfer": {
+                                        "transferMode": "Chunked"
+                                    }
+                                }
+                            },
+                            "platform": {
+                                "type": "Compose",
+                                "inputs": "@body('Parse_JSON')?['actions'][0]['value']"
+                            }
+                        },
+                        "case": "force_deploy"
+                    }
+                },
+                "runAfter": {
+                    "Compose": [
+                        "SUCCEEDED"
+                    ]
+                }
+            }
+        },
+        "contentVersion": "1.0.0.0",
+        "outputs": {},
+        "triggers": {
+            "slack-sre-interactions": {
+                "type": "Request",
+                "kind": "Http"
+            }
+        }
+    },
+    "kind": "Stateful"
+}

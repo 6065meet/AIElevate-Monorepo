@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/api_auth_none.json",
+  "title": "API No Auth Config",
+  "description": "API authentication configuration for public APIs.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["none"],
+      "default": "none",
+      "description": "No authentication."
+    }
+  },
+  "required": ["type"]
+}

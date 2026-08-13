@@ -1,0 +1,160 @@
+# =============================================================================
+# ConfigMap holding the Alloy program for the events watcher.
+# Namespace-scoped (monitoring). Mounted into the Deployment at /etc/alloy.
+#
+# NOTE ON COMMENT SYNTAX:
+#   Lines starting with `#` at this YAML level are YAML comments.
+#   Everything under `config.alloy: |` is the Alloy program, where comments
+#   use `//` (Alloy/River syntax), NOT `#`.
+# =============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alloy-events-config
+  namespace: monitoring
+data:
+  config.alloy: |
+    // =========================================================================
+    // Grafana Alloy - Kubernetes Events -> Grafana Cloud Loki pipeline
+    // -------------------------------------------------------------------------
+    // PURPOSE
+    //   Forward Kubernetes *control-plane Events* (NOT container stdout) to Loki
+    //   so we can detect pods that are not in a healthy state. Primary targets:
+    //       * Pending / unschedulable   -> reason="FailedScheduling"
+    //       * CrashLoopBackOff          -> reason="BackOff"
+    //   plus other failure reasons (full list in the allowlist below).
+    //
+    // WHY EVENTS, NOT kube-state-metrics (KSM)
+    //   By design there is no KSM and no metrics pillar. Events are a near-zero
+    //   cost change-stream that tells us WHEN something breaks. The trade-off:
+    //   events are NOT a state oracle (they fire on change, not continuously),
+    //   so "is pod X still Pending right now?" is best-effort. This is an
+    //   accepted limitation - see README -> "What this does and does NOT do".
+    //
+    // DEDUPLICATION (read before changing replicas)
+    //   These components run in a SINGLE-REPLICA Deployment, not the node
+    //   DaemonSet. The events API is cluster-wide, so exactly one watcher = one
+    //   copy of each event. Do NOT add these components to a DaemonSet, and do
+    //   NOT set replicas > 1 without enabling Alloy clustering - either will
+    //   duplicate every event in Loki.
+    //
+    // PIPELINE SHAPE
+    //   source (1) -> process (2) -> write (3)
+    //   The process stage is intentionally clean: NO multiline, NO app-JSON
+    //   parsing, NO "drop older_than" stage. Those belong to the pod-log
+    //   DaemonSet pipeline, not here.
+    // =========================================================================
+
+    // -------------------------------------------------------------------------
+    // (1) SOURCE - watch the Kubernetes Events API across ALL namespaces.
+    //
+    //   log_format = "json": each event becomes a JSON line we parse in (2).
+    //   The component emits these LABELS:  namespace, job (= job_name), instance
+    //   Everything else (reason, type, kind, name, message, count, ...) lives
+    //   INSIDE the JSON line - events do not carry the involved Pod's labels,
+    //   which is exactly why `platform` is injected at write time, not read here.
+    // -------------------------------------------------------------------------
+    loki.source.kubernetes_events "events" {
+      job_name   = "kubernetes-events"
+      log_format = "json"
+      forward_to = [loki.process.events.receiver]
+    }
+
+    // -------------------------------------------------------------------------
+    // (2) PROCESS - parse, filter down to signal-only, and label.
+    // -------------------------------------------------------------------------
+    loki.process "events" {
+      forward_to = [loki.write.grafana_cloud.receiver]
+
+      // Pull the fields we care about out of the event JSON.
+      //   reason  -> failure class (FailedScheduling, BackOff, ...)
+      //   type    -> Normal | Warning
+      //   kind    -> involved object kind (Pod, Node, ...)
+      //   message -> human-readable detail; kept in the line for triage
+      stage.json {
+        expressions = {
+          reason  = "reason",
+          type    = "type",
+          kind    = "kind",
+          message = "message",
+        }
+      }
+
+      // DROP all Normal events everywhere. Normal events are the overwhelming
+      // majority of event volume and carry no failure signal. This also removes
+      // kube-system Normal chatter. Only Warning-type events proceed.
+      stage.drop {
+        source              = "type"
+        expression          = "^Normal$"
+        drop_counter_reason = "normal_event"
+      }
+
+      // Promote low-cardinality fields to indexed labels for fast querying.
+      // reason / type / kind are all bounded sets, so they are safe as labels.
+      // We deliberately do NOT promote the pod name (high cardinality + churns
+      // as failing pods are recreated). The pod name stays in the JSON line and
+      // is queried with `| json` when needed.
+      stage.labels {
+        values = { reason = "reason", type = "type", kind = "kind" }
+      }
+
+      // ALLOWLIST - keep ONLY the failure reasons we care about; drop the rest.
+      //
+      //   `!~` in a Loki selector is FULLY ANCHORED, so each token matches the
+      //   reason EXACTLY (no accidental substring matches). An empty/absent
+      //   reason also matches `!~` and is therefore dropped.
+      //
+      //   Pod-scoped reasons (event kind=Pod, name=<pod>):
+      //     FailedScheduling, BackOff, Failed, FailedMount, FailedAttachVolume,
+      //     FailedCreatePodSandBox, NetworkNotReady, Preempted, Evicted
+      //
+      //   Node-scoped reasons (event kind=Node, name=<node>):
+      //     OOMKilling, NodeNotReady
+      //       ^ NOT attributable to a pod by name (the name is the node). A pod
+      //         OOM ALSO emits a BackOff (kind=Pod) event - that BackOff is the
+      //         pod-level signal. Use `kind` to separate node-infra events from
+      //         pod failures in dashboards/alerts.
+      //
+      //   To add coverage: add the reason token here, then verify the EXACT
+      //   string by triggering it on a test cluster (README -> "Extending the
+      //   allowlist"). A typo = a permanent silent miss.
+      stage.match {
+        selector            = `{reason!~"FailedScheduling|BackOff|Failed|FailedMount|FailedAttachVolume|FailedCreatePodSandBox|NetworkNotReady|Preempted|Evicted|OOMKilling|NodeNotReady"}`
+        action              = "drop"
+        drop_counter_reason = "reason_not_allowlisted"
+      }
+
+      // Drop the per-component `instance` label. It changes on every pod restart
+      // and would cause needless stream churn. Pod identity is preserved in the
+      // line, so nothing useful is lost.
+      stage.label_drop {
+        values = ["instance"]
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // (3) WRITE - ship to Grafana Cloud Loki.
+    //
+    //   `platform` is the ONLY business label and the primary query dimension.
+    //   It identifies the customer (one platform per single-tenant cluster) and
+    //   is injected per-cluster via the PLATFORM env var (set on the Deployment
+    //   by the deploy pipeline). Primary query:
+    //       {job="kubernetes-events", platform="<customer>"}
+    //
+    //   SECURITY - the url/username/password below are PLACEHOLDERS.
+    //   Do NOT commit real credentials to git. For production, source them from
+    //   a Kubernetes Secret via env vars and reference them with sys.env(...).
+    //   See README -> "Credentials (production)".
+    // -------------------------------------------------------------------------
+    loki.write "grafana_cloud" {
+      external_labels = {
+        platform = sys.env("PLATFORM"),
+      }
+      endpoint {
+        url = "<-grafana-cloud-loki-url->"
+        basic_auth {
+          username = "<-grafana-cloud-loki-user->"
+          password = "<-grafana-cloud-loki-api-key->"
+        }
+      }
+    }

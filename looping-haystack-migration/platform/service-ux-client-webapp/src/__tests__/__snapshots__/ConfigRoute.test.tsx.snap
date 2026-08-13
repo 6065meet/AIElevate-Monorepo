@@ -1,0 +1,12 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ConfigRoute > snapshot ConfigRoute 1`] = `
+<DocumentFragment>
+  <div
+    class="relative flex-1 screen:overflow-auto flex flex-col p-0 screen:p-0"
+    data-testid="page-content"
+  >
+    __OUTLET__
+  </div>
+</DocumentFragment>
+`;

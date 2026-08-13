@@ -1,0 +1,7 @@
+import { createLazyFileRoute } from '@tanstack/react-router'
+import MicrosoftRoute from '@/src/components/routes/ConfigRoute/AuthRoute/MicrosoftRoute/MicrosoftRoute'
+import { ROUTES } from '@/src/config/routeConstants'
+
+export const Route = createLazyFileRoute(ROUTES.MICROSOFT)({
+  component: MicrosoftRoute
+})

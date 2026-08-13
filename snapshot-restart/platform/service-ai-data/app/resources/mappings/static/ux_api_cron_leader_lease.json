@@ -1,0 +1,49 @@
+{
+  "settings": {
+    "index": {
+      "routing": {
+        "allocation": {
+          "include": {
+            "_tier_preference": "data_content"
+          }
+        }
+      },
+      "number_of_shards": "1",
+      "number_of_replicas": "1"
+    }
+  },
+  "mappings": {
+    "properties": {
+      "acquiredAt": {
+        "type": "date"
+      },
+      "expiresAt": {
+        "type": "date"
+      },
+      "hostname": {
+        "type": "text",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256
+          }
+        }
+      },
+      "lastRenewedAt": {
+        "type": "date"
+      },
+      "leaderId": {
+        "type": "text",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256
+          }
+        }
+      },
+      "leadershipGeneration": {
+        "type": "long"
+      }
+    }
+  }
+}

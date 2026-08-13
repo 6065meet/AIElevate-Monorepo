@@ -1,0 +1,38 @@
+/* try not to add anything in this file, and try to refactor anything in here so it is no longer needed */
+
+.auth-type-picker .auth-tag-group > span:empty {
+  display: none;
+}
+
+.w-\[--trigger-width\] {
+  min-width: fit-content;
+}
+
+.error-page-active {
+  .organization-picker-wrapper {
+    display: none;
+  }
+}
+
+.jolly-GridListItem[data-is-draggable="false"] [slot="drag"] {
+  visibility: hidden;
+}
+
+/* Global rule to bold text in highlighted filter controls */
+.border-control-highlight-border * {
+  font-weight: bold;
+}
+
+@media screen {
+  body:not(.print-mode):not(.email-digest-report-mode) {
+    overflow: hidden; /* scrollbars should be set on containers */
+  }
+}
+
+/* Email digest report is a standalone puppeteer-rendered page — force the
+  document background to match the page wrapper so no dark bleed shows beneath
+  the content when the OS is in dark mode. */
+html.email-digest-report-mode,
+body.email-digest-report-mode {
+  background-color: var(--tokens-neutral-bg-50);
+}

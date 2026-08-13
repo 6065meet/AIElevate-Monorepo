@@ -1,0 +1,50 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "execution_id": {
+        "type": "string"
+      },
+      "organization_id": {
+        "type": "string"
+      },
+      "claim_id": {
+        "type": "string"
+      },
+      "pipeline_name": {
+        "type": "string"
+      },
+      "step_uuid": {
+        "type": "string"
+      },
+      "step_name": {
+        "type": "string"
+      },
+      "component_name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "type": "string"
+      },
+      "error": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "timestamp": {
+        "type": "string"
+      }
+    }
+  }
+}

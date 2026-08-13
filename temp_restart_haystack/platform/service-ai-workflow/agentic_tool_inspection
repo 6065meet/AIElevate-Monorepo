@@ -1,0 +1,672 @@
+Base URL: http://localhost:8006
+Model: inclusionAI/Qwen3-32B-AWorld
+Claim ID: 2387888
+Service date: 2025-01-22
+Coverage JSON: /Users/matthew.degenaro/dev/testing/platform/resource-ds/pipelines/claim_analysis/v2_1/output/coverage_result_2387888_20260222_154014.json
+Components: service_line_agent, coverage_verification
+Repeats: 1
+Denial summary chars: 172
+
+[36m========================================================================================[0m
+[1m[34mservice_line_agent.executor.run_async [run 1/1][0m
+[36m========================================================================================[0m
+[1mname[0m: service_line_agent.executor.run_async
+[1mstatus[0m: [32m[1mPASS[0m
+[1mduration_s[0m: 36.50
+[35m------------------------------------------------[0m
+[1mRaw Text Prefix[0m
+[35m------------------------------------------------[0m
+[33m[1][0m 
+
+I'll help you analyze this denied claim and determine the appropriate remediation path. Let me start by searching for relevant policy information.
+[33m[2][0m Let me try a different approach to find relevant policy information.
+[33m[3][0m Let me try to search for the specific policy that was mentioned in the coverage evaluation summary.
+[33m[4][0m {"reference_id": "78202A35-9B26-4246-9173-986190EC5421", "action_path": "appeal_admin", "denial_root_cause": "frequency_limit", "reasoning": "The claim was denied due to frequency limits (N640) and benefit maximum issues (CO119) for procedure code 99487. The coverage evaluation confirmed that while CPT 99487 is included in the Prolonged Services Policy, none of the submitted diagnosis codes (E78.2, I10) are supported by the policy. The clinical context shows the patient has multiple cardiovascular risk factors including hypertension and hyperlipidemia, with progressive symptoms including chest discomfort and bilateral leg edema. These findings support the medical necessity of the prolonged services provided.", "summary": "Appeal the denial based on medical necessity and frequency limit exceptions. Clinical evidence shows progressive cardiovascular symptoms requiring extended care.", "confidence_score": 0.85}
+[33m[5][0m {"reference_id": "78202A35-9B26-4246-9173-986190EC5421", "action_path": "appeal_admin", "denial_root_cause": "frequency_limit", "reasoning": "The claim was denied due to frequency limits (N640) and benefit maximum issues (CO119) for procedure code 99487. The coverage evaluation confirmed that while CPT 99487 is included in the Prolonged Services Policy, none of the submitted diagnosis codes (E78.2, I10) are supported by the policy. The clinical context shows the patient has multiple cardiovascular risk factors including hypertension and hyperlipidemia, with progressive symptoms including chest discomfort and bilateral leg edema. These findings support the medical necessity of the prolonged services provided.", "policy_evidence": [ "The policy text confirms that CPT code 99487 is included in the Prolonged Services Policy, specifically mentioning it in the section about Care Management (CM) CPT codes." ], "clinical_support_points": [ "DAP: Patient has primary hypertension (I10) with systolic <130 and diastolic <80 targets", "DAP: Patient has mixed hyperlipidemia (E78.2) managed with statin therapy", "Physical Exam: Varicosities in both legs documented on multiple occasions (July 2023, January 2024, April 2024)", "Physical Exam: Mild bilateral lower extremity edema documented across all exams", "HOPI: Progressive symptoms including chest discomfort, dizziness, and dyspnea by November 2024" ], "recommended_icd10_codes": [], "icd10_rationale": null, "recommended_procedure_code": null, "appeal_arguments": [ "The service was medically necessary due to the patient's progressive cardiovascular symptoms including chest discomfort and bilateral leg edema, which are documented in the clinical records.", "The patient has multiple cardiovascular risk factors including hypertension (I10) and hyperlipidemia (E78.2), which are relevant to the prolonged services provided.", "The frequency limit denial (N640) should be reconsidered given the patient's worsening symptoms and clinical need for extended care." ], "appeal_strength": "moderate", "documentation_needed": [ "Clinical documentation showing the patient's cardiovascular risk factors and symptoms", "Physical examination notes documenting varicosities and edema", "History of present illness notes showing progressive symptoms", "Echocardiogram results from September 2024 showing cardiac function", "Care management notes justifying the prolonged services" ], "summary": "Appeal the denial based on medical necessity and frequency limit exceptions. Clinical evidence shows progressive cardiovascular symptoms requiring extended care, including hypertension, hyperlipidemia, varicosities, and worsening symptoms over time.", "confidence_score": 0.85}
+[35m------------------------------------------------[0m
+[1mParsed Output[0m
+[35m------------------------------------------------[0m
+{
+  "reference_id": "78202A35-9B26-4246-9173-986190EC5421",
+  "action_path": "appeal_admin",
+  "denial_root_cause": "frequency_limit",
+  "reasoning": "The claim was denied due to frequency limits (N640) and benefit maximum issues (CO119) for procedure code 99487. The coverage evaluation confirmed that while CPT 99487 is included in the Prolonged Services Policy, none of the submitted diagnosis codes (E78.2, I10) are supported by the policy. The clinical context shows the patient has multiple cardiovascular risk factors including hypertension and hyperlipidemia, with progressive symptoms including chest discomfort and bilateral leg edema. These findings support the medical necessity of the prolonged services provided.",
+  "policy_evidence": [
+    "The policy text confirms that CPT code 99487 is included in the Prolonged Services Policy, specifically mentioning it in the section about Care Management (CM) CPT codes."
+  ],
+  "clinical_support_points": [
+    "DAP: Patient has primary hypertension (I10) with systolic <130 and diastolic <80 targets",
+    "DAP: Patient has mixed hyperlipidemia (E78.2) managed with statin therapy",
+    "Physical Exam: Varicosities in both legs documented on multiple occasions (July 2023, January 2024, April 2024)",
+    "Physical Exam: Mild bilateral lower extremity edema documented across all exams",
+    "HOPI: Progressive symptoms including chest discomfort, dizziness, and dyspnea by November 2024"
+  ],
+  "recommended_icd10_codes": [],
+  "icd10_rationale": null,
+  "recommended_procedure_code": null,
+  "appeal_arguments": [
+    "The service was medically necessary due to the patient's progressive cardiovascular symptoms including chest discomfort and bilateral leg edema, which are documented in the clinical records.",
+    "The patient has multiple cardiovascular risk factors including hypertension (I10) and hyperlipidemia (E78.2), which are relevant to the prolonged services provided.",
+    "The frequency limit denial (N640) should be reconsidered given the patient's worsening symptoms and clinical need for extended care."
+  ],
+  "appeal_strength": "moderate",
+  "documentation_needed": [
+    "Clinical documentation showing the patient's cardiovascular risk factors and symptoms",
+    "Physical examination notes documenting varicosities and edema",
+    "History of present illness notes showing progressive symptoms",
+    "Echocardiogram results from September 2024 showing cardiac function",
+    "Care management notes justifying the prolonged services"
+  ],
+  "summary": "Appeal the denial based on medical necessity and frequency limit exceptions. Clinical evidence shows progressive cardiovascular symptoms requiring extended care, including hypertension, hyperlipidemia, varicosities, and worsening symptoms over time.",
+  "confidence_score": 0.85
+}
+[35m------------------------------------------------[0m
+[1mIteration Trace[0m
+[35m------------------------------------------------[0m
+[36m[1mIteration 1[0m
+[2mrequest[0m
+tool_names: select_policy, search_policy_text, check_code_coverage
+tool_choice: auto
+temperature: 0.3
+max_tokens: 32000
+message_count: 2
+chat_duration_s: 4.12
+last_user_preview: # DENIAL ANALYSIS
+{
+  "denial_category": "Benefit Maximum/Frequency Limit",
+  "denial_root_cause": "frequency_limit",
+  "carc_codes": [
+    "CO119 - Benefit maximum for this time period or"
+  ],
+  "rarc_codes": [
+    "N640 - Exceeds Frequency Within Time Period"
+  ],
+  "analysis": "The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appears to have exceeded the benefit maximum for this time period (CO119) and also exceeded the frequency limit within the time period (N640). The total amount denied for this service line is $235.00."
+}
+
+# DENIED SERVICE LINE
+{"reference_id": "78202A35-9B26-4246-9173-986190EC5421", "denial_category": "Benefit Maximum/Frequency Limit", "denial_root_cause": "frequency_limit", "carc_codes": ["CO119 - Benefit maximum for this time period or"], "rarc_codes": ["N640 - Exceeds Frequency Within Time Period"], "analysis": "The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appear...
+[2mresponse[0m
+finish_reason: tool_calls
+prompt_tokens: 3630
+completion_tokens: 147
+content_preview: 
+
+I'll help you analyze this denied claim and determine the appropriate remediation path. Let me start by searching for relevant policy information.
+tool_calls: [
+  {
+    "id": "chatcmpl-tool-9e38d5766e3435b5",
+    "name": "search_policy_text",
+    "arguments_preview": "{\"query\": \"99487 E78.2 I10 coverage\", \"top_k\": 5}"
+  }
+]
+[2mtool_invoker[0m
+incoming_tool_calls: [
+  {
+    "id": "chatcmpl-tool-9e38d5766e3435b5",
+    "name": "search_policy_text",
+    "arguments": {
+      "query": "99487 E78.2 I10 coverage",
+      "top_k": 5
+    }
+  }
+]
+returned_tool_messages: [
+  {
+    "origin": null,
+    "result_name": {
+      "id": "chatcmpl-tool-9e38d5766e3435b5",
+      "tool_name": "search_policy_text",
+      "arguments": {
+        "query": "99487 E78.2 I10 coverage",
+        "top_k": 5
+      }
+    },
+    "result_preview": "{\"query\": \"99487 E78.2 I10 coverage\", \"policy_id\": null, \"results\": [], \"message\": \"No policy text available for this query/policy context.\"}"
+  }
+]
+tool_invoker_duration_s: 0.00
+
+[36m[1mIteration 2[0m
+[2mrequest[0m
+tool_names: select_policy, search_policy_text, check_code_coverage
+tool_choice: auto
+temperature: 0.3
+max_tokens: 32000
+message_count: 4
+chat_duration_s: 1.30
+last_user_preview: # DENIAL ANALYSIS
+{
+  "denial_category": "Benefit Maximum/Frequency Limit",
+  "denial_root_cause": "frequency_limit",
+  "carc_codes": [
+    "CO119 - Benefit maximum for this time period or"
+  ],
+  "rarc_codes": [
+    "N640 - Exceeds Frequency Within Time Period"
+  ],
+  "analysis": "The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appears to have exceeded the benefit maximum for this time period (CO119) and also exceeded the frequency limit within the time period (N640). The total amount denied for this service line is $235.00."
+}
+
+# DENIED SERVICE LINE
+{"reference_id": "78202A35-9B26-4246-9173-986190EC5421", "denial_category": "Benefit Maximum/Frequency Limit", "denial_root_cause": "frequency_limit", "carc_codes": ["CO119 - Benefit maximum for this time period or"], "rarc_codes": ["N640 - Exceeds Frequency Within Time Period"], "analysis": "The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appear...
+last_assistant_preview: 
+
+I'll help you analyze this denied claim and determine the appropriate remediation path. Let me start by searching for relevant policy information.
+[2mresponse[0m
+finish_reason: tool_calls
+prompt_tokens: 3714
+completion_tokens: 47
+content_preview: Let me try a different approach to find relevant policy information.
+tool_calls: [
+  {
+    "id": "chatcmpl-tool-b1e6f87e4835404f",
+    "name": "search_policy_text",
+    "arguments_preview": "{\"query\": \"99487 prolonged services coverage\", \"top_k\": 5}"
+  }
+]
+[2mtool_invoker[0m
+incoming_tool_calls: [
+  {
+    "id": "chatcmpl-tool-b1e6f87e4835404f",
+    "name": "search_policy_text",
+    "arguments": {
+      "query": "99487 prolonged services coverage",
+      "top_k": 5
+    }
+  }
+]
+returned_tool_messages: [
+  {
+    "origin": null,
+    "result_name": {
+      "id": "chatcmpl-tool-b1e6f87e4835404f",
+      "tool_name": "search_policy_text",
+      "arguments": {
+        "query": "99487 prolonged services coverage",
+        "top_k": 5
+      }
+    },
+    "result_preview": "{\"query\": \"99487 prolonged services coverage\", \"policy_id\": null, \"results\": [], \"message\": \"No policy text available for this query/policy context.\"}"
+  }
+]
+tool_invoker_duration_s: 0.00
+
+[36m[1mIteration 3[0m
+[2mrequest[0m
+tool_names: select_policy, search_policy_text, check_code_coverage
+tool_choice: auto
+temperature: 0.3
+max_tokens: 32000
+message_count: 6
+chat_duration_s: 0.61
+last_user_preview: # DENIAL ANALYSIS
+{
+  "denial_category": "Benefit Maximum/Frequency Limit",
+  "denial_root_cause": "frequency_limit",
+  "carc_codes": [
+    "CO119 - Benefit maximum for this time period or"
+  ],
+  "rarc_codes": [
+    "N640 - Exceeds Frequency Within Time Period"
+  ],
+  "analysis": "The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appears to have exceeded the benefit maximum for this time period (CO119) and also exceeded the frequency limit within the time period (N640). The total amount denied for this service line is $235.00."
+}
+
+# DENIED SERVICE LINE
+{"reference_id": "78202A35-9B26-4246-9173-986190EC5421", "denial_category": "Benefit Maximum/Frequency Limit", "denial_root_cause": "frequency_limit", "carc_codes": ["CO119 - Benefit maximum for this time period or"], "rarc_codes": ["N640 - Exceeds Frequency Within Time Period"], "analysis": "The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appear...
+last_assistant_preview: Let me try a different approach to find relevant policy information.
+[2mresponse[0m
+finish_reason: stop
+prompt_tokens: 3778
+completion_tokens: 19
+content_preview: Let me try to search for the specific policy that was mentioned in the coverage evaluation summary.
+tool_calls: <none>
+
+[36m[1mIteration 4[0m
+[2mrequest[0m
+tool_names: <none>
+tool_choice: None
+temperature: 0.3
+max_tokens: 32000
+message_count: 8
+chat_duration_s: 6.12
+last_user_preview: You have finished gathering evidence. Now return ONLY a single raw JSON object matching the required schema. Do not return prose, markdown, reasoning, or code fences. Required fields: ['reference_id', 'action_path', 'denial_root_cause', 'reasoning', 'summary', 'confidence_score'].
+
+Evidence from your tool calls that you must use in the JSON fields:
+[search_policy_text] {"query": "99487 E78.2 I10 coverage", "policy_id": null, "results": [], "message": "No policy text available for this query/policy context."}
+---
+[search_policy_text] {"query": "99487 prolonged services coverage", "policy_id": null, "results": [], "message": "No policy text available for this query/policy context."}
+last_assistant_preview: Let me try to search for the specific policy that was mentioned in the coverage evaluation summary.
+[2mresponse[0m
+finish_reason: stop
+prompt_tokens: 3647
+completion_tokens: 229
+content_preview: {"reference_id": "78202A35-9B26-4246-9173-986190EC5421", "action_path": "appeal_admin", "denial_root_cause": "frequency_limit", "reasoning": "The claim was denied due to frequency limits (N640) and benefit maximum issues (CO119) for procedure code 99487. The coverage evaluation confirmed that while CPT 99487 is included in the Prolonged Services Policy, none of the submitted diagnosis codes (E78.2, I10) are supported by the policy. The clinical context shows the patient has multiple cardiovascular risk factors including hypertension and hyperlipidemia, with progressive symptoms including chest discomfort and bilateral leg edema. These findings support the medical necessity of the prolonged services provided.", "summary": "Appeal the denial based on medical necessity and frequency limit exceptions. Clinical evidence shows progressive cardiovascular symptoms requiring extended care.", "confidence_score": 0.85}
+tool_calls: <none>
+
+[36m[1mIteration 5[0m
+[2mrequest[0m
+tool_names: <none>
+tool_choice: None
+temperature: 0.3
+max_tokens: 32000
+message_count: 2
+chat_duration_s: 24.36
+last_user_preview: Your previous final JSON left required evidence-backed fields empty.
+Return a complete replacement JSON object matching the schema.
+Preserve fields that are already correct, but fill the missing fields if the evidence below supports them.
+
+Missing fields: policy_evidence, clinical_support_points, appeal_arguments, documentation_needed
+
+Previous JSON:
+{
+  "reference_id": "78202A35-9B26-4246-9173-986190EC5421",
+  "action_path": "appeal_admin",
+  "denial_root_cause": "frequency_limit",
+  "reasoning": "The claim was denied due to frequency limits (N640) and benefit maximum issues (CO119) for procedure code 99487. The coverage evaluation confirmed that while CPT 99487 is included in the Prolonged Services Policy, none of the submitted diagnosis codes (E78.2, I10) are supported by the policy. The clinical context shows the patient has multiple cardiovascular risk factors including hypertension and hyperlipidemia, with progressive symptoms including chest discomfort and bilateral leg edema. T...
+[2mresponse[0m
+finish_reason: stop
+prompt_tokens: 3477
+completion_tokens: 916
+content_preview: {"reference_id": "78202A35-9B26-4246-9173-986190EC5421", "action_path": "appeal_admin", "denial_root_cause": "frequency_limit", "reasoning": "The claim was denied due to frequency limits (N640) and benefit maximum issues (CO119) for procedure code 99487. The coverage evaluation confirmed that while CPT 99487 is included in the Prolonged Services Policy, none of the submitted diagnosis codes (E78.2, I10) are supported by the policy. The clinical context shows the patient has multiple cardiovascular risk factors including hypertension and hyperlipidemia, with progressive symptoms including chest discomfort and bilateral leg edema. These findings support the medical necessity of the prolonged services provided.", "policy_evidence": [ "The policy text confirms that CPT code 99487 is included in the Prolonged Services Policy, specifically mentioning it in the section about Care Management (CM) CPT codes." ], "clinical_support_points": [ "DAP: Patient has primary hypertension (I10) with systolic <130 and diastolic <80 targets", "DAP: Patient has mixed hyperlipidemia (E78.2) managed with statin therapy", "Physical Exam: Varicosities in both legs documented on multiple occasions (July 2023, January 2024, April 2024)", "Physical Exam: Mild bilateral lower extremity edema documented across all exams", "HOPI: Progressive symptoms including chest discomfort, dizziness, and dyspnea by November 2024" ], "recommended_icd10_codes": [], "icd10_rationale": null, "recommended_procedure_code": null, "appeal_arguments": [ "The service was medically necessary due to the patient's progressive cardiovascular symptoms including chest discomfort and bilateral leg edema, which are documented in the clinical records.", "The patient has multiple cardiovascular risk factors including hypertension (I...
+tool_calls: <none>
+
+
+[36m========================================================================================[0m
+[1m[34mcoverage_verification.executor.run_async [run 1/1][0m
+[36m========================================================================================[0m
+[1mname[0m: coverage_verification.executor.run_async
+[1mstatus[0m: [32m[1mPASS[0m
+[1mduration_s[0m: 28.50
+[35m------------------------------------------------[0m
+[1mRaw Text Prefix[0m
+[35m------------------------------------------------[0m
+[33m[1][0m 
+
+I'll help you verify whether the submitted claim is covered under the Prolonged Services Policy. Let me search for relevant information about the procedure code 99487 first.
+[33m[2][0m I need to search for more specific information about the procedure code 99487 and the diagnosis codes E78.2 and I10. Let me search for these codes specifically in the policy text.
+[33m[3][0m I need to search for more specific information about the diagnosis codes E78.2 and I10. Let me search for these codes in the policy text.
+[33m[4][0m Now let me check the code coverage for the submitted CPT and ICD-10 codes.
+[33m[5][0m Based on the information gathered, I can now determine whether the submitted claim is covered under the Prolonged Services Policy.
+
+<structured_verification>
+<reasoning>
+The submitted claim includes procedure code 99487, which is covered under the Prolonged Services Policy as it is listed in the policy's CM CPT codes (99484, 99487, 99489, 99490, 99492-99494). However, the diagnosis codes E78.2 and I10 are not supported by the policy. The policy does not specifically mention these diagnosis codes as being covered under the prolonged services reimbursement criteria. According to the code coverage check, none of the submitted diagnosis codes matched any ICD-10 codes listed in the policy. The denial context indicates that the claim was denied due to exceeding benefit maximum and frequency limits, which suggests that even though the procedure code is covered, the specific diagnosis codes may not qualify for reimbursement under this policy.
+</reasoning>
+
+<policy_evidence>
+1. The policy states: "In accordance with CMS and the AMA, Prolonged Services without Direct Patient Contact (CPT codes 99358-99359) will not be separately reimbursed when reported with CM CPT codes 99484, 99487, 99489, 99490, 99492-99494 and Transitional Care Management (TCM) CPT codes 99495 and 99496."
+
+2. The code coverage check confirms that "CPT 99487 found, but no submitted diagnosis codes matched 0 policy ICD-10 codes."
+
+3. The denial context indicates the claim was denied due to exceeding benefit maximum and frequency limits, which suggests the diagnosis codes may not qualify for reimbursement under this policy.
+</policy_evidence>
+
+<supported_by_policy_text>false</supported_by_policy_text>
+
+<adjusted_outcome>not_covered</adjusted_outcome>
+
+<adjusted_confidence>0.7</adjusted_confidence>
+</structured_verification>
+[33m[6][0m {"reasoning": "The submitted claim includes procedure code 99487, which is covered under the Prolonged Services Policy as it is listed in the policy's CM CPT codes (99484, 99487, 99489, 99490, 99492-99494). However, the diagnosis codes E78.2 and I10 are not supported by the policy. The code coverage check confirms that no submitted diagnosis codes matched any ICD-10 codes listed in the policy. The denial context indicates the claim was denied due to exceeding benefit maximum and frequency limits, which suggests the diagnosis codes may not qualify for reimbursement under this policy.", "supported_by_policy_text": false}
+[35m------------------------------------------------[0m
+[1mParsed Output[0m
+[35m------------------------------------------------[0m
+{
+  "reasoning": "The submitted claim includes procedure code 99487, which is covered under the Prolonged Services Policy as it is listed in the policy's CM CPT codes (99484, 99487, 99489, 99490, 99492-99494). However, the diagnosis codes E78.2 and I10 are not supported by the policy. The code coverage check confirms that no submitted diagnosis codes matched any ICD-10 codes listed in the policy. The denial context indicates the claim was denied due to exceeding benefit maximum and frequency limits, which suggests the diagnosis codes may not qualify for reimbursement under this policy.",
+  "policy_evidence": [],
+  "supported_by_policy_text": false,
+  "adjusted_outcome": null,
+  "adjusted_confidence": null
+}
+[35m------------------------------------------------[0m
+[1mIteration Trace[0m
+[35m------------------------------------------------[0m
+[36m[1mIteration 1[0m
+[2mrequest[0m
+tool_names: search_policy_text, check_code_coverage
+tool_choice: auto
+temperature: 0.0
+max_tokens: 3200
+message_count: 2
+chat_duration_s: 3.88
+last_user_preview: ## Policy Under Review
+Policy name: Prolonged Services Policy, Professional - Reimbursement Policy - UnitedHealthcare Commercial and Individual Exchange
+Plan policy ID: r0003
+Effective: 2024-07-16 -> 2025-07-31
+
+## Submitted Service Line
+Procedure Code: 99487
+Diagnosis Codes: E78.2, I10
+
+## Denial Context
+category=Benefit Maximum/Frequency Limit CARCs=['CO119 - Benefit maximum for this time period or'] analysis=The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appears to have exceeded the benefit maximum for this time period (CO119) and also exceeded the frequency limit within the time period (N640). The total amount denied for this service line is $235.00.
+
+## Code-List Pre-Screen Result
+{"coverage_outcome": "dx_not_supported_by_policy", "coverage_reason": "CPT 99487 matched but diagnoses ['E78.2', 'I10'] did not match policy ICD-10 list.", "confidence": 0.6}
+
+Use the tools to verify whether this submitted claim is covered per the policy te...
+[2mresponse[0m
+finish_reason: tool_calls
+prompt_tokens: 800
+completion_tokens: 149
+content_preview: 
+
+I'll help you verify whether the submitted claim is covered under the Prolonged Services Policy. Let me search for relevant information about the procedure code 99487 first.
+tool_calls: [
+  {
+    "id": "chatcmpl-tool-a36527419e069b1d",
+    "name": "search_policy_text",
+    "arguments_preview": "{\"query\": \"99487\", \"top_k\": 5}"
+  }
+]
+[2mtool_invoker[0m
+incoming_tool_calls: [
+  {
+    "id": "chatcmpl-tool-a36527419e069b1d",
+    "name": "search_policy_text",
+    "arguments": {
+      "query": "99487",
+      "top_k": 5
+    }
+  }
+]
+returned_tool_messages: [
+  {
+    "origin": null,
+    "result_name": {
+      "id": "chatcmpl-tool-a36527419e069b1d",
+      "tool_name": "search_policy_text",
+      "arguments": {
+        "query": "99487",
+        "top_k": 5
+      }
+    },
+    "result_preview": "{\"results\": [{\"rank\": 1, \"score\": 0.429, \"section\": \"Policy Text\", \"text\": \"UnitedHealthcare® Commercial and Individual Exchange Reimbursement Policy CMS 1500 Policy Number 2024R0003B Proprietary information of UnitedHealthcare. Copyright 2024 United HealthCare Services, Inc. Prolonged Services Policy, Professional IMPORTANT NOTE ABOUT THIS REIMBURSEMENT POLICY You are responsible for submission of accurate claims. This reimbursement policy is intended to ensure that you are reimbursed based on the code or codes that correctly describe the health care services provided. UnitedHealthcare reimbursement policies may use Current Procedural Terminology (CPT®*), Centers for Medicare and Medicaid Services (CMS) or other coding guidelines. References to CPT or other sources are for definitional purposes only and do not imply any right to reimbursement. This reimbursement policy applies to all health care services billed on CMS 1500 forms and, when specified, to those billed on UB04 forms. Coding methodology, industry-standard reimbursement logic, regulatory requirements, benefits design and other factors are considered in developing reimbursement policy. This information is intended to serve only as a general reference resource regarding UnitedHealthcare’s reimbursement policy for the services described and is not intended to address every aspect of a reimbursement situation. Accordingly, UnitedHealthcare may use reasonable discretion in interpreting and applying this policy to health care services provided in a particular case. Further, the policy does not address all issues relat..."
+  }
+]
+tool_invoker_duration_s: 0.00
+
+[36m[1mIteration 2[0m
+[2mrequest[0m
+tool_names: search_policy_text, check_code_coverage
+tool_choice: auto
+temperature: 0.0
+max_tokens: 3200
+message_count: 4
+chat_duration_s: 2.69
+last_user_preview: ## Policy Under Review
+Policy name: Prolonged Services Policy, Professional - Reimbursement Policy - UnitedHealthcare Commercial and Individual Exchange
+Plan policy ID: r0003
+Effective: 2024-07-16 -> 2025-07-31
+
+## Submitted Service Line
+Procedure Code: 99487
+Diagnosis Codes: E78.2, I10
+
+## Denial Context
+category=Benefit Maximum/Frequency Limit CARCs=['CO119 - Benefit maximum for this time period or'] analysis=The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appears to have exceeded the benefit maximum for this time period (CO119) and also exceeded the frequency limit within the time period (N640). The total amount denied for this service line is $235.00.
+
+## Code-List Pre-Screen Result
+{"coverage_outcome": "dx_not_supported_by_policy", "coverage_reason": "CPT 99487 matched but diagnoses ['E78.2', 'I10'] did not match policy ICD-10 list.", "confidence": 0.6}
+
+Use the tools to verify whether this submitted claim is covered per the policy te...
+last_assistant_preview: 
+
+I'll help you verify whether the submitted claim is covered under the Prolonged Services Policy. Let me search for relevant information about the procedure code 99487 first.
+[2mresponse[0m
+finish_reason: tool_calls
+prompt_tokens: 3344
+completion_tokens: 84
+content_preview: I need to search for more specific information about the procedure code 99487 and the diagnosis codes E78.2 and I10. Let me search for these codes specifically in the policy text.
+tool_calls: [
+  {
+    "id": "chatcmpl-tool-baa62f0fcdbc3db4",
+    "name": "search_policy_text",
+    "arguments_preview": "{\"query\": \"99487 E78.2 I10\", \"top_k\": 5}"
+  }
+]
+[2mtool_invoker[0m
+incoming_tool_calls: [
+  {
+    "id": "chatcmpl-tool-baa62f0fcdbc3db4",
+    "name": "search_policy_text",
+    "arguments": {
+      "query": "99487 E78.2 I10",
+      "top_k": 5
+    }
+  }
+]
+returned_tool_messages: [
+  {
+    "origin": null,
+    "result_name": {
+      "id": "chatcmpl-tool-baa62f0fcdbc3db4",
+      "tool_name": "search_policy_text",
+      "arguments": {
+        "query": "99487 E78.2 I10",
+        "top_k": 5
+      }
+    },
+    "result_preview": "{\"results\": [{\"rank\": 1, \"score\": 0.429, \"section\": \"Policy Text\", \"text\": \"UnitedHealthcare® Commercial and Individual Exchange Reimbursement Policy CMS 1500 Policy Number 2024R0003B Proprietary information of UnitedHealthcare. Copyright 2024 United HealthCare Services, Inc. Prolonged Services Policy, Professional IMPORTANT NOTE ABOUT THIS REIMBURSEMENT POLICY You are responsible for submission of accurate claims. This reimbursement policy is intended to ensure that you are reimbursed based on the code or codes that correctly describe the health care services provided. UnitedHealthcare reimbursement policies may use Current Procedural Terminology (CPT®*), Centers for Medicare and Medicaid Services (CMS) or other coding guidelines. References to CPT or other sources are for definitional purposes only and do not imply any right to reimbursement. This reimbursement policy applies to all health care services billed on CMS 1500 forms and, when specified, to those billed on UB04 forms. Coding methodology, industry-standard reimbursement logic, regulatory requirements, benefits design and other factors are considered in developing reimbursement policy. This information is intended to serve only as a general reference resource regarding UnitedHealthcare’s reimbursement policy for the services described and is not intended to address every aspect of a reimbursement situation. Accordingly, UnitedHealthcare may use reasonable discretion in interpreting and applying this policy to health care services provided in a particular case. Further, the policy does not address all issues relat..."
+  }
+]
+tool_invoker_duration_s: 0.00
+
+[36m[1mIteration 3[0m
+[2mrequest[0m
+tool_names: search_policy_text, check_code_coverage
+tool_choice: auto
+temperature: 0.0
+max_tokens: 3200
+message_count: 6
+chat_duration_s: 2.35
+last_user_preview: ## Policy Under Review
+Policy name: Prolonged Services Policy, Professional - Reimbursement Policy - UnitedHealthcare Commercial and Individual Exchange
+Plan policy ID: r0003
+Effective: 2024-07-16 -> 2025-07-31
+
+## Submitted Service Line
+Procedure Code: 99487
+Diagnosis Codes: E78.2, I10
+
+## Denial Context
+category=Benefit Maximum/Frequency Limit CARCs=['CO119 - Benefit maximum for this time period or'] analysis=The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appears to have exceeded the benefit maximum for this time period (CO119) and also exceeded the frequency limit within the time period (N640). The total amount denied for this service line is $235.00.
+
+## Code-List Pre-Screen Result
+{"coverage_outcome": "dx_not_supported_by_policy", "coverage_reason": "CPT 99487 matched but diagnoses ['E78.2', 'I10'] did not match policy ICD-10 list.", "confidence": 0.6}
+
+Use the tools to verify whether this submitted claim is covered per the policy te...
+last_assistant_preview: I need to search for more specific information about the procedure code 99487 and the diagnosis codes E78.2 and I10. Let me search for these codes specifically in the policy text.
+[2mresponse[0m
+finish_reason: tool_calls
+prompt_tokens: 5894
+completion_tokens: 68
+content_preview: I need to search for more specific information about the diagnosis codes E78.2 and I10. Let me search for these codes in the policy text.
+tool_calls: [
+  {
+    "id": "chatcmpl-tool-95189d46034be659",
+    "name": "search_policy_text",
+    "arguments_preview": "{\"query\": \"E78.2 I10\", \"top_k\": 5}"
+  }
+]
+[2mtool_invoker[0m
+incoming_tool_calls: [
+  {
+    "id": "chatcmpl-tool-95189d46034be659",
+    "name": "search_policy_text",
+    "arguments": {
+      "query": "E78.2 I10",
+      "top_k": 5
+    }
+  }
+]
+returned_tool_messages: [
+  {
+    "origin": null,
+    "result_name": {
+      "id": "chatcmpl-tool-95189d46034be659",
+      "tool_name": "search_policy_text",
+      "arguments": {
+        "query": "E78.2 I10",
+        "top_k": 5
+      }
+    },
+    "result_preview": "{\"results\": [], \"message\": \"No policy passages matched this query (BM25 score = 0.0). Proceed to check_code_coverage.\"}"
+  }
+]
+tool_invoker_duration_s: 0.00
+
+[36m[1mIteration 4[0m
+[2mrequest[0m
+tool_names: search_policy_text, check_code_coverage
+tool_choice: auto
+temperature: 0.0
+max_tokens: 3200
+message_count: 8
+chat_duration_s: 1.78
+last_user_preview: ## Policy Under Review
+Policy name: Prolonged Services Policy, Professional - Reimbursement Policy - UnitedHealthcare Commercial and Individual Exchange
+Plan policy ID: r0003
+Effective: 2024-07-16 -> 2025-07-31
+
+## Submitted Service Line
+Procedure Code: 99487
+Diagnosis Codes: E78.2, I10
+
+## Denial Context
+category=Benefit Maximum/Frequency Limit CARCs=['CO119 - Benefit maximum for this time period or'] analysis=The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appears to have exceeded the benefit maximum for this time period (CO119) and also exceeded the frequency limit within the time period (N640). The total amount denied for this service line is $235.00.
+
+## Code-List Pre-Screen Result
+{"coverage_outcome": "dx_not_supported_by_policy", "coverage_reason": "CPT 99487 matched but diagnoses ['E78.2', 'I10'] did not match policy ICD-10 list.", "confidence": 0.6}
+
+Use the tools to verify whether this submitted claim is covered per the policy te...
+last_assistant_preview: I need to search for more specific information about the diagnosis codes E78.2 and I10. Let me search for these codes in the policy text.
+[2mresponse[0m
+finish_reason: tool_calls
+prompt_tokens: 5972
+completion_tokens: 64
+content_preview: Now let me check the code coverage for the submitted CPT and ICD-10 codes.
+tool_calls: [
+  {
+    "id": "chatcmpl-tool-bbffca8dd589f041",
+    "name": "check_code_coverage",
+    "arguments_preview": "{\"procedure_code\": \"99487\", \"diagnosis_codes\": [\"E78.2\", \"I10\"]}"
+  }
+]
+[2mtool_invoker[0m
+incoming_tool_calls: [
+  {
+    "id": "chatcmpl-tool-bbffca8dd589f041",
+    "name": "check_code_coverage",
+    "arguments": {
+      "procedure_code": "99487",
+      "diagnosis_codes": [
+        "E78.2",
+        "I10"
+      ]
+    }
+  }
+]
+returned_tool_messages: [
+  {
+    "origin": null,
+    "result_name": {
+      "id": "chatcmpl-tool-bbffca8dd589f041",
+      "tool_name": "check_code_coverage",
+      "arguments": {
+        "procedure_code": "99487",
+        "diagnosis_codes": [
+          "E78.2",
+          "I10"
+        ]
+      }
+    },
+    "result_preview": "{\"procedure_code\": \"99487\", \"cpt_in_policy\": true, \"dx_in_policy\": false, \"matched_dx\": [], \"unmatched_dx\": [\"E78.2\", \"I10\"], \"coverage_outcome\": \"dx_not_supported_by_policy\", \"coverage_reason\": \"CPT 99487 found, but no submitted diagnosis codes matched 0 policy ICD-10 codes.\"}"
+  }
+]
+tool_invoker_duration_s: 0.00
+
+[36m[1mIteration 5[0m
+[2mrequest[0m
+tool_names: search_policy_text, check_code_coverage
+tool_choice: auto
+temperature: 0.0
+max_tokens: 3200
+message_count: 10
+chat_duration_s: 12.17
+last_user_preview: ## Policy Under Review
+Policy name: Prolonged Services Policy, Professional - Reimbursement Policy - UnitedHealthcare Commercial and Individual Exchange
+Plan policy ID: r0003
+Effective: 2024-07-16 -> 2025-07-31
+
+## Submitted Service Line
+Procedure Code: 99487
+Diagnosis Codes: E78.2, I10
+
+## Denial Context
+category=Benefit Maximum/Frequency Limit CARCs=['CO119 - Benefit maximum for this time period or'] analysis=The claim for procedure code 99487mds (CCCM, Staff, First 60min, Cal Mo) was denied because it appears to have exceeded the benefit maximum for this time period (CO119) and also exceeded the frequency limit within the time period (N640). The total amount denied for this service line is $235.00.
+
+## Code-List Pre-Screen Result
+{"coverage_outcome": "dx_not_supported_by_policy", "coverage_reason": "CPT 99487 matched but diagnoses ['E78.2', 'I10'] did not match policy ICD-10 list.", "confidence": 0.6}
+
+Use the tools to verify whether this submitted claim is covered per the policy te...
+last_assistant_preview: Now let me check the code coverage for the submitted CPT and ICD-10 codes.
+[2mresponse[0m
+finish_reason: stop
+prompt_tokens: 6096
+completion_tokens: 462
+content_preview: Based on the information gathered, I can now determine whether the submitted claim is covered under the Prolonged Services Policy.
+
+<structured_verification>
+<reasoning>
+The submitted claim includes procedure code 99487, which is covered under the Prolonged Services Policy as it is listed in the policy's CM CPT codes (99484, 99487, 99489, 99490, 99492-99494). However, the diagnosis codes E78.2 and I10 are not supported by the policy. The policy does not specifically mention these diagnosis codes as being covered under the prolonged services reimbursement criteria. According to the code coverage check, none of the submitted diagnosis codes matched any ICD-10 codes listed in the policy. The denial context indicates that the claim was denied due to exceeding benefit maximum and frequency limits, which suggests that even though the procedure code is covered, the specific diagnosis codes may not qualify for reimbursement under this policy.
+</reasoning>
+
+<policy_evidence>
+1. The policy states: "In accordance with CMS and the AMA, Prolonged Services without Direct Patient Contact (CPT codes 99358-99359) will not be separately reimbursed when reported with CM CPT codes 99484, 99487, 99489, 99490, 99492-99494 and Transitional Care Management (TCM) CPT codes 99495 and 99496."
+
+2. The code coverage check confirms that "CPT 99487 found, but no submitted diagnosis codes matched 0 policy ICD-10 codes."
+
+3. The denial context indicates the claim was denied due to exceeding benefit maximum and frequency limits, which suggests the diagnosis codes may not qualify for reimbursement under this policy.
+</policy_evidence>
+
+<supported_by_policy_text>false</supported_by_policy_text>
+
+<adjusted_outcome>not_covered</adjusted_outcome>
+
+<adjusted_confidence>0.7</adjusted_confidence>
+</structured_v...
+tool_calls: <none>
+
+[36m[1mIteration 6[0m
+[2mrequest[0m
+tool_names: <none>
+tool_choice: None
+temperature: 0.0
+max_tokens: 3200
+message_count: 12
+chat_duration_s: 5.61
+last_user_preview: You have finished gathering evidence. Now return ONLY a single raw JSON object matching the required schema. Do not return prose, markdown, reasoning, or code fences. Required fields: ['reasoning', 'supported_by_policy_text'].
+
+Evidence from your tool calls that you must use in the JSON fields:
+[search_policy_text] {"results": [{"rank": 1, "score": 0.429, "section": "Policy Text", "text": "UnitedHealthcare® Commercial and Individual Exchange Reimbursement Policy CMS 1500 Policy Number 2024R0003B Proprietary information of UnitedHealthcare. Copyright 2024 United HealthCare Services, Inc. Prolonged Services Policy, Professional IMPORTANT NOTE ABOUT THIS REIMBURSEMENT POLICY You are responsible for submission of accurate claims. This reimbursement policy is intended to ensure that you are reimbursed based on the code or codes that correctly describe the health care services provided. UnitedHealthcare reimbu...
+---
+[search_policy_text] {"results": [{"rank": 1, "score": 0.429, "section": "P...
+last_assistant_preview: Based on the information gathered, I can now determine whether the submitted claim is covered under the Prolonged Services Policy.
+
+<structured_verification>
+<reasoning>
+The submitted claim includes procedure code 99487, which is covered under the Prolonged Services Policy as it is listed in the policy's CM CPT codes (99484, 99487, 99489, 99490, 99492-99494). However, the diagnosis codes E78.2 and I10 are not supported by the policy. The policy does not specifically mention these diagnosis codes as being covered under the prolonged services reimbursement criteria. According to the code coverage check, none of the submitted diagnosis codes matched any ICD-10 codes listed in the policy. The denial context indicates that the claim was denied due to exceeding benefit maximum and frequency limits, which suggests that even though the procedure code is covered, the specific diagnosis codes may not qualify for reimbursement under this policy.
+</reasoning>
+
+<policy_evidence>
+1. The policy state...
+[2mresponse[0m
+finish_reason: stop
+prompt_tokens: 6839
+completion_tokens: 166
+content_preview: {"reasoning": "The submitted claim includes procedure code 99487, which is covered under the Prolonged Services Policy as it is listed in the policy's CM CPT codes (99484, 99487, 99489, 99490, 99492-99494). However, the diagnosis codes E78.2 and I10 are not supported by the policy. The code coverage check confirms that no submitted diagnosis codes matched any ICD-10 codes listed in the policy. The denial context indicates the claim was denied due to exceeding benefit maximum and frequency limits, which suggests the diagnosis codes may not qualify for reimbursement under this policy.", "supported_by_policy_text": false}
+tool_calls: <none>
+

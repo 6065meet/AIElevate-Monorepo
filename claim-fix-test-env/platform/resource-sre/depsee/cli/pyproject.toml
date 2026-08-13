@@ -1,0 +1,23 @@
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "depsee"
+version = "0.1.0"
+description = "depsee: Kubernetes Deployment Metadata Inspector CLI"
+authors = ["SRE <sre@ailevate.com>"]
+readme = "README.md"
+packages = [{ include = "depsee" }]
+license = "MIT"
+
+[tool.poetry.dependencies]
+python = ">=3.9,<4.0"
+kubernetes = ">=34.1.0,<35.0.0"
+rich = "^14.2.0"
+google-auth = ">=2.43.0,<3.0.0"
+rsa = ">=4.9.1,<5.0"
+requests = ">=2.32.5,<3.0.0"
+
+[tool.poetry.scripts]
+depsee = "depsee.main:main"

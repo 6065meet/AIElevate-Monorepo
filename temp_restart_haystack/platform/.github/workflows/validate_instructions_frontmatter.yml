@@ -1,0 +1,100 @@
+name: "Validate Instruction Frontmatter"
+
+on:
+  push:
+    paths:
+      - ".github/**/*.instructions.md"
+      - "service-*/.github/*.instructions.md"
+      - "library-*/.github/*.instructions.md"
+      - "resource-*/.github/*.instructions.md"
+  pull_request:
+    paths:
+      - ".github/**/*.instructions.md"
+      - "service-*/.github/*.instructions.md"
+      - "library-*/.github/*.instructions.md"
+      - "resource-*/.github/*.instructions.md"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-instructions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate instruction metadata
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+
+          ROOT = Path('.')
+
+          candidates = sorted(
+            {
+              *ROOT.glob('.github/**/*.instructions.md'),
+              *ROOT.glob('service-*/.github/*.instructions.md'),
+              *ROOT.glob('library-*/.github/*.instructions.md'),
+              *ROOT.glob('resource-*/.github/*.instructions.md'),
+            }
+          )
+
+          if not candidates:
+            print('✅ No instruction files found.')
+            sys.exit(0)
+
+          failures: list[str] = []
+          checked = 0
+
+          for file_path in candidates:
+            text = file_path.read_text(encoding='utf-8')
+            lines = text.splitlines()
+
+            if not lines or lines[0].strip() != '---':
+              failures.append(
+                f"{file_path}: missing frontmatter (file must begin with '---')"
+              )
+              continue
+
+            checked += 1
+            closing_index = None
+            for idx in range(1, len(lines)):
+              if lines[idx].strip() == '---':
+                closing_index = idx
+                break
+
+            if closing_index is None:
+              failures.append(
+                f"{file_path}: frontmatter starts with '---' but has no closing '---'"
+              )
+              continue
+
+            frontmatter = lines[1:closing_index]
+            for index, line in enumerate(frontmatter, start=2):
+              stripped = line.strip()
+              if not stripped.startswith('applyTo:'):
+                continue
+
+              value = stripped[len('applyTo:') :].strip()
+              if not value:
+                failures.append(
+                  f"{file_path}:{index}: applyTo must be a string on the same line"
+                )
+                continue
+
+              if value.startswith(('[', '-', '|', '>', '{')):
+                failures.append(
+                  f"{file_path}:{index}: applyTo must be a single-line string, not a list or block scalar"
+                )
+                continue
+
+          if failures:
+            print('❌ Instruction frontmatter validation failed:')
+            for failure in failures:
+              print(f"::error::{failure}")
+            sys.exit(1)
+
+          print(f"✅ Instruction frontmatter valid in {checked}/{len(candidates)} file(s)")
+          PY

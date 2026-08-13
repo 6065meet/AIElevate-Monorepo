@@ -1,0 +1,65 @@
+{
+  "mappings": {
+    "properties": {
+      "article_key": {
+        "type": "keyword"
+      },
+      "article_id": {
+        "type": "keyword"
+      },
+      "article_version": {
+        "type": "keyword"
+      },
+      "display_id": {
+        "type": "keyword"
+      },
+      "title": {
+        "type": "text"
+      },
+      "status": {
+        "type": "keyword"
+      },
+      "effective_start": {
+        "type": "date",
+        "format": "strict_date_optional_time||strict_date||yyyy-MM-dd HH:mm:ss||MM/dd/yyyy||MM/dd/yy"
+      },
+      "effective_end": {
+        "type": "date",
+        "format": "strict_date_optional_time||strict_date||yyyy-MM-dd HH:mm:ss||MM/dd/yyyy||MM/dd/yy"
+      },
+      "state_abbrevs": {
+        "type": "keyword"
+      },
+      "contractor_ids": {
+        "type": "keyword"
+      },
+      "hcpcs_codes": {
+        "type": "keyword"
+      },
+      "covered_icd10_codes": {
+        "type": "keyword"
+      },
+      "noncovered_icd10_codes": {
+        "type": "keyword"
+      },
+      "related_local_documents": {
+        "type": "object",
+        "enabled": false
+      },
+      "related_ncd_documents": {
+        "type": "object",
+        "enabled": false
+      },
+      "run_id": {
+        "type": "keyword"
+      },
+      "is_active": {
+        "type": "boolean"
+      }
+    },
+    "_source": {
+      "enabled": true
+    },
+    "dynamic": "strict"
+  }
+}

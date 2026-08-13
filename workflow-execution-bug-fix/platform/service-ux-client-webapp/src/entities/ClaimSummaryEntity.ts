@@ -1,0 +1,115 @@
+import type { Schemas } from '@/library-common-resources/schemas'
+import type { ClaimDomain } from '@/library-common-resources/validators/domains/Claim'
+import { dateFormatter } from '../libs/helpers/dates'
+import type { GeneratedFileItem } from './types'
+/**
+ * Encapsulate claim summary data and logic.
+ * It allows having a single source of truth for claim summary operations and display.
+ */
+export class ClaimSummaryEntity {
+  private data: ClaimDomain.ClaimSummary
+
+  constructor(data: ClaimDomain.ClaimSummary) {
+    this.data = data
+  }
+
+  /**
+   * Alias to claimId.
+   */
+  get id(): string {
+    return this.data.id
+  }
+
+  get encounterId(): string {
+    return this.data.encounter.id
+  }
+
+  get patientName(): string | undefined {
+    return `${this.data.patient.firstname} ${this.data.patient.lastname}`
+  }
+
+  get patientId(): string | undefined {
+    return this.data.patient.id
+  }
+
+  get payer(): string {
+    return this.data.payer.name
+  }
+
+  get potentialAmount(): number | undefined {
+    return this.data.potentialAmount
+  }
+
+  get lastUpdated(): Date | undefined {
+    if (!this.data.source_modified_at) return undefined
+    return new Date(this.data.source_modified_at)
+  }
+
+  get lastUpdatedDisplay(): string {
+    return dateFormatter(this.data.source_modified_at).display()
+  }
+
+  get claimStatus(): ClaimDomain.ClaimStatus {
+    return this.data.status satisfies ClaimDomain.ClaimStatus
+  }
+
+  get totals(): Schemas.PaymentBreakdown {
+    return {
+      billed_amount: this.data.billedAmount,
+      allowed_amount: this.data.allowedAmount,
+      paid_amount: this.data.paidAmount,
+      denied_amount: this.data.deniedAmount,
+      potential_amount: this.data.potentialAmount
+    }
+  }
+
+  get allowedAmount(): number | undefined {
+    return this.data.allowedAmount
+  }
+
+  get billedAmount(): number | undefined {
+    return this.data.billedAmount
+  }
+
+  get paidAmount(): number | undefined {
+    return this.data.paidAmount
+  }
+
+  get deniedAmount(): number | undefined {
+    return this.data.deniedAmount
+  }
+
+  /** Only used for the ag-grid column definitions */
+  get actions(): undefined {
+    return undefined
+  }
+
+  get has837(): boolean {
+    return this.data.has837
+  }
+
+  get ediFile(): GeneratedFileItem {
+    return {
+      claimId: this.id,
+      type: 'EDI',
+      filename: `Claim_${this.id}.edi`,
+      url: '',
+      uploadedAt: 'N/A',
+      x12_837: null
+    }
+  }
+
+  /**
+   * Static
+   */
+
+  static createEntity(data: ClaimDomain.ClaimSummary) {
+    return new ClaimSummaryEntity(data)
+  }
+}
+
+export type ClaimSummaryEntitiesResponse = {
+  claims: ClaimSummaryEntity[]
+  totalCount: number
+  searchAfter?: (string | number)[]
+}

@@ -1,0 +1,42 @@
+import { Meta, Story, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import { Tooltip } from "./Tooltip";
+import * as Stories from "./Tooltip.stories";
+
+<Meta of={Stories} />
+
+# Tooltip
+The HTML title attribute can be used to create a tooltip, but it cannot be styled. Custom styled tooltips can be hard to build in an accessible way. TooltipTrigger and Tooltip help build fully accessible tooltips that can be styled as needed.
+## Usage
+
+<ArgTypes of={Stories} />
+### Stories
+#### Basic
+<Canvas of={Stories.Basic}/>
+#### Start
+<Canvas of={Stories.Start}/>
+#### Top
+<Canvas of={Stories.Top}/>
+#### Bottom
+<Canvas of={Stories.Bottom}/>
+#### End
+<Canvas of={Stories.End}/>
+#### Offset
+<Canvas of={Stories.Offset}/>
+#### CrossOffset
+<Canvas of={Stories.CrossOffset}/>
+#### CrossOffsetAndOffset
+<Canvas of={Stories.CrossOffsetAndOffset}/>
+#### Disabled
+<Canvas of={Stories.Disabled}/>
+#### DefaultOpen
+<Canvas of={Stories.DefaultOpen}/>
+#### Open
+<Canvas of={Stories.Open}/>
+#### OnFocusOnly
+<Canvas of={Stories.OnFocusOnly}/>
+#### NoOpenDelay
+<Canvas of={Stories.NoOpenDelay}/>
+#### NoCloseDelay
+<Canvas of={Stories.NoCloseDelay}/>
+#### NoOpenOrCloseDelay
+<Canvas of={Stories.NoOpenOrCloseDelay}/>

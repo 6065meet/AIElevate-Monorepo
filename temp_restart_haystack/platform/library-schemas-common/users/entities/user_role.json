@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/users/user_role.json",
+  "title": "User Roles",
+  "type": "string",
+  "description": "User role enum.",
+  "enum": ["role_no_access", "role_viewer", "role_contributor", "role_admin", "role_internal"],
+  "additionalProperties": false
+}

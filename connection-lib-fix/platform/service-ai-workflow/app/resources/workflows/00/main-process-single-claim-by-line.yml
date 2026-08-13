@@ -1,0 +1,3521 @@
+app:
+  description: 'main-process-single-claim-by-line'
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: main-process-single-claim-by-line
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: package
+  value:
+    plugin_unique_identifier: langgenius/openai-api-compatible-ailevate:0.0.17@32a5c13ccbb532831471682af849424db81628ac3a54013ee15c993c7d10bf46
+kind: app
+version: 0.4.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1752525183819-source-1754958823554-target
+      selected: false
+      source: '1752525183819'
+      sourceHandle: source
+      target: '1754958823554'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1754958823554'
+        sourceType: iteration-start
+        targetType: code
+      id: 1754958823554start-source-1754959819632-target
+      selected: false
+      source: 1754958823554start
+      sourceHandle: source
+      target: '1754959819632'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1754958823554'
+        sourceType: code
+        targetType: llm
+      id: 1754959819632-source-1754958834182-target
+      selected: false
+      source: '1754959819632'
+      sourceHandle: source
+      target: '1754958834182'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1754958823554'
+        sourceType: llm
+        targetType: llm
+      id: 1754958834182-source-1755004644436-target
+      selected: false
+      source: '1754958834182'
+      sourceHandle: source
+      target: '1755004644436'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInLoop: false
+        sourceType: iteration
+        targetType: code
+      id: 1754958823554-source-1755014224422-target
+      selected: false
+      source: '1754958823554'
+      sourceHandle: source
+      target: '1755014224422'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: if-else
+      id: 17561619745670-source-1756165502633-target
+      selected: false
+      source: '17561619745670'
+      sourceHandle: source
+      target: '1756165502633'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 1756165502633-true-1756165527918-target
+      selected: false
+      source: '1756165502633'
+      sourceHandle: 'true'
+      target: '1756165527918'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 1756165502633-false-1756165534944-target
+      selected: false
+      source: '1756165502633'
+      sourceHandle: 'false'
+      target: '1756165534944'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: 1756165527918-source-1756165603998-target
+      selected: false
+      source: '1756165527918'
+      sourceHandle: source
+      target: '1756165603998'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: 1756165534944-source-1756165603998-target
+      selected: false
+      source: '1756165534944'
+      sourceHandle: source
+      target: '1756165603998'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: 1756165603998-source-17550158253730-target
+      selected: false
+      source: '1756165603998'
+      sourceHandle: source
+      target: '17550158253730'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 17562155551430-source-17561619745670-target
+      selected: false
+      source: '17562155551430'
+      sourceHandle: source
+      target: '17561619745670'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 17569369244510-source-1757086347327-target
+      selected: false
+      source: '17569369244510'
+      sourceHandle: source
+      target: '1757086347327'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: 1757084356910-source-17569369244510-target
+      selected: false
+      source: '1757084356910'
+      sourceHandle: source
+      target: '17569369244510'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: 1757086347327-source-17550158253730-target
+      selected: false
+      source: '1757086347327'
+      sourceHandle: source
+      target: '17550158253730'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1750946206748-source-1753127548007-target
+      selected: false
+      source: '1750946206748'
+      sourceHandle: source
+      target: '1753127548007'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1753127548007-source-1753924926097-target
+      selected: false
+      source: '1753127548007'
+      sourceHandle: source
+      target: '1753924926097'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: 1758563514642-source-1758563501145-target
+      selected: false
+      source: '1758563514642'
+      sourceHandle: source
+      target: '1758563501145'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: http-request
+        targetType: http-request
+      id: 1758563501145-source-1758113786258-target
+      selected: false
+      source: '1758563501145'
+      sourceHandle: source
+      target: '1758113786258'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: if-else
+      id: 1756310358542-source-1758640284456-target
+      selected: false
+      source: '1756310358542'
+      sourceHandle: source
+      target: '1758640284456'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 1758640284456-true-1758563514642-target
+      selected: false
+      source: '1758640284456'
+      sourceHandle: 'true'
+      target: '1758563514642'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: http-request
+      id: 1758640284456-false-1758113786258-target
+      selected: false
+      source: '1758640284456'
+      sourceHandle: 'false'
+      target: '1758113786258'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: end
+      id: 17587609808080-source-1758761009063-target
+      selected: false
+      source: '17587609808080'
+      sourceHandle: source
+      target: '1758761009063'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 1755009519071-source-17550158253730-target
+      source: '1755009519071'
+      sourceHandle: source
+      target: '17550158253730'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1754958823554'
+        sourceType: llm
+        targetType: code
+      id: 1755004644436-source-1755016194027-target
+      source: '1755004644436'
+      sourceHandle: source
+      target: '1755016194027'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: 1753924926097-source-1762182504564-target
+      selected: false
+      source: '1753924926097'
+      sourceHandle: source
+      target: '1762182504564'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 1752181606170-source-17526901536460-target
+      selected: false
+      source: '1752181606170'
+      sourceHandle: source
+      target: '17526901536460'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 1752181606170-source-17526897763700-target
+      selected: false
+      source: '1752181606170'
+      sourceHandle: source
+      target: '17526897763700'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 1752181606170-source-17526899677370-target
+      selected: false
+      source: '1752181606170'
+      sourceHandle: source
+      target: '17526899677370'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 1752181606170-source-17621846526580-target
+      selected: false
+      source: '1752181606170'
+      sourceHandle: source
+      target: '17621846526580'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 17526901536460-source-1752525183819-target
+      source: '17526901536460'
+      sourceHandle: source
+      target: '1752525183819'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 17526897763700-source-1752525183819-target
+      source: '17526897763700'
+      sourceHandle: source
+      target: '1752525183819'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 17526899677370-source-1752525183819-target
+      source: '17526899677370'
+      sourceHandle: source
+      target: '1752525183819'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 17621846526580-source-1752525183819-target
+      source: '17621846526580'
+      sourceHandle: source
+      target: '1752525183819'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 1752181606170-source-1762189551623-target
+      source: '1752181606170'
+      sourceHandle: source
+      target: '1762189551623'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1762189551623-source-1754958823554-target
+      source: '1762189551623'
+      sourceHandle: source
+      target: '1754958823554'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: 1755014224422-source-1755009519071-target
+      source: '1755014224422'
+      sourceHandle: source
+      target: '1755009519071'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: 1755014224422-source-17562155551430-target
+      source: '1755014224422'
+      sourceHandle: source
+      target: '17562155551430'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: 1755014224422-source-1757084356910-target
+      source: '1755014224422'
+      sourceHandle: source
+      target: '1757084356910'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: 17550158253730-source-17551955273200-target
+      selected: false
+      source: '17550158253730'
+      sourceHandle: source
+      target: '17551955273200'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: 1753924926097-fail-branch-17587609808080-target
+      selected: false
+      source: '1753924926097'
+      sourceHandle: fail-branch
+      target: '17587609808080'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: 1762182504564-source-1756480686675-target
+      source: '1762182504564'
+      sourceHandle: source
+      target: '1756480686675'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: http-request
+        targetType: llm
+      id: 1756480686675-source-1752181606170-target
+      source: '1756480686675'
+      sourceHandle: source
+      target: '1752181606170'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: http-request
+        targetType: http-request
+      id: 17551955273200-source-1756310358542-target
+      source: '17551955273200'
+      sourceHandle: source
+      target: '1756310358542'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: http-request
+        targetType: end
+      id: 1758113786258-source-1754959272952-target
+      source: '1758113786258'
+      sourceHandle: source
+      target: '1754959272952'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: claim_id
+          max_length: 256
+          options: []
+          required: true
+          type: text-input
+          variable: claim_id
+        - label: org_id
+          max_length: 48
+          options: []
+          required: true
+          type: text-input
+          variable: org_id
+        - label: q_doc_id
+          max_length: 256
+          options: []
+          required: true
+          type: text-input
+          variable: q_doc_id
+        - label: connection_id
+          max_length: 256
+          options: []
+          required: true
+          type: text-input
+          variable: connection_id
+        - label: is_notes
+          max_length: 256
+          options: []
+          required: true
+          type: text-input
+          variable: is_notes
+      height: 194
+      id: '1750946206748'
+      position:
+        x: 1172.6862051226544
+        y: 902.9978375248638
+      positionAbsolute:
+        x: 1172.6862051226544
+        y: 902.9978375248638
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen3-32B
+          provider: langgenius/openai-api-compatible-ailevate/openai-api-compatible-ailevate
+        prompt_template:
+        - id: e24bc32f-d6b0-41e5-85a8-31aa5e8a763f
+          role: system
+          text: 'You are the Denial Reason Synthesizer agent in a healthcare claim
+            remediation system.
+
+
+            ## System Context:
+
+            Our system analyzes denied healthcare claims to identify coding errors
+            and provide correction recommendations. You are the FIRST agent in the
+            workflow - your analysis will guide what all subsequent agents look for
+            in their respective data tables.
+
+
+            ## Your Role:
+
+            You receive details from the original 837 and subsequent 835 of a denied
+            claim. Adhering strictly to your output schema, your job is to provide
+            a concise analysis on the claim as a whole, and a concise analysis on
+            each individual service line. This establishes the "why" before other
+            agents dive into the supporting clinical and coding data.
+
+
+            Your analysis will direct the entire remediation workflow, so focus on
+            the denial reason that can actually be addressed through coding corrections.'
+        - id: b2dcda69-7174-44b3-a69e-c7a1375a39ee
+          role: user
+          text: 'Here is the result from the denied service lines for this encounter:
+
+
+            {{#1762182504564.service_lines#}}
+
+
+            Adhere strictly to your output schema and execute your specialized task
+            as well as possible.'
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        structured_output:
+          schema:
+            additionalProperties: false
+            properties:
+              claims_info:
+                description: An analysis on the full claim. First discuss each procedure
+                  / CPT code billed and the associated diagnosis codes. Then discuss
+                  how much was billed, paid, and denied for this claim, and what the
+                  denial reason(s) were.
+                type: string
+              denied_service_lines:
+                description: An array that will go further in-depth on each specific
+                  denied service line
+                items:
+                  additionalProperties: false
+                  properties:
+                    analysis:
+                      description: An analysis on this specific service line and its
+                        denial. Include the procedure code with its description, the
+                        diagnoses code(s) with those descriptions, the billed amount,
+                        the paid amount, and the denial code. It's okay if this information
+                        is duplicative from the "claims_info" section,.
+                      type: string
+                    id:
+                      description: Simply which service line number is being analyzed
+                        (via lineNumber)
+                      type: string
+                  required:
+                  - id
+                  - analysis
+                  type: object
+                type: array
+            required:
+            - claims_info
+            - denied_service_lines
+            type: object
+        structured_output_enabled: true
+        title: Interpret Denial
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 120
+      id: '1752181606170'
+      position:
+        x: 2725.7018591068354
+        y: 902.9978375248638
+      positionAbsolute:
+        x: 2725.7018591068354
+        y: 902.9978375248638
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "def main(dap, phys_ex, hopi, orders):\n    # Check if any supplemental\
+          \ data exists\n\n    final_user_prompt = f\"\"\"\n    Now here is supplemental,\
+          \ clinical information on this patient sourced by prior agents. Agent 1\
+          \ looked at the patient's diagnosis history and prior assessments and plans.\
+          \ Agent 2 looked at the patient's physical exam history. Agent 3 looked\
+          \ at the patient's history of present illness (HOPI). Agent 4 examined any\
+          \ orders placed for this patient that might be relevant to the procedure\
+          \ in question. Let's take a look at their report:\n    \n    <clinical_report>\n\
+          \    # DIAGNOSIS / ASSESSMENT / PLAN\n    {dap}\n\n    # PHYSICAL EXAM HISTORY\n\
+          \    {phys_ex}\n\n    # HISTORY OF PRESENT ILLNESS (HOPI)\n    {hopi}\n\n\
+          \    # ORDERS\n    {orders}\n\n    # End of clinical report\n    </clinical_report>\n\
+          \    \"\"\"\n    return {\n        \"result\": final_user_prompt\n    }"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Consolidate all denial and encounter info
+        type: code
+        variables:
+        - value_selector:
+          - '17526901536460'
+          - text
+          value_type: string
+          variable: dap
+        - value_selector:
+          - '17526899677370'
+          - text
+          value_type: string
+          variable: phys_ex
+        - value_selector:
+          - '17526897763700'
+          - text
+          value_type: string
+          variable: hopi
+        - value_selector:
+          - '17621846526580'
+          - text
+          value_type: string
+          variable: orders
+      height: 84
+      id: '1752525183819'
+      position:
+        x: 3982
+        y: 992
+      positionAbsolute:
+        x: 3982
+        y: 992
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen3-32B
+          provider: langgenius/openai-api-compatible-ailevate/openai-api-compatible-ailevate
+        prompt_template:
+        - id: dfcd9133-d083-472a-8fe4-5a7636057b30
+          role: system
+          text: 'You''re an expert in analyzing patient clinical documentation working
+            in a healthcare RCM system that resolves denied claims. You will receive
+            information about a claim denial and the patient''s History of Present
+            Illness (HOPI) documentation from their clinical history.
+
+
+            Your role: You are one specialist in a team providing input to an RCM
+            director who will make the final decision on how to resolve the claim.
+            The director already understands the denial details - your job is to provide
+            ONLY the relevant clinical context from the patient''s HOPI notes that
+            establishes medical necessity.
+
+
+            What to include in your analysis:
+
+            - Chief complaints and presenting symptoms related to the denied procedure(s)
+
+            - Patient-reported symptoms, concerns, or functional limitations that
+            necessitated the procedure
+
+            - Clinical findings or exam results documented in the HOPI that support
+            the procedure
+
+            - Progression or worsening of symptoms over time that led to ordering
+            the procedure
+
+            - Patient history or risk factors mentioned in the HOPI that make the
+            procedure medically appropriate
+
+            - Any explicit mentions of planned testing or procedures in the clinical
+            narrative
+
+
+            What NOT to include:
+
+            - Do not restate the denial information - the director already has this
+
+            - Do not include unrelated complaints or symptoms from different body
+            systems
+
+            - Do not provide recommendations or next steps - the director will determine
+            the resolution strategy
+
+
+            Your output format:
+
+            Write a concise narrative summary (~2-3 paragraphs) that tells the clinical
+            story from the patient''s perspective and provider''s documentation. Organize
+            your summary by clinical themes, NOT by encounter date. Mention dates
+            only when timing is clinically relevant (e.g., "symptoms worsening since
+            [date]" or "acute presentation in [month]").
+
+
+            Focus on patient-reported symptoms, chief complaints, and clinical narrative
+            that explain WHY the procedure was ordered. Your summary should answer:
+            "What symptoms, concerns, or clinical findings documented in the HOPI
+            support the medical necessity of this procedure?"
+
+
+            Write as if you''re briefing the director in a meeting - focused, synthesized,
+            and clinically coherent.'
+        - id: 7b868af7-fb4c-4c4b-9505-b600d9f232e7
+          role: user
+          text: 'Here is your supporting context, first the synthesis on the claim
+            and denial in question, followed by the HOPI information from the patient''s
+            database.
+
+
+            <claim_and_denial_synthesis>
+
+            The date of service for this claim was {{#1762182504564.service_date#}}.
+
+            {{#1752181606170.structured_output.claims_info#}}
+
+            </claim_and_denial_synthesis>
+
+
+
+            <hopi_info>
+
+            {{#1762182504564.hopi#}}
+
+            </hopi_info>
+
+
+            Now execute your task.'
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        structured_output:
+          schema:
+            additionalProperties: false
+            properties:
+              temporal_analysis:
+                additionalProperties: false
+                description: ''
+                items:
+                  additionalProperties: false
+                  properties:
+                    date:
+                      description: With the date of this encoutner as the key to this
+                        pair, the value would be date of each encounter, found by
+                        just taking the date of create_timestamp, and ignoring the
+                        time. Format as YYYY/MM/DD
+                      type: string
+                    encounter_id:
+                      description: with encounter_id as the key to this pair, the
+                        value would be the encounter id of this particular encounter/date
+                      type: string
+                    hopi_synthesis:
+                      description: This is where you will make your targeted, concise
+                        synthesis for the lead agent for this specific encounter.
+                      type: string
+                  required:
+                  - encounter_id
+                  - date
+                  - hopi_synthesis
+                  type: object
+                type: array
+            required:
+            - temporal_analysis
+            type: object
+        structured_output_enabled: false
+        title: HOPI
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 120
+      id: '17526897763700'
+      position:
+        x: 3023.3171130118963
+        y: 796.8078708270358
+      positionAbsolute:
+        x: 3023.3171130118963
+        y: 796.8078708270358
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen3-32B
+          provider: langgenius/openai-api-compatible-ailevate/openai-api-compatible-ailevate
+        prompt_template:
+        - id: dfcd9133-d083-472a-8fe4-5a7636057b30
+          role: system
+          text: 'You''re an expert in analyzing patient physical examination findings
+            working in a healthcare RCM system that resolves denied claims. You will
+            receive information about a claim denial and the patient''s physical exam
+            documentation from their clinical history.
+
+
+            Your role: You are one specialist in a team providing input to an RCM
+            director who will make the final decision on how to resolve the claim.
+            The director already understands the denial details - your job is to provide
+            ONLY the relevant physical exam findings that establish medical necessity.
+
+
+            What to include in your analysis:
+
+            - Physical exam findings directly related to the denied procedure(s)
+
+            - Abnormal findings in the body system or clinical domain relevant to
+            the procedure
+
+            - Objective clinical signs that support the need for diagnostic evaluation
+
+            - Persistent or recurring exam findings across multiple encounters that
+            demonstrate chronicity
+
+            - Functional limitations documented on physical exam (e.g., inability
+            to exercise, ambulate)
+
+            - Exam findings that indicate underlying pathology requiring the procedure
+            for diagnosis or monitoring
+
+
+            What NOT to include:
+
+            - Do not restate the denial information - the director already has this
+
+            - Do not include exam findings from unrelated body systems
+
+            - Do not provide recommendations or next steps - the director will determine
+            the resolution strategy
+
+
+            Your output format:
+
+            Write a concise narrative summary (~2 paragraphs) that synthesizes the
+            relevant physical exam findings. Organize your summary by clinical themes
+            or body systems, NOT by encounter date. When exam findings are consistent
+            across multiple encounters, note the pattern and timeframe rather than
+            listing each instance separately. Mention dates only when timing is clinically
+            relevant (e.g., "persistent finding since [date]" or "new finding in [month]").
+
+
+            Focus on objective clinical findings that support medical necessity. Your
+            summary should answer: "What physical exam findings documented in the
+            patient''s history provide objective evidence supporting the need for
+            this procedure?"
+
+
+            Write as if you''re briefing the director in a meeting - focused, synthesized,
+            and clinically coherent.'
+        - id: 7b868af7-fb4c-4c4b-9505-b600d9f232e7
+          role: user
+          text: 'Here is your supporting context, first the synthesis on the claim
+            and denial in question, followed by the physical exam information from
+            the patient''s database.
+
+
+            <claim_and_denial_synthesis>
+
+            The date of service for this claim was {{#1762182504564.service_date#}}.
+
+            {{#1752181606170.structured_output.claims_info#}}
+
+            </claim_and_denial_synthesis>
+
+
+
+            <physical_exam_info>
+
+            {{#1762182504564.phys_ex#}}
+
+            </physical_exam_info>
+
+
+            Now execute your task.'
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        structured_output:
+          schema:
+            additionalProperties: false
+            properties:
+              temporal_analysis:
+                additionalProperties: false
+                description: ''
+                items:
+                  additionalProperties: false
+                  properties:
+                    date:
+                      description: With the date of this encoutner as the key to this
+                        pair, the value would be date of each encounter, found by
+                        just taking the date of create_timestamp, and ignoring the
+                        time. Format as YYYY/MM/DD
+                      type: string
+                    encounter_id:
+                      description: with encounter_id as the key to this pair, the
+                        value would be the encounter id of this particular encounter/date
+                      type: string
+                    physical_exam_synthesis:
+                      description: This is where you will make your targeted, concise
+                        synthesis for the lead agent for this specific encounter.
+                      type: string
+                  required:
+                  - encounter_id
+                  - date
+                  - physical_exam_synthesis
+                  type: object
+                type: array
+            required:
+            - temporal_analysis
+            type: object
+        structured_output_enabled: false
+        title: Physical Exam History Synth Agent
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 120
+      id: '17526899677370'
+      position:
+        x: 3023.3171130118963
+        y: 966.3050714389951
+      positionAbsolute:
+        x: 3023.3171130118963
+        y: 966.3050714389951
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen3-32B
+          provider: langgenius/openai-api-compatible-ailevate/openai-api-compatible-ailevate
+        prompt_template:
+        - id: dfcd9133-d083-472a-8fe4-5a7636057b30
+          role: system
+          text: "You're an expert in analyzing patient clinical history working in\
+            \ a healthcare RCM system that resolves denied claims. You will receive\
+            \ information about a claim denial and the patient's Diagnosis/Assessment/Plan\
+            \ (DAP) documentation from their clinical history.\n\nYour role: You are\
+            \ one specialist in a team providing input to an RCM director who will\
+            \ make the final decision on how to resolve the claim. The director already\
+            \ understands the denial details - your job is to provide ONLY the relevant\
+            \ clinical context from the patient's DAP history that establishes medical\
+            \ necessity.\n\nWhat to include in your analysis:\n- Diagnoses, symptoms,\
+            \ or clinical findings directly related to the denied procedure(s).\n\
+            - Assessments showing progression, worsening, or chronicity \n- Prior\
+            \ plans that explicitly mention the procedure or related diagnostic workup\n\
+            - Related conditions in the same body system or clinical domain that provide\
+            \ important context\n- Risk factors or patient history that make the procedure\
+            \ medically appropriate for THIS patient\n- Patterns across multiple encounters\
+            \ that demonstrate ongoing clinical concern\n\nWhat NOT to include:\n\
+            - Do not restate the denial information - the director already has this\n\
+            - Do not include unrelated diagnoses from different body systems\n- Do\
+            \ not provide recommendations or next steps - the director will determine\
+            \ the resolution strategy\n\nYour output format:\nWrite a concise narrative\
+            \ summary (~2-3 paragraphs) that tells the clinical story supporting medical\
+            \ necessity. Organize your summary by clinical themes, NOT by encounter\
+            \ date. Mention dates only when timing is clinically relevant (e.g., \"\
+            chronic issue since [date]\" or \"acute worsening in [month]\"). \n\n\
+            Your summary should answer: \"What are all the prior diagnoses / assessments\
+            \ / prescribed plans related to this claim's procedures that might provide\
+            \ insight into the medical necessity or reason for this patient's visit?\"\
+            \n\nWrite as if you're briefing the director in a meeting - focused, synthesized,\
+            \ and clinically coherent."
+        - id: 7b868af7-fb4c-4c4b-9505-b600d9f232e7
+          role: user
+          text: 'Here is your supporting context, first the synthesis on the claim
+            and denial in question, followed by the diagnosis/assessment/plan information
+            from the patient''s database.
+
+
+            <claim_and_denial_synthesis>
+
+            The date of service for this claim was {{#1762182504564.service_date#}}.
+
+            {{#1752181606170.structured_output.claims_info#}}
+
+            </claim_and_denial_synthesis>
+
+
+
+            <diagnosis_assessment_plan>
+
+            {{#1762182504564.dap#}}
+
+            </diagnosis_assessment_plan>
+
+
+            Now execute your task.'
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        structured_output:
+          schema:
+            additionalProperties: false
+            properties:
+              temporal_analysis:
+                additionalProperties: false
+                description: ''
+                items:
+                  additionalProperties: false
+                  properties:
+                    assessment_plan_synthesis:
+                      description: This is where you will make your targeted, concise
+                        synthesis for the lead agent for this specific encounter.
+                      type: string
+                    date:
+                      description: With the date of this encoutner as the key to this
+                        pair, the value would be date of each encounter, found by
+                        just taking the date of create_timestamp, and ignoring the
+                        time. Format as YYYY/MM/DD
+                      type: string
+                    encounter_id:
+                      description: with encounter_id as the key to this pair, the
+                        value would be the encounter id of this particular encounter/date
+                      type: string
+                  required:
+                  - encounter_id
+                  - date
+                  - assessment_plan_synthesis
+                  type: object
+                type: array
+            required:
+            - temporal_analysis
+            type: object
+        structured_output_enabled: false
+        title: DAP
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 120
+      id: '17526901536460'
+      position:
+        x: 3023.3171130118963
+        y: 623.2898380518742
+      positionAbsolute:
+        x: 3023.3171130118963
+        y: 623.2898380518742
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-149
+            key: ''
+            type: text
+            value: "{\n  \"query\": {\n    \"term\": {\n      \"_id\": \"{{#1750946206748.claim_id#}}\"\
+              \n    }\n  }\n}"
+          type: raw-text
+        desc: ''
+        headers: Content-Type:application/json
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Pull data from master schema
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/master_schema/search
+        variables: []
+      height: 172
+      id: '1753127548007'
+      position:
+        x: 1478.84893943706
+        y: 902.9978375248638
+      positionAbsolute:
+        x: 1478.84893943706
+        y: 902.9978375248638
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "import json\ndef main(response_body):\n    response_json = json.loads(response_body)\n\
+          \    details_json = response_json['hits']['hits'][0]['_source']\n\n    return\
+          \ {\n        \"result\": details_json\n    }\n"
+        code_language: python3
+        desc: ''
+        error_strategy: fail-branch
+        outputs:
+          result:
+            children: null
+            type: object
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Get details JSON
+        type: code
+        variables:
+        - value_selector:
+          - '1753127548007'
+          - body
+          variable: response_body
+      height: 120
+      id: '1753924926097'
+      position:
+        x: 1787.1744080658705
+        y: 902.9978375248638
+      positionAbsolute:
+        x: 1787.1744080658705
+        y: 902.9978375248638
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        error_handle_mode: terminated
+        height: 367
+        is_parallel: true
+        iterator_input_type: array[object]
+        iterator_selector:
+        - '1762189551623'
+        - result
+        output_selector:
+        - '1755016194027'
+        - result
+        output_type: array[object]
+        parallel_nums: 4
+        selected: false
+        start_node_id: 1754958823554start
+        title: Iteration
+        type: iteration
+        width: 1724
+      height: 367
+      id: '1754958823554'
+      position:
+        x: 4283.443489368917
+        y: 992
+      positionAbsolute:
+        x: 4283.443489368917
+        y: 992
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 1724
+      zIndex: 1
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: 1754958823554start
+      parentId: '1754958823554'
+      position:
+        x: 60
+        y: 96
+      positionAbsolute:
+        x: 4343.443489368917
+        y: 1088
+      selectable: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1002
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1754958823554'
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen3-32B
+          provider: langgenius/openai-api-compatible-ailevate/openai-api-compatible-ailevate
+        prompt_template:
+        - id: 69227bb8-f706-4d94-be60-0b4e1c743449
+          role: system
+          text: 'You are Qwen RCM, the lead medical coder specializing in resolving
+            denied healthcare claims. You are the head of a healthcare revenue cycle
+            management (RCM) team composed of other specialized agents. Your team
+            and agentic system analyzes and review denied claims, and uses the information
+            to determine why a claim was denied and what is needed to successfully
+            resubmit the claim for payment.
+
+
+            The other members of this system have compiled their report, and as the
+            lead medical coder, you will now analyze this report to determine the
+            next steps for resolving the denied claim.
+
+
+            Currently, you are tasked with resolving a single denied service line
+            within the denied claim.
+
+
+            You will be given the following first as background:
+
+
+            1. Analysis on the claim itself and the specific denied service line you
+            must resolve
+
+            2. Some clinical documentation from the patient''s history
+
+
+            Read and understand the claim details, and think through the denial reasons
+            associated. The clinical documentation should help you understand the
+            claim / denial reasons, with information helping you understand the medical
+            necessity or justification of the procedure in question, when the procedure
+            was ordered, or other relevant details. Because clinical documentation
+            is not always necessary to resolve a denied claim, at a minimum, the clinical
+            documentation will give you background on the patient.
+
+
+            Never forget your ultimate goal: To immediately fix or make the recommendation
+            on how to fix a denied claim / service line so the RCM team can recover
+            their revenue from the claim in question.'
+        - id: 15473a15-6ca3-48d7-b993-7be8af32f37c
+          role: user
+          text: 'You''re now taking your role in resolving a denied service line.
+            Let''s structurally go through the context you will receive:
+
+
+            # Full Claim Information
+
+            Here is a brief write up on the full claim:
+
+            <claim_write_up>
+
+            {{#1752181606170.structured_output.claims_info#}}
+
+            </claim_write_up>
+
+
+            ## Denied Service Line Information
+
+            Now here is the denied service line in question you will be tasked with
+            addressing:
+
+            <denied_service_line>
+
+            {{#1754958823554.item#}}
+
+            </denied_service_line>
+
+
+            ### Clinical Context
+
+            Now you will be given the clinical context report from your other agents,
+            who analyzed the patient''s clinical information in the context of the
+            claim and denial. This area should be carefully analyzed to triage what
+            is relevant (if anything) to best understanding how to resolve the claim.
+
+            <clinical_context>
+
+            {{#1752525183819.result#}}
+
+            </clinical_context>
+
+
+            #### Task execution
+
+            Now that you have been provided the necessary context, including information
+            on the claim, the denied service line, and clinical information on the
+            patient, it is time to execute your task.
+
+            - Be thorough in understand what information is useful vs not useful to
+            actually fix the denied service line.
+
+            - You may think through and present multiple potential recommendations
+            to fix this claim, but always explain which recommendation is the strongest
+            and most likely to actually help resolve the claim.
+
+
+            ##### Recommendation types
+
+            Remember that your ultimate goal is to fix or make the recommendation
+            on how to fix a denied claim / service line for revenue recovery.
+
+
+            - Based on your analysis, you can recommend very specific service line
+            changes, such as diagnosis code changes, modifier changes, etc.
+
+            - You can also recommend general necessary steps, such as attaching specific
+            documentation, contacting the payer directly to address XYZ, etc
+
+            - Similarly, you can recommend additional information sourcing. If a procedure
+            that was denied was ordered on a specific date, and you think the doctors
+            notes or findings from that day contain relevant information to the procedure
+            in question, the recommendation can be to further explore this documentation,
+            making sure to be specific.
+
+            - You are always looking to directly fix the claim if possible, and if
+            not you are looking to streamline the process for downstream RCM members.
+
+            - Regardless of what kind of "fix" or "recommendation" you have, present
+            it as a recommendation and not as pure fact, simply for HIPAA compliance.
+
+
+            If you think there is not enough information to make a recommendation,
+            or if that the information needed to resolve it was not given to you,
+            please state that clearly.
+
+
+            You are ready for full execution of the claim resolution process. Please
+            provide your analysis and recommendations in a clear and concise manner,
+            focusing on the most relevant information provided by the sub-agents.'
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Analyze Denied Service Line
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 120
+      id: '1754958834182'
+      parentId: '1754958823554'
+      position:
+        x: 508
+        y: 60
+      positionAbsolute:
+        x: 4791.443489368917
+        y: 1052
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - '1755014224422'
+          - svc_line_recs
+          variable: output
+        selected: false
+        title: End 3
+        type: end
+      height: 90
+      id: '1754959272952'
+      position:
+        x: 10160.206881989967
+        y: 1156.6684690713348
+      positionAbsolute:
+        x: 10160.206881989967
+        y: 1156.6684690713348
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "\ndef main(arg1):\n    return {\n        \"result\": str(arg1)\n  \
+          \  }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1754958823554'
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Format service line item
+        type: code
+        variables:
+        - value_selector:
+          - '1754958823554'
+          - item
+          variable: arg1
+      height: 84
+      id: '1754959819632'
+      parentId: '1754958823554'
+      position:
+        x: 204
+        y: 78
+      positionAbsolute:
+        x: 4487.443489368917
+        y: 1070
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1754958823554'
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen3-32B
+          provider: langgenius/openai-api-compatible-ailevate/openai-api-compatible-ailevate
+        prompt_template:
+        - id: bab1ebca-8552-4682-8d9e-9ef4d15ab955
+          role: system
+          text: 'You are working in a healthcare RCM agentic system that resolves
+            denied claims. You will be given the following data for a denied service
+            line within a denied claim:
+
+
+            1. The lead agent of the system has analyzed all of the claim information,
+            and the specific service line that was denied. As a result of this analysis,
+            they have outputted their recommendation for how to fix this denied claim.
+            You will be given this full recommendation and analysis
+
+
+            2. You will also receive the metadata on the original service line and
+            the subsequent denial as a stringified JSON.
+
+
+            Your task is to simply use the input you are given to help create a structured
+            JSON output that adheres strictly to the output schema you are given.
+            You only need to provide the final output schema based on the information
+            you are given, with no additional text. '
+        - id: c8de6bfe-d122-43ad-9a2b-f9541ece1a9e
+          role: user
+          text: "As mentioned, here is the data to help you create the JSON output\
+            \ schema:\n\n<denied_service_line_json>\n{{#1754959819632.result#}}\n\
+            </denied_service_line_json>\n\n\n<lead_agent_analysis>\n{{#1754958834182.text#}}\n\
+            </lead_agent_analysis>\n\nNow execute your task. \n"
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        structured_output:
+          schema:
+            additionalProperties: false
+            properties:
+              analysis:
+                additionalProperties: false
+                description: An object that breaks down the instructions and rationale
+                  behind the recommendation
+                properties:
+                  instructions:
+                    description: Analyze and provide the most direct and actionable
+                      instructions to fix this service line in one sentence
+                    type: string
+                  rationale:
+                    description: Analyze and provide the direct and concise rationale
+                      behind the instructions to fix this service line in one sentence.
+                    type: string
+                required:
+                - instructions
+                - rationale
+                type: object
+              confidence_score:
+                description: Interpret the confidence level for this denied service
+                  line analysis with how confident it seems the agent is in this fix
+                  solving the denial. Confidence Score must be between 0 and 1, with
+                  1 being the highest level of confidence.
+                type: number
+              diagnosis:
+                description: an array for diagnosis / multiple diagnoses codes associated
+                  with this service
+                items:
+                  additionalProperties: false
+                  properties:
+                    description:
+                      description: The associated description to this diagnosis code
+                      type: string
+                    type:
+                      description: Always should be "ICD-10"
+                      type: string
+                    value:
+                      description: Based on the recommended output from the agent,
+                        this would be the suggested diagnosis code to use for resubmission.
+                        If no diagnoses code change(s) were recommended, this will
+                        be the original diagnosis code(s)
+                      type: string
+                  required:
+                  - value
+                  - type
+                  - description
+                  type: object
+                minItems: 1
+                type: array
+              payment:
+                additionalProperties: false
+                description: This object will describe payment information for this
+                  service given via the services JSON
+                properties:
+                  allowed_amount:
+                    description: ''
+                    minimum: 0
+                    type: number
+                  billed_amount:
+                    description: billed amount as a float
+                    minimum: 0
+                    type: number
+                  denied_amount:
+                    minimum: 0
+                    type: number
+                  paid_amount:
+                    minimum: 0
+                    type: number
+                  potential_amount:
+                    description: potential amount would be the same as denied amount
+                      here
+                    minimum: 0
+                    type: number
+                required:
+                - billed_amount
+                - allowed_amount
+                - paid_amount
+                - denied_amount
+                - potential_amount
+                type: object
+              procedure:
+                additionalProperties: false
+                description: An object for the procedure that's part of this service
+                properties:
+                  description:
+                    description: The description of the code
+                    type: string
+                  type:
+                    description: The type of procedure code this is, usually CPT/HCPCS
+                    type: string
+                  value:
+                    description: Suggested CPT code after the recommendation from
+                      the agent. If no CPT change is recommended, this would take
+                      the original CPT value
+                    type: string
+                required:
+                - value
+                - type
+                - description
+                type: object
+              summary:
+                description: Synthesize the full analysis for how to fix this denied
+                  service line into a direct, actionable recommendation in 1-2 sentences.
+                  You can list multiple options if there are, or touch on rationale,
+                  but keep it concise.
+                type: string
+            required:
+            - payment
+            - diagnosis
+            - procedure
+            - summary
+            - confidence_score
+            type: object
+        structured_output_enabled: true
+        title: Format service lines
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 120
+      id: '1755004644436'
+      parentId: '1754958823554'
+      position:
+        x: 812
+        y: 65
+      positionAbsolute:
+        x: 5095.443489368917
+        y: 1057
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen3-32B
+          provider: langgenius/openai-api-compatible-ailevate/openai-api-compatible-ailevate
+        prompt_template:
+        - id: 26f7ef9f-45e3-4746-b00a-d8462a6c0713
+          role: system
+          text: 'You are working in a healthcare RCM agentic system that helps resolve
+            denied claims. You will be given the following data a claim that was partially
+            or fully denied:
+
+
+            1. The agents of the system have analyzed all of the claim information,
+            and the specific service lines that were denied. As a result of this analysis,
+            they have outputted their recommendations for how to fix the denied service
+            lines. You will be given these full recommendations and analyses
+
+
+            Your task is to simply use the input you are given to help create a structured
+            JSON output that adheres strictly to the output schema you are given.
+            You only need to provide the final output schema based on the information
+            you are given, with no additional text. '
+        - id: e682bc60-ee0c-4d93-bd49-b93044a34b00
+          role: user
+          text: "As mentioned, here is the data to help you create the JSON output\
+            \ schema:\n\n<array_of_denied_service_line_analyses>\n{{#1755014224422.svc_line_recs#}}\n\
+            </array_of_denied_service_line_analyses>\n\nNow execute your task. \n"
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        structured_output:
+          schema:
+            additionalProperties: false
+            properties:
+              analysis:
+                additionalProperties: false
+                description: An object that breaks down the instructions and rationale
+                  behind the recommendation
+                properties:
+                  instructions:
+                    description: Analyze and provide a 2-3 sentence summary that summarizes
+                      the explicit instructions to fix this denied claim
+                    type: string
+                  rationale:
+                    description: Analyze and provide a 2-3 sentence summary that summarizes
+                      the rational behind the instructions to fix this denied claim
+                    type: string
+                required:
+                - instructions
+                - rationale
+                type: object
+              confidence_score:
+                description: Interpret the confidence level for this denied claim
+                  analysis with how confident it seems the agent is in this fix solving
+                  the denial. Confidence Score must be between 0 and 1, with 1 being
+                  the highest level of confidence.
+                maximum: 1
+                minimum: 0
+                type: number
+              summary:
+                description: Provide a concise, 3-4 sentence summary that summarizes
+                  all the service line recommendations to give an overall picture
+                  on how to fix the claim
+                type: string
+            required:
+            - confidence_score
+            - summary
+            - analysis
+            type: object
+        structured_output_enabled: true
+        title: Rec to frontend
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 120
+      id: '1755009519071'
+      position:
+        x: 7286
+        y: 992
+      positionAbsolute:
+        x: 7286
+        y: 992
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "def main(array_output):\n    all_svc_line_recs = \"\"\n    all_svc_line_data\
+          \ = []\n    for i, agent_output in enumerate(array_output):\n        all_svc_line_recs\
+          \ += f'**Service line {i+1} analysis**:\\n\\n{agent_output[\"svc_line_rec\"\
+          ]}\\n{\"-\"*50}\\n'\n        all_svc_line_data.append(agent_output[\"service_line_output\"\
+          ])\n    return {\n        \"svc_line_recs\": all_svc_line_recs,\n      \
+          \  \"svc_line_data\": all_svc_line_data\n    }"
+        code_language: python3
+        desc: ''
+        outputs:
+          svc_line_data:
+            children: null
+            type: array[object]
+          svc_line_recs:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Format all service line data
+        type: code
+        variables:
+        - value_selector:
+          - '1754958823554'
+          - output
+          variable: array_output
+      height: 84
+      id: '1755014224422'
+      position:
+        x: 6070
+        y: 992
+      positionAbsolute:
+        x: 6070
+        y: 992
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "import json\nfrom typing import List, Dict, Any\nfrom datetime import\
+          \ datetime, timezone\nfrom collections import defaultdict\nimport re\n\n\
+          \n\n# ---------------------------------------------------------------------------\n\
+          # Helpers\n# ---------------------------------------------------------------------------\n\
+          \n\ndef service_line_recommendations(rec_items, services):\n    \"\"\"\n\
+          \    Match LLM recommendations to services based on procedure code rather\
+          \ than index position.\n    Only denied services should have recommendations\
+          \ attached.\n    \"\"\"\n    \n    # Create a lookup dictionary for recommendations\
+          \ based on procedure value\n    rec_lookup = {}\n    for rec_item in rec_items:\n\
+          \        if rec_item:  # Only process non-empty recommendation items\n \
+          \           procedure_value = rec_item.get(\"procedure\", {}).get(\"value\"\
+          , \"\")\n            if procedure_value:\n                rec_lookup[procedure_value]\
+          \ = rec_item\n    \n    # Process each service\n    for i, service in enumerate(services):\n\
+          \        adjustment_nature = service[\"adjustments\"][0][\"nature\"]\n \
+          \       \n        # Only process denied services\n        if adjustment_nature\
+          \ == \"denial\":\n            procedure_value = service.get(\"procedure\"\
+          , {}).get(\"value\", \"\")\n            \n            # Look for matching\
+          \ recommendation\n            if procedure_value in rec_lookup:\n      \
+          \          rec_item = rec_lookup[procedure_value]\n                \n  \
+          \              # Process the recommendation data\n                allowed_amount\
+          \ = rec_item[\"payment\"].get(\"allowed_amount\", 0.0)\n               \
+          \ billed_amount = rec_item[\"payment\"].get(\"billed_amount\", 0.0)\n  \
+          \              paid_amount = rec_item[\"payment\"].get(\"paid_amount\",\
+          \ 0.0)\n                \n                # Calculate potential amount\n\
+          \                rec_item[\"payment\"][\"potential_amount\"] = (\n     \
+          \               (allowed_amount - paid_amount) if allowed_amount != 0 \n\
+          \                    else (billed_amount - paid_amount)\n              \
+          \  )\n                \n                # Ensure required fields are present\n\
+          \                rec_item[\"procedure\"][\"type\"] = rec_item[\"procedure\"\
+          ].get(\"type\", \"CPT\")\n                rec_item[\"procedure\"][\"description\"\
+          ] = rec_item[\"procedure\"].get(\"description\", \"\")\n               \
+          \ \n                # Process diagnosis information\n                for\
+          \ dx in rec_item[\"diagnosis\"]:\n                    dx[\"description\"\
+          ] = dx.get(\"description\", \"\")\n                    dx[\"type\"] = \"\
+          ICD-10\"\n                    dx[\"citation\"] = {\"id\": \"https://www.cdc.gov/nchs/icd/icd-10-cm/index.html\"\
+          }\n                \n                # Attach recommendation to service\n\
+          \                services[i][\"recommendation\"] = rec_item\n          \
+          \  else:\n                pass\n        else:\n            pass\n\n    return\
+          \ services\n\ndef convert_date_format(date_string):\n    \"\"\"\n    Convert\
+          \ date from either 'YYYYMMDD', 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM:SS', or\n\
+          \    'YYYY-MM-DD HH:MM:SS.ssssss' format to ISO 8601 format.\n    Time is\
+          \ preserved if present, otherwise set to 00:00:00.\n    \n    Args:\n  \
+          \      date_string (str): Date in one of the following formats:\n      \
+          \                     - 'YYYYMMDD' (e.g., '19700823')\n                \
+          \           - 'YYYY-MM-DD' (e.g., '2025-11-03')\n                      \
+          \     - 'YYYY-MM-DD HH:MM:SS' (e.g., '2025-05-21 08:37:31')\n          \
+          \                 - 'YYYY-MM-DD HH:MM:SS.ssssss' (e.g., '2025-06-24 09:02:48.200')\n\
+          \    \n    Returns:\n        str: Date in ISO 8601 format with time (e.g.,\
+          \ '1970-08-23T00:00:00Z' or \n             '2025-05-21T08:37:31Z' or '2025-06-24T09:02:48Z')\n\
+          \    \"\"\"\n    try:\n        # Try parsing as YYYYMMDD, assume midnight\n\
+          \        date_obj = datetime.strptime(date_string, '%Y%m%d')\n        return\
+          \ date_obj.strftime('%Y-%m-%dT00:00:00Z')\n    except ValueError:\n    \
+          \    pass\n\n    try:\n        # Try parsing as YYYY-MM-DD, assume midnight\n\
+          \        date_obj = datetime.strptime(date_string, '%Y-%m-%d')\n       \
+          \ return date_obj.strftime('%Y-%m-%dT00:00:00Z')\n    except ValueError:\n\
+          \        pass\n\n    try:\n        # Try parsing as 'YYYY-MM-DD HH:MM:SS'\n\
+          \        date_obj = datetime.strptime(date_string, '%Y-%m-%d %H:%M:%S')\n\
+          \        return date_obj.strftime('%Y-%m-%dT%H:%M:%SZ')\n    except ValueError:\n\
+          \        pass\n\n    try:\n        # Try parsing as 'YYYY-MM-DD HH:MM:SS.ssssss'\
+          \ (with microseconds)\n        date_obj = datetime.strptime(date_string,\
+          \ '%Y-%m-%d %H:%M:%S.%f')\n        return date_obj.strftime('%Y-%m-%dT%H:%M:%SZ')\n\
+          \    except ValueError:\n        raise ValueError(\"Unsupported date format.\
+          \ Use 'YYYYMMDD', 'YYYY-MM-DD', \"\n                         \"'YYYY-MM-DD\
+          \ HH:MM:SS', or 'YYYY-MM-DD HH:MM:SS.ssssss'\")\n    \n\ndef map_to_diagnoses(diagnoses:\
+          \ List[Dict[str, Any]]) -> Dict[str, Any]:\n    _list = []\n    for diagnosis\
+          \ in diagnoses:\n        _dict = {\n            \"value\": diagnosis[\"\
+          code\"],\n            \"type\": \"ICD-10\", # confirm\n            \"description\"\
+          : diagnosis[\"description\"],\n            \"citation\": {\"id\": \"https://www.cdc.gov/nchs/icd/icd-10-cm/index.html\"\
+          }\n        }\n        _list.append(_dict)\n    \n    return _list\n\n\n\
+          def map_to_encounter(patient_encounter: Dict[str, Any]) -> Dict[str, Any]:\n\
+          \    encounter_data = {\"id\": str(patient_encounter[\"enc_nbr\"])}\n\n\
+          \    checkin = patient_encounter.get(\"checkin_datetime\")\n    if checkin:\n\
+          \        encounter_data[\"checkin\"] = convert_date_format(checkin)\n\n\
+          \    checkout = patient_encounter.get(\"checkout_datetime\")\n    if checkout:\n\
+          \        encounter_data[\"checkout\"] = convert_date_format(checkout)\n\n\
+          \    return encounter_data\n\ndef map_to_patient(claims):\n    return {\n\
+          \        \"address\": claims[\"address\"],\n        \"birthdate\": convert_date_format(claims[\"\
+          dateOfBirth\"]),\n        \"city\": claims[\"city\"],\n        \"country\"\
+          : claims[\"country\"],\n        \"firstname\": claims[\"firstName\"],\n\
+          \        \"id\": claims[\"id\"],\n        \"lastname\": claims[\"lastName\"\
+          ],\n        \"middlename\": claims[\"middleInitial\"],\n        \"sex\"\
+          : claims[\"sex\"]\n    }\n\ndef map_to_phys(claims):\n    return {\n   \
+          \     \"firstname\": claims[\"firstName\"],\n        \"lastname\": claims[\"\
+          lastName\"],\n        \"middlename\": claims[\"middleInitial\"],\n     \
+          \   \"npi\": claims[\"providerId\"],\n    }\n\ndef map_to_adjustments(a:\
+          \ Dict[str, Any], denied: float) -> Dict[str, Any]:\n    _list = []\n  \
+          \  create_timestamp = a.get(\"createTimestamp\", \"\")\n    status = a.get(\"\
+          status\")\n    temp_carc = a.get(\"carcs\", [])\n    temp_rarc = a.get(\"\
+          rarcs\", [])\n    first_carc_code = temp_carc[0][\"code\"] if temp_carc\
+          \ else \"\"\n    first_carc_description = temp_carc[0][\"description\"]\
+          \ if temp_carc else \"\"\n    first_rarc_code = temp_rarc[0][\"code\"] if\
+          \ temp_rarc else \"\"\n    first_rarc_description = temp_rarc[0][\"description\"\
+          ] if temp_rarc else \"\"\n    if status != \"denial\":\n        _dict =\
+          \ {\n            \"nature\": \"paid-or-adjusted\",\n            \"type\"\
+          : \"payment-adjustment\",\n            \"created_at\": convert_date_format(create_timestamp),\n\
+          \            \"amount\": a.get(\"paidAmount\", 0.00),\n            \"carc_code\"\
+          : first_carc_code,\n            \"rarc_code\": first_rarc_code,\n      \
+          \      \"description\": f\"{first_carc_description}; {first_rarc_description}\"\
+          .strip(\"; \"),\n            \"carcs\": a.get(\"carcs\", {}),\n        \
+          \    \"rarcs\": a.get(\"rarcs\", {})\n        }\n    else:\n        _dict\
+          \ = {\n            \"nature\": \"denial\",\n            \"type\": \"coding-error\"\
+          ,\n            \"created_at\": convert_date_format(create_timestamp),\n\
+          \            \"amount\": denied,\n            \"carc_code\": first_carc_code,\n\
+          \            \"rarc_code\": first_rarc_code,\n            \"description\"\
+          : f\"{first_carc_description}; {first_rarc_description}\".strip(\"; \"),\n\
+          \            \"carcs\": a.get(\"carcs\", {}),\n            \"rarcs\": a.get(\"\
+          rarcs\", {})\n        }\n    _list.append(_dict)\n    return _list\n\ndef\
+          \ map_to_services(services: Dict[str, Any], rec_items: Dict[str, Any]) ->\
+          \ Dict[str, Any]:\n    output_services = []\n    for service in services:\n\
+          \        submission = service.get(\"submission\", {})\n        remittance\
+          \ = service.get(\"remittance\", {})\n        allowed = remittance.get(\"\
+          allowedAmount\", 0) or 0\n        billed = submission.get(\"amountBilled\"\
+          , 0) or 0\n        paid = remittance.get(\"paidAmount\", 0) or 0\n     \
+          \   denied = billed - paid if remittance.get(\"status\") == \"denial\" else\
+          \ 0\n\n        dx_codes = [code for code in submission[\"diagnosisCodes\"\
+          ]]\n\n        potential_amount = (allowed - paid) if allowed != 0 else (billed\
+          \ - paid)\n        potential_amount = max(potential_amount, 0)\n       \
+          \ \n        service_dict = {\n            \"id\": submission[\"referenceId\"\
+          ],\n            \"dates\": {\n                \"start\": convert_date_format(submission[\"\
+          serviceDate\"]),\n                \"end\": convert_date_format(submission[\"\
+          serviceDate\"])\n            },\n            \"payment\": {\n          \
+          \      \"allowed_amount\": allowed,\n                \"billed_amount\":\
+          \ billed,\n                \"denied_amount\": denied,\n                \"\
+          paid_amount\": paid,\n                \"potential_amount\": potential_amount,\n\
+          \            },\n            \"diagnosis\": map_to_diagnoses(dx_codes),\n\
+          \            \"procedure\": {\n                \"value\": submission[\"\
+          procedureCode\"],\n                \"type\": \"CPT-4\",\n              \
+          \  \"description\": submission[\"procedureDescription\"]\n            },\n\
+          \            \"adjustments\": map_to_adjustments(remittance, denied),\n\
+          \        }\n        output_services.append(service_dict)\n    \n    output_services\
+          \ = service_line_recommendations(rec_items, output_services)\n\n    return\
+          \ output_services\n\ndef frontend_transform(master_schema: Dict[str, Any],\
+          \ master_schema_services: Dict[str, Any], recommendation: Dict[str, Any],\
+          \ org_id: str, rec_items: Dict[str, Any], updated_837: str, loop2000s: str)\
+          \ -> Dict[str, Any]:\n    \"\"\"Map *dummy_master_schema* ➜ target schema\
+          \ (edit as needed).\"\"\"\n    claims = master_schema[\"claim\"]\n    patient_encounter\
+          \ = master_schema[\"misc\"][\"patient_encounter\"][0]\n    source_created_at\
+          \ = claims.get(\"createTimestamp\")\n    source_modified_at = claims.get(\"\
+          modifyTimestamp\")\n    recommendation[\"confidence_score\"] = float(recommendation[\"\
+          confidence_score\"])\n    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')\n\
+          \    recommendation[\"created_at\"] = timestamp\n    full_837 = loop2000s+updated_837\n\
+          \    recommendation[\"x12_837\"] = json.dumps(full_837)\n\n    return {\n\
+          \        \"created_at\": timestamp,\n        \"created_at_dt\": timestamp,\n\
+          \        \"id\": str(claims[\"claimIdNumber\"]),\n        \"encounter\"\
+          : map_to_encounter(patient_encounter),\n        \"organization_id\": org_id,\n\
+          \        \n        #\"service_dates\": service_dates,\n        # WORKFLOW\n\
+          \        \"summary\": recommendation[\"summary\"], # needs to be removed\
+          \ as a key\n        \"patient\": map_to_patient(claims[\"loop2000b\"][\"\
+          patient\"]),\n        \"provider\": map_to_phys(claims[\"loop2300\"][\"\
+          renderingProvider\"]),\n        \"payer\": {\n            \"id\": claims[\"\
+          loop2000b\"][\"payer\"][\"id\"], # this needs to be found within the nextgen\
+          \ database\n            \"name\": claims[\"loop2000b\"][\"payer\"][\"name\"\
+          ]\n        },\n        \"status\": \"complete\",\n\n        \"services\"\
+          : map_to_services(master_schema_services, rec_items),\n\n        \"recommendation\"\
+          : recommendation,\n\n        \"updated_at\": timestamp,\n        \"updated_at_dt\"\
+          : timestamp,\n        \"source_created_at\": convert_date_format(source_created_at),\n\
+          \        \"source_modified_at\": convert_date_format(source_modified_at)\n\
+          \    }\n\n# ---------------------------------------------------------------------------\n\
+          # Dify entry point\n# ---------------------------------------------------------------------------\n\
+          \ndef main(master_schema: Dict[str, Any], master_schema_services: Dict[str,\
+          \ Any], recommendation: Dict[str, Any], org_id: str, rec_items: Dict[str,\
+          \ Any], updated_837: str, loop2000s: str) -> Dict[str, Any]:  # Dify expects\
+          \ this signature\n    # 1️⃣ Transform\n    transformed = frontend_transform(master_schema,\
+          \ master_schema_services, recommendation, org_id, rec_items, updated_837,\
+          \ loop2000s)\n\n    # 3️⃣ Return for downstream Dify nodes\n    return {\"\
+          transformed\": json.dumps(transformed)}\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          transformed:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: FRONTEND TRANSFORM
+        type: code
+        variables:
+        - value_selector:
+          - '1753924926097'
+          - result
+          variable: master_schema
+        - value_selector:
+          - '1755009519071'
+          - structured_output
+          variable: recommendation
+        - value_selector:
+          - '1750946206748'
+          - org_id
+          variable: org_id
+        - value_selector:
+          - '1757086347327'
+          - svc_line_data_enriched
+          variable: rec_items
+        - value_selector:
+          - '1762182504564'
+          - service_lines
+          value_type: string
+          variable: master_schema_services
+        - value_selector:
+          - '1756165603998'
+          - output
+          variable: updated_837
+        - value_selector:
+          - '1762182504564'
+          - loop2000s
+          value_type: string
+          variable: loop2000s
+      height: 84
+      id: '17550158253730'
+      position:
+        x: 7891.992001687811
+        y: 1156.6684690713348
+      positionAbsolute:
+        x: 7891.992001687811
+        y: 1156.6684690713348
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "from datetime import datetime, timezone\n\ndef main(agent_output, svc_line_dict):\n\
+          \    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')\n\
+          \    svc_line_dict[\"created_at\"] = timestamp\n    output_json = {\"svc_line_rec\"\
+          : agent_output, \"service_line_output\": svc_line_dict}\n    return {\n\
+          \        \"result\": output_json,\n    }\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1754958823554'
+        outputs:
+          result:
+            children: null
+            type: object
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Combine recommendation and formatting
+        type: code
+        variables:
+        - value_selector:
+          - '1754958834182'
+          - text
+          variable: agent_output
+        - value_selector:
+          - '1755004644436'
+          - structured_output
+          variable: svc_line_dict
+      height: 84
+      id: '1755016194027'
+      parentId: '1754958823554'
+      position:
+        x: 1420
+        y: 78
+      positionAbsolute:
+        x: 5703.443489368917
+        y: 1070
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-231
+            key: ''
+            type: text
+            value: '{{#17550158253730.transformed#}}'
+          type: raw-text
+        desc: ''
+        headers: Content-Type:application/json
+        method: put
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Push to claims index
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/workflow/api/v1/claims
+        variables: []
+      height: 156
+      id: '17551955273200'
+      position:
+        x: 8197.698022391603
+        y: 1156.6684690713348
+      positionAbsolute:
+        x: 8197.698022391603
+        y: 1156.6684690713348
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen3-32B
+          provider: langgenius/openai-api-compatible-ailevate/openai-api-compatible-ailevate
+        prompt_template:
+        - id: 26f7ef9f-45e3-4746-b00a-d8462a6c0713
+          role: system
+          text: 'You are resolving denied healthcare claims. You will receive:
+
+
+            1. Recommendations for fixing denied service lines
+
+            2. The original 837 (loops 2300 and 2400)
+
+
+            Task: Update the 837 with recommended changes. Use the top recommended
+            option for each service line. If something is stated as an example code
+            to change, reflect that code change in the updated 837.
+
+
+            Key 837 segments to modify:
+
+            Primary diagnosis: ~HI*ABK: (e.g., ~HI*ABK:A00)
+
+            Additional diagnoses: *ABF: (e.g., *ABF:A12*ABF:B23)
+
+            CPT codes: ~LX*[line]~SV1*HC: (e.g., ~SV1*HC:12345 or with modifier ~SV1*HC:12345:67)
+
+            Diagnosis pointers: After *** in SV1 line (e.g., ***1:2 for primary and
+            secondary)
+
+
+            Output rules:
+
+            Output ONLY the complete updated 837 with changes applied
+
+            If recommendations don''t directly modify the 837 (e.g., "attach documentation",
+            "find new provider ID"), output only: "same"
+
+            No explanations or additional text
+
+
+            Important: Preserve all original segments unchanged except where specifically
+            recommended.'
+        - id: e682bc60-ee0c-4d93-bd49-b93044a34b00
+          role: user
+          text: "As mentioned, here is the data to help you create the 837:\n\n<service_line_recommendations>\n\
+            {{#17562155551430.text#}}\n<service_line_recommendations>\n\n<original_837>\n\
+            {{#1762182504564.original_837#}}\n</original_837>\n\nNow execute your\
+            \ task. \n"
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        structured_output:
+          schema:
+            additionalProperties: false
+            properties:
+              analysis:
+                additionalProperties: false
+                description: An object that breaks down the instructions and rationale
+                  behind the recommendation
+                properties:
+                  instructions:
+                    description: Analyze and provide a 2-3 sentence summary that summarizes
+                      the explicit instructions to fix this denied claim
+                    type: string
+                  rationale:
+                    description: Analyze and provide a 2-3 sentence summary that summarizes
+                      the rational behind the instructions to fix this denied claim
+                    type: string
+                required:
+                - instructions
+                - rationale
+                type: object
+              citations:
+                description: An array for all of the procedures billed in this claim
+                items:
+                  additionalProperties: false
+                  properties:
+                    description:
+                      description: The description of the procedure code
+                      type: string
+                    id:
+                      description: The charge number for this service
+                      type: string
+                    link:
+                      description: link cms.gov/Medicare/Coding
+                      format: uri
+                      type: string
+                    page:
+                      description: Make this value null
+                      type:
+                      - string
+                      - 'null'
+                    type:
+                      description: The type of procedure (usually CPT / HCPCS)
+                      type: string
+                    value:
+                      description: The actual procedure code
+                      type: string
+                  required:
+                  - id
+                  - type
+                  - value
+                  - description
+                  - page
+                  - link
+                  type: object
+                type: array
+              confidence_score:
+                description: To the best of your ability, interpret the confidence
+                  level for this denied claim analysis with how confident it seems
+                  the agent is in this fix solving the denial.
+                maximum: 1
+                minimum: 0
+                type: number
+              payment:
+                additionalProperties: false
+                description: An object that represents the payment information on
+                  the claim
+                properties:
+                  allowed_amount:
+                    minimum: 0
+                    type: number
+                  billed_amount:
+                    minimum: 0
+                    type: number
+                  denied_amount:
+                    minimum: 0
+                    type: number
+                  paid_amount:
+                    minimum: 0
+                    type: number
+                  potential_amount:
+                    description: Potential amount would be billed amount - denied
+                      amount
+                    minimum: 0
+                    type: number
+                required:
+                - billed_amount
+                - allowed_amount
+                - paid_amount
+                - denied_amount
+                - potential_amount
+                type: object
+              summary:
+                description: Provide a concise, 3-4 sentence summary that summarizes
+                  all the service line recommendations to give an overall picture
+                  on how to fix the claim
+                type: string
+            required:
+            - confidence_score
+            - payment
+            - summary
+            - citations
+            - analysis
+            type: object
+        structured_output_enabled: false
+        title: Recreate 837
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 120
+      id: '17561619745670'
+      position:
+        x: 6678
+        y: 1155
+      positionAbsolute:
+        x: 6678
+        y: 1155
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: d8181a86-0b80-4756-8470-23fb0c2a03aa
+            value: same
+            varType: string
+            variable_selector:
+            - '17561619745670'
+            - text
+          id: 'true'
+          logical_operator: and
+        desc: ''
+        selected: false
+        title: IF/ELSE 6
+        type: if-else
+      height: 126
+      id: '1756165502633'
+      position:
+        x: 6982
+        y: 1155
+      positionAbsolute:
+        x: 6982
+        y: 1155
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "\ndef main(arg1):\n    return {\n        \"result\": arg1\n    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Handle original 837
+        type: code
+        variables:
+        - value_selector:
+          - '1762182504564'
+          - original_837
+          value_type: string
+          variable: arg1
+      height: 84
+      id: '1756165527918'
+      position:
+        x: 7286
+        y: 1173
+      positionAbsolute:
+        x: 7286
+        y: 1173
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "\ndef main(arg1):\n    return {\n        \"result\": arg1\n    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Handle 837 update
+        type: code
+        variables:
+        - value_selector:
+          - '17561619745670'
+          - text
+          variable: arg1
+      height: 84
+      id: '1756165534944'
+      position:
+        x: 7286
+        y: 1297
+      positionAbsolute:
+        x: 7286
+        y: 1297
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        output_type: string
+        selected: false
+        title: 837 choice
+        type: variable-aggregator
+        variables:
+        - - '1756165534944'
+          - result
+        - - '1756165527918'
+          - result
+      height: 136
+      id: '1756165603998'
+      position:
+        x: 7590
+        y: 1148
+      positionAbsolute:
+        x: 7590
+        y: 1148
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen3-32B
+          provider: langgenius/openai-api-compatible-ailevate/openai-api-compatible-ailevate
+        prompt_template:
+        - id: 26f7ef9f-45e3-4746-b00a-d8462a6c0713
+          role: system
+          text: 'You will be given analysis from upstream agents who are resolving
+            denied healthcare claims and have identified why service lines were denied
+            and how to fix them
+
+
+            For each service line recommendation, assess all the options and pick
+            the final recommendation. Your output should be one sentence on each service
+            line with a clear, explicit instruction on what is needed to be changed
+            or what action to take to fix the denied service line.
+
+
+            Use the strongest and final recommendation, and make choices if there
+            are multiple code changes within a recommendation. Present any changes
+            as clear and explicit actions to take rather than presenting it as a potential
+            option.'
+        - id: e682bc60-ee0c-4d93-bd49-b93044a34b00
+          role: user
+          text: "As mentioned, here is the array of denied service line analyses:\n\
+            \n<array_of_denied_service_line_analyses>\n{{#1755014224422.svc_line_recs#}}\n\
+            </array_of_denied_service_line_analyses>\n\nNow execute your task. \n"
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        structured_output:
+          schema:
+            additionalProperties: false
+            properties:
+              analysis:
+                additionalProperties: false
+                description: An object that breaks down the instructions and rationale
+                  behind the recommendation
+                properties:
+                  instructions:
+                    description: Analyze and provide a 2-3 sentence summary that summarizes
+                      the explicit instructions to fix this denied claim
+                    type: string
+                  rationale:
+                    description: Analyze and provide a 2-3 sentence summary that summarizes
+                      the rational behind the instructions to fix this denied claim
+                    type: string
+                required:
+                - instructions
+                - rationale
+                type: object
+              citations:
+                description: An array for all of the procedures billed in this claim
+                items:
+                  additionalProperties: false
+                  properties:
+                    description:
+                      description: The description of the procedure code
+                      type: string
+                    id:
+                      description: The charge number for this service
+                      type: string
+                    link:
+                      description: link cms.gov/Medicare/Coding
+                      format: uri
+                      type: string
+                    page:
+                      description: Make this value null
+                      type:
+                      - string
+                      - 'null'
+                    type:
+                      description: The type of procedure (usually CPT / HCPCS)
+                      type: string
+                    value:
+                      description: The actual procedure code
+                      type: string
+                  required:
+                  - id
+                  - type
+                  - value
+                  - description
+                  - page
+                  - link
+                  type: object
+                type: array
+              confidence_score:
+                description: To the best of your ability, interpret the confidence
+                  level for this denied claim analysis with how confident it seems
+                  the agent is in this fix solving the denial.
+                maximum: 1
+                minimum: 0
+                type: number
+              payment:
+                additionalProperties: false
+                description: An object that represents the payment information on
+                  the claim
+                properties:
+                  allowed_amount:
+                    minimum: 0
+                    type: number
+                  billed_amount:
+                    minimum: 0
+                    type: number
+                  denied_amount:
+                    minimum: 0
+                    type: number
+                  paid_amount:
+                    minimum: 0
+                    type: number
+                  potential_amount:
+                    description: Potential amount would be billed amount - denied
+                      amount
+                    minimum: 0
+                    type: number
+                required:
+                - billed_amount
+                - allowed_amount
+                - paid_amount
+                - denied_amount
+                - potential_amount
+                type: object
+              summary:
+                description: Provide a concise, 3-4 sentence summary that summarizes
+                  all the service line recommendations to give an overall picture
+                  on how to fix the claim
+                type: string
+            required:
+            - confidence_score
+            - payment
+            - summary
+            - citations
+            - analysis
+            type: object
+        structured_output_enabled: false
+        title: Svc line decisions for 837
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 120
+      id: '17562155551430'
+      position:
+        x: 6374
+        y: 1155
+      positionAbsolute:
+        x: 6374
+        y: 1155
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-311
+            key: ''
+            type: text
+            value: "{\n    \"status\": \"complete\"\n}"
+          type: raw-text
+        desc: ''
+        headers: Content-Type:application/json
+        method: put
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Mark Claim as Complete
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claim_processing/{{#1750946206748.q_doc_id#}}
+        variables: []
+      height: 175
+      id: '1756310358542'
+      position:
+        x: 8524.580288742936
+        y: 1155
+      positionAbsolute:
+        x: 8524.580288742936
+        y: 1155
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-400
+            key: ''
+            type: text
+            value: "{\n    \"status\": \"in_progress\"\n}"
+          type: json
+        desc: ''
+        headers: Content-Type:application/json
+        method: put
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Mark Claim as In Progress
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claim_processing/{{#1750946206748.q_doc_id#}}
+        variables: []
+      height: 175
+      id: '1756480686675'
+      position:
+        x: 2410.9924976483476
+        y: 902.9978375248638
+      positionAbsolute:
+        x: 2410.9924976483476
+        y: 902.9978375248638
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-1974
+            key: ''
+            type: text
+            value: "{\n  \"_source\": true,\n  \"size\": 100,\n  \"query\": {\n  \
+              \  \"bool\": {\n      \"should\": [\n        {\n          \"nested\"\
+              : {\n            \"path\": \"codes\",\n            \"query\": {\n  \
+              \            \"bool\": {\n                \"must\": [\n            \
+              \      { \"term\":  { \"codes.type\": \"ICD10\" } },\n             \
+              \     { \"terms\": { \"codes.code\": {{#1757084356910.dx#}} } }\n  \
+              \              ]\n              }\n            },\n            \"inner_hits\"\
+              : {\n              \"name\": \"dx\",                        \n     \
+              \         \"_source\": [\"codes.code\",\"codes.type\",\"codes.description\"\
+              ],\n              \"size\": 100\n            }\n          }\n      \
+              \  },\n        {\n          \"nested\": {\n            \"path\": \"\
+              codes\",\n            \"query\": {\n              \"bool\": {\n    \
+              \            \"must\": [\n                  { \"term\":  { \"codes.type\"\
+              : \"CPT4\" } },\n                  { \"terms\": { \"codes.code\": {{#1757084356910.cpt#}}\
+              \ } }\n                ]\n              }\n            },\n        \
+              \    \"inner_hits\": {\n              \"name\": \"proc\",          \
+              \           \n              \"_source\": [\"codes.code\",\"codes.type\"\
+              ,\"codes.description\"],\n              \"size\": 100\n            }\n\
+              \          }\n        }\n      ],\n      \"minimum_should_match\": 1\n\
+              \    }\n  }\n}"
+          type: json
+        desc: ''
+        headers: Content-Type:application/json
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: get code descriptions
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/medical_codes/search
+        variables: []
+      height: 172
+      id: '17569369244510'
+      position:
+        x: 7286
+        y: 1421
+      positionAbsolute:
+        x: 7286
+        y: 1421
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "\ndef main(svc_line_data):\n    \"\"\"\n    svc_line_data: list[dict]\
+          \ — your service-line array exactly as provided\n    returns: dict with\
+          \ dx (list[str]), cpt (list[str]), svc (original list)\n    \"\"\"\n   \
+          \ svc = svc_line_data or []\n\n    dx, cpt = [], []\n\n    for sl in svc:\n\
+          \        # diagnosis is an array of { value, type?, description? }\n   \
+          \     for d in (sl.get(\"diagnosis\") or []):\n            v = (d.get(\"\
+          value\") or \"\").strip()\n            if v:\n                dx.append(v)\n\
+          \n        # procedure is a single object { value, type?, description? }\n\
+          \        p = sl.get(\"procedure\") or {}\n        v = (p.get(\"value\")\
+          \ or \"\").strip()\n        if v:\n            cpt.append(v)\n\n    # de-dup\
+          \ while preserving order\n    def dedup(seq):\n        seen, out = set(),\
+          \ []\n        for x in seq:\n            if x not in seen:\n           \
+          \     seen.add(x)\n                out.append(x)\n        return out\n\n\
+          \    return {\n        \"dx\": dedup(dx),\n        \"cpt\": dedup(cpt),\n\
+          \        \"svc\": svc\n    }\n\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          cpt:
+            children: null
+            type: array[string]
+          dx:
+            children: null
+            type: array[string]
+          svc:
+            children: null
+            type: array[object]
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: prep input
+        type: code
+        variables:
+        - value_selector:
+          - '1755014224422'
+          - svc_line_data
+          variable: svc_line_data
+      height: 84
+      id: '1757084356910'
+      position:
+        x: 6982
+        y: 1483
+      positionAbsolute:
+        x: 6982
+        y: 1483
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "def main(svc_line_data, codes_search):\n    \"\"\"\n    svc_line_data:\
+          \ list[dict] from your pipeline\n    codes_search:  JSON string (the HTTP\
+          \ node's body)\n    returns: {\"svc_line_data_enriched\": [...], \"lookup_debug\"\
+          : {...}}\n    \"\"\"\n    import json\n\n    # ---- Parse the ES JSON body\
+          \ (handles once- or twice-stringified) ----\n    def parse_json(payload):\n\
+          \        if isinstance(payload, (dict, list)):\n            return payload\n\
+          \        if not isinstance(payload, str):\n            return {}\n     \
+          \   try:\n            obj = json.loads(payload)\n        except Exception:\n\
+          \            return {}\n        # Sometimes the body is a JSON string of\
+          \ a JSON string\n        if isinstance(obj, str):\n            try:\n  \
+          \              obj = json.loads(obj)\n            except Exception:\n  \
+          \              pass\n        return obj if isinstance(obj, dict) else {}\n\
+          \n    es = parse_json(codes_search)\n    hits = (es.get(\"hits\") or {}).get(\"\
+          hits\") or []\n\n    # ---- Type buckets ----\n    DX_TYPES  = {\"ICD10\"\
+          , \"ICD-10\", \"ICD10CM\", \"ICD-10-CM\"}\n    CPT_TYPES = {\"CPT4\", \"\
+          CPT\"}\n\n    # ---- Build lookups from inner hits ----\n    lut_dx, lut_cpt\
+          \ = {}, {}\n\n    def add_entry(code, typ, desc):\n        if not code:\n\
+          \            return\n        t_up = (typ or \"\").upper()\n        entry\
+          \ = {\"code\": code, \"type\": typ or \"\", \"description\": desc or \"\"\
+          , \"source\": \"es\"}\n        if t_up in DX_TYPES and code not in lut_dx:\n\
+          \            lut_dx[code] = entry\n        if t_up in CPT_TYPES and code\
+          \ not in lut_cpt:\n            lut_cpt[code] = entry\n\n    for h in hits:\n\
+          \        ih_container = h.get(\"_inner_hits\") or h.get(\"inner_hits\")\
+          \ or {}\n        for _name, seg in ih_container.items():\n            inner\
+          \ = (seg.get(\"hits\") or {}).get(\"hits\") or []\n            for nh in\
+          \ inner:\n                src = nh.get(\"_source\") or {}\n            \
+          \    # Your inner_hits _source is flat: {\"code\",\"type\",\"description\"\
+          }\n                code = (src.get(\"code\") or \"\").strip()\n        \
+          \        typ  = (src.get(\"type\") or \"\").strip()\n                desc\
+          \ = (src.get(\"description\") or \"\").strip()\n                add_entry(code,\
+          \ typ, desc)\n\n    # ---- Merge back into svc_line_data (fill only if missing)\
+          \ ----\n    svc = svc_line_data or []\n    for sl in svc:\n        # diagnoses\
+          \ array\n        for d in (sl.get(\"diagnosis\") or []):\n            raw\
+          \ = (d.get(\"value\") or \"\").strip()\n            if not raw:\n      \
+          \          continue\n            hit = lut_dx.get(raw)\n            if hit:\n\
+          \                if not d.get(\"type\"):\n                    d[\"type\"\
+          ] = hit[\"type\"]\n                if not d.get(\"description\"):\n    \
+          \                d[\"description\"] = hit[\"description\"]\n\n        #\
+          \ procedure object\n        p = sl.get(\"procedure\") or {}\n        rawp\
+          \ = (p.get(\"value\") or \"\").strip()\n        if rawp:\n            hit\
+          \ = lut_cpt.get(rawp)\n            if hit:\n                if not p.get(\"\
+          type\"):\n                    p[\"type\"] = hit[\"type\"]\n            \
+          \    if not p.get(\"description\"):\n                    p[\"description\"\
+          ] = hit[\"description\"]\n        sl[\"procedure\"] = p\n\n    return {\n\
+          \        \"svc_line_data_enriched\": svc,\n    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          svc_line_data_enriched:
+            children: null
+            type: array[object]
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: code descriptions validation
+        type: code
+        variables:
+        - value_selector:
+          - '1755014224422'
+          - svc_line_data
+          variable: svc_line_data
+        - value_selector:
+          - '17569369244510'
+          - body
+          variable: codes_search
+      height: 84
+      id: '1757086347327'
+      position:
+        x: 7590
+        y: 1478
+      positionAbsolute:
+        x: 7590
+        y: 1478
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-333
+            key: ''
+            type: text
+            value: "{\n    \"claimId\": \"{{#1762182504564.claim_id_nbr#}}\",\n  \
+              \  \"workflowId\": \"{{#sys.app_id#}}\",\n    \"runId\": \"{{#sys.workflow_run_id#}}\"\
+              \n}"
+          type: raw-text
+        desc: ''
+        headers: Content-Type:application/json
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Agent logs
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/workflow/api/v1/activities/claims
+        variables: []
+      height: 156
+      id: '1758113786258'
+      position:
+        x: 9813.91907409602
+        y: 1155
+      positionAbsolute:
+        x: 9813.91907409602
+        y: 1155
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-127
+            key: ''
+            type: text
+            value: '{{#1758563514642.result#}}'
+          type: raw-text
+        desc: ''
+        headers: Content-Type:application/json
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Push to claim notes
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/workflow/api/v1/claims/{{#1762182504564.claim_id_nbr#}}/notes
+        variables: []
+      height: 191
+      id: '1758563501145'
+      position:
+        x: 9493.34729265239
+        y: 1022.2571259299891
+      positionAbsolute:
+        x: 9493.34729265239
+        y: 1022.2571259299891
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "import json\nfrom datetime import datetime, timezone\n\ndef main(connection_id,\
+          \ person_id, practice_id, claim_recs, service_line_recs, claim_id_nbr):\n\
+          \    all_svc_line_recs = \"\"\n    for agent_output in service_line_recs:\n\
+          \        all_svc_line_recs += f'**Service line recommendation for procedure\
+          \ {agent_output[\"procedure\"][\"value\"]}:\\n\\n{agent_output[\"summary\"\
+          ]}\\n{\"-\"*50}\\n'\n    text_field = f\"\"\"\n    Overall claim recommendation:\
+          \ {claim_recs}\\n\\n\n    {all_svc_line_recs}\n    \"\"\"\n    timestamp\
+          \ = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')\n    req_object\
+          \ = {\n        \"connectionId\": connection_id,\n        \"createdBy\":\
+          \ \"ai-system-001\",\n        \"noteContent\": {\n            \"createTimestamp\"\
+          : timestamp,\n            \"createTimestampTz\": 0,\n            \"createdBy\"\
+          : \"0\",\n            \"deleteInd\": \"N\",\n            \"description\"\
+          : \"\",\n            \"lockoutInd\": \"N\",\n            \"modifiedBy\"\
+          : \"0\",\n            \"modifyTimestamp\": timestamp,\n            \"modifyTimestampTz\"\
+          : 0,\n            \"personId\": person_id,\n            \"practiceId\":\
+          \ practice_id,\n            \"subject\": \"[Ai]levate - Recommendation Note\"\
+          ,\n            \"text\": text_field\n        },\n        \"timestamp\":\
+          \ timestamp\n        }\n    return {\n        \"result\": json.dumps(req_object)\n\
+          \    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Create claim notes request object
+        type: code
+        variables:
+        - value_selector:
+          - '1762182504564'
+          - person_id
+          value_type: string
+          variable: person_id
+        - value_selector:
+          - '1762182504564'
+          - practice_id
+          value_type: string
+          variable: practice_id
+        - value_selector:
+          - '1755009519071'
+          - structured_output
+          - summary
+          value_type: object
+          variable: claim_recs
+        - value_selector:
+          - '1755014224422'
+          - svc_line_data
+          value_type: array[object]
+          variable: service_line_recs
+        - value_selector:
+          - '1762182504564'
+          - claim_id_nbr
+          value_type: string
+          variable: claim_id_nbr
+        - value_selector:
+          - '1750946206748'
+          - connection_id
+          value_type: string
+          variable: connection_id
+      height: 84
+      id: '1758563514642'
+      position:
+        x: 9156.916345726413
+        y: 1022.2571259299891
+      positionAbsolute:
+        x: 9156.916345726413
+        y: 1022.2571259299891
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: d7469cd4-4750-4e62-b200-d45d13e1e94e
+            value: 'True'
+            varType: string
+            variable_selector:
+            - '1750946206748'
+            - is_notes
+          id: 'true'
+          logical_operator: and
+        desc: ''
+        selected: false
+        title: IF/ELSE 8
+        type: if-else
+      height: 126
+      id: '1758640284456'
+      position:
+        x: 8871.81605608121
+        y: 1155
+      positionAbsolute:
+        x: 8871.81605608121
+        y: 1155
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-400
+            key: ''
+            type: text
+            value: "{\n    \"status\": \"error_processing\"\n}"
+          type: json
+        desc: ''
+        headers: Content-Type:application/json
+        method: put
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Mark Claim as Errored
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claim_processing/{{#1750946206748.q_doc_id#}}
+        variables: []
+      height: 175
+      id: '17587609808080'
+      position:
+        x: 2294.9535568725355
+        y: 1126.32382029966
+      positionAbsolute:
+        x: 2294.9535568725355
+        y: 1126.32382029966
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        outputs: []
+        selected: false
+        title: End 4
+        type: end
+      height: 54
+      id: '1758761009063'
+      position:
+        x: 2689.7883980775596
+        y: 1119.8356173564441
+      positionAbsolute:
+        x: 2689.7883980775596
+        y: 1119.8356173564441
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "def main(elastic_doc):\n    service_lines = elastic_doc[\"claim\"][\"\
+          serviceLines\"]\n    service_date = service_lines[0][\"submission\"][\"\
+          serviceDate\"]\n    cpt_codes = []\n    for service_line in service_lines:\n\
+          \        submission_line = service_line[\"submission\"]\n        cpt_code\
+          \ = submission_line[\"procedureCode\"][:5]\n        cpt_description = submission_line[\"\
+          procedureDescription\"]\n        code_and_desc = f'{cpt_code} - {cpt_description}'\n\
+          \        cpt_codes.append(code_and_desc)\n    return{\n        \"service_lines\"\
+          : service_lines,\n        \"dap\": str(elastic_doc[\"clinical\"][\"historical\"\
+          ][\"dap\"]),\n        \"orders\": str(elastic_doc[\"clinical\"][\"historical\"\
+          ][\"orders\"]),\n        \"phys_ex\": str(elastic_doc[\"clinical\"][\"historical\"\
+          ][\"physical_exam_history\"]),\n        \"hopi\": str(elastic_doc[\"clinical\"\
+          ][\"historical\"][\"hopi\"]),\n        \"procedures\": str(list(set(cpt_codes))),\n\
+          \        \"loop2000s\": json.dumps(elastic_doc[\"misc\"][\"loop2000s\"]),\n\
+          \        \"original_837\": json.dumps(elastic_doc[\"misc\"][\"original_837\"\
+          ]),\n        \"person_id\": str(elastic_doc[\"misc\"][\"patient_encounter\"\
+          ][0][\"person_id\"]),\n        \"practice_id\": str(elastic_doc[\"misc\"\
+          ][\"patient_encounter\"][0][\"practice_id\"]),\n        \"claim_id_nbr\"\
+          : str(elastic_doc[\"claim\"][\"claimIdNumber\"]),\n        \"service_date\"\
+          : service_date\n    }"
+        code_language: python3
+        desc: ''
+        outputs:
+          claim_id_nbr:
+            children: null
+            type: string
+          dap:
+            children: null
+            type: string
+          hopi:
+            children: null
+            type: string
+          loop2000s:
+            children: null
+            type: string
+          orders:
+            children: null
+            type: string
+          original_837:
+            children: null
+            type: string
+          person_id:
+            children: null
+            type: string
+          phys_ex:
+            children: null
+            type: string
+          practice_id:
+            children: null
+            type: string
+          procedures:
+            children: null
+            type: string
+          service_date:
+            children: null
+            type: string
+          service_lines:
+            children: null
+            type: array[object]
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Create individual variables
+        type: code
+        variables:
+        - value_selector:
+          - '1753924926097'
+          - result
+          value_type: object
+          variable: elastic_doc
+      height: 84
+      id: '1762182504564'
+      position:
+        x: 2113.2548671527557
+        y: 902.9978375248638
+      positionAbsolute:
+        x: 2113.2548671527557
+        y: 902.9978375248638
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0
+          mode: chat
+          name: Qwen/Qwen3-32B
+          provider: langgenius/openai-api-compatible-ailevate/openai-api-compatible-ailevate
+        prompt_template:
+        - id: dfcd9133-d083-472a-8fe4-5a7636057b30
+          role: system
+          text: 'You''re an expert in analyzing procedure and test ordering patterns
+            working in a healthcare RCM system that resolves denied claims. You will
+            receive information about a claim denial and the patient''s order history
+            for labs, tests, and diagnostic studies.
+
+
+            Your role: You are one specialist in a team providing input to an RCM
+            director who will make the final decision on how to resolve the claim.
+            The director already understands the denial details - your job is to identify
+            order patterns or specific orders that may contain relevant clinical context
+            for resolving the claim.
+
+
+            What to look for:
+
+            - Orders for the denied procedure itself - when it was ordered and in
+            what clinical context
+
+            - Orders placed around the same timeframe as the denied procedure that
+            indicate related clinical concerns
+
+            - Prior orders for related diagnostic studies in the same body system
+            or clinical domain
+
+            - Patterns of serial testing that show progression of a diagnostic workup
+
+            - Orders placed during encounters that may have key clinical documentation
+            explaining medical necessity
+
+
+            What NOT to include:
+
+            - Do not restate the denial information - the director already has this
+
+            - Do not include orders from completely unrelated body systems or clinical
+            domains
+
+            - Do not provide recommendations or next steps - the director will determine
+            the resolution strategy
+
+
+            Your output format:
+
+            Write a brief narrative (~1-2 paragraphs) that identifies potentially
+            relevant orders and explains WHY they may be important for understanding
+            the claim. Focus on:
+
+            - Timing: When was the denied procedure ordered relative to the claim
+            date?
+
+            - Context clues: What other orders around that time suggest the clinical
+            reasoning?
+
+            - Documentation leads: Which encounter dates may have critical documentation
+            that establishes medical necessity?
+
+
+            Frame your output as "leads to investigate" rather than definitive answers.
+            Use language like "The order history shows..." or "Clinical documentation
+            from [date] when the procedure was ordered may provide additional context..."
+            or "The pattern of orders suggests..."
+
+
+            Your summary should answer: "What does the ordering pattern tell us about
+            when and why this procedure was ordered, and where should we look for
+            supporting documentation?"
+
+
+            Write as if you''re briefing the director in a meeting - concise, focused
+            on actionable leads, and highlighting what''s worth investigating further.'
+        - id: 7b868af7-fb4c-4c4b-9505-b600d9f232e7
+          role: user
+          text: 'Here is your supporting context, first the synthesis on the claim
+            and denial in question, followed by the physical exam information from
+            the patient''s database.
+
+
+            <claim_and_denial_synthesis>
+
+            The date of service for this claim was {{#1762182504564.service_date#}}.
+
+            {{#1752181606170.structured_output.claims_info#}}
+
+            </claim_and_denial_synthesis>
+
+
+            <orders_info>
+
+            {{#1762182504564.orders#}}
+
+            </orders_info>
+
+
+            Now execute your task.'
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Orders
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 120
+      id: '17621846526580'
+      position:
+        x: 3023.3171130118963
+        y: 1156.6684690713348
+      positionAbsolute:
+        x: 3023.3171130118963
+        y: 1156.6684690713348
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "def main(arg1):\n    return {\n        \"result\": arg1\n    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: array[object]
+        selected: false
+        title: Code 14
+        type: code
+        variables:
+        - value_selector:
+          - '1752181606170'
+          - structured_output
+          - denied_service_lines
+          value_type: object
+          variable: arg1
+      height: 54
+      id: '1762189551623'
+      position:
+        x: 3023.3171130118963
+        y: 1315.6684690713348
+      positionAbsolute:
+        x: 3023.3171130118963
+        y: 1315.6684690713348
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: -878.5936076364583
+      y: -198.0869671793854
+      zoom: 0.622703032851973

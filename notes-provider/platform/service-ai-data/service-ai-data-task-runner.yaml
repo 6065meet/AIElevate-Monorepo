@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: service-ai-data-task-runner
+  namespace: ai
+  annotations:
+    build/git-sha: "<-commit->"
+    build/build-id: "<-build_id->"
+spec:
+  schedule: "0 3 * * *"
+  concurrencyPolicy: Forbid 
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: service-ai-data
+            platform: <-platform->
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: service-ai-data-task-runner
+            image: ailevate.azurecr.io/service-ai-data:<-tag->
+            imagePullPolicy: Always
+            command: ["poetry", "run", "python", "-m", "scripts.task_runner"]
+          nodeSelector:
+            pool: platform

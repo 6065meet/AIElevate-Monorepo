@@ -1,0 +1,29 @@
+{
+  "_sourceScenario": "full-production",
+  "name": "Auth E2E OpenID Access Denied",
+  "description": "Forces Entra/OpenID callback error to validate disableAutoLogin and loop prevention behavior.",
+  "manualTest": {
+    "objective": "Validate Entra callback error handling and loop prevention.",
+    "preconditions": [
+      "Switch to this scenario using POST /scenarios/switch/auth-e2e-openid-access-denied.",
+      "Open a fresh browser session or clear localStorage keys user and disableAutoLogin."
+    ],
+    "steps": [
+      "Open /login/return?error=access_denied or trigger /auth/openid from /login.",
+      "Observe login error alert content for Access Denied.",
+      "Check localStorage.disableAutoLogin is true.",
+      "Navigate to /login again and observe that the app does not keep re-triggering auto-login in a loop."
+    ],
+    "expectedResults": [
+      "The user lands on login with access_denied messaging.",
+      "disableAutoLogin remains true until a successful login occurs.",
+      "The browser does not enter an infinite redirect loop between /login and callback routes."
+    ]
+  },
+  "feature-flags": {
+    "permanent-ux-ai-12497-enable-internal-endpoints": true
+  },
+  "microsoft": {
+    "openidRedirectError": "access_denied"
+  }
+}

@@ -1,0 +1,2423 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/patient.json",
+  "title": "Patient",
+  "description": "Patient demographic information",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_e756fc6c": "SELECT patient_address_line_1, patient_city, patient_state, patient_zip, patient_first_name, patient_last_name, patient_mi, patient_sex FROM claims WHERE claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "address": {
+      "type": "string",
+      "description": "Patient address",
+      "x-discovery": {
+        "semantic_type": "patient_address",
+        "alternative_names": [
+          "patient_address",
+          "home_address",
+          "mailing_address",
+          "contact_address",
+          "resident_address",
+          "primary_address",
+          "billing_address",
+          "N3",
+          "N4",
+          "NM1"
+        ],
+        "description_for_llm": "The patient_address field represents the physical street where a patient resides or can be contacted. It is a critical piece of demographic information used for communication, emergency contact, and insurance billing purposes. This field typically contains street address information in a free-text format, though some systems may standardize it with specific formatting rules. It should be distinguished from other address-related fields such as billing_address or mailing_address, which may represent different locations. In EDI 837 claims, patient address information appears in the N3 and N4 segments of the NM1 loop, with N3 containing the street address and N4 containing the city, state, and ZIP code. Accurate address information is essential for claim processing to ensure proper insurance verification and for clinical care to facilitate home visits or mailings.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpatient_address\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bhome_address\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bN3\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bN4\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bNM1\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bmailing_address\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bcontact_address\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bresident_address\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bprimary_address\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\baddress.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": ".*address\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": ".*residence.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*address\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*address\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bbilling_address\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bshipping_address\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bwork_address\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": ".*temp.*address\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_demographics",
+            "patient_information",
+            "patient_contact_details",
+            "patient_addresses",
+            "patient_enrollments",
+            "insurance_members",
+            "claim_submissions",
+            "encounter_patients"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            5,
+            200
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (address IS NOT NULL AND address <> '')"
+          ],
+          "sample_values": [
+            "123 Main Street",
+            "456 Oak Avenue",
+            "789 Pine Rd",
+            "1010 Maple Lane",
+            "1500 1st Street",
+            "2222 5th Ave",
+            "3333 South Elm Street",
+            "4444 West Sunset Boulevard"
+          ],
+          "not_examples": [
+            "12345",
+            "John Doe",
+            "123-456-7890",
+            "123 Main St",
+            "Springfield, IL",
+            "123 Main St, Springfield"
+          ],
+          "query_context": "The patient_address field is commonly used in WHERE clauses to filter patients by location, such as finding all patients in a specific city or ZIP code. It's also used in JOIN operations to connect patient data with location-based information like regional clinics or insurance coverage areas. In reporting, this field is often included in SELECT statements to provide demographic information about patient populations."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/patient/{id}",
+            "/api/v1/patients/search",
+            "/api/v1/patients/{id}/update",
+            "/api/v1/patients/{id}/address"
+          ],
+          "json_paths": [
+            "$.patient.address",
+            "$.resource.address",
+            "$.data.address",
+            "$.patient.contact.address"
+          ],
+          "fhir_mappings": [
+            "Patient.address"
+          ],
+          "hl7_segments": [
+            "PID-11"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b\\d+\\s+[A-Za-z]+\\s+[A-Za-z]+(\\s+[A-Za-z]+)?,\\s+[A-Za-z]+,\\s+[A-Z]{2}\\s+\\d{5}(?:-\\d{4})?\\b",
+          "format_rules": [
+            "Must contain street address, city, state, and ZIP code",
+            "Alphanumeric characters with spaces and common punctuation",
+            "Length between 10-100 characters"
+          ],
+          "business_rules": [
+            "Required field for patient registration",
+            "Must match the address format standard of the country",
+            "Cannot contain special characters like #, %, &, etc. (except common ones like commas, periods, hyphens)",
+            "Must be consistent with other patient contact information"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_name",
+            "phone_number",
+            "date_of_birth"
+          ],
+          "required_for": [
+            "mailing_correspondence",
+            "emergency_services",
+            "insurance_billing"
+          ],
+          "depends_on": [
+            "patient_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_e756fc6c",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "patient_address_line_1"
+          }
+        ],
+        "sql_query": "SELECT patient_address_line_1, patient_city, patient_state, patient_zip FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.patient_address_line_1, claims.patient_address_line_2, claims.patient_zip, claims.patient_state, claims.facility_lab_address_line_1]. Validation: The 'claims.patient_address_line_1' column contains the first line of the patient's address with a variety of address formats including street addresses, PO boxes, and numbered street names. It is fully populated with 247,118 non-null values and 195,538 unique values. The sample values match the expected format of patient addresses. The 'claims.patient_address_line_2' column is mostly empty in the sample data. Decision: 'claims.patient_address_line_1' is the best match for the patient_address field as it contains the primary address information for patients in the claims data."
+      }
+    },
+    "city": {
+      "type": "string",
+      "description": "Patient city",
+      "x-discovery": {
+        "semantic_type": "patient_city",
+        "alternative_names": [
+          "patient_city",
+          "city_of_residence",
+          "residence_city",
+          "city_name",
+          "city_of_birth",
+          "city_of_service",
+          "city_of_treatment",
+          "city_of_patient",
+          "patient_municipality",
+          "city_of_patient_address",
+          "city_of_patient_location",
+          "city_of_patient_home"
+        ],
+        "description_for_llm": "The 'city' field represents the municipality where a patient resides or is located. It is a string value that typically contains the name of the city without any specific format requirements, though it should be consistent with standard geographic naming conventions. This field is distinct from other location-related fields such as 'state' or 'zip code' which provide more specific geographic information. In the context of EDI 837 claims, this information would typically appear in the NM1 segment (Name) of the patient information loop (Loop 2000B), specifically in the N4 segment (Geographic Information) which includes city, state, and ZIP code. The city information is important for claim processing as it helps determine geographic eligibility, insurance coverage areas, and appropriate billing practices. It's also crucial for clinical care as it provides context for patient location which can impact treatment decisions and follow-up care.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpatient_city\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcity_of_residence\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bresidence_city\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bcity_name\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bcity_of_birth\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bcity_of_service\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bcity_of_treatment\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bpatient_municipality\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_city\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bcity_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bstate\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bzip_code\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bpostal_code\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_demographics",
+            "patient_address",
+            "patient_location",
+            "patient_contact_info",
+            "patient_insurance",
+            "patient_visit",
+            "patient_enrollment",
+            "patient_claims"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            2,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (city IS NOT NULL AND city <> '')"
+          ],
+          "sample_values": [
+            "New York",
+            "Los Angeles",
+            "Chicago",
+            "Houston",
+            "Phoenix",
+            "San Antonio",
+            "San Diego",
+            "Dallas"
+          ],
+          "not_examples": [
+            "12345",
+            "CA",
+            "123 Main St",
+            "New York, NY",
+            "40.7128\u00b0 N, 74.0060\u00b0 W",
+            "New"
+          ],
+          "query_context": "The city field is commonly used in WHERE clauses to filter patients by location, such as 'SELECT * FROM patient_demographics WHERE city = 'Chicago''. It's also frequently used in JOIN operations to connect patient data with location-based information, like joining with a 'location_services' table to find nearby healthcare facilities. Additionally, it's used in GROUP BY clauses to analyze patient distribution across different cities, for example, 'SELECT city, COUNT(*) FROM patients GROUP BY city'."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/patient-demographics",
+            "/api/v1/registrations",
+            "/api/v1/addresses"
+          ],
+          "json_paths": [
+            "$.patient.address.city",
+            "$.demographics.location.city",
+            "$.registration.patientAddress.city"
+          ],
+          "fhir_mappings": [
+            "Patient.address.city"
+          ],
+          "hl7_segments": [
+            "PID-11",
+            "PV1-17"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[a-zA-Z\\s\\-]+$",
+          "format_rules": [
+            "Must be alphabetic characters, spaces, and hyphens only",
+            "Length between 2-50 characters",
+            "Cannot contain special characters or numbers",
+            "Must be properly capitalized"
+          ],
+          "business_rules": [
+            "Cannot be blank or null for patient records",
+            "Must match the city in the patient's address information",
+            "Must be a valid city name according to reference data",
+            "Must be consistent with the state and ZIP code if provided"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_state",
+            "patient_zip_code",
+            "patient_address",
+            "patient_county",
+            "patient_country"
+          ],
+          "required_for": [
+            "Geospatial analysis for patient demographics",
+            "Regional health trend tracking",
+            "Emergency response planning",
+            "Insurance eligibility verification"
+          ],
+          "depends_on": [
+            "patient_address",
+            "patient_zip_code"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.75,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_e756fc6c",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "patient_city"
+          }
+        ],
+        "sql_query": "SELECT patient_city FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.patient_city]. Validation: The column 'claims.patient_city' has a data type of 'varchar' with a maximum length of 35 characters. Out of 2,471,188 total rows, 2,296,269 (93%) have values that match the expected format (only letters, spaces, and hyphens). Only 24 rows have purely numeric values and 387 rows have values containing commas. Despite these minor issues, 'claims.patient_city' is the only column that directly matches the name 'patient_city' and contains city-like values. The description also indicates it represents the city where the patient resides."
+      }
+    },
+    "country": {
+      "type": "string",
+      "description": "Patient country",
+      "x-discovery": {
+        "semantic_type": "patient_country",
+        "alternative_names": [
+          "patient_country",
+          "country_of_residence",
+          "patient_nationality",
+          "country_of_birth",
+          "patient_location_country",
+          "patient_address_country",
+          "patient_citizenship_country",
+          "patient_home_country",
+          "patient_domicile_country",
+          "patient_residence_country",
+          "patient_nationality_country",
+          "patient_geographic_country"
+        ],
+        "description_for_llm": "The 'country' field represents the geographical country where the patient currently resides or is registered in the healthcare system. This field typically contains the full name of the country (e.g., 'United States', 'Canada', 'Mexico') rather than country codes like ISO 3166-1 alpha-2 or alpha-3 codes. It is important to distinguish this from related but different fields such as 'country of birth' or 'country of citizenship', as this field specifically indicates the patient's current place of residence for healthcare purposes. In EDI 837 claims, country information may appear in various loops depending on the context, such as in the N4 segment for address information. This field is critical for claim processing as it helps determine jurisdiction, insurance coverage, and appropriate billing practices. It also plays a role in clinical care by providing context for patient background, potential health risks related to geography, and language/cultural considerations for communication.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpatient_country\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcountry_of_residence\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcountry\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_nationality\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bcountry_of_birth\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_location_country\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_address_country\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_citizenship_country\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_home_country\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_domicile_country\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpatient_residence_country\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpatient_nationality_country\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bpatient_geographic_country\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*country.*residence.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*country.*address.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*country.*location.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_country\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bcountry_code\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\biso_country\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bcountry_of_citizenship\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bcountry_of_origin\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bresidence_state\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bpatient_birth_country\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bpatient_hometown\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bpatient_previous_country\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bpatient_temporary_address\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_demographics",
+            "patient_address",
+            "patient_registration",
+            "patient_insurance",
+            "patient_visit",
+            "patient_encounter",
+            "patient_location",
+            "patient_contact_info"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            5,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK constraint to ensure valid country names (optional)",
+            "FOREIGN KEY to a country lookup table (optional)"
+          ],
+          "sample_values": [
+            "United States",
+            "Canada",
+            "Mexico",
+            "United Kingdom",
+            "Australia",
+            "Japan",
+            "Brazil",
+            "Germany"
+          ],
+          "not_examples": [
+            "US",
+            "USA",
+            "1",
+            "12345",
+            "1980-01-01",
+            "John Doe"
+          ],
+          "query_context": "The country field is commonly used in WHERE clauses to filter patients by their country of residence, such as \"SELECT * FROM patient_demographics WHERE country = 'United States';\" It is often used in JOIN operations with country lookup tables to get additional information about countries, such as \"JOIN country_codes ON patient_demographics.country = country_codes.country_name;\" The field is also used in GROUP BY clauses to analyze patient data by country, such as \"SELECT country, COUNT(*) FROM patients GROUP BY country;\""
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/patient-demographics",
+            "/api/v1/registrations",
+            "/api/v1/enrollments",
+            "/api/v1/clinical-records"
+          ],
+          "json_paths": [
+            "$.patient.address.country",
+            "$.patient.contact.address.country",
+            "$.patient.birthplace.country",
+            "$.patient.residence.country"
+          ],
+          "fhir_mappings": [
+            "Patient.address.country"
+          ],
+          "hl7_segments": [
+            "PV1-17",
+            "AL1-5",
+            "DG1-18"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Z]{2,3}|[A-Za-z\\s-]{2,50}\\b",
+          "format_rules": [
+            "Must be a valid country name or ISO country code",
+            "Length between 2-50 characters",
+            "Must not contain special characters except spaces and hyphens",
+            "Must be in English (if language is specified)"
+          ],
+          "business_rules": [
+            "Must be one of the officially recognized countries",
+            "Required field for international patients",
+            "Must match the country code in the address information",
+            "Cannot be a non-existent or fictional country",
+            "Must be consistent with other demographic information"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_name",
+            "date_of_birth",
+            "gender",
+            "postal_code"
+          ],
+          "required_for": [
+            "international_patient_tracking",
+            "global_health_statistics",
+            "insurance_eligibility_verification"
+          ],
+          "depends_on": [
+            "patient_id",
+            "org_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.75,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After examining all the candidate tables and columns, I couldn't find a column that contains the patient's country of residence as described in the field definition. The 'claims.patient_country' column contains codes rather than country names, and none of the other tables contain a column that matches the expected format of containing full country names like 'United States', 'Canada', etc."
+      }
+    },
+    "dateOfBirth": {
+      "type": "string",
+      "description": "Patient date of birth",
+      "x-discovery": {
+        "semantic_type": "patient_date_of_birth",
+        "alternative_names": [
+          "dob",
+          "birth_date",
+          "date_of_birth",
+          "patient_dob",
+          "birthdate",
+          "patient_birth_date",
+          "birth_dt",
+          "date_of_birth_patient",
+          "birth_date_patient",
+          "patient_dob_date",
+          "date_of_birth_patient_demographics",
+          "patient_date_of_birth"
+        ],
+        "description_for_llm": "The 'dateOfBirth' field represents the exact date when a patient was born, typically recorded in a standardized date format (e.g., YYYY-MM-DD). This information is crucial for establishing patient identity, calculating age, and determining eligibility for various healthcare services and insurance programs. In EHR systems, it may appear as 'dob', 'birth_date', or 'birthdate', while in EDI 837 claims, it's typically found in the NM1 segment (Name) with the qualifier 'DT' (Date) for the patient's birth date. This field should not be confused with other date-related fields such as 'date_of_death' or 'admission_date'. The date of birth is essential for claim processing as it helps verify patient identity and determine coverage based on age-related criteria, and it's also critical for clinical care to ensure appropriate treatment based on the patient's age.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bdateOfBirth\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_date_of_birth\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bdob\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bbirth_date\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bdate_of_birth\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bbirthdate\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bbirth_dt\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_dob\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bdate_of_birth_patient\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bbirth_date_patient\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bpatient_dob_date\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bpatient_date_of_birth\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_date_of_birth\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bdate_of_birth_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bdate_of_death\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\badmission_date\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bdischarge_date\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bdate_of_birth_patient_demographics\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient",
+            "patients",
+            "patient_demographics",
+            "demographic_info",
+            "member",
+            "subscriber",
+            "encounter",
+            "claim"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "date",
+            "datetime",
+            "timestamp"
+          ],
+          "typical_length_range": [
+            10,
+            10
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (dateOfBirth >= '1900-01-01' AND dateOfBirth <= CURRENT_DATE)",
+            "CHECK (dateOfBirth ~ '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$')"
+          ],
+          "sample_values": [
+            "'1985-04-12'",
+            "'1990-01-01'",
+            "'1972-12-31'",
+            "'1965-03-15'",
+            "'1945-07-04'",
+            "'1999-02-29'",
+            "'1955-08-05'",
+            "'1980-09-30'"
+          ],
+          "not_examples": [
+            "'2023-04-12'",
+            "'1899-12-31'",
+            "'12/04/1985'",
+            "'19850412'",
+            "'April 12, 1985'",
+            "'1985-13-01'"
+          ],
+          "query_context": "The dateOfBirth field is commonly used in WHERE clauses to filter patients by age range, such as \"WHERE dateOfBirth BETWEEN '1980-01-01' AND '1990-01-01'\" to find patients born between 1980 and 1990. It's frequently used in JOIN operations to link patient records across different tables, especially when combined with other identifiers like patient ID. In claims processing, dateOfBirth is used to calculate patient age at the time of service, which is critical for determining coverage and reimbursement, as in \"SELECT *, EXTRACT(YEAR FROM CURRENT_DATE) - EXTRACT(YEAR FROM dateOfBirth) AS age FROM claims\". It's also used in eligibility checks, such as \"WHERE dateOfBirth <= DATE_SUB('2023-01-01', INTERVAL 18 YEAR)\" to identify adult patients."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/registrations",
+            "/api/v1/appointments",
+            "/api/v1/claims",
+            "/api/v1/encounters"
+          ],
+          "json_paths": [
+            "$.patient.dateOfBirth",
+            "$.dateOfBirth",
+            "$.resource.dateOfBirth"
+          ],
+          "fhir_mappings": [
+            "Patient.birthDate"
+          ],
+          "hl7_segments": [
+            "PID-7"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])\\b",
+          "format_rules": [
+            "Must be in ISO 8601 format (YYYY-MM-DD)",
+            "Must be a valid calendar date",
+            "Must not be a future date",
+            "Must be at least 18 years ago for adult patients"
+          ],
+          "business_rules": [
+            "Required field for all patient records",
+            "Must match date of birth in insurance information",
+            "Used to calculate patient age for treatment eligibility",
+            "Must be consistent with other demographic data",
+            "Should be verified against official records when possible"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_id",
+            "patient_name",
+            "gender",
+            "address",
+            "phone_number"
+          ],
+          "required_for": [
+            "age_calculation",
+            "treatment_planning",
+            "insurance_eligibility",
+            "clinical_research"
+          ],
+          "depends_on": [
+            "patient_id",
+            "org_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.95,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "Triage: Selected [patient_encounter.user_defined1, patient_encounter.admit_date, notes.create_timestamp_tz, claim_requests.create_timestamp, code_tables.create_timestamp]. Validation: None of the top candidates contained valid date of birth information. Further search for columns with 'birth' or 'dob' in their names revealed several potential candidates, but when validated, they either contained no data or data in formats that didn't match the expected YYYY-MM-DD format. The 'claims.patient_birthdate' column contained data in a numeric format (e.g., '19300426') rather than the expected date format. Decision: None of the examined columns contained patient date of birth information in the expected format."
+      }
+    },
+    "firstName": {
+      "type": "string",
+      "description": "Patient first name",
+      "x-discovery": {
+        "semantic_type": "patient_first_name",
+        "alternative_names": [
+          "first_name",
+          "given_name",
+          "patient_given_name",
+          "patient_first_name",
+          "patient_first_name",
+          "patient_first_name",
+          "patient_first_name",
+          "patient_first_name",
+          "patient_first_name",
+          "patient_first_name",
+          "patient_first_name",
+          "patient_first_name"
+        ],
+        "description_for_llm": "The patient_first_name field represents the given name of an individual receiving healthcare services. This is a fundamental demographic identifier used to uniquely identify patients in clinical records and insurance claims. In EHR systems, it may appear as 'first_name', 'given_name', or 'patient_given_name'. In EDI 837 claims, this information is typically found in the NM1 segment (Name) with a qualifier indicating it's a patient's name. The field is important for accurate patient identification, ensuring proper billing and claims processing, and maintaining continuity of care. It should not be confused with other name fields such as middle name, last name, or legal name when those are explicitly separated in the data model.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bfirstName\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bfirst_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_first_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bgiven_name\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_given_name\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_first_name\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bfirst.*name\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bgiven.*name\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bname.*first\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*table\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*table\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bmiddle_name\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\blast_name\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\blegal_name\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bfull_name\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patients",
+            "patient_demographics",
+            "patient_info",
+            "patient_names",
+            "clinical_patients",
+            "claims_patient",
+            "encounter_patients",
+            "patient_master"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            2,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (LENGTH(firstName) >= 2)"
+          ],
+          "sample_values": [
+            "John",
+            "Mary Ann",
+            "James",
+            "Elizabeth",
+            "Michael",
+            "Sophia",
+            "Robert",
+            "Olivia Grace"
+          ],
+          "not_examples": [
+            "12345",
+            "Doe",
+            "Middle",
+            "LegalName",
+            "1990-01-01",
+            "123 Main St"
+          ],
+          "query_context": "The patient_first_name field is commonly used in WHERE clauses to search for specific patients, often in combination with last_name and date_of_birth for accurate identification. It is frequently used in JOIN operations between patient tables and clinical records, claims data, or appointment schedules to link information to the correct individual. In reporting, it's often selected alongside other demographic fields to provide a complete patient identifier in results."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/patient-demographics",
+            "/api/v1/registrations",
+            "/api/v1/clinical-records",
+            "/api/v1/appointments"
+          ],
+          "json_paths": [
+            "$.patient.firstName",
+            "$.demographics.firstName",
+            "$.registration.patient.firstName",
+            "$.clinicalRecord.patient.firstName"
+          ],
+          "fhir_mappings": [
+            "Patient.name.given"
+          ],
+          "hl7_segments": [
+            "PID-5"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z]+(?:\\s[A-Za-z]+)*$",
+          "format_rules": [
+            "Must be alphabetic characters only (with possible spaces)",
+            "Length between 1-50 characters",
+            "Cannot contain special characters",
+            "Must not be empty"
+          ],
+          "business_rules": [
+            "Must match the corresponding field in the patient's demographic information",
+            "Must be consistent with the patient's full name in the system",
+            "Cannot be null or empty",
+            "Should follow the organization's naming conventions",
+            "Must be used consistently across all patient-related records"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "lastName",
+            "dateOfBirth",
+            "gender",
+            "address",
+            "phoneNumber"
+          ],
+          "required_for": [
+            "patient_identification",
+            "record_matching",
+            "communication",
+            "report_generation"
+          ],
+          "depends_on": [],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "q_e756fc6c",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "patient_first_name"
+          }
+        ],
+        "sql_query": "SELECT patient_first_name FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.patient_first_name, patient_encounter.consult1_provider_name, claims.supv_phys_first, claims.refer_provider_first, claims.patient_mi]. Validation: The 'claims.patient_first_name' column has a direct match with the field name, is of type 'varchar' with a maximum length of 60, and is fully populated (100% non-null). While there are some data quality issues (71,075 entries with special characters, 3 numeric values, and some single-letter entries), the majority of the data (2,384,343 entries) matches the expected format of a first name. Decision: This is the best match available for the patient_first_name field."
+      }
+    },
+    "id": {
+      "type": "string",
+      "description": "Patient identifier",
+      "x-discovery": {
+        "semantic_type": "patient_identifier",
+        "alternative_names": [
+          "patient_id",
+          "patient_number",
+          "patient_mrn",
+          "patient_account_number",
+          "patient_control_number",
+          "patient_id_number",
+          "patient_identifier_number",
+          "subject_id",
+          "individual_id",
+          "enrollee_id",
+          "client_id"
+        ],
+        "description_for_llm": "A patient identifier is a unique alphanumeric code assigned to an individual to distinguish them from other patients within a healthcare system. This field serves as the primary key for patient records in EHR systems and is critical for maintaining accurate medical histories, ensuring proper care coordination, and processing insurance claims. It differs from other identifiers like social security numbers or health insurance IDs, which may be used for different purposes. In EDI 837 claims, patient identifiers are typically found in the NM1 segment (Name) with the qualifier ",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpatient_id\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_number\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_mrn\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_account_number\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_control_number\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_id_number\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_identifier_number\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bsubject_id\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bindividual_id\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\benrollee_id\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclient_id\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpatient.*id\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bmrn\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bsocial_.*security_.*",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bhealth_.*insurance_.*id",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bssn\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bmedical_.*record_.*",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bchart_.*number",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bcase_.*number",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patients",
+            "patient_demographics",
+            "medical_records",
+            "insurance_claims",
+            "appointments",
+            "prescriptions",
+            "lab_results",
+            "patient_encounters"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            8,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE",
+            "PRIMARY KEY"
+          ],
+          "sample_values": [
+            "P1234567",
+            "PAT-987654321",
+            "001234567890",
+            "A1B2C3D4E5F6",
+            "1234567890AB",
+            "PATIENT001",
+            "X99999999",
+            "2023-045678"
+          ],
+          "not_examples": [
+            "123-45-6789",
+            "9876543210",
+            "1980-01-01",
+            "JohnDoe123",
+            "123456",
+            "ABC123"
+          ],
+          "query_context": "The patient identifier field is typically used as the primary key in patient-related tables and is frequently used in JOIN operations to link patient data across different tables such as medical records, insurance claims, and appointments. It is commonly used in WHERE clauses to filter data for a specific patient, for example: \"SELECT * FROM medical_records WHERE patient_id = 'P1234567'\". In EHR systems, this field is essential for maintaining data integrity and ensuring accurate patient information is retrieved and updated."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/claims",
+            "/api/v1/appointments",
+            "/api/v1/encounters",
+            "/api/v1/medical-records"
+          ],
+          "json_paths": [
+            "$.patient.id",
+            "$.patient.identifier",
+            "$.id",
+            "$.identifier"
+          ],
+          "fhir_mappings": [
+            "Patient.identifier"
+          ],
+          "hl7_segments": [
+            "PID-3",
+            "PV1-17"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z0-9]{8,50}$",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 8-50 characters",
+            "Must not contain special characters",
+            "Must be unique across the system"
+          ],
+          "business_rules": [
+            "Must match the format used in the patient registry",
+            "Cannot be null or empty",
+            "Must be consistent across all related resources",
+            "Should follow HIPAA guidelines for patient identifiers",
+            "Must be validated against existing patient records to prevent duplicates"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "name",
+            "date_of_birth",
+            "gender",
+            "address",
+            "phone_number"
+          ],
+          "required_for": [
+            "patient_matching",
+            "treatment_tracking",
+            "billing",
+            "care_coordination"
+          ],
+          "depends_on": [],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.95,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After examining the database structure and data, I found that all candidate columns with the name 'person_id' are of type uniqueidentifier (UUID format) with a fixed length of 36 characters. These do not match the expected format for patient identifiers as defined in the validation criteria, which requires alphanumeric values with lengths between 8 and 50 characters. None of the other columns in the database appear to match the expected format for patient identifiers either."
+      }
+    },
+    "lastName": {
+      "type": "string",
+      "description": "Patient last name",
+      "x-discovery": {
+        "semantic_type": "patient_last_name",
+        "alternative_names": [
+          "surname",
+          "family_name",
+          "patronymic_name",
+          "patient_surname",
+          "patient_family_name",
+          "patient_lastname",
+          "patient_last_name",
+          "patient_lname",
+          "patient_name_last",
+          "patient_name_family",
+          "patient_name_surname",
+          "patient_name_patronymic"
+        ],
+        "description_for_llm": "The 'lastName' field represents the family name or surname of a patient, which is a legally recognized component of their full name. In healthcare contexts, this field is crucial for accurate patient identification, ensuring that medical records, treatments, and billing information are correctly associated with the right individual. The field typically contains free text with no specific format requirements, though it should be consistent with the patient's official name as recorded in legal documents. It is distinct from the 'firstName' field, which contains the given name of the patient. In EDI 837 claims, this information would typically appear in the NM1 segment (Name) with the appropriate qualifier to indicate it's a patient's family name. Accurate capture of the patient's last name is essential for claim processing to ensure proper attribution of services and billing, as well as for clinical care to prevent medical errors due to patient misidentification.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bpatient_last_name\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\blastName\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bsurname\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bfamily_name\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_surname\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_lastname\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_lname\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_name_last\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_name_family\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpatient_name_surname\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*name.*last.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*name.*family.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*name.*surname.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*name.*patronymic.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*patient_last_name\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*patient_last_name\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bfirst_name\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bpatient_first_name\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bmiddle_name\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bpatient_middle_name\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bname\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bpatient_name\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bfull_name\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bpatient_full_name\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_demographics",
+            "patient_master",
+            "patient_registry",
+            "encounter_patient",
+            "insurance_enrollment",
+            "claims_patient",
+            "patient_appointments",
+            "patient_vitals"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            2,
+            100
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (length >= 2)"
+          ],
+          "sample_values": [
+            "Smith",
+            "Johnson",
+            "Garcia",
+            "Chen",
+            "O'Connor",
+            "Van Der Meer",
+            "Kov\u00e1cs",
+            "\uae40"
+          ],
+          "not_examples": [
+            "12345",
+            "John",
+            "J",
+            "123 Main St",
+            "Doe"
+          ],
+          "query_context": "The lastName field is commonly used in WHERE clauses to search for specific patients, such as: SELECT * FROM patient_demographics WHERE lastName = 'Smith'; It is often used in JOIN operations to link patient information across tables, for example: JOIN encounter_patient e ON p.lastName = e.lastName AND p.firstName = e.firstName; The field may also be used in LIKE clauses for partial matches, such as: SELECT * FROM claims_patient WHERE lastName LIKE 'Jon%';"
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/claims",
+            "/api/v1/appointments",
+            "/api/v1/encounters"
+          ],
+          "json_paths": [
+            "$.patient.lastName",
+            "$.lastName",
+            "$.resource.name.family"
+          ],
+          "fhir_mappings": [
+            "Patient.name.family"
+          ],
+          "hl7_segments": [
+            "PID-5"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Za-z\\s\\-']+$",
+          "format_rules": [
+            "Must be alphabetic with spaces, hyphens, and apostrophes allowed",
+            "Length 1-50 characters",
+            "No special characters or numbers allowed"
+          ],
+          "business_rules": [
+            "Required field (not null)",
+            "Must match format of other name fields in the system",
+            "Should be consistent with existing patient records",
+            "May need validation against known surname database"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_first_name",
+            "patient_dob",
+            "patient_address",
+            "patient_medical_record_number"
+          ],
+          "required_for": [
+            "patient_matching",
+            "claims_processing",
+            "clinical_reporting",
+            "billing_and_reimbursement"
+          ],
+          "depends_on": [
+            "patient_id",
+            "org_id"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "high"
+          ],
+          "confidence_threshold": 0.95,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "q_e756fc6c",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "patient_last_name"
+          }
+        ],
+        "sql_query": "SELECT patient_last_name FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.patient_last_name]. Validation: The sample values show typical patient last names like 'Blount', 'Ybarra', 'White', etc., which match the expected format of patient surnames. The statistics show 31,732 unique patient last names across 2,471,188 total records, with lengths ranging from 1 to 24 characters. This confirms that the 'patient_last_name' column in the 'claims' table contains the patient's family name or surname as described in the field definition."
+      }
+    },
+    "middleInitial": {
+      "type": "string",
+      "description": "Patient middle initial",
+      "x-discovery": {
+        "semantic_type": "patient_middle_initial",
+        "alternative_names": [
+          "middle_name",
+          "middle_initial",
+          "mid_name",
+          "mid_initial",
+          "mi",
+          "middle",
+          "middle_nm",
+          "middle_name_initial",
+          "patient_middle_initial",
+          "middle_name_char",
+          "middle_name_letter",
+          "middle_name_abbr"
+        ],
+        "description_for_llm": "The patient_middle_initial field represents the middle initial of a patient in their demographic information. This field typically contains a single alphabetic character (A-Z) that represents the first letter of the patient's middle name. In healthcare contexts, this information is important for accurate patient identification, especially when combined with first and last names. It's used in both clinical care and claim processing to ensure proper matching of patient records. In EDI 837 claims, this information would typically appear in the NM1 segment (Name) under the patient's name information, specifically in the middle name position. This field should not be confused with the full middle name field, which would contain the complete middle name rather than just the initial.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bmiddle_initial\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bmi\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_middle_initial\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\b(middle_name|mid_name|middle_nm)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(mid_initial)\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b(middle_name_initial|middle_name_char|middle_name_letter|middle_name_abbr)\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\b.*_middle_.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*_initial.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*_mi.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bname_.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\b.*_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bfull_name\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bmiddle_name\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b.*_suffix\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\b.*_prefix\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\b.*_code\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_demographics",
+            "patient_master",
+            "patient_info",
+            "patient_name",
+            "patient_registration",
+            "patient_profile",
+            "patient_contact",
+            "patient_identifier"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text"
+          ],
+          "typical_length_range": [
+            1,
+            2
+          ],
+          "constraints": [
+            "NOT NULL (optional)",
+            "CHECK (middleInitial ~ '^[A-Za-z]\\.?$')",
+            "CHECK (length(middleInitial) <= 2)"
+          ],
+          "sample_values": [
+            "J",
+            "M.",
+            "A",
+            "R.",
+            "L",
+            "D.",
+            "T",
+            "S."
+          ],
+          "not_examples": [
+            "Johnson",
+            "123",
+            "Mary",
+            "Robert",
+            "1980-01-01",
+            "Jr."
+          ],
+          "query_context": "The middleInitial field is commonly used in queries to uniquely identify patients, especially when combined with first_name and last_name fields. It's also used in JOIN operations to match patient records across different tables, such as when linking to insurance claims or appointment records. In some systems, it may be used in WHERE clauses to filter patients with missing or specific middle initial information."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/patient-demographics",
+            "/api/v1/registrations",
+            "/api/v1/clinical-records",
+            "/api/v1/appointments"
+          ],
+          "json_paths": [
+            "$.patient.middleInitial",
+            "$.demographics.middleInitial",
+            "$.name.middleInitial",
+            "$.contact.middleInitial"
+          ],
+          "fhir_mappings": [
+            "Patient.name.given"
+          ],
+          "hl7_segments": [
+            "PID-5"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Z]$|^(?:[A-Z]\\.[A-Z])?$",
+          "format_rules": [
+            "Must be a single uppercase alphabetic character or two characters with a period (e.g., 'M' or 'M.')",
+            "Length must be 1 or 3 characters",
+            "Cannot contain numbers or special characters except period"
+          ],
+          "business_rules": [
+            "Required for patients with multiple given names",
+            "Must match the middle initial in official identification documents",
+            "Should be consistent across all patient records",
+            "Not required for patients without a middle name",
+            "Must be validated against official records during registration"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_first_name",
+            "patient_last_name",
+            "patient_dob",
+            "patient_gender",
+            "patient_address"
+          ],
+          "required_for": [
+            "patient_matching",
+            "demographic_reporting",
+            "full_name_generation",
+            "insurance_verification"
+          ],
+          "depends_on": [
+            "patient_full_name"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "regex_match"
+        }
+      },
+      "x-collection": {
+        "source": "q_e756fc6c",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "patient_mi"
+          }
+        ],
+        "sql_query": "SELECT patient_mi FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected 'claims.patient_mi' as the top candidate based on its name, data type, and description. Validation: The column has a data type of 'char' which matches the expected data types. While some values contain more than just a single character (e.g., names in parentheses or quotes), many values do contain single alphabetic characters (e.g., 'A', 'J', 'L', 'D') which matches the expected format for a middle initial. The column is consistently non-null with 2,887 unique values, which is consistent with a middle initial field. The column description indicates it contains the patient's middle initial or middle name, which matches the field definition. Decision: 'claims.patient_mi' is the best match for the patient_middle_initial field."
+      }
+    },
+    "sex": {
+      "type": "string",
+      "description": "Patient sex",
+      "x-discovery": {
+        "semantic_type": "patient_sex",
+        "alternative_names": [
+          "gender",
+          "patient_gender",
+          "biological_sex",
+          "sex_at_birth",
+          "gender_identity",
+          "patient_sex_at_birth",
+          "patient_biological_sex",
+          "patient_gender_identity",
+          "patient_sexual_orientation",
+          "patient_anatomical_sex",
+          "patient_physiological_sex",
+          "patient_reproductive_sex"
+        ],
+        "description_for_llm": "The 'sex' field represents the biological sex of a patient, typically determined at birth based on physical anatomy and physiology. It is a critical demographic attribute used in healthcare for both clinical care and administrative purposes. In most EHR systems, this field is structured as a string with standardized values such as 'Male', 'Female', or 'Unknown', though some systems may use coded values like 'M' or 'F'. It is important to distinguish this field from 'gender', which refers to a person's self-identified gender rather than their biological sex. In the context of EDI 837 claims, this information is typically found in the patient demographic loop (Loop 2000B) under the NM1 segment with the entity identifier '41' for sex. This field is essential for claim processing as it helps determine appropriate care, insurance coverage, and statistical reporting requirements.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bsex\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_sex\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bgender\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_gender\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bsex_at_birth\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bbiological_sex\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_sex_at_birth\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpatient_biological_sex\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpatient_.*sex\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*sex_at_.*\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*sex\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\b.*_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bgender_identity\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bsexual_orientation\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\banatomical_.*\\b",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_demographics",
+            "patient_master",
+            "encounter",
+            "claims",
+            "claim_line_items",
+            "clinical_data",
+            "vital_signs",
+            "lab_results"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "bigint"
+          ],
+          "typical_length_range": [
+            2,
+            10
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (sex IN ('Male', 'Female', 'Unknown'))",
+            "CHECK (sex IN ('M', 'F', 'U'))",
+            "FOREIGN KEY (for coded values referencing a lookup table)"
+          ],
+          "sample_values": [
+            "Male",
+            "Female",
+            "M",
+            "F",
+            "Unknown",
+            "U",
+            "MALE",
+            "FEMALE"
+          ],
+          "not_examples": [
+            "Male/Female",
+            "Transgender",
+            "Non-binary",
+            "Genderfluid",
+            "Other",
+            "1"
+          ],
+          "query_context": "The sex field is commonly used in WHERE clauses to filter patient data by biological sex, such as in queries analyzing sex-specific health outcomes or treatment patterns. It is often joined with lookup tables that map coded values (like 'M' or 'F') to their full descriptions ('Male' or 'Female') for reporting purposes. In claims processing, the sex field is used to validate claim data and ensure appropriate reimbursement for sex-specific procedures or medications."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/claims",
+            "/api/v1/encounters",
+            "/api/v1/registrations",
+            "/api/v1/demographics"
+          ],
+          "json_paths": [
+            "$.patient.sex",
+            "$.resource.sex",
+            "$.data.sex",
+            "$.patient.demographics.sex"
+          ],
+          "fhir_mappings": [
+            "Patient.gender"
+          ],
+          "hl7_segments": [
+            "PID-8"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\b(male|female|other)\\b$",
+          "format_rules": [
+            "Must be one of: 'male', 'female', or 'other'",
+            "Must be lowercase",
+            "No additional characters allowed"
+          ],
+          "business_rules": [
+            "Required for all patient records",
+            "Must match sex in related resources",
+            "Cannot be changed once set (or only by authorized personnel)",
+            "Must be consistent with gender-related fields"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "age",
+            "date_of_birth",
+            "race",
+            "diagnosis_code",
+            "treatment_type"
+          ],
+          "required_for": [
+            "demographic_analysis",
+            "clinical_research",
+            "treatment_planning",
+            "health_outcome_studies"
+          ],
+          "depends_on": [
+            "patient_id",
+            "medical_record_number"
+          ],
+          "privacy_level": "high"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_e756fc6c",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "patient_sex"
+          }
+        ],
+        "sql_query": "SELECT patient_sex FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.patient_sex, enterprise_prefs.current_gender_UDS_ind, enterprise_prefs.req_Gender_Identity_ind, enterprise_prefs.current_gender_protected_ind, enterprise_prefs.gender_Identity_UDS_ind]. Validation: The 'claims.patient_sex' column has sample values that match the expected format (M, F, etc.) and has 5 distinct values which aligns with the expected values. The enterprise_prefs columns all have only 'N' as their value, which doesn't match the expected values for a sex field. Decision: 'claims.patient_sex' is the only column that matches both the column name and contains values that match the expected format for a patient sex field."
+      }
+    },
+    "state": {
+      "type": "string",
+      "description": "Patient state",
+      "x-discovery": {
+        "semantic_type": "patient_state",
+        "alternative_names": [
+          "patient_state",
+          "patient_state_of_residence",
+          "patient_state_of_birth",
+          "patient_home_state",
+          "patient_address_state",
+          "patient_location_state",
+          "patient_residence_state",
+          "patient_state_code",
+          "patient_state_abbr",
+          "patient_state_abbreviation",
+          "patient_state_name"
+        ],
+        "description_for_llm": "The 'state' field represents the geographical state information associated with a patient, typically indicating either their state of residence or state of birth. This field is essential for claim processing as it helps determine proper claim routing, insurance eligibility, and geographic-based billing rules. It should be formatted as a 2-letter state abbreviation (e.g., 'CA' for California) following standard US postal service conventions, though some systems may use the full state name. It's important to distinguish this field from similar ones like 'country' or 'zip code' which represent different levels of geographical information. In EDI 837 claims, this information may appear in different loops depending on context - for example, in the patient demographic loop (loop 2000B) for residence information or in the clinical information loop for birth information. The state field is also used in conjunction with other address fields to ensure accurate patient identification and proper administrative processing.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bstate\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_state\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpatient_state_of_residence\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_state_of_birth\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_home_state\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_address_state\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_location_state\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpatient_residence_state\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bpatient_state_code\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bpatient_state_abbr\\b",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\bpatient_state_abbreviation\\b",
+                "weight": 2.0
+              },
+              {
+                "pattern": "\\bpatient_state_name\\b",
+                "weight": 2.0
+              },
+              {
+                "pattern": "\\b.*state.*",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*address.*state.*",
+                "weight": 2.5
+              },
+              {
+                "pattern": "\\b.*location.*state.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_state\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bstate_history\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bcountry\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bzip_code\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bpostal_code\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bstate_.*code\\b",
+                "weight": -3.0
+              },
+              {
+                "pattern": "\\bstate_.*id\\b",
+                "weight": -2.5
+              },
+              {
+                "pattern": "\\bstate_.*flag\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_demographics",
+            "patient_address",
+            "patient_birth_info",
+            "claim_header",
+            "claim_patient_info",
+            "enrollment_data",
+            "provider_network",
+            "member_information"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text"
+          ],
+          "typical_length_range": [
+            2,
+            50
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (state IN ('AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY') OR state IN ('Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'))"
+          ],
+          "sample_values": [
+            "'CA'",
+            "'California'",
+            "'NY'",
+            "'New York'",
+            "'TX'",
+            "'Texas'",
+            "'FL'",
+            "'Florida'"
+          ],
+          "not_examples": [
+            "'USA'",
+            "'12345'",
+            "'1990-05-15'",
+            "'John Doe'",
+            "'123 Main St'",
+            "'37.7749'"
+          ],
+          "query_context": "The state field is commonly used in WHERE clauses to filter patients by their residence or birthplace, such as \"SELECT * FROM patient_demographics WHERE state = 'CA'\". It's often used in JOIN operations to connect patient data with state-specific information tables, like \"JOIN state_benefits ON patient.state = state_benefits.state_code\". In claims processing, the state field helps determine which regulatory rules apply, so queries might include conditions like \"WHERE claim_date BETWEEN '2023-01-01' AND '2023-12-31' AND patient_state = 'NY'\" to apply New York-specific billing rules."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/registrations",
+            "/api/v1/demographics",
+            "/api/v1/claims"
+          ],
+          "json_paths": [
+            "$.patient.state",
+            "$.demographics.state",
+            "$.address.state"
+          ],
+          "fhir_mappings": [
+            "Patient.address.state"
+          ],
+          "hl7_segments": [
+            "PV1-17"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^[A-Z]{2}$",
+          "format_rules": [
+            "Must be exactly 2 uppercase letters",
+            "Must be a valid US state abbreviation",
+            "Cannot contain numbers or special characters"
+          ],
+          "business_rules": [
+            "Must match a valid US state",
+            "Required for patient registration",
+            "Must be consistent with the patient's address information",
+            "Cannot be blank or null"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "zip_code",
+            "city",
+            "country",
+            "age",
+            "gender"
+          ],
+          "required_for": [
+            "geographic_analysis",
+            "insurance_eligibility",
+            "state_specific_reporting",
+            "demographic_studies"
+          ],
+          "depends_on": [
+            "address"
+          ],
+          "privacy_level": "PHI"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_e756fc6c",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "patient_state"
+          }
+        ],
+        "sql_query": "SELECT patient_state FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claims.patient_state, claims.refer_provider_state, claims.phys_state, claims.supv_phys_state, claims.facility_lab_state]. Validation: The 'claims.patient_state' column has the exact name we're looking for and contains state information with a clear pattern of 2-letter state abbreviations (e.g., 'TX ', 'CA ', 'FL '). The data shows 61 unique states with consistent formatting. Decision: 'claims.patient_state' is a strong match because it has the exact column name and contains state information in the expected format."
+      }
+    },
+    "zip": {
+      "type": "string",
+      "description": "Patient ZIP code",
+      "x-discovery": {
+        "semantic_type": "patient_residence_postal_code",
+        "alternative_names": [
+          "zip_code",
+          "postal_code",
+          "patient_zip",
+          "patient_postal_code",
+          "address_zip",
+          "address_postal_code",
+          "residence_zip",
+          "residence_postal_code",
+          "mailing_zip",
+          "mailing_postal_code",
+          "home_zip",
+          "home_postal_code"
+        ],
+        "description_for_llm": "The 'zip' field represents the postal code of a patient's residence or mailing address. It is a string field that typically contains 5 digits in the United States (or more in other countries with different postal code systems). This field is crucial for claim processing as it helps determine the geographic location of the patient, which is important for insurance eligibility verification, provider reimbursement, and compliance with healthcare regulations. In the EDI 837 claim format, the ZIP code is typically found in the NM1 segment (Name) for the patient entity, specifically in the N4 element (Geographic Information) where it appears as the fifth component. It should not be confused with the ZIP code of the provider or the billing address, which are separate fields in the claim.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bzip\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bzip_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bpostal_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bpatient_zip\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bpatient_postal_code\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\baddress_zip\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\baddress_postal_code\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bresidence_zip\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bresidence_postal_code\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bmailing_zip\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprovider_zip\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bbilling_zip\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bzipcode\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "patient_demographics",
+            "patient_address",
+            "claim_patient",
+            "enrollment",
+            "member",
+            "subscriber",
+            "patient_info",
+            "address"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int"
+          ],
+          "typical_length_range": [
+            5,
+            10
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (zip ~ '^[0-9]{5}(-[0-9]{4})?$')",
+            "CHECK (zip ~ '^[A-Za-z0-9]{5,12}$')"
+          ],
+          "sample_values": [
+            "90210",
+            "10010-1234",
+            "12345",
+            "60601",
+            "98101",
+            "02138",
+            "75001",
+            "12345-6789"
+          ],
+          "not_examples": [
+            "9021",
+            "123456",
+            "9021A",
+            "9021-01234",
+            "123-456-7890",
+            "123 Main St"
+          ],
+          "query_context": "The 'zip' field is commonly used in WHERE clauses to filter patients by geographic location, such as identifying patients within a specific service area or region. It's often used in JOIN operations to connect patient data with geographic or demographic information tables that contain ZIP code-based statistics. The field may be used in aggregate queries to analyze healthcare utilization patterns by ZIP code, or to determine insurance eligibility based on geographic criteria."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/patients",
+            "/api/v1/patient-demographics",
+            "/api/v1/registrations",
+            "/api/v1/addresses"
+          ],
+          "json_paths": [
+            "$.patient.address.zip",
+            "$.demographics.residence.zipCode",
+            "$.registration.patient.postalCode"
+          ],
+          "fhir_mappings": [
+            "Patient.address.postalCode"
+          ],
+          "hl7_segments": [
+            "PID-11"
+          ]
+        },
+        "validation_hints": {
+          "regex": "^\\d{5}(-\\d{4})?$",
+          "format_rules": [
+            "Must be numeric with optional hyphen",
+            "Length 5-10 characters depending on country format"
+          ],
+          "business_rules": [
+            "Must match country-specific postal code format",
+            "Should validate against postal code database",
+            "Required for insurance and billing purposes",
+            "Must be consistent with other address fields"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "patient_name",
+            "date_of_birth",
+            "street_address",
+            "city",
+            "state"
+          ],
+          "required_for": [
+            "geographic_analysis",
+            "insurance_eligibility",
+            "location_based_services",
+            "demographic_reporting"
+          ],
+          "depends_on": [
+            "patient_id",
+            "address_id"
+          ],
+          "privacy_level": "PII"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_e756fc6c",
+        "mappings": [
+          {
+            "sql_table": "claims",
+            "sql_column": "patient_zip"
+          }
+        ],
+        "sql_query": "SELECT patient_zip FROM claims WHERE claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [patient_zip, patient_city, facility_lab_zip, phys_zip, pur_service_zip]. Validation: The 'patient_zip' column contains ZIP code values (e.g., '00617', '00680', '00692') that match the expected format of 5-digit or 9-digit postal codes. The column has 14,519 unique values, which is consistent with a ZIP code field. Decision: 'patient_zip' is the best match for the patient_residence_postal_code field."
+      }
+    }
+  }
+}

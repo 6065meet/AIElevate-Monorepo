@@ -1,0 +1,4819 @@
+{
+  "annotations": [
+    {
+      "kind": "AnnotationQuery",
+      "spec": {
+        "builtIn": true,
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "query": {
+          "datasource": {
+            "name": "-- Grafana --"
+          },
+          "group": "grafana",
+          "kind": "DataQuery",
+          "spec": {},
+          "version": "v0"
+        }
+      }
+    }
+  ],
+  "cursorSync": "Crosshair",
+  "description": "Comprehensive monitoring for Gemma 4 31B - self-managed vLLM deployment on Azure Machine Learning",
+  "editable": true,
+  "elements": {
+    "panel-1": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "grafanacloud-ailevate-logs"
+                    },
+                    "group": "loki",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "editorMode": "code",
+                      "expr": "sum by (platform) (\n  count_over_time({platform=~\"$platform\", app=\"service-ai-llm\"} |= `Upstream LLM response: POST /chat/completions -> 429` [$__auto])\n)",
+                      "legendFormat": "{{platform}}",
+                      "queryType": "range"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Tracks HTTP 429 (Too Many Requests) responses returned by the upstream LLM endpoint, broken down by platform environment. Spikes here indicate the model's inference server is rejecting requests due to overload. Compare with the RPM panel below to see how much of your total traffic is being rate-limited. A sustained high count means the endpoint cannot keep up with demand and requests are being dropped.",
+        "id": 1,
+        "links": [],
+        "title": "429 Rate Limit Events Over Time",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "Event Count",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "bars",
+                  "fillOpacity": 50,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "linear",
+                  "lineWidth": 1,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "normal"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "decimals": 0,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "red",
+                      "value": 80
+                    }
+                  ]
+                },
+                "unit": "short"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "sum",
+                  "max",
+                  "mean"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-2": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "azure-monitor"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "customNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "dimensionFilters": [],
+                        "metricName": "RequestsPerMinute",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "The total number of requests per minute received by the managed online endpoint, regardless of response status. This is the demand signal - it shows how much traffic the model is handling. When RPM spikes correlate with 429 spikes above, the endpoint is being overwhelmed. Sustained high RPM without 429s means the endpoint is healthy. Use this to identify peak usage windows and plan capacity.",
+        "id": 2,
+        "links": [],
+        "title": "Endpoint Requests Per Minute",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "fixedColor": "light-blue",
+                  "mode": "fixed"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "RPM",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "reqpm"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max",
+                  "min"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-201": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "",
+        "id": 201,
+        "links": [],
+        "title": "Model",
+        "vizConfig": {
+          "group": "text",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {},
+              "overrides": []
+            },
+            "options": {
+              "code": {
+                "language": "plaintext",
+                "showLineNumbers": false,
+                "showMiniMap": false
+              },
+              "content": "# Gemma 4 31B\n\n`mlw-gemma4-play/ep-gemma4-31b`\n\nManaged Compute (VM) · vLLM",
+              "mode": "markdown"
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-202": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "",
+        "id": 202,
+        "links": [],
+        "title": "Region",
+        "vizConfig": {
+          "group": "text",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {},
+              "overrides": []
+            },
+            "options": {
+              "code": {
+                "language": "plaintext",
+                "showLineNumbers": false,
+                "showMiniMap": false
+              },
+              "content": "# East US 2\n\n**Endpoint:** ep-gemma4-31b\n\n**Deployment:** dep-gemma4-31b-v1",
+              "mode": "markdown"
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-203": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "",
+        "id": 203,
+        "links": [],
+        "title": "README",
+        "vizConfig": {
+          "group": "text",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {},
+              "overrides": []
+            },
+            "options": {
+              "code": {
+                "language": "plaintext",
+                "showLineNumbers": false,
+                "showMiniMap": false
+              },
+              "content": "## How to read this dashboard\n\n### Data sources\nThree sources feed this dashboard:\n- **Loki** (`service-ai-llm` app logs) - app-side view: what the consuming service observed\n- **Azure Monitor** - endpoint and deployment metrics from Azure ML infrastructure\n- **Log Analytics** - per-request logs and vLLM engine output\n\n---\n\n### Health Summary *(top row)*\nSix at-a-glance indicators. Check this row first before reading anything else.\n\n- **429 Error Rate** - percentage of requests returning HTTP 429 over the selected window. Normalises for traffic volume: 10 errors at 10 RPM is catastrophic; 10 errors at 10,000 RPM is noise. Green < 0.5%, yellow to 2%, red above.\n- **Success Rate** - percentage of requests returning HTTP 200. Complement to error rate.\n- **Avg Latency** - mean end-to-end request latency from Azure Monitor.\n- **P99 Latency** - worst-case latency. Spikes here before avg latency moves and before 429s appear. Shown as informational - no fixed threshold for this workload.\n- **KV Cache Usage** - current GPU KV cache fill from the vLLM engine. Above 80% means the engine is approaching token capacity and new requests may queue.\n- **Queue Waiting** - requests currently queued in the vLLM engine. Any non-zero value is a leading indicator of 429s - the queue builds before Azure starts rejecting requests.\n\n---\n\n### Application - 429 Rate Limiting\nApp-side 429 count from Loki (`service-ai-llm`), broken down by `$platform`. Shows how many requests were rejected from the application's perspective. Use the `$platform` dropdown to isolate specific environments. Compare with **Response Codes** in the Traffic Logs section (Azure-side view) to confirm both sources agree.\n\n---\n\n### Endpoint - Throughput\nRequests per minute hitting the Azure ML endpoint from Azure Monitor. This is the raw demand signal. Correlate RPM spikes with the 429 rate panel above - sustained high RPM without 429s means the endpoint is healthy; correlated spikes mean it is being overwhelmed.\n\n---\n\n### Endpoint - Latency\n**Percentile chart** (Azure Monitor) - P50 (green) is the typical user experience. P90/P95 show the slower tail. P99 (red) is worst-case. A wide gap between P50 and P99 usually means a mix of short and long-context requests competing for GPU memory. Average is shown as a dashed line.\n\n**Latency Decomposition** - breaks total request duration into two stacked components sourced from `AmlOnlineEndpointTrafficLog`:\n- **Blue (Model)** - `ResponseDurationMs`: time the vLLM engine spent processing the request\n- **Yellow (Overhead)** - `Total − Model`: Azure routing, tokenisation, network, serialisation\n\nWhen a latency spike is mostly blue, the GPU is the bottleneck. When yellow grows, the infrastructure path is adding delay independently of model inference.\n\n---\n\n### Endpoint - Network & Connections\n- **Network Bytes** - total payload throughput at the endpoint level. Spikes with large prompts or burst traffic. Flatline at non-zero RPM indicates a networking issue.\n- **Active Connections** - concurrent TCP connections from clients. Your AKS services use persistent keep-alive connections, so this reflects steady-state concurrency rather than connection churn.\n\n---\n\n### Deployment - Compute\nAzure Monitor metrics scoped to `dep-gemma4-31b-v1`. Note expected steady-state behaviour for this workload:\n- **GPU Utilization** - expected to run near 100% under normal load for a 31B model. This is not a problem in isolation - the model is designed to saturate the GPU.\n- **GPU Memory** - flat at ~92% by design. vLLM pre-allocates VRAM for the model weights and KV cache pool at startup. This number does not reflect available capacity.\n- **CPU Utilization** - typically low; GPU handles inference. A CPU spike with low GPU suggests a bottleneck in request pre/post-processing or the serving framework.\n- **CPU Memory** - system RAM used by the framework. High RAM with low GPU may indicate excessive request buffering or a memory leak in the container.\n\n---\n\n### vLLM Engine Metrics\nParsed directly from `AmlOnlineEndpointConsoleLog` (the vLLM engine stats log). These are LLM-native signals invisible to Azure Monitor.\n\n- **Token Throughput** - prompt throughput (prefill phase, tokens/s) and generation throughput (decode phase, tokens/s). The **PrefillRatio** (right axis, dashed yellow) is prompt ÷ generation: a high ratio (>5) means requests are input-heavy with long prompts and short outputs, typical for agentic workloads. A rising ratio over time means users are sending progressively longer contexts.\n- **Request Queue Depth** - running (actively processing on GPU) and waiting (queued) request counts. Non-zero waiting is the earliest warning of rate limiting - the queue fills before Azure starts returning 429s.\n- **KV Cache Usage** - GPU KV cache fill from the engine, more precise than raw GPU memory % for capacity diagnosis. Sustained above 80% means the token window is filling up; reducing `max_model_len` or enabling chunked prefill can help.\n- **Prefix Cache Hit Rate** - percentage of prompt tokens served from vLLM's prefix cache rather than recomputed. A high hit rate (>30%) means requests share common prefixes such as a system prompt, saving significant GPU compute. A hit rate near 0% means every request has a unique context.\n- **Errors & Warnings** - filtered table of real exceptions from the inference container. Known-harmless noise is excluded: `asyncio.CancelledError` client-disconnect tracebacks triggered via `handler_task.result()` after a 200 OK are filtered out automatically. What remains warrants investigation. **Empty is healthy.**\n\n---\n\n### Endpoint - Traffic Logs *(Log Analytics)*\nAll panels sourced from `AmlOnlineEndpointTrafficLog` in `law-gemma4-playground`.\n\n- **Response Codes** - full HTTP status code breakdown (200, 429, 5xx) as a stacked time series from Azure's perspective. Use alongside the Loki 429 panel to cross-reference app-side vs infrastructure-side views.\n- **Request Volume by UserAgent** - demand over time broken down by client identifier. Helps identify which service or client is driving endpoint load and whether unexpected clients are present.\n- **Infrastructure Throttling Delay** - `RequestThrottlingDelayMs` and `ResponseThrottlingDelayMs`. Non-zero values mean Azure's traffic management layer is actively delaying requests, independent of model-side 429 rejections. Typically zero under normal conditions.\n- **Payload Size Trends** - average and P90 of request and response payload sizes over time. Solid lines = average, dashed = P90. Correlate with latency: a rising request payload trend alongside rising P99 means context length growth is the driver, not GPU degradation.\n- **Request Details** - filterable table of the last 200 requests with full timing. Columns include total duration, model processing time, per-direction throttling delays, and payload sizes. Filter **Status** to 429 to isolate rejected requests. Sort **Total (ms)** descending to find the slowest requests.",
+              "mode": "markdown"
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-204": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "",
+        "id": 204,
+        "links": [],
+        "title": "Compute",
+        "vizConfig": {
+          "group": "text",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {},
+              "overrides": []
+            },
+            "options": {
+              "code": {
+                "language": "plaintext",
+                "showLineNumbers": false,
+                "showMiniMap": false
+              },
+              "content": "# NC48ads A100 v4\n\n**Number of VM instances:** 1",
+              "mode": "markdown"
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-3": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "azure-monitor"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "customNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "dimensionFilters": [],
+                        "metricName": "RequestLatency",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              },
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "azure-monitor"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "customNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "dimensionFilters": [],
+                        "metricName": "RequestLatency_P50",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "B"
+                }
+              },
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "azure-monitor"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "customNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "dimensionFilters": [],
+                        "metricName": "RequestLatency_P90",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "C"
+                }
+              },
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "azure-monitor"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "customNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "dimensionFilters": [],
+                        "metricName": "RequestLatency_P95",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "D"
+                }
+              },
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "azure-monitor"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "customNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "dimensionFilters": [],
+                        "metricName": "RequestLatency_P99",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "E"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "End-to-end request latency as measured by the Azure managed endpoint, shown across percentiles. Average and P50 represent typical request time. P90/P95 show the experience for slower requests. P99 captures worst-case latency - when this spikes to minutes, it usually means the inference server is queuing requests due to GPU saturation. A large gap between P50 and P99 indicates inconsistent performance, often caused by a mix of short and long context requests competing for GPU memory.",
+        "id": 3,
+        "links": [],
+        "title": "Request Latency - Average, P50, P90, P95, P99",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "fixedColor": "light-blue",
+                  "mode": "fixed"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "Latency",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 0,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "ms"
+              },
+              "overrides": [
+                {
+                  "matcher": {
+                    "id": "byRegexp",
+                    "options": "/Request Latency [^P]/"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "light-blue",
+                        "mode": "fixed"
+                      }
+                    },
+                    {
+                      "id": "custom.lineStyle",
+                      "value": {
+                        "dash": [
+                          10,
+                          10
+                        ],
+                        "fill": "dash"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byRegexp",
+                    "options": "/P50/"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "green",
+                        "mode": "fixed"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byRegexp",
+                    "options": "/P90/"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "yellow",
+                        "mode": "fixed"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byRegexp",
+                    "options": "/P95/"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "orange",
+                        "mode": "fixed"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byRegexp",
+                    "options": "/P99/"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "red",
+                        "mode": "fixed"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-301": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "dimensionFilters": [],
+                        "metricName": "GpuUtilizationPercentage",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints/deployments",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints/deployments",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b/dep-gemma4-31b-v1",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "GPU compute utilization on the A100. When this is sustained at or near 100%, the inference server has no spare capacity to process new requests - this is the primary cause of 429 rate limit errors. Dips below 100% represent brief windows where the GPU is idle between inference batches. If GPU utilization is consistently high, the only ways to reduce 429s are: reducing request volume, reducing context/token sizes, or adding more compute (scaling out instances or upgrading VM SKU).",
+        "id": 301,
+        "links": [],
+        "title": "GPU Utilization %",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "%",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "max": 100,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "percent"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max",
+                  "min"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-302": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "dimensionFilters": [],
+                        "metricName": "GpuMemoryUtilizationPercentage",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints/deployments",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints/deployments",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b/dep-gemma4-31b-v1",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "GPU VRAM utilization on the A100. This shows how much of the GPU memory is occupied by model weights, KV cache, and active inference batches. When GPU memory is near capacity, the inference server cannot accept new requests because it cannot allocate memory for additional sequences. High GPU memory with high compute utilization confirms the model is fully saturating the hardware.",
+        "id": 302,
+        "links": [],
+        "title": "GPU Memory Utilization %",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "%",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "max": 100,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "percent"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max",
+                  "min"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-303": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "dimensionFilters": [],
+                        "metricName": "CpuUtilizationPercentage",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints/deployments",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints/deployments",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b/dep-gemma4-31b-v1",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "CPU utilization on the VM instance hosting the model. For GPU-based inference workloads, CPU usage is typically low since the heavy lifting happens on the GPU. However, CPU handles request preprocessing, tokenization, and response serialization. If CPU spikes while GPU is low, it could indicate a bottleneck in the serving framework's request handling pipeline rather than in model inference itself.",
+        "id": 303,
+        "links": [],
+        "title": "CPU Utilization %",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "fixedColor": "light-blue",
+                  "mode": "fixed"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "%",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "max": 100,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "percent"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max",
+                  "min"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-304": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "dimensionFilters": [],
+                        "metricName": "CpuMemoryUtilizationPercentage",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints/deployments",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints/deployments",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b/dep-gemma4-31b-v1",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "RAM utilization on the VM instance. For LLM inference, system memory is used by the serving framework, request buffering, and model loading overhead. This is typically not the bottleneck for GPU-based inference - if RAM is high while GPU is low, it may indicate the serving framework is buffering too many requests or there's a memory leak in the inference container.",
+        "id": 304,
+        "links": [],
+        "title": "CPU Memory Utilization %",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "fixedColor": "light-purple",
+                  "mode": "fixed"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "%",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "max": 100,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "percent"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max",
+                  "min"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-306": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointTrafficLog\n| summarize\n    ModelMs = avg(ResponseDurationMs),\n    OverheadMs = avg(iff(TotalDurationMs >= ResponseDurationMs,\n                        TotalDurationMs - ResponseDurationMs, tolong(0)))\n    by bin(TimeGenerated, $__interval)\n| order by TimeGenerated asc",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Breaks total request duration (TotalDurationMs) into two components: model inference time (ResponseDurationMs — the time the vLLM engine spent generating the response) and infrastructure overhead (the remainder — Azure routing, tokenisation, serialisation, network). Stacked bars make it immediately obvious whether a latency spike is the model's fault or Azure's. A tall yellow segment means Azure-side overhead is significant. A tall blue segment means the model itself is slow, typically due to long generation or GPU saturation.",
+        "id": 306,
+        "links": [],
+        "title": "Latency Decomposition — Model vs Infrastructure",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "Latency",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "bars",
+                  "fillOpacity": 80,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 1,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "normal"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "ms"
+              },
+              "overrides": [
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "ModelMs"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "light-blue",
+                        "mode": "fixed"
+                      }
+                    },
+                    {
+                      "id": "displayName",
+                      "value": "Model (ResponseDurationMs)"
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "OverheadMs"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "yellow",
+                        "mode": "fixed"
+                      }
+                    },
+                    {
+                      "id": "displayName",
+                      "value": "Overhead (Total − Model)"
+                    }
+                  ]
+                }
+              ]
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-4": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "azure-monitor"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "customNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "dimensionFilters": [],
+                        "metricName": "NetworkBytes",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Total network throughput (bytes in + out) at the endpoint level. Under normal LLM workloads this stays low (single-digit kB/s) since payloads are text. Spikes correlate with large prompt/response payloads or bursts of concurrent requests. If this flatlines to zero while RPM is non-zero, it may indicate a networking or endpoint health issue.",
+        "id": 4,
+        "links": [],
+        "title": "Network Bytes",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "fixedColor": "super-light-purple",
+                  "mode": "fixed"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "decbytes"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-401": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointTrafficLog\n| summarize Count=count() by ResponseCode=tostring(ResponseCode), bin(TimeGenerated, $__interval)\n| order by TimeGenerated asc",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "HTTP response codes returned by the endpoint over time, sourced from Azure Log Analytics (AmlOnlineEndpointTrafficLog). Shows every response code directly from Azure - including 200s, 429s, 5xx errors, and any other status. Use this to see the full picture of endpoint health and the ratio of successful to failed requests.",
+        "id": 401,
+        "links": [],
+        "title": "Response Codes Over Time",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "Request Count",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "bars",
+                  "fillOpacity": 50,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "linear",
+                  "lineWidth": 1,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "normal"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "decimals": 0,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "short"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "sum",
+                  "max",
+                  "mean"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-402": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointTrafficLog\n| summarize Count=count() by UserAgent, bin(TimeGenerated, $__interval)\n| order by TimeGenerated asc",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Request volume broken down by the UserAgent header, showing which clients are hitting the endpoint over time. Helps identify traffic sources: your AKS app (AsyncOpenAI/Python), manual tests (curl), or any unexpected clients. Use this to understand the demand mix and identify which client is contributing most to endpoint load.",
+        "id": 402,
+        "links": [],
+        "title": "Request Volume by UserAgent",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "Request Count",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "bars",
+                  "fillOpacity": 50,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "linear",
+                  "lineWidth": 1,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "normal"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "decimals": 0,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "short"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "sum",
+                  "max",
+                  "mean"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-403": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointTrafficLog\n| project TimeGenerated, ResponseCode, UserAgent, Protocol, TotalDurationMs, ResponseDurationMs, RequestThrottlingDelayMs, ResponseThrottlingDelayMs, RequestPayloadSize, ResponsePayloadSize\n| order by TimeGenerated desc\n| take 200",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "logs"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Detailed per-request log table from Azure Log Analytics. Shows every request with timing, response code, payload sizes, throttling delays, and user agent. Filter ResponseCode to 429 to see rejected requests. Sort by TotalDurationMs for slowest requests. ResponseDurationMs isolates model inference time. RequestThrottlingDelayMs and ResponseThrottlingDelayMs show Azure-side delays separately from model processing time.",
+        "id": 403,
+        "links": [],
+        "title": "Traffic Log - Request Details",
+        "vizConfig": {
+          "group": "table",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "thresholds"
+                },
+                "custom": {
+                  "align": "auto",
+                  "cellOptions": {
+                    "type": "auto"
+                  },
+                  "filterable": true,
+                  "footer": {
+                    "reducers": []
+                  },
+                  "inspect": false
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "red",
+                      "value": 80
+                    }
+                  ]
+                }
+              },
+              "overrides": [
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "TimeGenerated"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Time"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 180
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "ResponseCode"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Status"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 80
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "UserAgent"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Client"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 220
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "Protocol"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Protocol"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 90
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "TotalDurationMs"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Total (ms)"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 100
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "ResponseDurationMs"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Model (ms)"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 100
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "RequestThrottlingDelayMs"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Req Throttle (ms)"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 130
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "ResponseThrottlingDelayMs"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Resp Throttle (ms)"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 135
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "RequestPayloadSize"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Req Size (bytes)"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 120
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "ResponsePayloadSize"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Resp Size (bytes)"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 125
+                    }
+                  ]
+                }
+              ]
+            },
+            "options": {
+              "cellHeight": "sm",
+              "showHeader": true,
+              "sortBy": [
+                {
+                  "desc": true,
+                  "displayName": "Time"
+                }
+              ]
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-404": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointTrafficLog\n| summarize\n    AvgRequestThrottleMs = avg(RequestThrottlingDelayMs),\n    AvgResponseThrottleMs = avg(ResponseThrottlingDelayMs),\n    MaxRequestThrottleMs = max(RequestThrottlingDelayMs),\n    MaxResponseThrottleMs = max(ResponseThrottlingDelayMs)\n    by bin(TimeGenerated, $__interval)\n| order by TimeGenerated asc",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Throttling delays injected at the Azure ML endpoint infrastructure level, sourced from AmlOnlineEndpointTrafficLog. RequestThrottlingDelayMs is the delay before the request was forwarded to the model container. ResponseThrottlingDelayMs is the delay before the response was returned to the client. Non-zero values indicate Azure's traffic management is actively shaping requests - this is distinct from 429 errors, which are model-side rejections. Max values highlight the worst-case delay per interval.",
+        "id": 404,
+        "links": [],
+        "title": "Infrastructure Throttling Delay (ms)",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "ms",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 10,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "ms"
+              },
+              "overrides": [
+                {
+                  "matcher": {
+                    "id": "byRegexp",
+                    "options": "/^Max/"
+                  },
+                  "properties": [
+                    {
+                      "id": "custom.lineStyle",
+                      "value": {
+                        "dash": [
+                          10,
+                          10
+                        ],
+                        "fill": "dash"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-406": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointTrafficLog\n| summarize\n    AvgRequestPayload  = avg(RequestPayloadSize),\n    AvgResponsePayload = avg(ResponsePayloadSize),\n    P90RequestPayload  = percentile(RequestPayloadSize, 90),\n    P90ResponsePayload = percentile(ResponsePayloadSize, 90)\n    by bin(TimeGenerated, $__interval)\n| order by TimeGenerated asc",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Average and P90 of request and response payload sizes over time. Solid lines = average; dashed lines = P90 (the largest 10% of payloads). A growing request payload trend means users are sending progressively longer prompts or conversation history, which increases KV cache pressure and prefill time. Correlate with the latency and KV cache panels: if request payload grows and P99 latency rises together, context length is the driver.",
+        "id": 406,
+        "links": [],
+        "title": "Payload Size Trends",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "Payload Size",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 10,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "decbytes"
+              },
+              "overrides": [
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "AvgRequestPayload"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "light-blue",
+                        "mode": "fixed"
+                      }
+                    },
+                    {
+                      "id": "displayName",
+                      "value": "Avg Request"
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "AvgResponsePayload"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "green",
+                        "mode": "fixed"
+                      }
+                    },
+                    {
+                      "id": "displayName",
+                      "value": "Avg Response"
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "P90RequestPayload"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "light-blue",
+                        "mode": "fixed"
+                      }
+                    },
+                    {
+                      "id": "custom.lineStyle",
+                      "value": {
+                        "dash": [
+                          8,
+                          8
+                        ],
+                        "fill": "dash"
+                      }
+                    },
+                    {
+                      "id": "custom.lineWidth",
+                      "value": 1
+                    },
+                    {
+                      "id": "displayName",
+                      "value": "P90 Request"
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "P90ResponsePayload"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "green",
+                        "mode": "fixed"
+                      }
+                    },
+                    {
+                      "id": "custom.lineStyle",
+                      "value": {
+                        "dash": [
+                          8,
+                          8
+                        ],
+                        "fill": "dash"
+                      }
+                    },
+                    {
+                      "id": "custom.lineWidth",
+                      "value": 1
+                    },
+                    {
+                      "id": "displayName",
+                      "value": "P90 Response"
+                    }
+                  ]
+                }
+              ]
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-5": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "azure-monitor"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "customNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "dimensionFilters": [],
+                        "metricName": "ConnectionsActive",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Number of concurrent TCP connections to the endpoint at any given time. This directly reflects how many clients are simultaneously talking to the model. Spikes here correlate with 429s when the inference server's concurrency limit is exceeded. Your AKS apps use persistent HTTP keep-alive connections, so this metric shows the steady-state concurrency rather than connection churn.",
+        "id": 5,
+        "links": [],
+        "title": "Active Connections",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "fixedColor": "light-green",
+                  "mode": "fixed"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "Connections",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 10,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "short"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-501": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointConsoleLog\n| where Message has \"Avg prompt throughput\"\n| extend\n    PromptThroughput = todouble(extract(@\"Avg prompt throughput: ([\\d.]+) tokens/s\", 1, Message)),\n    GenerationThroughput = todouble(extract(@\"Avg generation throughput: ([\\d.]+) tokens/s\", 1, Message))\n| summarize\n    PromptThroughput = avg(PromptThroughput),\n    GenerationThroughput = avg(GenerationThroughput)\n    by bin(TimeGenerated, $__interval)\n| extend PrefillRatio = round(PromptThroughput / GenerationThroughput, 1)\n| order by TimeGenerated asc",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Token throughput as reported by the vLLM engine. Prompt throughput = tokens processed during prefill (reading input). Generation throughput = tokens produced during decode (writing output). PrefillRatio = prompt ÷ generation — high values (>5) mean requests are input-heavy; low values mean the model is generating long outputs. A rising ratio over time means users are sending progressively longer contexts. PrefillRatio is plotted on the right axis (dashed).",
+        "id": 501,
+        "links": [],
+        "title": "vLLM - Token Throughput (tokens/s)",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "tokens/s",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 10,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "short"
+              },
+              "overrides": [
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "PromptThroughput"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "light-blue",
+                        "mode": "fixed"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "GenerationThroughput"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "green",
+                        "mode": "fixed"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "PrefillRatio"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "yellow",
+                        "mode": "fixed"
+                      }
+                    },
+                    {
+                      "id": "custom.axisPlacement",
+                      "value": "right"
+                    },
+                    {
+                      "id": "custom.axisLabel",
+                      "value": "Prefill Ratio"
+                    },
+                    {
+                      "id": "custom.lineStyle",
+                      "value": {
+                        "dash": [
+                          6,
+                          6
+                        ],
+                        "fill": "dash"
+                      }
+                    },
+                    {
+                      "id": "custom.lineWidth",
+                      "value": 1
+                    },
+                    {
+                      "id": "unit",
+                      "value": "short"
+                    },
+                    {
+                      "id": "displayName",
+                      "value": "PrefillRatio (P/G)"
+                    }
+                  ]
+                }
+              ]
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-502": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointConsoleLog\n| where Message has \"Running:\"\n| extend\n    Running = toint(extract(@\"Running: (\\d+) reqs\", 1, Message)),\n    Waiting = toint(extract(@\"Waiting: (\\d+) reqs\", 1, Message))\n| summarize\n    Running = max(Running),\n    Waiting = max(Waiting)\n    by bin(TimeGenerated, $__interval)\n| order by TimeGenerated asc",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Number of requests actively running (being processed by the GPU) and waiting (queued in the engine). A non-zero Waiting count is a leading indicator of rate limiting - the queue fills up before Azure starts returning 429s. Sustained Waiting > 0 means the model cannot keep up with demand in real time. The ratio of Running to the model's max concurrency indicates how fully-loaded the engine is.",
+        "id": 502,
+        "links": [],
+        "title": "vLLM - Request Queue Depth",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "Requests",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "decimals": 0,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                },
+                "unit": "short"
+              },
+              "overrides": [
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "Running"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "green",
+                        "mode": "fixed"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "Waiting"
+                  },
+                  "properties": [
+                    {
+                      "id": "color",
+                      "value": {
+                        "fixedColor": "red",
+                        "mode": "fixed"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-503": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointConsoleLog\n| where Message has \"GPU KV cache usage\"\n| extend KVCacheUsage = todouble(extract(@\"GPU KV cache usage: ([\\d.]+)%\", 1, Message))\n| summarize KVCacheUsage = max(KVCacheUsage)\n    by bin(TimeGenerated, $__interval)\n| order by TimeGenerated asc",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "KV cache (key-value cache) utilization as reported by the vLLM engine. The KV cache holds intermediate attention states for all active sequences. When it fills up, vLLM cannot accept new sequences. This is a more precise memory pressure signal than raw GPU memory % because it is specific to the inference workload. Sustained usage above 80% means the engine is approaching its token capacity limit - reducing max_model_len or using chunked prefill can help.",
+        "id": 503,
+        "links": [],
+        "title": "vLLM - GPU KV Cache Usage %",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "%",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "max": 100,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "orange",
+                      "value": 80
+                    },
+                    {
+                      "color": "red",
+                      "value": 95
+                    }
+                  ]
+                },
+                "unit": "percent"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "max"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-504": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointConsoleLog\n| where Message has \"Prefix cache hit rate\"\n| extend PrefixCacheHitRate = todouble(extract(@\"Prefix cache hit rate: ([\\d.]+)%\", 1, Message))\n| summarize PrefixCacheHitRate = avg(PrefixCacheHitRate)\n    by bin(TimeGenerated, $__interval)\n| order by TimeGenerated asc",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Percentage of prompt tokens served from vLLM's prefix cache rather than recomputed. A high hit rate (above 50%) means many requests share common prompt prefixes - such as a shared system prompt - and those tokens are not re-processed each time, saving significant GPU compute and reducing latency. A hit rate near 0% means every request has a unique context. Optimising the system prompt or prefix structure can lift this rate significantly.",
+        "id": 504,
+        "links": [],
+        "title": "vLLM - Prefix Cache Hit Rate %",
+        "vizConfig": {
+          "group": "timeseries",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "fixedColor": "light-blue",
+                  "mode": "fixed"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "%",
+                  "axisPlacement": "auto",
+                  "barAlignment": 0,
+                  "barWidthFactor": 0.6,
+                  "drawStyle": "line",
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "hideFrom": {
+                    "legend": false,
+                    "tooltip": false,
+                    "viz": false
+                  },
+                  "insertNulls": false,
+                  "lineInterpolation": "smooth",
+                  "lineWidth": 2,
+                  "pointSize": 5,
+                  "scaleDistribution": {
+                    "type": "linear"
+                  },
+                  "showPoints": "auto",
+                  "showValues": false,
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "none"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "max": 100,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": 0
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 20
+                    },
+                    {
+                      "color": "green",
+                      "value": 50
+                    }
+                  ]
+                },
+                "unit": "percent"
+              },
+              "overrides": []
+            },
+            "options": {
+              "annotations": {
+                "clustering": -1,
+                "multiLane": false
+              },
+              "legend": {
+                "calcs": [
+                  "mean",
+                  "min",
+                  "max"
+                ],
+                "displayMode": "table",
+                "enableFacetedFilter": false,
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-507": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "// Groups consecutive log lines within 5-second windows into single rows\n// so you see complete tracebacks, not just the header line.\n// Known-harmless pattern excluded: asyncio client-disconnect tracebacks\n// that fire via handler_task.result() after a 200 OK is already sent.\nlet harmlessWindows =\n    AmlOnlineEndpointConsoleLog\n    | where Message has \"handler_task.result\"\n    | extend Window = bin(TimeGenerated, 5s)\n    | distinct Window;\nAmlOnlineEndpointConsoleLog\n| where Message has \" ERROR \" or Message has \" WARNING \"\n    or Message has \" CRITICAL \"\n    or Message has \"Traceback\"\n    or Message has \"out of memory\"\n    or Message has \"OOM\"\n    or Message has \"preempt\"\n| extend Window = bin(TimeGenerated, 5s)\n| join kind=leftanti harmlessWindows on Window\n| summarize\n    FullMessage = strcat_array(make_list(Message, 50), \"\\n\"),\n    ContainerName = any(ContainerName)\n    by Window\n| order by Window desc\n| take 50\n| project TimeGenerated=Window, ContainerName, FullMessage",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "logs"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Filtered view of real errors and warnings from the vLLM inference container. Known-harmless noise is excluded: asyncio CancelledError tracebacks triggered by handler_task.result() are client-disconnect cleanup errors that always follow a 200 OK — they are expected at scale and indicate nothing is wrong. What remains here is genuinely unexpected: OOM events, preemption, CUDA errors, or application-level exceptions worth investigating. Empty is healthy.",
+        "id": 507,
+        "links": [],
+        "title": "vLLM Console — Errors & Warnings",
+        "vizConfig": {
+          "group": "table",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "thresholds"
+                },
+                "custom": {
+                  "align": "auto",
+                  "cellOptions": {
+                    "type": "auto"
+                  },
+                  "filterable": true,
+                  "footer": {
+                    "reducers": []
+                  },
+                  "inspect": false
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                }
+              },
+              "overrides": [
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "TimeGenerated"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Time"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 180
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "ContainerName"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Container"
+                    },
+                    {
+                      "id": "custom.width",
+                      "value": 140
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "FullMessage"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Full Message"
+                    }
+                  ]
+                }
+              ]
+            },
+            "options": {
+              "cellHeight": "sm",
+              "showHeader": true,
+              "sortBy": [
+                {
+                  "desc": true,
+                  "displayName": "Time"
+                }
+              ]
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-601": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointTrafficLog\n| summarize\n    Total = count(),\n    Errors429 = countif(ResponseCode == 429)\n    by bin(TimeGenerated, $__interval)\n| extend ErrorRate = 100.0 * Errors429 / iff(Total > 0, Total, 1)\n| project TimeGenerated, ErrorRate",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Percentage of requests returning HTTP 429 over the selected window, from AmlOnlineEndpointTrafficLog. Normalises for traffic volume — 10 errors at 10 RPM is catastrophic; 10 errors at 10,000 RPM is noise. Raw 429 count is still visible in the Application row below.",
+        "id": 601,
+        "links": [],
+        "title": "429 Error Rate",
+        "vizConfig": {
+          "group": "stat",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "thresholds"
+                },
+                "decimals": 2,
+                "max": 100,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.5
+                    },
+                    {
+                      "color": "red",
+                      "value": 2
+                    }
+                  ]
+                },
+                "unit": "percent"
+              },
+              "overrides": []
+            },
+            "options": {
+              "colorMode": "background",
+              "graphMode": "area",
+              "justifyMode": "auto",
+              "orientation": "auto",
+              "percentChangeColorMode": "standard",
+              "reduceOptions": {
+                "calcs": [
+                  "mean"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "showPercentChange": false,
+              "textMode": "auto",
+              "wideLayout": true
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-602": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointTrafficLog\n| summarize\n    Success=countif(ResponseCode == 200),\n    Total=count()\n    by bin(TimeGenerated, $__interval)\n| extend SuccessRate = 100.0 * Success / Total\n| project TimeGenerated, SuccessRate",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Percentage of requests returning HTTP 200 over the selected window. Computed from AmlOnlineEndpointTrafficLog.",
+        "id": 602,
+        "links": [],
+        "title": "Success Rate",
+        "vizConfig": {
+          "group": "stat",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "thresholds"
+                },
+                "decimals": 1,
+                "max": 100,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": 0
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 90
+                    },
+                    {
+                      "color": "green",
+                      "value": 99
+                    }
+                  ]
+                },
+                "unit": "percent"
+              },
+              "overrides": []
+            },
+            "options": {
+              "colorMode": "background",
+              "graphMode": "area",
+              "justifyMode": "auto",
+              "orientation": "auto",
+              "percentChangeColorMode": "standard",
+              "reduceOptions": {
+                "calcs": [
+                  "mean"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "showPercentChange": false,
+              "textMode": "auto",
+              "wideLayout": true
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-603": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "azure-monitor"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "customNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "dimensionFilters": [],
+                        "metricName": "RequestLatency",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Mean end-to-end request latency from the Azure endpoint over the selected window.",
+        "id": 603,
+        "links": [],
+        "title": "Avg Latency",
+        "vizConfig": {
+          "group": "stat",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "thresholds"
+                },
+                "decimals": 0,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 10000
+                    },
+                    {
+                      "color": "red",
+                      "value": 30000
+                    }
+                  ]
+                },
+                "unit": "ms"
+              },
+              "overrides": []
+            },
+            "options": {
+              "colorMode": "background",
+              "graphMode": "area",
+              "justifyMode": "auto",
+              "orientation": "auto",
+              "percentChangeColorMode": "standard",
+              "reduceOptions": {
+                "calcs": [
+                  "mean"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "showPercentChange": false,
+              "textMode": "auto",
+              "wideLayout": true
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-604": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "azure-monitor"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureMonitor": {
+                        "aggregation": "Average",
+                        "allowedTimeGrainsMs": [
+                          60000,
+                          300000,
+                          900000,
+                          1800000,
+                          3600000,
+                          21600000,
+                          43200000,
+                          86400000
+                        ],
+                        "customNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "dimensionFilters": [],
+                        "metricName": "RequestLatency_P99",
+                        "metricNamespace": "microsoft.machinelearningservices/workspaces/onlineendpoints",
+                        "region": "eastus2",
+                        "resources": [
+                          {
+                            "metricNamespace": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints",
+                            "region": "eastus2",
+                            "resourceGroup": "gemma-4-31b-playground",
+                            "resourceName": "mlw-gemma4-play/ep-gemma4-31b",
+                            "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                          }
+                        ],
+                        "timeGrain": "auto"
+                      },
+                      "queryType": "Azure Monitor",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Worst-case end-to-end latency (99th percentile) over the selected window. This is the most sensitive early indicator of GPU saturation — P99 spikes well before avg latency does and before 429s appear. Shown as informational: no fixed requirement thresholds. Watch for sustained growth relative to your baseline.",
+        "id": 604,
+        "links": [],
+        "title": "P99 Latency",
+        "vizConfig": {
+          "group": "stat",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "thresholds"
+                },
+                "decimals": 0,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "blue",
+                      "value": 0
+                    },
+                    {
+                      "color": "light-blue",
+                      "value": 60000
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 120000
+                    }
+                  ]
+                },
+                "unit": "ms"
+              },
+              "overrides": []
+            },
+            "options": {
+              "colorMode": "background",
+              "graphMode": "area",
+              "justifyMode": "auto",
+              "orientation": "auto",
+              "percentChangeColorMode": "standard",
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "showPercentChange": false,
+              "textMode": "auto",
+              "wideLayout": true
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-605": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointConsoleLog\n| where Message has \"GPU KV cache usage\"\n| extend KVCacheUsage = todouble(extract(@\"GPU KV cache usage: ([\\d.]+)%\", 1, Message))\n| summarize KVCacheUsage = max(KVCacheUsage) by bin(TimeGenerated, $__interval)\n| order by TimeGenerated asc",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Current GPU KV cache utilization from the vLLM engine. Above 80% means the engine is approaching token capacity and new requests may be queued or rejected.",
+        "id": 605,
+        "links": [],
+        "title": "KV Cache Usage",
+        "vizConfig": {
+          "group": "gauge",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "thresholds"
+                },
+                "max": 100,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 70
+                    },
+                    {
+                      "color": "red",
+                      "value": 90
+                    }
+                  ]
+                },
+                "unit": "percent"
+              },
+              "overrides": []
+            },
+            "options": {
+              "barShape": "flat",
+              "barWidthFactor": 0.5,
+              "effects": {
+                "barGlow": false,
+                "centerGlow": false,
+                "gradient": true
+              },
+              "endpointMarker": "point",
+              "minVizHeight": 75,
+              "minVizWidth": 75,
+              "orientation": "auto",
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "segmentCount": 1,
+              "segmentSpacing": 0.3,
+              "shape": "gauge",
+              "showThresholdLabels": false,
+              "showThresholdMarkers": true,
+              "sizing": "auto",
+              "sparkline": true,
+              "textMode": "auto"
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    },
+    "panel-606": {
+      "kind": "Panel",
+      "spec": {
+        "data": {
+          "kind": "QueryGroup",
+          "spec": {
+            "queries": [
+              {
+                "kind": "PanelQuery",
+                "spec": {
+                  "hidden": false,
+                  "query": {
+                    "datasource": {
+                      "name": "bejhs0nbllurkf"
+                    },
+                    "group": "grafana-azure-monitor-datasource",
+                    "kind": "DataQuery",
+                    "spec": {
+                      "azureLogAnalytics": {
+                        "dashboardTime": true,
+                        "mode": "raw",
+                        "query": "AmlOnlineEndpointConsoleLog\n| where Message has \"Waiting:\"\n| extend Waiting = toint(extract(@\"Waiting: (\\d+) reqs\", 1, Message))\n| summarize Waiting = max(Waiting) by bin(TimeGenerated, $__interval)\n| order by TimeGenerated asc",
+                        "resources": [
+                          "/subscriptions/7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95/resourceGroups/gemma-4-31b-playground/providers/Microsoft.OperationalInsights/workspaces/law-gemma4-playground"
+                        ],
+                        "resultFormat": "time_series"
+                      },
+                      "queryType": "Azure Log Analytics",
+                      "subscription": "7c85ee7e-a3a7-4a96-8952-94b2ea0b1c95"
+                    },
+                    "version": "v0"
+                  },
+                  "refId": "A"
+                }
+              }
+            ],
+            "queryOptions": {},
+            "transformations": []
+          }
+        },
+        "description": "Current number of requests waiting in the vLLM engine queue. Any non-zero value means the model cannot keep up with demand in real time. Persistent non-zero is a leading indicator of 429s.",
+        "id": 606,
+        "links": [],
+        "title": "Queue Waiting",
+        "vizConfig": {
+          "group": "stat",
+          "kind": "VizConfig",
+          "spec": {
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "thresholds"
+                },
+                "decimals": 0,
+                "min": 0,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 5
+                    }
+                  ]
+                },
+                "unit": "short"
+              },
+              "overrides": []
+            },
+            "options": {
+              "colorMode": "background",
+              "graphMode": "none",
+              "justifyMode": "auto",
+              "orientation": "auto",
+              "percentChangeColorMode": "standard",
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "showPercentChange": false,
+              "textMode": "auto",
+              "wideLayout": true
+            }
+          },
+          "version": "13.1.0-27262365585"
+        }
+      }
+    }
+  },
+  "layout": {
+    "kind": "RowsLayout",
+    "spec": {
+      "rows": [
+        {
+          "kind": "RowsLayoutRow",
+          "spec": {
+            "collapse": false,
+            "layout": {
+              "kind": "GridLayout",
+              "spec": {
+                "items": [
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-601"
+                      },
+                      "height": 6,
+                      "width": 4,
+                      "x": 0,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-602"
+                      },
+                      "height": 6,
+                      "width": 4,
+                      "x": 4,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-603"
+                      },
+                      "height": 6,
+                      "width": 4,
+                      "x": 8,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-604"
+                      },
+                      "height": 6,
+                      "width": 4,
+                      "x": 12,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-605"
+                      },
+                      "height": 6,
+                      "width": 4,
+                      "x": 16,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-606"
+                      },
+                      "height": 6,
+                      "width": 4,
+                      "x": 20,
+                      "y": 0
+                    }
+                  }
+                ]
+              }
+            },
+            "title": "Health Summary"
+          }
+        },
+        {
+          "kind": "RowsLayoutRow",
+          "spec": {
+            "collapse": false,
+            "layout": {
+              "kind": "GridLayout",
+              "spec": {
+                "items": [
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-201"
+                      },
+                      "height": 5,
+                      "width": 4,
+                      "x": 0,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-202"
+                      },
+                      "height": 5,
+                      "width": 4,
+                      "x": 4,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-204"
+                      },
+                      "height": 5,
+                      "width": 4,
+                      "x": 8,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-203"
+                      },
+                      "height": 5,
+                      "width": 12,
+                      "x": 12,
+                      "y": 0
+                    }
+                  }
+                ]
+              }
+            },
+            "title": "Info"
+          }
+        },
+        {
+          "kind": "RowsLayoutRow",
+          "spec": {
+            "collapse": false,
+            "layout": {
+              "kind": "GridLayout",
+              "spec": {
+                "items": [
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-1"
+                      },
+                      "height": 10,
+                      "width": 24,
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                ]
+              }
+            },
+            "title": "Application - 429 Rate Limiting"
+          }
+        },
+        {
+          "kind": "RowsLayoutRow",
+          "spec": {
+            "collapse": false,
+            "layout": {
+              "kind": "GridLayout",
+              "spec": {
+                "items": [
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-2"
+                      },
+                      "height": 10,
+                      "width": 24,
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                ]
+              }
+            },
+            "title": "Endpoint - Throughput"
+          }
+        },
+        {
+          "kind": "RowsLayoutRow",
+          "spec": {
+            "collapse": false,
+            "layout": {
+              "kind": "GridLayout",
+              "spec": {
+                "items": [
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-3"
+                      },
+                      "height": 10,
+                      "width": 24,
+                      "x": 0,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-306"
+                      },
+                      "height": 10,
+                      "width": 24,
+                      "x": 0,
+                      "y": 10
+                    }
+                  }
+                ]
+              }
+            },
+            "title": "Endpoint - Latency"
+          }
+        },
+        {
+          "kind": "RowsLayoutRow",
+          "spec": {
+            "collapse": false,
+            "layout": {
+              "kind": "GridLayout",
+              "spec": {
+                "items": [
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-4"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 0,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-5"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 12,
+                      "y": 0
+                    }
+                  }
+                ]
+              }
+            },
+            "title": "Endpoint - Network & Connections"
+          }
+        },
+        {
+          "kind": "RowsLayoutRow",
+          "spec": {
+            "collapse": false,
+            "layout": {
+              "kind": "GridLayout",
+              "spec": {
+                "items": [
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-301"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 0,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-302"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 12,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-303"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 0,
+                      "y": 10
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-304"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 12,
+                      "y": 10
+                    }
+                  }
+                ]
+              }
+            },
+            "title": "Deployment - Compute"
+          }
+        },
+        {
+          "kind": "RowsLayoutRow",
+          "spec": {
+            "collapse": false,
+            "layout": {
+              "kind": "GridLayout",
+              "spec": {
+                "items": [
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-501"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 0,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-502"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 12,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-503"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 0,
+                      "y": 10
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-504"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 12,
+                      "y": 10
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-507"
+                      },
+                      "height": 12,
+                      "width": 24,
+                      "x": 0,
+                      "y": 20
+                    }
+                  }
+                ]
+              }
+            },
+            "title": "vLLM Engine Metrics"
+          }
+        },
+        {
+          "kind": "RowsLayoutRow",
+          "spec": {
+            "collapse": false,
+            "layout": {
+              "kind": "GridLayout",
+              "spec": {
+                "items": [
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-401"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 0,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-402"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 12,
+                      "y": 0
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-404"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 0,
+                      "y": 10
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-406"
+                      },
+                      "height": 10,
+                      "width": 12,
+                      "x": 12,
+                      "y": 10
+                    }
+                  },
+                  {
+                    "kind": "GridLayoutItem",
+                    "spec": {
+                      "element": {
+                        "kind": "ElementReference",
+                        "name": "panel-403"
+                      },
+                      "height": 12,
+                      "width": 24,
+                      "x": 0,
+                      "y": 20
+                    }
+                  }
+                ]
+              }
+            },
+            "title": "Endpoint - Traffic Logs (Log Analytics)"
+          }
+        }
+      ]
+    }
+  },
+  "links": [],
+  "liveNow": false,
+  "preload": false,
+  "tags": [
+    "llm",
+    "rate-limiting",
+    "gemma",
+    "azure",
+    "vllm"
+  ],
+  "timeSettings": {
+    "autoRefresh": "1m",
+    "autoRefreshIntervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h"
+    ],
+    "fiscalYearStartMonth": 0,
+    "from": "now-3h",
+    "hideTimepicker": false,
+    "timezone": "browser",
+    "to": "now"
+  },
+  "title": "Gemma 4 31B - Model Overview",
+  "variables": [
+    {
+      "kind": "QueryVariable",
+      "spec": {
+        "allValue": ".*",
+        "allowCustomValue": true,
+        "current": {
+          "text": "All",
+          "value": [
+            "$__all"
+          ]
+        },
+        "description": "Filter by platform environment.\nThis filter is only affecting 429 panel.",
+        "hide": "dontHide",
+        "includeAll": true,
+        "label": "Platform",
+        "multi": true,
+        "name": "platform",
+        "options": [],
+        "query": {
+          "datasource": {
+            "name": "grafanacloud-ailevate-logs"
+          },
+          "group": "loki",
+          "kind": "DataQuery",
+          "spec": {
+            "label": "platform",
+            "stream": "{app=\"service-ai-llm\"}",
+            "type": 1
+          },
+          "version": "v0"
+        },
+        "refresh": "onTimeRangeChanged",
+        "regex": "",
+        "regexApplyTo": "value",
+        "skipUrlSync": false,
+        "sort": "alphabeticalAsc"
+      }
+    }
+  ]
+}

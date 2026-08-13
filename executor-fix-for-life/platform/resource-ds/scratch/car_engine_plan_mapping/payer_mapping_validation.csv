@@ -1,0 +1,31 @@
+raw_payer_name,matched_plan_name,plan_id,final_score,semantic_score,regex_score
+Medicare Part B,Medicare - Palmetto GBA,50e7a9b6-1661-42d3-9242-df498ebd5360,0.514177013842982,0.3059671626328315,1.0
+Blue Cross,Blue Cross NC Medicare Advantage,be3370e7-28d4-4720-86ac-20a7ff36f0fc,0.6562504385104962,0.5089291978721375,1.0
+Medicaid NHIC,Anthem New Hampshire,54089871-5724-4557-9bbf-4050220329dd,0.5398657936823308,0.7712368481176155,0.0
+Scott And White Health Plan,Molina Medicare Texas,ceeae29a-486e-42d3-b419-84f7eebc6e3a,0.27088352248539493,0.3869764606934214,0.0
+Humana Choice PPO Medicare,Humana Commercial,1ea705c7-d93b-49b6-b342-5375af5fb86a,0.3260092322079789,0.465727474582827,0.0
+SeniorCare (SW Medicare),Home State Health Medicare,41011d35-1a61-4498-b670-691d87b84064,0.1980122255995974,0.2828746079994249,0.0
+Superior Health Plan MCD HMO,Ambetter Texas Superior Healthplan,b680194c-7ba5-49d5-a444-7760a3826c51,0.3263408097944535,0.46620115684921937,0.0
+UHC MCR Silver Or Gold,UHC Exchange,1f773502-73b2-4c47-9e68-f2038fcc8e6f,0.2469841892759575,0.3528345561085107,0.0
+United Healthcare,UHC Medicare Advantage,ea4f4220-7f3c-4a22-ba18-73bbeda5515c,0.09012164309426532,0.12874520442037904,0.0
+Aetna,Aetna Health Plans,04a049fd-a9a8-4dc2-b3f4-49813f1fd3b0,0.8304915306095042,0.7578450437278631,1.0
+Tricare For Life WPS,Medicare - WPS Insurance Corporation,2245c329-0e9e-422e-9d92-ece36e7c8539,0.4003090509436147,0.5718700727765924,0.0
+Blue Cross Federal,Blue Cross and Blue Shield Federal Employee Program,f4223f8b-c645-4c3f-b1b1-c991a08c71ab,0.9040001108540341,0.8628573012200487,1.0
+Blue Advantage HMO,Blue Care Network Commercial,5a832061-abdb-4cf8-b263-d9153c13833f,0.45496919039538,0.6499559862791143,0.0
+SeniorCare Advantage HMO,CareFirst Advantage DualPrime (HMO-SNP),54e1f609-5011-4cb7-84e1-b879a91e1a1c,0.1767730863443587,0.252532980491941,0.0
+Aetna Choice POS II,Aetna Health Plans,04a049fd-a9a8-4dc2-b3f4-49813f1fd3b0,0.3655566217118793,0.5222237453026848,0.0
+Tricare (DOS Prior To 1-1-2025),Tricare East,5447c529-91b3-4856-bc33-32965a7f727c,0.334264202765513,0.4775202896650186,0.0
+Humana Gold Choice Medicare,Illinois Humana Gold Plus Integrated Medicare-Medicaid,53ad54e1-3d28-489d-a15d-57c787e931b8,0.3352239484329412,0.4788913549042017,0.0
+Firstcare HMO,Sunshine Health Medicare,8c368965-21fa-4dbf-b28d-0f9282e4762c,0.1605842299549203,0.22940604279274332,0.0
+Temple VA Fee,Medicare - First Coast Service Options,22b5748a-e5cd-43ea-b328-dff77d66d20d,0.1936271449219407,0.27661020703134387,0.0
+Medicare Secondary -MSP 12 Wkg Age Benf,UHC Commercial,24dc4b1c-8b42-41fc-90c8-8bdce2135d06,0.118075456534018,0.16867922362002574,0.0
+United Healthcare Choice Plus,Medica Medicaid Choice Care PMAP,7f3bbf35-e02d-42ec-a448-1b5c42bad1d0,0.21359543044329096,0.3051363292047014,0.0
+Medinsights,Home State Health Medicare,41011d35-1a61-4498-b670-691d87b84064,0.16491913731029556,0.23559876758613651,0.0
+SRC Services Of Aetna,Aetna Medicare,569fb47e-7169-4b76-b418-f39fdc26d3ed,0.4100664458006973,0.5858092082867105,0.0
+US Marshals-North Texas,Wellpoint Medicaid Texas,fcd663a7-ad25-4af4-b360-2bd1e93864cf,0.3005239267684523,0.42931989538350335,0.0
+Glen Rose Nursing And Rehab Center,Wellpoint Medicare Advantage Texas,a1786a8f-975c-4345-94a3-2678550c741c,0.17396353379425472,0.2485193339917925,0.0
+Prairie States Enterprises,Molina Medicaid Illinois,f8bfd73f-455c-4935-b177-24e8dc2cada6,0.22638787191869156,0.32341124559813084,0.0
+Ucare Medicare Advantage,Wellpoint Medicare Advantage Arizona,1ee6e44e-d303-4c75-9b50-d40bb15ebb05,0.2668572256140292,0.3812246080200417,0.0
+BCBS Of Minnesota,BCBS Minnesota Commercial,690d7ecb-f6dd-4403-8620-b4ca874142f4,0.6125584275422837,0.8750834679175483,0.0
+MAS Benefits,UHC Community Plan of Massachusetts,200df2bc-53b6-4778-b8ba-be62c5c0ecff,0.4733723763755301,0.6762462519650431,0.0
+Clear Brook Crossing Rehabilitation,Highmark West Virginia Medicaid,0340331a-4e04-4f02-adba-61b57c3f8fac,0.09613691181226144,0.13733844544608778,0.0

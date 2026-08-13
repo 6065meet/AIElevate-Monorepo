@@ -1,0 +1,151 @@
+{
+	"type": "object",
+	"properties": {
+		"id": { "type": "string" },
+		"encounter": {
+			"type": "object",
+			"properties": {
+				"id": { "type": "string" }
+			}
+		},
+		"organization_id": { "type": "string" },
+		"summary": { "type": "string" },
+		"status": { "type": "string" },
+		"created_at": { "type": "string" },
+		"updated_at": { "type": [ "string", "null" ] },
+		"write_off_ratio": { "type": "number" },
+		"accounts_receivable": { "type": "number" },
+		"revenue_recollection_rate": { "type": "number" },
+		"has837": { "type": "boolean" },
+		"service_totals": {
+			"type": "object",
+			"properties": {
+				"billed_amount": { "type": "number" },
+				"allowed_amount": { "type": "number" },
+				"paid_amount": { "type": "number" },
+				"denied_amount": { "type": "number" },
+				"potential_amount": { "type": "number" }
+			}
+		},
+		"patient": {
+			"type": "object",
+			"properties": {
+				"id": { "type": "string" },
+				"firstname": { "type": "string" },
+				"middlename": { "type": "string" },
+				"lastname": { "type": "string" },
+				"birthdate": { "type": "string" },
+				"address": { "type": "string" },
+				"city": { "type": "string" },
+				"country": { "type": "string" },
+				"sex": { "type": "string" }
+			}
+		},
+		"provider": {
+			"type": "object",
+			"properties": {
+				"firstname": { "type": "string" },
+				"middlename": { "type": "string" },
+				"lastname": { "type": "string" },
+				"npi": { "type": "string" }
+			}
+		},
+		"payer": {
+			"type": "object",
+			"properties": {
+				"id": { "type": "string" },
+				"name": { "type": "string" }
+			}
+		},
+		"recommendation": {
+			"type": "object",
+			"properties": {
+				"created_at": { "type": "string" },
+				"confidence_score": { "type": "number" },
+				"x12_837": { "type": "string" },
+				"summary": { "type": "string" },
+				"analysis": {
+					"type": "object",
+					"properties": {
+						"instructions": { "type": "string" },
+						"rationale": { "type": "string" }
+					}
+				}
+			}
+		},
+		"services": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": { "type": "string" },
+					"dates": {
+						"type": "object",
+						"properties": {
+							"start": { "type": "string" },
+							"end": { "type": "string" }
+						}
+					},
+					"payment": {
+						"type": "object",
+						"billed_amount": { "type": "number" },
+						"allowed_amount": { "type": "number" },
+						"paid_amount": { "type": "number" },
+						"denied_amount": { "type": "number" },
+						"potential_amount": { "type": "number" }
+					}
+				},
+				"diagnosis": {
+					"type": "array"
+				},
+				"procedure": {
+					"type": "object",
+					"properties": {
+						"value": { "type": "string" },
+						"type": { "type": "string" },
+						"description": { "type": "string" }
+					}
+				},
+				"adjustments": {
+					"type": "array"
+				},
+				"recommendation": {
+					"type": "object",
+					"properties": {
+						"created_at": { "type": "string" },
+						"confidence_score": { "type": "number" },
+						"payment": {
+							"type": "object",
+							"properties": {
+								"billed_amount": { "type": "number" },
+								"allowed_amount": { "type": "number" },
+								"paid_amount": { "type": "number" },
+								"denied_amount": { "type": "number" },
+								"potential_amount": { "type": "number" }
+							}
+						},
+						"diagnosis": {
+							"type": "array"
+						},
+						"procedure": {
+							"type": "object",
+							"properties": {
+								"value": { "type": "string" },
+								"type": { "type": "string" },
+								"description": { "type": "string" }
+							}
+						},
+						"analysis": {
+							"type": "object",
+							"properties": {
+								"instructions": { "type": "string" },
+								"rationale": { "type": "string" }
+							}
+						},
+						"summary": { "type": "string" }
+					}
+				}
+			}
+		}
+	}
+}

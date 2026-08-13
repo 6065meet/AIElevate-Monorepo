@@ -1,0 +1,689 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ailevate.com/schemas/entities/carc.json",
+  "title": "CARC",
+  "description": "Claim Adjustment Reason Code",
+  "type": "object",
+  "x-collection": {
+    "source": "MSSQL",
+    "sql-statements": {
+      "q_fcf187b7": "SELECT cta.reason_code FROM claims c JOIN claim_transactions ct ON c.claim_id = ct.claim_id JOIN claim_trans_adjustments cta ON ct.claim_trans_id = cta.claim_trans_id WHERE c.claim_id = {CLAIM_ID}"
+    }
+  },
+  "properties": {
+    "amount": {
+      "type": "number",
+      "description": "Adjustment amount",
+      "x-discovery": {
+        "semantic_type": "claim_adjustment_amount",
+        "alternative_names": [
+          "adjustment_amount",
+          "claim_adjustment_value",
+          "adjustment_value",
+          "adjustment_total",
+          "claim_modification_amount",
+          "adjustment_monetary_value",
+          "claim_correction_amount",
+          "adjustment_figure",
+          "claim_revised_amount",
+          "adjustment_dollar_value",
+          "claim_revised_total",
+          "adjustment_sum"
+        ],
+        "description_for_llm": "The 'claim_adjustment_amount' field represents the monetary value of an adjustment made to a healthcare claim. This adjustment could be an increase or decrease to the original claim amount due to various reasons such as billing errors, insurance policy changes, or negotiated rates. In the context of EDI 837 claims, this field typically appears in the CARC (Claim Adjustment Reason Code) loop, specifically in the AMT segment with a qualifier indicating it's an adjustment amount. It's crucial for claim processing as it allows payers to understand the specific financial impact of the adjustment, ensuring accurate reimbursement and proper accounting. This field should not be confused with the original claim amount or the final adjusted claim amount, as it specifically represents the change value rather than the total amount.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bclaim_adjustment_amount\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\badjustment_amount\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaim_adjustment_value\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\badjustment_value\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\badjustment_total\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclaim_modification_amount\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\badjustment_monetary_value\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bclaim_correction_amount\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\badjustment_dollar_value\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\bclaim_revised_amount\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\badjustment_sum\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*_amount\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*_amount\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\boriginal_.*_amount\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bfinal_.*_amount\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\btotal_.*_amount\\b",
+                "weight": -3.5
+              }
+            ]
+          },
+          "table_patterns": [
+            "claim_adjustments",
+            "claim_transactions",
+            "edi_837_segments",
+            "claim_line_items",
+            "adjustment_reasons",
+            "claim_history",
+            "financial_transactions",
+            "insurance_payments"
+          ],
+          "data_types": [
+            "decimal",
+            "numeric",
+            "float",
+            "money"
+          ],
+          "typical_length_range": [
+            10,
+            2
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (amount > 0)",
+            "CHECK (amount <= original_claim_amount)",
+            "CHECK (amount >= -original_claim_amount)"
+          ],
+          "sample_values": [
+            ".00",
+            "-25.50",
+            "125.75",
+            "0.00",
+            "300.00",
+            "-75.25",
+            "98.50",
+            "450.00"
+          ],
+          "not_examples": [
+            "1000.00",
+            "1500.00",
+            "\"Fifty dollars\"",
+            "\"Adjustment made\"",
+            "\"Billed amount\"",
+            "\"Approved amount\""
+          ],
+          "query_context": "The 'claim_adjustment_amount' field is typically used in queries to calculate the total adjustments made to claims, analyze patterns in claim adjustments, or identify significant changes in claim amounts. It's often joined with the 'claim_id' field to link adjustments to specific claims, and may be used in WHERE clauses to filter claims with adjustments above a certain threshold or to identify claims that were increased or decreased. This field is also commonly used in aggregate functions to calculate total adjustment amounts by provider, date range, or insurance plan."
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/claim_adjustments",
+            "/api/v1/providers/claims",
+            "/api/v1/patients/claims"
+          ],
+          "json_paths": [
+            "$.claim.adjustment.amount",
+            "$.adjustment.amount",
+            "$.claim.adjustments[0].amount"
+          ],
+          "fhir_mappings": [
+            "Claim.item.detail.adjustment.amount.value",
+            "Claim.adjustment.amount.value"
+          ],
+          "hl7_segments": [
+            "INS-10 for adjustment amount",
+            "DG1-4 for diagnosis-related adjustments"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b(\\d+(\\.\\d{1,2})?)\\b",
+          "format_rules": [
+            "Must be numeric",
+            "Can have up to 2 decimal places",
+            "Must be positive value"
+          ],
+          "business_rules": [
+            "Must not exceed original claim amount",
+            "Required for adjustment claims",
+            "Must be in the same currency as the original claim",
+            "Should be accompanied by adjustment reason"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "claim_date",
+            "original_claim_amount",
+            "adjustment_type"
+          ],
+          "required_for": [
+            "claim_settlement_calculation",
+            "financial_reporting",
+            "audit_trail_generation"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.8,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After examining the top candidates, none of them perfectly match the definition of 'claim_adjustment_amount'. The field should represent the monetary value of an adjustment made to a healthcare claim, which could be an increase or decrease to the original claim amount. While several columns (like allowed_amt, covered_amt, and line_charges) contain monetary values related to claims, they don't specifically represent the adjustment amount itself as described in the field definition. None of the candidates meet all the validation criteria, including having both positive and negative values that represent adjustments rather than absolute amounts."
+      }
+    },
+    "code": {
+      "type": "string",
+      "description": "CARC code",
+      "x-discovery": {
+        "semantic_type": "claim_adjustment_reason_code",
+        "alternative_names": [
+          "carc_code",
+          "claim_adjustment_code",
+          "adjustment_reason_code",
+          "claim_reason_code",
+          "adjustment_code",
+          "reason_code",
+          "claim_carc",
+          "carc",
+          "adjustment_reason",
+          "claim_adjustment_reason",
+          "adjustment_carc",
+          "carc_value"
+        ],
+        "description_for_llm": "The Claim Adjustment Reason Code (CARC) is a standardized code used in healthcare claims to indicate the specific reason for an adjustment to a claim payment. It represents a formal classification of the cause for a change in the original claim amount, such as contractual adjustments, pricing errors, or other billing-related issues. In EDI 837 transactions, the CARC code appears in the Claim Adjustment segment (loop 2320) and is typically associated with a specific adjustment amount. The code follows a standardized format defined by HIPAA, usually consisting of a 2-digit numeric code followed by a 2-digit qualifier. It is distinct from other claim-related codes like the Procedure Code or Diagnosis Code, as it specifically addresses the reason for financial adjustments rather than clinical information. The CARC is crucial for claim processing as it helps payers understand why a payment has been modified and allows for proper accounting and reconciliation of claim payments.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bclaim_adjustment_reason_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcarc_code\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bclaim_adjustment_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\badjustment_reason_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclaim_reason_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\badjustment_code\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\breason_code\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bclaim_carc\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\bcarc\\b",
+                "weight": 4.0
+              },
+              {
+                "pattern": "\\badjustment_reason\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bclaim_adjustment_reason\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\badjustment_carc\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\bcarc_value\\b",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*carc.*code\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*adjustment.*code\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*reason.*code\\b",
+                "weight": 3.0
+              },
+              {
+                "pattern": "\\b.*claim.*adjustment\\b",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory_.*",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bprocedure_code\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bdiagnosis_code\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bclaim_status\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bclaim_type\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\bclaim_amount\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\bpayment_amount\\b",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\b.*code.*value\\b",
+                "weight": -2.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "claims_adjustments",
+            "claim_payment_details",
+            "adjustment_reasons",
+            "claim_line_item_adjustments",
+            "payment_transactions",
+            "claim_reconciliation",
+            "billing_adjustments",
+            "claim_status_history"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "int",
+            "smallint"
+          ],
+          "typical_length_range": [
+            2,
+            4
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (code ~ '^[0-9]{2}[0-9]{2}$')",
+            "FOREIGN KEY (code) REFERENCES adjustment_reasons(code)"
+          ],
+          "sample_values": [
+            "1234",
+            "0102",
+            "1405",
+            "2110",
+            "0907",
+            "1820",
+            "0415",
+            "1303"
+          ],
+          "not_examples": [
+            "A123",
+            "123",
+            "12345",
+            "12-34",
+            "ABCD",
+            "123456"
+          ],
+          "query_context": "The CARC code is typically used in queries to filter claims by specific adjustment reasons, such as: SELECT * FROM claims_adjustments WHERE code = '1405'; It's often joined with a reference table to get the description of the adjustment reason: JOIN adjustment_reasons ON claims_adjustments.code = adjustment_reasons.code; The code is also used in aggregate queries to analyze the frequency of different adjustment reasons: SELECT code, COUNT(*) FROM claims_adjustments GROUP BY code;"
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/claim-adjustments",
+            "/api/v1/billing-transactions",
+            "/api/v1/insurance-claims"
+          ],
+          "json_paths": [
+            "$.claim.adjustment.reason.code",
+            "$.adjustment.reason.code",
+            "$.claim.reasonCode"
+          ],
+          "fhir_mappings": [
+            "Claim.item.adjudication.reasonCode",
+            "Claim.adjudication.reasonCode"
+          ],
+          "hl7_segments": [
+            "ARJ-3 (Adjustment Reason Code)",
+            "BPR-17 (Adjustment Code)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Z0-9]{3,10}\\b",
+          "format_rules": [
+            "Must be alphanumeric",
+            "Length 3-10 characters",
+            "Uppercase letters only"
+          ],
+          "business_rules": [
+            "Must be a valid code from the CARC (Claim Adjustment Reason Code) table",
+            "Required when claim status is 'adjusted'",
+            "Must match corresponding description field",
+            "Cannot be used with denied claims unless specified in policy"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_id",
+            "adjustment_amount",
+            "adjustment_date",
+            "adjustment_type",
+            "provider_id"
+          ],
+          "required_for": [
+            "claims_auditing",
+            "financial_reporting",
+            "compliance_monitoring",
+            "dispute_resolution"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.75,
+          "validation_method": "reference_data"
+        }
+      },
+      "x-collection": {
+        "source": "q_fcf187b7",
+        "mappings": [
+          {
+            "sql_table": "claim_trans_adjustments",
+            "sql_column": "reason_code"
+          }
+        ],
+        "sql_query": "SELECT cta.reason_code FROM claims c JOIN claim_transactions ct ON c.claim_id = ct.claim_id JOIN claim_trans_adjustments cta ON ct.claim_trans_id = cta.claim_trans_id WHERE c.claim_id = {CLAIM_ID}",
+        "note": "Triage: Selected [claim_trans_adjustments.reason_code, claim_payer_adjustments.reason_code, claim_trans_adjustments.group_code, claim_payer_adjustments.group_code, claim_trans_adjustments.reason_code_amt]. Validation: The 'claim_trans_adjustments.reason_code' column has a data type of varchar(5) and contains numeric values (e.g., '45', '97', '253') that match the expected format of CARC codes. The other candidates either have incorrect data types or contain values that don't match the CARC code pattern. Decision: 'claim_trans_adjustments.reason_code' is the best match for the claim adjustment reason code."
+      }
+    },
+    "description": {
+      "type": "string",
+      "description": "CARC description",
+      "x-discovery": {
+        "semantic_type": "claim_adjustment_reason_code_description",
+        "alternative_names": [
+          "adjustment_reason_description",
+          "claim_adjustment_code_description",
+          "carc_description",
+          "adjustment_code_description",
+          "claim_modification_reason",
+          "adjustment_reason_text",
+          "claim_adjustment_description",
+          "reason_code_description",
+          "adjustment_carc_description",
+          "claim_adjustment_carc_text"
+        ],
+        "description_for_llm": "The Claim Adjustment Reason Code (CARC) description field represents a textual explanation of the reason code used to indicate why an adjustment was made to a healthcare claim. This field provides context for the numeric or alphanumeric CARC code, explaining the specific reason for claim adjustments such as payment reductions, corrections, or rejections. In EDI 837 claims, CARC descriptions typically appear in the 2400 loop under the AMT segment with the DCT (Claim Adjustment) qualifier, providing human-readable explanations for automated adjustments. The field is usually formatted as free text, containing 8-12 characters of narrative explanation. It's important to distinguish this from the actual CARC code field, which contains the standardized code itself. The description is critical for claim processing as it helps payers and providers understand the rationale behind claim adjustments, facilitating resolution of discrepancies and improving revenue cycle management.",
+        "sql_hints": {
+          "column_patterns": {
+            "positive": [
+              {
+                "pattern": "\\bdescription\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\bcarc_description\\b",
+                "weight": 5.0
+              },
+              {
+                "pattern": "\\badjustment_reason_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclaim_adjustment_code_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\badjustment_code_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclaim_modification_reason\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\badjustment_reason_text\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\bclaim_adjustment_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\breason_code_description\\b",
+                "weight": 4.5
+              },
+              {
+                "pattern": "\\b.*adjustment.*description.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*carc.*description.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*claim.*adjustment.*",
+                "weight": 3.5
+              },
+              {
+                "pattern": "\\b.*reason.*code.*",
+                "weight": 2.0
+              }
+            ],
+            "negative": [
+              {
+                "pattern": "\\baudit.*description\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bhistory.*description\\b",
+                "weight": -5.0
+              },
+              {
+                "pattern": "\\bcarc_code\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bclaim_adjustment_code\\b",
+                "weight": -4.5
+              },
+              {
+                "pattern": "\\bclaim_status_description\\b",
+                "weight": -4.0
+              },
+              {
+                "pattern": "\\b.*rejection.*reason.*",
+                "weight": -3.5
+              },
+              {
+                "pattern": "\\b.*payment.*reason.*",
+                "weight": -3.0
+              }
+            ]
+          },
+          "table_patterns": [
+            "carc_description",
+            "claim_adjustment",
+            "claim_adjustment_reason",
+            "claim_line_adjustment",
+            "claim_payment_adjustment",
+            "adjustment_code_reference",
+            "claim_status_history",
+            "edi_837_carc"
+          ],
+          "data_types": [
+            "varchar",
+            "nvarchar",
+            "char",
+            "text",
+            "ntext"
+          ],
+          "typical_length_range": [
+            8,
+            12
+          ],
+          "constraints": [
+            "NOT NULL",
+            "CHECK (description IN ('Duplicate Claim', 'Invalid Date of Service', 'Missing Documentation', 'Provider Not in Network', 'Incorrect Procedure Code', 'Patient Not Covered', 'Claim Already Paid', 'Coding Error'))",
+            "FOREIGN KEY (if linked to a CARC code table)"
+          ],
+          "sample_values": [
+            "'Duplicate Claim'",
+            "'Invalid Date of Service'",
+            "'Missing Documentation'",
+            "'Provider Not in Network'",
+            "'Incorrect Procedure Code'",
+            "'Patient Not Covered'",
+            "'Claim Already Paid'",
+            "'Coding Error'"
+          ],
+          "not_examples": [
+            "'12345678' (this would be the CARC code, not the description)",
+            "'2023-04-15' (this is a date, not a CARC description)",
+            "'100.00' (this is a monetary value, not a CARC description)",
+            "'A12345' (this could be a claim ID or other code, not a CARC description)",
+            "'John Doe' (this is a patient name, not a CARC description)",
+            "'123 Main St' (this is an address, not a CARC description)"
+          ],
+          "query_context": "This field is commonly used in WHERE clauses to filter claims by specific adjustment reasons, such as: SELECT * FROM claim_adjustment WHERE description = 'Provider Not in Network'; It's often joined with the CARC code table to provide human-readable explanations in reports: SELECT c.claim_id, c.code, d.description FROM claim_adjustment c JOIN carc_description d ON c.code = d.code; The field is frequently used in GROUP BY and COUNT operations to analyze adjustment patterns: SELECT description, COUNT(*) FROM claim_adjustment GROUP BY description ORDER BY COUNT(*) DESC;"
+        },
+        "rest_hints": {
+          "common_endpoints": [
+            "/api/v1/claims",
+            "/api/v1/claim-adjustments",
+            "/api/v1/billing-transactions",
+            "/api/v1/insurance-claims"
+          ],
+          "json_paths": [
+            "$.claim.adjustment.reason.description",
+            "$.adjustment.reason.description",
+            "$.claim.reasonCode.description"
+          ],
+          "fhir_mappings": [
+            "Claim.item.adjudication.reason"
+          ],
+          "hl7_segments": [
+            "AR-3 (Adjustment Reason Code)"
+          ]
+        },
+        "validation_hints": {
+          "regex": "\\b[A-Za-z0-9\\s\\.\\-]{1,255}\\b",
+          "format_rules": [
+            "Must be alphanumeric with spaces, periods, and hyphens allowed",
+            "Maximum length of 255 characters",
+            "Cannot contain special characters except spaces, periods, and hyphens"
+          ],
+          "business_rules": [
+            "Must correspond to a valid CARC code description",
+            "Required when adjustment reason code is present",
+            "Should be consistent with the adjustment type",
+            "Cannot be empty or null"
+          ]
+        },
+        "relationships": {
+          "commonly_with": [
+            "claim_adjustment_reason_code",
+            "claim_id",
+            "adjustment_amount",
+            "adjustment_date",
+            "claim_status"
+          ],
+          "required_for": [
+            "claim_adjustment_analysis",
+            "dispute_resolution",
+            "claim_processing_reporting",
+            "financial_reconciliation"
+          ],
+          "depends_on": [
+            "claim_id",
+            "org_id"
+          ],
+          "privacy_level": "medium"
+        },
+        "discovery_process": {
+          "search_priority": [
+            "medium"
+          ],
+          "confidence_threshold": 0.7,
+          "validation_method": "sample_query"
+        }
+      },
+      "x-collection": {
+        "source": "MSSQL",
+        "mappings": [],
+        "note": "After examining all the candidate columns, none of them contain the claim adjustment reason code description as defined in the field definition. The field should contain human-readable explanations for claim adjustments (e.g., 'Duplicate Claim', 'Invalid Date of Service'), but none of the columns with 'description' in their name contain this type of data. The closest match would be the 'reason_code' column in claim_trans_adjustments or claim_payer_adjustments, but these contain numeric codes rather than descriptions. There is no column that matches both the name pattern and the expected content for a claim adjustment reason code description."
+      }
+    }
+  }
+}

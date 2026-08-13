@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-ubuntu-<-flavor->
+  labels:
+    app: agent-ubuntu-<-flavor->
+    platform: <-platform->
+spec:
+  replicas: 1 # or more if two jobs are running in parallel
+  selector:
+    matchLabels:
+      app: agent-ubuntu-<-flavor->
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: agent-ubuntu-<-flavor->
+        platform: <-platform->
+    spec:
+      nodeSelector:
+        "pool": <-pool->
+      serviceAccountName: azdo-agent
+      containers:
+      - name: agent-ubuntu-<-flavor->
+        image: ailevate.azurecr.io/resource-sre/agent-ubuntu-<-flavor->:<-agent_tag->
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          capabilities:
+            drop: 
+              - ALL
+            add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID", "KILL", "SETGID", "SETUID", "SETPCAP", "NET_BIND_SERVICE", "NET_RAW", "SYS_CHROOT", "MKNOD", "AUDIT_WRITE", "SETFCAP"]
+        resources:
+          requests:
+            memory: "200Mi"
+            cpu: "200m"
+        imagePullPolicy: Always
+        env:
+        - name: AZP_URL
+          value: https://dev.azure.com/ailevate
+        - name: AZP_AGENT_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: AZP_POOL
+          value: <-agent_pool->
+        - name: AZP_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: azdo-pat-secret
+              key: AZP_TOKEN
+        - name: AI_PLATFORM
+          value: <-platform->
+---
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: azdo-agent
+subjects:
+- kind: ServiceAccount
+  name: azdo-agent
+  namespace: default
+roleRef:
+  kind: ClusterRole
+  name: cluster-admin
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: azdo-agent

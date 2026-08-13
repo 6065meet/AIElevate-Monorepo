@@ -1,0 +1,11 @@
+{
+	"pageSize": 20,
+	"claimFilters": [
+		{
+			"type": "RANGE",
+			"field": "potentialAmount",
+			"gte_value": "abc",
+			"lte_value": "xyz"
+		}
+	]
+}

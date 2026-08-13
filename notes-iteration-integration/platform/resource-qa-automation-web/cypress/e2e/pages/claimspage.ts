@@ -1,0 +1,315 @@
+import { TestSelectors } from '@/library-common-resources/testing'
+
+class ClaimsPage {
+  clickOnClaimFlowLink() {
+    cy.getFromSelectors([
+      [TestSelectors.components.LinkSelectors.container, 'side-menu-claim-flow']
+    ]).click()
+  }
+
+  verifyClaimsPage(pageTitle: string) {
+    cy.getFromSelectors([TestSelectors.components.TypographySelectors.pageTitle.root])
+      .should('be.visible')
+      .and('have.text', pageTitle)
+  }
+
+  applyEhrConnectionFilter() {
+    cy.getFromSelectors([
+      [TestSelectors.components.PickerSelectors.button, 'organization-picker']
+    ]).click()
+    cy.getFromSelectors([TestSelectors.components.PickerSelectors.showAllOption]).click()
+    cy.readFile('cypress/fixtures/runtime/org.json').then(({ withTokenOrgName }) => {
+      expect(withTokenOrgName).to.be.a('string')
+      cy.getFromSelectors([
+        TestSelectors.components.PickerSelectors.dialog,
+        TestSelectors.components.InputSelectors.wrapper,
+        TestSelectors.components.FieldSelectors.group,
+        TestSelectors.components.InputSelectors.input
+      ])
+        .click()
+        .clear()
+        .type(withTokenOrgName)
+    })
+    cy.getFromSelectors([TestSelectors.components.CheckboxSelectors.input]).click()
+    cy.get('body').click(0, 0)
+  }
+
+  applyEhrConnectionFilterWithName(ehrConnectionName: string) {
+    cy.getFromSelectors([
+      [TestSelectors.components.PickerSelectors.button, 'organization-picker']
+    ]).click()
+    cy.getFromSelectors([TestSelectors.components.PickerSelectors.showAllOption]).click()
+    cy.getFromSelectors([
+      TestSelectors.components.PickerSelectors.dialog,
+      TestSelectors.components.InputSelectors.wrapper,
+      TestSelectors.components.FieldSelectors.group,
+      TestSelectors.components.InputSelectors.input
+    ])
+      .click()
+      .clear()
+      .type(ehrConnectionName)
+    cy.getFromSelectors([TestSelectors.components.CheckboxSelectors.input]).click()
+    cy.get('body').click(0, 0)
+  }
+
+  verifyTotalClaimsCount() {
+    cy.getFromSelectors([TestSelectors.webapp.FancyDataTableSelectors.pageDescription]).should(
+      'be.visible'
+    )
+  }
+
+  applyClaimFilter(claimId: string) {
+    cy.getFromSelectors([[TestSelectors.components.PickerSelectors.button, 'id']])
+      .should('be.visible')
+      .click()
+    cy.getFromSelectors([
+      TestSelectors.components.PickerSelectors.dialog,
+      TestSelectors.components.InputSelectors.wrapper,
+      TestSelectors.components.FieldSelectors.group,
+      TestSelectors.components.InputSelectors.input
+    ])
+      .should('be.visible')
+      .click()
+      .type(claimId)
+    cy.wait(500) //added static wait because claims are not rendering immediately
+    cy.getFromSelectors([
+      [TestSelectors.components.PickerSelectors.gridlistitem, claimId],
+      TestSelectors.components.CheckboxSelectors.input
+    ])
+      .should('be.visible')
+      .click()
+    cy.get('body').click(0, 0)
+  }
+
+  clickOnClaimId(claimId: string) {
+    cy.get('div.ag-center-cols-container div[col-id="id"]')
+      .contains(claimId)
+      .scrollIntoView()
+      .click()
+  }
+
+  verifyClaimIdInsideInterface(claimId: string) {
+    cy.getFromSelectors([
+      TestSelectors.components.DialogSelectors.overlay,
+      TestSelectors.webapp.ClaimFlowRouteSelectors.modal,
+      [TestSelectors.webapp.ClaimFlowRouteSelectors.modalHeader, 'main'],
+      [TestSelectors.webapp.ClaimFlowRouteSelectors.modalTitle, 'claim-id']
+    ])
+      .should('be.visible')
+      .contains(claimId)
+  }
+
+  verifyPatientIdInsideInterface(patientId: string) {
+    cy.getFromSelectors([['agGridCell', 'patientId', '0']])
+      .should('be.visible')
+      .contains(patientId)
+  }
+
+  verifyTotalBilledAmountInsideInterface(billedAmount: string) {
+    cy.get('button[aria-label="metric-billedAmount"] div.font-bold span')
+      .should('be.visible')
+      .contains(billedAmount)
+  }
+
+  enterSearchText(searchText: string) {
+    cy.getFromSelectors([[TestSelectors.components.InputSelectors.input, 'Search claims']])
+      .click()
+      .type(searchText)
+  }
+
+  verifyEncounterId(encounterId: string) {
+    cy.wait(1000) //Added static wait because rednring take time after search
+    cy.getFromSelectors([['agGridCell', 'encounterId', '0']]).as('encounter')
+    cy.get('@encounter').should('be.visible')
+    cy.get('@encounter').contains(encounterId)
+  }
+
+  verifyClaimId(claimId: string) {
+    cy.wait(1000)
+    cy.getFromSelectors([['agGridCell', 'id', '0']]).as('claim')
+    cy.get('@claim').should('be.visible')
+    cy.get('@claim').contains(claimId)
+  }
+
+  verifyPatientId(patientId: string) {
+    cy.wait(1000)
+    cy.getFromSelectors([['agGridCell', 'patientId', '0']]).as('patient')
+    cy.get('@patient').should('be.visible')
+    cy.get('@patient').contains(patientId)
+  }
+
+  verifyPatientName(patientName: string) {
+    cy.wait(1000)
+    cy.getFromSelectors([['agGridCell', 'patientName', '0']]).as('patient')
+    cy.get('@patient').should('be.visible')
+    cy.get('@patient').contains(patientName)
+  }
+
+  verifyPayer(payer: string) {
+    cy.wait(1000)
+    cy.getFromSelectors([['agGridCell', 'payer', '0']]).as('payers')
+    cy.get('@payers').should('be.visible')
+    cy.get('@payers').contains(payer)
+  }
+
+  verifyEhrStatus() {
+    cy.getFromSelectors([[TestSelectors.components.TagSelectors.container, 'complete']])
+      .first()
+      .scrollIntoView()
+      .should('be.visible')
+  }
+
+  verifySearchTextbox() {
+    cy.getFromSelectors([[TestSelectors.components.InputSelectors.input, 'Search claims']]).should(
+      'be.visible'
+    )
+  }
+
+  verifySearchPlaceholder(searchPlaceholder: string) {
+    cy.getFromSelectors([[TestSelectors.components.InputSelectors.input, 'Search claims']])
+      .should('be.visible')
+      .and('have.attr', 'placeholder', searchPlaceholder)
+  }
+
+  verifyMagnifyingGlassIcon() {
+    cy.getFromSelectors([TestSelectors.components.InputSelectors.iconBefore]).should('be.visible')
+  }
+
+  verifyXIconInSearchTextbox() {
+    cy.getFromSelectors([TestSelectors.components.InputSelectors.clearButton]).should('be.visible')
+  }
+
+  clickOnXIcon() {
+    cy.getFromSelectors([TestSelectors.components.InputSelectors.clearButton])
+      .should('be.visible')
+      .click()
+  }
+
+  verifyEmptySearchTextbox() {
+    cy.getFromSelectors([[TestSelectors.components.InputSelectors.input, 'Search claims']]).should(
+      'have.attr',
+      'value',
+      ''
+    )
+  }
+
+  verifyNoClaimsMessage(message: string) {
+    cy.get('div[data-ref="eOverlayWrapper"] h2').should('be.visible').and('have.text', message)
+  }
+
+  clickOnClaimIdSortIndicator() {
+    cy.get('div[col-id="id"] span[data-ref="eSortIndicator"]').click()
+  }
+
+  getClaimIdColumnData(): Cypress.Chainable<string[]> {
+    return cy.get('div[col-id="id"][role="gridcell"]').then($cells => {
+      return [...$cells].map(cell => cell.textContent?.trim() || '')
+    })
+  }
+
+  verifySortClaimId(order: 'asc' | 'desc') {
+    cy.wait(3000) // Added static wait for complete the sorting
+    cy.scrollTo('bottom', { duration: 1000, ensureScrollable: false })
+    this.getClaimIdColumnData().then(claimId => {
+      const actual = claimId.map(id => id.trim())
+      const expected = [...actual].sort((a, b) => a.localeCompare(b))
+
+      if (order === 'desc') {
+        expected.reverse()
+      }
+
+      console.log('Order type:', order)
+      console.log('Actual order:', actual)
+      console.log('Expected order:', expected)
+
+      // Log mismatches
+      actual.forEach((name, index) => {
+        if (name !== expected[index]) {
+          console.log(`Mismatch at index ${index}: "${name}" vs "${expected[index]}"`)
+        }
+      })
+
+      expect(actual, `Claim IDs should be sorted in ${order}ending order`).to.deep.equal(expected)
+    })
+  }
+
+  clickOnLastUpdatedSortIndicator() {
+    cy.get('div[col-id="lastUpdated"] span[data-ref="eSortIndicator"]').click()
+  }
+
+  verifySortingReset() {
+    this.getClaimIdColumnData().then(originalClaimIds => {
+      const originalOrder = originalClaimIds.map(id => id.trim())
+
+      // Now perform your sorting operations and reset
+      this.clickOnClaimIdSortIndicator()
+      cy.wait(300)
+
+      this.clickOnClaimIdSortIndicator()
+      cy.wait(300)
+
+      this.clickOnClaimIdSortIndicator()
+      cy.wait(300)
+
+      this.clickOnLastUpdatedSortIndicator()
+      cy.wait(300)
+
+      this.clickOnLastUpdatedSortIndicator()
+
+      // After reset, verify it matches the original
+      cy.wait(2000)
+
+      this.getClaimIdColumnData().then(resetClaimIds => {
+        const resetOrder = resetClaimIds.map(id => id.trim())
+
+        cy.log('Original order:', originalOrder)
+        cy.log('Order after reset:', resetOrder)
+
+        resetOrder.forEach((name, index) => {
+          if (name !== originalOrder[index]) {
+            cy.log(`Reset mismatch at index ${index}: "${name}" vs "${originalOrder[index]}"`)
+          }
+        })
+
+        expect(resetOrder, 'Claim IDs should return to original order after reset').to.deep.equal(
+          originalOrder
+        )
+      })
+    })
+  }
+
+  refershPage() {
+    cy.wait(300)
+    cy.reload()
+  }
+
+  verifyUrlAfterSorting() {
+    cy.url().should('include', 'sort=id&sortOrder=asc')
+  }
+
+  verifyDefaultSorting() {
+    cy.url().should('include', 'sortOrder=desc')
+  }
+
+  verifyPotentialRevenue() {
+    cy.getFromSelectors([
+      ['agGridCell', 'potentialAmount', '0'],
+      TestSelectors.components.ButtonSelectors.container,
+      TestSelectors.components.ButtonSelectors.label
+    ])
+      .should('be.visible')
+      .and('not.be.empty')
+  }
+
+  clickOnCloseIconToCloseClaimView() {
+    cy.getFromSelectors([
+      [TestSelectors.webapp.ClaimFlowRouteSelectors.modalButton, 'close']
+    ]).click()
+  }
+
+  verifyScrollPoisition(claimId: string) {
+    cy.get('div.ag-center-cols-container div[col-id="id"]').contains(claimId).should('be.visible')
+  }
+}
+
+export default ClaimsPage

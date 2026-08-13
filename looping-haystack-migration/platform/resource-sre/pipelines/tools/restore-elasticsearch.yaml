@@ -1,0 +1,54 @@
+trigger: none
+pr: none
+
+name: restore-elasticsearch-${{ parameters.customer }}-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+
+stages:       
+  - stage: RestoreElasticsearch
+    jobs:
+    - job: RestoreElasticsearch
+      workspace:
+        clean: all
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - template: ../templates/restore-elasticsearch.yaml
+        parameters:
+          arm_connection: ${{ parameters.arm_connection }}
+          location: ${{ parameters.location }}
+          environment: ${{ parameters.environment }}
+          customer: ${{ parameters.customer }}

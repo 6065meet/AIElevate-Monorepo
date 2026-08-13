@@ -1,0 +1,36 @@
+{
+    "mappings": {
+        "dynamic": "true",
+        "properties": {
+            "original_name": {
+                "type": "keyword"
+            },
+            "original_id": {
+                "type": "keyword"
+            },
+            "doc_text": {
+                "type": "text",
+                "analyzer": "standard",
+                "fields": {
+                    "keyword": {
+                        "type": "keyword",
+                        "ignore_above": 256
+                    }
+                }
+            }
+        }
+    },
+    "settings": {
+        "index": {
+            "routing": {
+                "allocation": {
+                    "include": {
+                        "_tier_preference": "data_content"
+                    }
+                }
+            },
+            "number_of_shards": 1,
+            "number_of_replicas": 1
+        }
+    }
+}

@@ -1,0 +1,38 @@
+{
+    "mappings": {
+        "dynamic": "true",
+        "properties": {
+            "status": {
+                "type": "keyword"
+            },
+            "start_time": {
+                "type": "date"
+            },
+            "end_time": {
+                "type": "date"
+            },
+            "duration_seconds": {
+                "type": "float"
+            },
+            "total_plans_to_process": {
+                "type": "integer"
+            },
+            "total_plans_processed": {
+                "type": "integer"
+            }
+        }
+    },
+    "settings": {
+        "index": {
+            "routing": {
+                "allocation": {
+                    "include": {
+                        "_tier_preference": "data_content"
+                    }
+                }
+            },
+            "number_of_shards": 1,
+            "number_of_replicas": 1
+        }
+    }
+}

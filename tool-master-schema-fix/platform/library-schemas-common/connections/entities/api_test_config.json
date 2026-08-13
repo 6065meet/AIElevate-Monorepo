@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/api_test_config.json",
+  "title": "API Test Config",
+  "description": "Optional custom API connection test probe configuration.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "method": {
+      "type": "string",
+      "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+      "default": "GET",
+      "description": "HTTP method for the test probe."
+    },
+    "path": {
+      "type": "string",
+      "default": "",
+      "description": "Path appended to the API base URL."
+    },
+    "query": {
+      "type": ["object", "null"],
+      "description": "Optional query parameters for the test probe.",
+      "additionalProperties": {
+        "type": ["string", "number", "integer", "boolean"]
+      }
+    },
+    "headers": {
+      "type": ["object", "null"],
+      "description": "Optional headers for the test probe.",
+      "additionalProperties": { "type": "string" }
+    },
+    "body": {
+      "type": ["object", "array", "string", "null"],
+      "description": "Optional JSON request body for the test probe."
+    },
+    "timeout_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 10,
+      "description": "Timeout for the test probe in seconds."
+    },
+    "expected_statuses": {
+      "type": "array",
+      "description": "HTTP statuses considered successful.",
+      "items": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 599
+      },
+      "minItems": 1,
+      "default": [200, 201, 202, 204]
+    },
+    "assertions": {
+      "type": ["array", "null"],
+      "description": "Optional JSON response assertions.",
+      "items": { "$ref": "./api_response_assertion.json" }
+    }
+  }
+}

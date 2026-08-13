@@ -1,0 +1,14 @@
+{
+	"name": "",
+	"description": "",
+	"type": "api",
+	"connection_id": "abcdef",
+	"params": {},
+	"metadata": {
+		"version": "1.0.1",
+		"tags": [
+			"string"
+		],
+		"enabled": false
+	}
+}

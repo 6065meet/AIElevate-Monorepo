@@ -1,0 +1,27 @@
+# update-infra.yaml
+#
+# Ad-hoc infra reconciliation template.
+# Executed BEFORE services are updated on every prod deployment.
+#
+# Purpose:
+#   Applies any pending Kubernetes or Azure infrastructure changes
+#   that must be in place before new service versions are rolled out.
+#   Examples: new ConfigMaps, Secrets, PVCs, NSG rules, AKV entries.
+#
+# Design:
+#   Template lives in resource-sre/pipelines/templates/
+#   Template must be idempotent - safe to run multiple times.
+#   Templates are ad-hoc - created when needed, cleaned up after
+#   prod rollout. Forgetting to clean them up must harmless by design.
+
+parameters:
+- name: platform
+  type: string
+
+steps:
+- pwsh: |
+    Write-Host "=========================================="
+    Write-Host "  INFRA RECONCILIATION - ${{ parameters.platform }}"
+    Write-Host "=========================================="
+  displayName: Apply adhoc infra templates
+  retryCountOnTaskFailure: 3

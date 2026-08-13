@@ -1,0 +1,58 @@
+{
+  "$id": "file:///schemas/claims/entities/adjustment.json",
+  "title": "Adjustment",
+  "description": "Adjudication adjustment entry (e.g., CARC/RARC) applied to claim/service.",
+  "type": "object",
+  "properties": {
+    "nature": {
+      "type": "string",
+      "description": "Adjustment nature/category (e.g., write-off, contractual, patient responsibility)."
+    },
+    "type": {
+      "type": "string",
+      "description": "Adjustment type code domain (e.g., CARC/RARC)."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the adjustment was applied (ISO 8601)."
+    },
+    "amount": {
+      "type": "number",
+      "description": "Adjustment amount (positive or negative as applicable)."
+    },
+    "carc_code": {
+      "type": "string",
+      "description": "Claim Adjustment Reason Code (CARC) if applicable."
+    },
+    "rarc_code": {
+      "type": "string",
+      "description": "Remittance Advice Remark Code (RARC) if applicable."
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of the adjustment."
+    },
+    "carcs": {
+      "type": "array",
+      "description": "Claim Adjustment Reason Codes (CARC) if applicable.",
+      "items": {
+        "$ref": "./carc.json"
+      }
+    },
+    "rarcs": {
+      "type": "array",
+      "description": "Remittance Advice Remark Codes (RARC) if applicable.",
+      "items": {
+        "$ref": "./rarc.json"
+      }
+    }
+  },
+  "required": [
+    "nature",
+    "type",
+    "created_at",
+    "amount"
+  ],
+  "additionalProperties": false
+}

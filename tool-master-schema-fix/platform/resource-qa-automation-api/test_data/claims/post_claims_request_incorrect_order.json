@@ -1,0 +1,11 @@
+{
+  "pageSize": 50,
+  "search": "abc",
+  "sort": {
+    "field": "encounterId",
+    "order": "upwards"
+  },
+  "organizationIds": [
+    "abcdefxyz"
+  ]
+}

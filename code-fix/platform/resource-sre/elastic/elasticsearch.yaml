@@ -1,0 +1,110 @@
+apiVersion: elasticsearch.k8s.elastic.co/v1
+kind: Elasticsearch
+metadata:
+  name: platform
+  namespace: elastic
+spec:
+  version: 9.1.4
+
+  http:
+    tls:
+      selfSignedCertificate:
+        disabled: false
+        subjectAltNames:
+          - dns: elasticsearch.<-customer->.<-environment->.local
+  nodeSets:
+  - name: cluster
+
+    # ---- CLUSTER SIZE ----
+    count: 1
+    # -> This is the number of Elasticsearch pods that will be scheduled.
+    # -> In our 1+1 design, we want exactly one pod, one PVC, one VM underneath.
+
+    config:
+      # ---- MEMORY MAPPING ----
+      node.store.allow_mmap: false
+      # -> Disables Lucene’s use of mmap for index files. Needed because Kubernetes hosts
+      #    often don’t raise vm.max_map_count; prevents subtle OOM/boot issues.
+
+      # ---- DISK WATERMARKS ----
+      cluster.routing.allocation.disk.watermark.low:  "70%"
+      cluster.routing.allocation.disk.watermark.high: "85%"
+      cluster.routing.allocation.disk.watermark.flood_stage: "95%"
+      # -> These thresholds control when Elasticsearch stops allocating shards,
+      #    starts moving shards away, and finally puts indices read-only.
+      # -> Critical protection against “disk 100% full = cluster dead.”
+      # -> Even with 1 node, this ensures you get a clear signal well before disaster.
+
+    podTemplate:
+      spec:
+        # ---- SHUTDOWN BEHAVIOR ----
+        terminationGracePeriodSeconds: 180
+        # -> Allows up to 3 minutes for Elasticsearch to flush transactions,
+        #    write to disk, and leave the cluster cleanly during a pod eviction or upgrade.
+        # -> Without this, Kubernetes may SIGKILL the JVM too early → index corruption.
+
+        # ---- NODE PLACEMENT ----
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+              - matchExpressions:
+                - key: pool
+                  operator: In
+                  values: ["elastic"]
+        # -> Ensures this pod only lands on dedicated “elastic” node pool.
+        # -> Keeps app workloads separate and avoids noisy-neighbor effects.
+
+        # If ES node pool is tainted, uncomment this toleration:
+        # tolerations:
+        # - key: "pool"
+        #   operator: "Equal"
+        #   value: "elastic"
+        #   effect: "NoSchedule"
+        # -> Taints are the “hard barrier.” With affinity + toleration,
+        #    only Elasticsearch pods run on Elasticsearch nodes.
+
+        containers:
+        - name: elasticsearch
+
+          # ---- RESOURCE GUARANTEES ----
+          resources:
+            requests:
+              cpu: "<-cpu->"
+              memory: <-memory->
+            limits:
+              cpu: "<-cpu->"
+              memory: <-memory->
+          # -> Matching requests and limits guarantees QoS class = “Guaranteed,” which means Kubernetes won’t throttle.
+
+          # ---- JVM HEAP SIZE ----
+          env:
+          - name: ES_JAVA_OPTS
+            value: "-Xms<-jvmheap-> -Xmx<-jvmheap->"
+          # -> Elasticsearch runs on Java. Heap tuning is critical.
+          # -> Best practice: dedicate ~50% of container memory to the JVM heap to leave enough room to the OS & Lucene file cache.
+          # -> Setting Xms=Xmx avoids heap resizing pauses.
+
+          # ---- SECURE SETTINGS INJECTION ----
+          envFrom:
+          - secretRef:
+              name: es-azure-auth
+          # -> Pulls Azure credentials (for snapshots, etc.) from a Kubernetes secret.
+
+    # ---- PERSISTENT STORAGE ----
+    volumeClaimTemplates:
+    - metadata:
+        name: elasticsearch-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 512Gi
+        storageClassName: managed-premium
+    # -> Each Elasticsearch pod will claim a PersistentVolume of 512Gi.
+    # -> Backed by Azure Premium SSD. Predictable latency, sufficient IOPS.
+
+  # ---- SECURE SETTINGS (Keystore) ----
+  secureSettings:
+  - secretName: es-azure-keystore
+  # -> Injects sensitive config into the ES keystore at startup.

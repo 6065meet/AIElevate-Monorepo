@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/truepay/truepay_payer.json",
+  "title": "Payer",
+  "description": "Payer entity for contract management.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique internal identifier for this record."
+    },
+    "external_payer_id": {
+      "type": "string",
+      "description": "External identifier for the payer."
+    },
+    "policybot_id": {
+      "type": ["string", "null"],
+      "description": "Identifier for the payer in the PolicyBot system."
+    },
+    "payer_id_aliases": {
+      "type": "array",
+      "description": "Alternative payer identifiers (e.g., legacy IDs, secondary IDs, etc.)",
+      "items": {
+        "type": "string"
+      }
+    },
+    "payer_name": {
+      "type": "string",
+      "description": "Display name of the payer."
+    },
+    "payer_name_aliases": {
+      "type": "array",
+      "description": "Alternative known names, networks, or plan names associated with this payer.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "operating_states": {
+      "type": "array",
+      "description": "List of states where the payer operates (2-letter state codes).",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      }
+    },
+    "website_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Official website URL for the payer.",
+      "format": "uri"
+    },
+    "coverage_types": {
+      "type": "array",
+      "description": "Types of coverage offered (medical, dental, vision, etc.)",
+      "items": {
+        "type": "string",
+        "enum": [
+          "medical",
+          "dental",
+          "vision",
+          "pharmacy"
+        ]
+      }
+    }
+  },
+  "required": [
+    "id",
+    "external_payer_id",
+    "payer_name"
+  ],
+  "additionalProperties": false
+}

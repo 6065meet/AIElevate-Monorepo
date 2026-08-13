@@ -1,0 +1,87 @@
+[tool.poetry]
+name = "service-ai-claims-analytics"
+version = "0.1.0"
+description = "Fast API Service For Handling RCM Claims Analytics"
+authors = ["Matt DeGenaro"]
+readme = "README.md"
+
+# Move this line here
+packages = [{ include = "app" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.116.1"
+uvicorn = "^0.34.0"
+structlog = "^25.1.0"
+httpx = "^0.28.1"
+urllib3 = ">=2.5.0,<3"
+
+# Local libraries
+library-ai-logging = { path = "../library-python-common/library_ai_logging", develop = true }
+library-ai-tracing = { path = "../library-python-common/library_ai_tracing", develop = true }
+library-ai-api-client = { path = "../library-python-common/library_ai_api_client", develop = true }
+library-ai-data-client = { path = "../library-python-common/library_ai_data_client", develop = true }
+prometheus-client = "^0.21.1"
+pydantic-settings = "^2.8.1"
+pandas = "^2.2.3"
+pytest = "^8.3.5"
+h11 = "^0.16.0"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "*"
+mypy = "*"
+pytest = "*"
+pre-commit = "*"
+pytest-mock = "^3.14.0"
+pytest-asyncio = "^0.26.0"
+pytest-cov = "^6.0.0"
+pytest-httpx = "0.35.0"
+
+[tool.ruff]
+line-length = 88
+
+
+[tool.ruff.lint]
+select = [
+    # pycodestyle
+    "E",
+    # Pyflakes
+    "F",
+    # pyupgrade
+    "UP",
+    # flake8-bugbear
+    "B",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+]
+extend-select = [
+  "UP",  # pyupgrade
+  "D",   # pydocstyle
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["library-python-common"]
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "tab"
+docstring-code-format = true
+docstring-code-line-length = 20
+
+
+[tool.mypy]
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "--verbose"
+testpaths = [
+    "tests"
+]
+asyncio_default_fixture_loop_scope = "function"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

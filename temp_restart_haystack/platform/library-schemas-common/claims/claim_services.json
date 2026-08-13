@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/claims/claim_services.json",
+  "title": "ClaimServices",
+  "description": "Service-line denials view for claim flow, flattened from claim and service structures.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique service record identifier built as service.id + '_' + claim_id."
+    },
+    "claim_id": {
+      "type": "string",
+      "description": "Parent claim identifier."
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "Identifier of the provider organization/practice that owns this claim service view."
+    },
+    "encounter_id": {
+      "type": "string",
+      "description": "Flattened encounter identifier from claim.encounter.id."
+    },
+    "patient": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "firstname": {
+          "type": "string"
+        },
+        "lastname": {
+          "type": "string"
+        },
+        "birthdate": {
+          "type": "string",
+          "format": "date"
+        },
+        "sex": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "firstname",
+        "lastname"
+      ],
+      "additionalProperties": false
+    },
+    "payer": {
+      "$ref": "./entities/payer.json",
+      "description": "Payer information."
+    },
+    "claim_status": {
+      "type": "string",
+      "description": "Flattened claim status from claim.status."
+    },
+    "dates": {
+      "$ref": "./entities/service_dates.json",
+      "description": "Service period dates."
+    },
+    "payment": {
+      "$ref": "./entities/payment_breakdown.json",
+      "description": "Service-level payment totals."
+    },
+    "procedure": {
+      "$ref": "./entities/procedure.json",
+      "description": "Procedure code details."
+    },
+    "diagnosis": {
+      "type": "array",
+      "description": "Flat diagnosis array (not nested type) with coding details.",
+      "items": {
+        "$ref": "./entities/diagnosis.json"
+      }
+    },
+    "carc_codes": {
+      "type": "array",
+      "description": "Flattened CARC code values from adjustments.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rarc_codes": {
+      "type": "array",
+      "description": "Flattened RARC code values from adjustments.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "adjustments": {
+      "type": "array",
+      "description": "Service-level adjustment entries.",
+      "items": {
+        "$ref": "./entities/adjustment.json"
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "coverage_outcome": {
+          "type": "string"
+        },
+        "coverage_reason": {
+          "type": "string"
+        },
+        "policy_plan_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        }
+      },
+      "required": [
+        "coverage_outcome",
+        "coverage_reason",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "recommendation": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "confidence_score": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "payment": {
+          "type": "object",
+          "properties": {
+            "billed_amount": {
+              "type": "number"
+            },
+            "allowed_amount": {
+              "type": "number"
+            },
+            "paid_amount": {
+              "type": "number"
+            },
+            "denied_amount": {
+              "type": "number"
+            },
+            "potential_amount": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "created_at",
+        "payment"
+      ],
+      "additionalProperties": false
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this claim service record was created."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this claim service record was last updated."
+    },
+    "source_modified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of when the source claim/service was last modified."
+    }
+  },
+  "required": [
+    "id",
+    "claim_id",
+    "organization_id",
+    "encounter_id",
+    "patient",
+    "payer",
+    "claim_status",
+    "dates",
+    "payment",
+    "procedure",
+    "diagnosis",
+    "carc_codes",
+    "rarc_codes",
+    "adjustments",
+    "coverage",
+    "recommendation",
+    "created_at",
+    "updated_at"
+  ],
+  "additionalProperties": false
+}

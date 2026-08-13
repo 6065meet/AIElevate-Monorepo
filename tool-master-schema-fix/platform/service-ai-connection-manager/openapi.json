@@ -1,0 +1,2105 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "service-ai-connection-manager",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/connections": {
+      "post": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Create Connection",
+        "description": "Create a new connection.",
+        "operationId": "create_connection_api_v1_connections_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Get Connections",
+        "description": "Get all connections.",
+        "operationId": "get_connections_api_v1_connections_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 20,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "created_at",
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "sort_direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "desc",
+              "title": "Sort Direction"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 20,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/connections/{id}": {
+      "get": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Get Connection",
+        "description": "Get a connection by ID.",
+        "operationId": "get_connection_api_v1_connections__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "ID of the connection",
+              "title": "Id"
+            },
+            "description": "ID of the connection"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Update Connection",
+        "description": "Update a connection by ID.",
+        "operationId": "update_connection_api_v1_connections__id__put",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "ID of the connection to update",
+              "title": "Id"
+            },
+            "description": "ID of the connection to update"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Delete Connection",
+        "description": "Delete a connection by ID.",
+        "operationId": "delete_connection_api_v1_connections__id__delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "ID of the connection to delete",
+              "title": "Id"
+            },
+            "description": "ID of the connection to delete"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/test-connection": {
+      "post": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Test Connection",
+        "description": "Test a connection configuration.",
+        "operationId": "test_connection_api_v1_test_connection_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestConnectionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/test-connection/{org_id}/{connection_id}": {
+      "get": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Test connection by ID and update organization health",
+        "description": "Test a connection configuration by ID and update statuses.",
+        "operationId": "test_connection_by_id_with_org",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Organization ID in Elasticsearch",
+              "title": "Org Id"
+            },
+            "description": "Organization ID in Elasticsearch"
+          },
+          {
+            "name": "connection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Connection ID in Elasticsearch",
+              "title": "Connection Id"
+            },
+            "description": "Connection ID in Elasticsearch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestConnectionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/connection-settings": {
+      "get": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Get Connection Settings",
+        "description": "Get Connection Configuration Settings.",
+        "operationId": "get_connection_settings_api_v1_connection_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "Health check endpoint to verify the API is running.",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "APIConfig-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "api",
+            "title": "Type",
+            "default": "api"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url",
+            "description": "Base URL of the API."
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headers",
+            "description": "Optional HTTP headers to include in requests."
+          },
+          "auth": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NoAuthConfig"
+              },
+              {
+                "$ref": "#/components/schemas/BearerAuthConfig"
+              },
+              {
+                "$ref": "#/components/schemas/BasicAuthConfig"
+              },
+              {
+                "$ref": "#/components/schemas/APIKeyAuthConfig"
+              },
+              {
+                "$ref": "#/components/schemas/OAuth2ClientCredentialsAuthConfig"
+              }
+            ],
+            "title": "Auth",
+            "description": "Authentication configuration for API requests.",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "api_key": "#/components/schemas/APIKeyAuthConfig",
+                "basic": "#/components/schemas/BasicAuthConfig",
+                "bearer": "#/components/schemas/BearerAuthConfig",
+                "none": "#/components/schemas/NoAuthConfig",
+                "oauth2_client_credentials": "#/components/schemas/OAuth2ClientCredentialsAuthConfig"
+              }
+            }
+          },
+          "test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/APITestConfig"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional custom test connection probe."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "APIConfig",
+        "description": "Configuration parameters for an API connection."
+      },
+      "APIConfig-Output": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url",
+            "description": "Base URL of the API."
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headers",
+            "description": "Optional HTTP headers to include in requests."
+          },
+          "auth": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NoAuthConfig"
+              },
+              {
+                "$ref": "#/components/schemas/BearerAuthConfig"
+              },
+              {
+                "$ref": "#/components/schemas/BasicAuthConfig"
+              },
+              {
+                "$ref": "#/components/schemas/APIKeyAuthConfig"
+              },
+              {
+                "$ref": "#/components/schemas/OAuth2ClientCredentialsAuthConfig"
+              }
+            ],
+            "title": "Auth",
+            "description": "Authentication configuration for API requests.",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "api_key": "#/components/schemas/APIKeyAuthConfig",
+                "basic": "#/components/schemas/BasicAuthConfig",
+                "bearer": "#/components/schemas/BearerAuthConfig",
+                "none": "#/components/schemas/NoAuthConfig",
+                "oauth2_client_credentials": "#/components/schemas/OAuth2ClientCredentialsAuthConfig"
+              }
+            }
+          },
+          "test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/APITestConfig"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional custom test connection probe."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "APIConfig",
+        "description": "Configuration parameters for an API connection."
+      },
+      "APIKeyAuthConfig": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "api_key",
+            "title": "Type",
+            "description": "API key auth.",
+            "default": "api_key"
+          },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "header",
+              "query"
+            ],
+            "title": "Placement",
+            "description": "Where to attach the API key."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name",
+            "description": "Header or query parameter name."
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Key",
+            "description": "API key value."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "placement",
+          "name",
+          "key"
+        ],
+        "title": "APIKeyAuthConfig",
+        "description": "API authentication configuration for API keys."
+      },
+      "APIResponseAssertion": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Path",
+            "description": "Dot-path into JSON response."
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "exists",
+              "equals",
+              "not_empty"
+            ],
+            "title": "Operator",
+            "description": "Assertion operator."
+          },
+          "value": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "Expected value for equals assertions."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path",
+          "operator"
+        ],
+        "title": "APIResponseAssertion",
+        "description": "Simple assertion against a JSON response body."
+      },
+      "APITestConfig": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ],
+            "title": "Method",
+            "description": "HTTP method for the test probe.",
+            "default": "GET"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "Path appended to the API base URL.",
+            "default": ""
+          },
+          "query": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query",
+            "description": "Optional query parameters for the test probe."
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headers",
+            "description": "Optional headers for the test probe."
+          },
+          "body": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body",
+            "description": "Optional JSON request body for the test probe."
+          },
+          "timeout_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Timeout Seconds",
+            "description": "Timeout for the test probe in seconds.",
+            "default": 10.0
+          },
+          "expected_statuses": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Expected Statuses",
+            "description": "HTTP statuses considered successful."
+          },
+          "assertions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/APIResponseAssertion"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assertions",
+            "description": "Optional JSON response assertions."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "APITestConfig",
+        "description": "Custom API connection test probe configuration."
+      },
+      "BasicAuthConfig": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "basic",
+            "title": "Type",
+            "description": "HTTP Basic auth.",
+            "default": "basic"
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Username",
+            "description": "Basic auth username."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Password",
+            "description": "Basic auth password."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "BasicAuthConfig",
+        "description": "API authentication configuration for HTTP Basic auth."
+      },
+      "BearerAuthConfig": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "bearer",
+            "title": "Type",
+            "description": "Bearer token auth.",
+            "default": "bearer"
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Token",
+            "description": "Bearer token."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "BearerAuthConfig",
+        "description": "API authentication configuration for static bearer tokens."
+      },
+      "Connection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Unique identifier for the connection."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name of the connection."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "sql",
+              "api",
+              "elasticsearch",
+              "mongodb",
+              "smb"
+            ],
+            "title": "Type",
+            "description": "Type of the connection."
+          },
+          "frequency": {
+            "type": "string",
+            "title": "Frequency",
+            "description": "Frequency at which the connection runs."
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+            "title": "Time",
+            "description": "Time of day when the connection runs."
+          },
+          "config": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SQLConfig-Output"
+              },
+              {
+                "$ref": "#/components/schemas/APIConfig-Output"
+              },
+              {
+                "$ref": "#/components/schemas/ElasticsearchConfig-Output"
+              },
+              {
+                "$ref": "#/components/schemas/MongoDBConfig-Output"
+              },
+              {
+                "$ref": "#/components/schemas/SMBConfig-Output"
+              }
+            ],
+            "title": "Config",
+            "description": "Connection-specific configuration.",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "api": "#/components/schemas/APIConfig-Output",
+                "elasticsearch": "#/components/schemas/ElasticsearchConfig-Output",
+                "mongodb": "#/components/schemas/MongoDBConfig-Output",
+                "smb": "#/components/schemas/SMBConfig-Output",
+                "sql": "#/components/schemas/SQLConfig-Output"
+              }
+            }
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Timestamp when the connection was created."
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Timestamp when the connection was last updated."
+          },
+          "last_processed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Processed At",
+            "description": "Timestamp when the connection's claims were last processed."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Error message if test connection failed, null otherwise"
+          },
+          "last_workflow_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Workflow Run Id",
+            "description": "ID of the last workflow run for this connection."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "frequency",
+          "time",
+          "config"
+        ],
+        "title": "Connection",
+        "description": "Full connection model with audit timestamps."
+      },
+      "ConnectionCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name",
+            "description": "Name of the connection."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "sql",
+              "api",
+              "elasticsearch",
+              "mongodb",
+              "smb"
+            ],
+            "title": "Type",
+            "description": "Type of connection."
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "hourly",
+              "every 12 hours"
+            ],
+            "title": "Frequency",
+            "description": "Execution frequency."
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}:\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time",
+            "description": "Scheduled time in HH:MM:SS format."
+          },
+          "config": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SQLConfig-Input"
+              },
+              {
+                "$ref": "#/components/schemas/APIConfig-Input"
+              },
+              {
+                "$ref": "#/components/schemas/ElasticsearchConfig-Input"
+              },
+              {
+                "$ref": "#/components/schemas/MongoDBConfig-Input"
+              },
+              {
+                "$ref": "#/components/schemas/SMBConfig-Input"
+              }
+            ],
+            "title": "Config",
+            "description": "Connection-specific configuration.",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "api": "#/components/schemas/APIConfig-Input",
+                "elasticsearch": "#/components/schemas/ElasticsearchConfig-Input",
+                "mongodb": "#/components/schemas/MongoDBConfig-Input",
+                "smb": "#/components/schemas/SMBConfig-Input",
+                "sql": "#/components/schemas/SQLConfig-Input"
+              }
+            }
+          },
+          "last_workflow_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Workflow Run Id",
+            "description": "ID of the last workflow run for this connection."
+          },
+          "org_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id",
+            "description": "Optional organization ID used to create a relational bridge."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "frequency",
+          "config"
+        ],
+        "title": "ConnectionCreateRequest",
+        "description": "Request model for creating a new connection."
+      },
+      "ConnectionListResponse": {
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/Connection"
+            },
+            "type": "array",
+            "title": "Connections",
+            "description": "List of full connection objects."
+          }
+        },
+        "type": "object",
+        "title": "ConnectionListResponse",
+        "description": "Response model for listing multiple connections."
+      },
+      "ElasticsearchApiKey": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "API key id (if using id/key pair)"
+          },
+          "api_key": {
+            "type": "string",
+            "title": "Api Key",
+            "description": "API key or key portion if using id/key pair"
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_key"
+        ],
+        "title": "ElasticsearchApiKey",
+        "description": "Elasticsearch API key as id/key pair."
+      },
+      "ElasticsearchConfig-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "elasticsearch",
+            "title": "Type",
+            "default": "elasticsearch"
+          },
+          "hosts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosts",
+            "description": "List of HTTPS/HTTP endpoints; omit if using cloud_id."
+          },
+          "cloud_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloud Id",
+            "description": "Elastic Cloud cloud_id alternative to hosts."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "Basic auth username."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Basic auth password."
+          },
+          "api_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key",
+            "description": "API key as a single token."
+          },
+          "api_key_pair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ElasticsearchApiKey"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional id+api_key pair."
+          },
+          "verify_certs": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verify Certs",
+            "description": "Verify TLS certs.",
+            "default": true
+          },
+          "ca_certs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ca Certs",
+            "description": "Path to CA bundle."
+          },
+          "request_timeout": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Timeout",
+            "description": "Timeout seconds.",
+            "default": 30
+          },
+          "default_index": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Index",
+            "description": "Optional default index."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ElasticsearchConfig",
+        "description": "Elastic / OpenSearch config supporting: basic, api_key, cloud_id, TLS."
+      },
+      "ElasticsearchConfig-Output": {
+        "properties": {
+          "hosts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosts",
+            "description": "List of HTTPS/HTTP endpoints; omit if using cloud_id."
+          },
+          "cloud_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloud Id",
+            "description": "Elastic Cloud cloud_id alternative to hosts."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "Basic auth username."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Basic auth password."
+          },
+          "api_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key",
+            "description": "API key as a single token."
+          },
+          "api_key_pair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ElasticsearchApiKey"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional id+api_key pair."
+          },
+          "verify_certs": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verify Certs",
+            "description": "Verify TLS certs.",
+            "default": true
+          },
+          "ca_certs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ca Certs",
+            "description": "Path to CA bundle."
+          },
+          "request_timeout": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Timeout",
+            "description": "Timeout seconds.",
+            "default": 30
+          },
+          "default_index": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Index",
+            "description": "Optional default index."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ElasticsearchConfig",
+        "description": "Elastic / OpenSearch config supporting: basic, api_key, cloud_id, TLS."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "MongoDBConfig-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "mongodb",
+            "title": "Type",
+            "default": "mongodb"
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri",
+            "description": "Full MongoDB URI (preferred)."
+          },
+          "hosts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosts",
+            "description": "Host(s) or SRV endpoint."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "Username."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Password."
+          },
+          "database": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Database",
+            "description": "Default database."
+          },
+          "replica_set": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replica Set",
+            "description": "Replica set name."
+          },
+          "tls": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tls",
+            "description": "Enable TLS."
+          },
+          "auth_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auth Source",
+            "description": "Auth database."
+          },
+          "read_preference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "primaryPreferred",
+                  "secondary",
+                  "secondaryPreferred",
+                  "nearest"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Preference",
+            "description": "Read preference."
+          },
+          "directConnection": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Directconnection",
+            "description": "Direct connect."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MongoDBConfig",
+        "description": "Motor/Mongo config supporting URI or built-from-parts."
+      },
+      "MongoDBConfig-Output": {
+        "properties": {
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri",
+            "description": "Full MongoDB URI (preferred)."
+          },
+          "hosts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosts",
+            "description": "Host(s) or SRV endpoint."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "Username."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Password."
+          },
+          "database": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Database",
+            "description": "Default database."
+          },
+          "replica_set": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replica Set",
+            "description": "Replica set name."
+          },
+          "tls": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tls",
+            "description": "Enable TLS."
+          },
+          "auth_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auth Source",
+            "description": "Auth database."
+          },
+          "read_preference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "primaryPreferred",
+                  "secondary",
+                  "secondaryPreferred",
+                  "nearest"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Preference",
+            "description": "Read preference."
+          },
+          "directConnection": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Directconnection",
+            "description": "Direct connect."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MongoDBConfig",
+        "description": "Motor/Mongo config supporting URI or built-from-parts."
+      },
+      "NoAuthConfig": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "none",
+            "title": "Type",
+            "description": "No authentication.",
+            "default": "none"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NoAuthConfig",
+        "description": "API authentication configuration for public APIs."
+      },
+      "OAuth2ClientCredentialsAuthConfig": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "oauth2_client_credentials",
+            "title": "Type",
+            "description": "OAuth2 client credentials auth.",
+            "default": "oauth2_client_credentials"
+          },
+          "token_url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Token Url",
+            "description": "OAuth2 token endpoint URL."
+          },
+          "client_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Client Id",
+            "description": "OAuth2 client ID."
+          },
+          "client_secret": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Client Secret",
+            "description": "OAuth2 client secret."
+          },
+          "token_endpoint_auth_method": {
+            "type": "string",
+            "enum": [
+              "client_secret_basic",
+              "client_secret_post",
+              "none"
+            ],
+            "title": "Token Endpoint Auth Method",
+            "description": "How client credentials are sent to the OAuth2 token endpoint.",
+            "default": "client_secret_basic"
+          },
+          "scopes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scopes",
+            "description": "Optional OAuth2 scopes."
+          },
+          "audience": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience",
+            "description": "Optional OAuth audience."
+          },
+          "token_request_headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Request Headers",
+            "description": "Optional headers for the token request."
+          },
+          "token_request_fields": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Request Fields",
+            "description": "Optional extra token request form fields."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token_url",
+          "client_id",
+          "client_secret"
+        ],
+        "title": "OAuth2ClientCredentialsAuthConfig",
+        "description": "API authentication configuration for OAuth2 client credentials."
+      },
+      "SMBConfig-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "smb",
+            "title": "Type",
+            "default": "smb"
+          },
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "description": "Hostname or IP address of the SMB server."
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port",
+            "description": "Port number for the SMB server (default: 445).",
+            "default": 445
+          },
+          "share": {
+            "type": "string",
+            "title": "Share",
+            "description": "Name of the SMB share (e.g. 'nextgen-claims')."
+          },
+          "user": {
+            "type": "string",
+            "title": "User",
+            "description": "Username for SMB authentication."
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "Password for SMB authentication."
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain",
+            "description": "Optional Windows/AD domain for NTLM authentication."
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "share",
+          "user",
+          "password"
+        ],
+        "title": "SMBConfig",
+        "description": "Configuration parameters for an SMB file share connection."
+      },
+      "SMBConfig-Output": {
+        "properties": {
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "description": "Hostname or IP address of the SMB server."
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port",
+            "description": "Port number for the SMB server (default: 445).",
+            "default": 445
+          },
+          "share": {
+            "type": "string",
+            "title": "Share",
+            "description": "Name of the SMB share (e.g. 'nextgen-claims')."
+          },
+          "user": {
+            "type": "string",
+            "title": "User",
+            "description": "Username for SMB authentication."
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "Password for SMB authentication."
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain",
+            "description": "Optional Windows/AD domain for NTLM authentication."
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "share",
+          "user",
+          "password"
+        ],
+        "title": "SMBConfig",
+        "description": "Configuration parameters for an SMB file share connection."
+      },
+      "SQLConfig-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "sql",
+            "title": "Type",
+            "description": "Type discriminator for SQL config.",
+            "default": "sql"
+          },
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "description": "Hostname or IP address of the SQL server."
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port",
+            "description": "Port number to connect to the SQL server."
+          },
+          "user": {
+            "type": "string",
+            "title": "User",
+            "description": "Username for SQL authentication."
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "Password for SQL authentication."
+          },
+          "database": {
+            "type": "string",
+            "title": "Database",
+            "description": "Name of the SQL database to connect to."
+          },
+          "share": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share",
+            "description": "SMB share name. Allowed on SQL configs for schema compatibility."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "database"
+        ],
+        "title": "SQLConfig",
+        "description": "Configuration parameters for a SQL connection."
+      },
+      "SQLConfig-Output": {
+        "properties": {
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "description": "Hostname or IP address of the SQL server."
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port",
+            "description": "Port number to connect to the SQL server."
+          },
+          "user": {
+            "type": "string",
+            "title": "User",
+            "description": "Username for SQL authentication."
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "Password for SQL authentication."
+          },
+          "database": {
+            "type": "string",
+            "title": "Database",
+            "description": "Name of the SQL database to connect to."
+          },
+          "share": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share",
+            "description": "SMB share name. Allowed on SQL configs for schema compatibility."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "database"
+        ],
+        "title": "SQLConfig",
+        "description": "Configuration parameters for a SQL connection."
+      },
+      "TestConnectionResult": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Whether the connection test was successful."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message providing details about the test result."
+          },
+          "latency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency",
+            "description": "Connection latency in seconds"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Service version information"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "message"
+        ],
+        "title": "TestConnectionResult",
+        "description": "Result of testing a connection."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

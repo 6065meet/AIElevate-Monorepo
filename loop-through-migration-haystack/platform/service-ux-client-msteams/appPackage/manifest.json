@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "0.0.14",
+  "id": "${{TEAMS_APP_ID}}",
+  "developer": {
+    "name": "Ailevate LLC",
+    "websiteUrl": "https://ailevate.com",
+    "privacyUrl": "https://ailevate.com/privacy",
+    "termsOfUseUrl": "https://ailevate.com/terms"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "${{BOT_NAME}}${{APP_NAME_SUFFIX}}",
+    "full": "${{BOT_FULL_NAME}}"
+  },
+  "description": {
+    "short": "Stay up-to-date with important notifications.",
+    "full": "The ${{BOT_FULL_NAME}} sends daily KPI digests directly to your Teams channel or chat."
+  },
+  "accentColor": "#FFFFFF",
+  "bots": [
+    {
+      "botId": "${{BOT_ID}}",
+      "scopes": ["personal", "team", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false
+    }
+  ],
+  "composeExtensions": [],
+  "configurableTabs": [],
+  "staticTabs": [],
+  "permissions": ["identity", "messageTeamMembers"],
+  "validDomains": []
+}

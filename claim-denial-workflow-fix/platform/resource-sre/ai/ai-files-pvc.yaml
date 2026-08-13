@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: true-pay-pvc
+  namespace: ai
+spec:
+  storageClassName: azurefile-mi-shared
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 5Gi

@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/api_auth_basic.json",
+  "title": "API Basic Auth Config",
+  "description": "API authentication configuration for HTTP Basic auth.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["basic"],
+      "default": "basic",
+      "description": "HTTP Basic authentication."
+    },
+    "username": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Basic auth username."
+    },
+    "password": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Basic auth password."
+    }
+  },
+  "required": ["type", "username", "password"]
+}

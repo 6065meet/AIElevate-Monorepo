@@ -1,0 +1,54 @@
+parameters:
+  - name: environment
+    displayName: environment
+  - name: isolatedDir
+    displayName: isolatedDir
+
+jobs:
+  - job: RunStableUITests
+    workspace:
+      clean: all
+    steps:
+      - checkout: self
+
+      - script: |
+          mkdir -p $(isolatedDir)_stable/web_tests
+
+          # Copy web_tests of the project
+          cp -R resource-qa-automation-web/* $(isolatedDir)_stable/web_tests
+
+          # Copy library-common-resources external library, used as a Typescript alias
+          mkdir -p $(isolatedDir)_stable/library-nodejs-common/library-common-resources
+          cp -R library-nodejs-common/library-common-resources/* $(isolatedDir)_stable/library-nodejs-common/library-common-resources
+        displayName: "Copy UI automation test project to isolated dir"
+
+      - task: UseNode@1
+        inputs:
+          version: "22.x"
+        displayName: "Set Node.js Version to 22.x"
+
+      - script: |
+          export CYPRESS_CACHE_FOLDER="$(isolatedDir)_stable/web_tests/.cypress_cache"
+          npm ci
+          npx cypress install
+          npx cypress verify
+        workingDirectory: $(isolatedDir)_stable/web_tests
+        displayName: "Install Npm Dependencies"
+
+      - script: |
+          export CYPRESS_CACHE_FOLDER="$(isolatedDir)_stable/web_tests/.cypress_cache"
+          npm run clean
+          npx cypress run --env env=$(environment),TEST_EMAIL=$(automation_user),TEST_PASSWORD=$(automation_password),TEST_SIGNUP_EMAIL=$(signup_disable_email),TEST_SIGNUP_PASSWORD=$(signup_disable_password),CREATE_ORG_PASSWORD='$(create_org_password)',TAGS='not @beta'
+        workingDirectory: $(isolatedDir)_stable/web_tests
+        displayName: "Run Stable Cypress Tests"
+
+      - script: rm -rf $(isolatedDir)_stable
+        condition: always()
+        displayName: "Clean up isolated test directory"
+
+      - pwsh: |
+          Write-Host "$(Agent.JobStatus)"
+          Write-Host "##vso[task.setvariable variable=CypressJobstatus;isOutput=true]$(Agent.JobStatus)"
+        displayName: CYJobStatus
+        name: CYJobStatus
+        condition: always()

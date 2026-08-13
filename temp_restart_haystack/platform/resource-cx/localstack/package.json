@@ -1,0 +1,30 @@
+{
+  "name": "resource-cx-localstack-services",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local PM2 stack to run multiple local services",
+  "scripts": {
+    "check:code": "tsc --noEmit",
+    "stack:install-dependencies": "(cd ../.. && make cx-install) && (cd ../.. && make ai-install)",
+    "stack:build": "tsx src/build.ts",
+    "stack:build:start": "npm run stack:stop && node src/start.js",
+    "stack:start": "npm run stack:stop && pm2 start dist/ecosystem.config.js --update-env && pm2 logs",
+    "stack:restart": "pm2 restart dist/ecosystem.config.js --update-env ",
+    "stack:restart:one": "pm2 restart dist/ecosystem.config.js --update-env --only",
+    "stack:status": "tsx src/show-status.ts",
+    "stack:stop": "(pm2 delete all || true) && (pm2 flush || true) && pm2 save --force",
+    "stack:logs": "pm2 logs",
+    "stack:monit": "pm2 monit"
+  },
+  "dependencies": {
+    "pm2": "^6.0.14",
+    "ts-pattern": "^5.9.0",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.5.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

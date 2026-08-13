@@ -1,0 +1,14 @@
+{
+  "auto_login": "abc",
+  "protocol": 123,
+  "signup_enabled": "true",
+  "sortId": "abc",
+  "name": [
+    123
+  ],
+  "activate_new_account": "abc",
+  "profiles": 123,
+  "description": 123,
+  "active": "abc",
+  "type": 123
+}

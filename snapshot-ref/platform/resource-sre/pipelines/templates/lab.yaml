@@ -1,0 +1,372 @@
+parameters:
+- name: arm_connection
+- name: customer
+- name: environment
+- name: location
+
+stages:
+  - stage: DeployLabBase
+    displayName: Deploy Lab Base
+    pool:
+      name: global-aks
+    jobs:
+    - job: DeployLabBase
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzureKeyVault@2
+        displayName: Fetch SRE vault secrets
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: ailevate-whitelist-addresses
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch Sub ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $sub = (Get-AzContext).Subscription.Id
+            Write-Host "##vso[task.setvariable variable=subscription_id;]$sub"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Get Platform Egress IP
+        inputs:
+          azureSubscription:  ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $resourceGroupName = "${{ parameters.customer }}-${{ parameters.environment }}"
+            $pipName  = "${{ parameters.customer }}-${{ parameters.environment }}-egress"
+            $egressIp = (Get-AzPublicIpAddress -ResourceGroupName $resourceGroupName -Name $pipName).IpAddress
+            Write-Host "##vso[task.setvariable variable=platform_egress_ip_address;]$egressIp"
+          azurePowerShellVersion: LatestVersion
+          pwsh: true
+        retryCountOnTaskFailure: 3
+
+      - template: terraform.yaml
+        parameters:
+          arm_connection: ${{ parameters.arm_connection }}
+          working_directory: resource-sre/infra/envs/lab-base
+          terraform_state_key: ${{ parameters.customer }}-${{ parameters.environment }}-lab
+          keep_state: false
+          
+  - stage: DeployLabCluster
+    displayName: Deploy Lab Cluster
+    pool:
+      name: global-aks
+    dependsOn:
+      - DeployLabBase
+    variables:
+      aks_max_pod_number: 100
+      k8s_node_vm_size: Standard_D4as_v5
+    jobs:
+    - job: DeployLabCluster
+      workspace:
+        clean: all
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzureKeyVault@2
+        displayName: Fetch SRE vault secrets
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: acr-resource-id,ailevate-whitelist-addresses
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch Sub ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $sub = (Get-AzContext).Subscription.Id
+            Write-Host "##vso[task.setvariable variable=subscription_id;]$sub"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Find latest AKS patch version
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $location = "${{ parameters.location }}"
+            $aksMinor = "$(aks_minor_version)"
+            $patchVersion = Get-AzAksVersion -Location $location | Where-Object { $_.OrchestratorVersion -match $aksMinor } | Select-Object -ExpandProperty OrchestratorVersion | Sort-Object -Descending | Select-Object -First 1
+            Write-Output "Found $patchVersion for $location location"
+            Write-Host "##vso[task.setvariable variable=aks_version]$patchVersion"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch ResourceGroup ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $ErrorActionPreference = "Stop"
+            $rgName = "${{ parameters.customer }}-${{ parameters.environment }}-lab"
+            # Try to get RG; don't throw yet so we can emit a nice error
+            $rg = Get-AzResourceGroup -Name $rgName -ErrorAction SilentlyContinue
+            if (-not $rg) {
+              throw "Missing required resource group - $rgName"
+            }
+            $rgId = $rg.ResourceId
+            Write-Host "Found resource group: $rgName ($rgId)"
+            Write-Host "##vso[task.setvariable variable=resource_group_id]$rgId"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch AKS Vnet and Subnet ID
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $ErrorActionPreference = "Stop"
+            $rgName   = "${{ parameters.customer }}-${{ parameters.environment }}-lab"
+            $vnetName = "${{ parameters.customer }}-${{ parameters.environment }}-lab-vnet"
+            $subnetName = "aks-subnet"
+            # Get VNet; handle not found gracefully, then throw
+            $vnet = Get-AzVirtualNetwork -ResourceGroupName $rgName -Name $vnetName -ErrorAction SilentlyContinue
+            if (-not $vnet) {
+              throw "Missing required virtual network - $vnetName"
+            }
+            $subnet = $vnet.Subnets | Where-Object { $_.Name -eq $subnetName }
+            if (-not $subnet) {
+              throw "Missing required subnet - $subnetName"
+            }
+            $aksSubnetId = $subnet.Id
+            $vnetId = $vnet.Id
+            Write-Host "Found subnet - $subnetName ($aksSubnetId)"
+            Write-Host "##vso[task.setvariable variable=aks_subnet_id]$aksSubnetId"
+            Write-Host "##vso[task.setvariable variable=vnet_id]$vnetId"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - template: terraform.yaml
+        parameters:
+          arm_connection: ${{ parameters.arm_connection }}
+          working_directory: resource-sre/infra/envs/lab-cluster
+          terraform_state_key: ${{ parameters.customer }}-${{ parameters.environment }}-lab-cluster
+          keep_state: false
+
+      - ${{ if or(in(parameters.environment, 'dev', 'test', 'staging'), in(parameters.customer, 'nightly', 'nightlyop')) }}:
+        - task: AzurePowerShell@5
+          displayName: Assign AKS Cluster User Role to Engineering Group
+          inputs:
+            azureSubscription: ${{ parameters.arm_connection }}
+            ScriptType: InlineScript
+            Inline: |
+              $resourceGroupName = "$(platform)-lab"
+              $aksClusterName = "$(platform)-lab"
+              $engineerGroupObjectId = "ea10d753-17ca-4b0a-8d13-156992cc3667" # Group name: "Ailevate Development Cluster Users"
+
+              $aks = Get-AzAksCluster -ResourceGroupName $resourceGroupName -Name $aksClusterName
+              New-AzRoleAssignment -ObjectId $engineerGroupObjectId `
+                -RoleDefinitionName "Azure Kubernetes Service Cluster User Role" `
+                -Scope $aks.Id
+
+              Write-Host "Granted AKS Cluster User Role to Ailevate Engineering group"
+            azurePowerShellVersion: LatestVersion
+          retryCountOnTaskFailure: 3
+
+      - task: AzureCLI@2
+        inputs: 
+          azureSubscription: ${{ parameters.arm_connection }}
+          scriptType: pscore
+          scriptLocation: inlineScript
+          inlineScript: |
+            az aks get-credentials --resource-group ${{ parameters.customer }}-${{ parameters.environment }}-lab --name "${{ parameters.customer }}-${{ parameters.environment }}-lab" --overwrite-existing
+        displayName: Connect AKS
+
+      - pwsh: |
+          kubectl create namespace elastic-system 
+          kubectl create namespace elastic  
+        workingDirectory: resource-sre/elastic
+        displayName: Create namespaces
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          helm repo add elastic https://helm.elastic.co                 
+          helm repo update  
+        displayName: Add Elastic repo
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          helm upgrade --install elastic-operator elastic/eck-operator `
+            --namespace elastic-system `
+            --version 3.1.0 `
+            --set=installCRDs=true `
+            --set=managedNamespaces="{elastic}" `
+            --set=nodeSelector.pool=system `
+            --set "tolerations[0].key=pool" `
+            --set "tolerations[0].operator=Equal" `
+            --set "tolerations[0].value=system" `
+            --set "tolerations[0].effect=NoSchedule" `
+            --set=resources.requests.cpu=100m `
+            --set=resources.requests.memory=256Mi `
+            --set=resources.limits.cpu=200m `
+            --set=resources.limits.memory=512Mi
+        displayName: Install Elastic Operator
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f elasticsearch.yaml
+        workingDirectory: resource-sre/lab
+        displayName: Deploy Elasticsearch
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          $ErrorActionPreference = 'Stop'
+
+          $ns   = 'elastic'
+          $name = 'platform'
+          $label = "elasticsearch.k8s.elastic.co/cluster-name=$name"
+          $timeoutSec = 600
+
+          Write-Host "==> Waiting for Elasticsearch pods to appear..."
+          $deadline = (Get-Date).AddSeconds($timeoutSec)
+          do {
+            $pods = kubectl get pods -n $ns -l $label -o name 2>$null
+            if ($LASTEXITCODE -eq 0 -and $pods) { break }
+            Start-Sleep -Seconds 5
+          } while ((Get-Date) -lt $deadline)
+
+          if (-not $pods) {
+            throw "No pods found with label '$label' in namespace '$ns' within $timeoutSec seconds."
+          }
+
+          Write-Host "==> Pods detected. Waiting for Ready..."
+          kubectl wait pod -n $ns -l $label --for=condition=Ready --timeout=${timeoutSec}s
+          if ($LASTEXITCODE -ne 0) {
+            throw "Pods did not become Ready within $timeoutSec seconds."
+          }
+
+          Write-Host "All Elasticsearch pods are Ready."
+        displayName: Wait for Elasticsearch pods Ready
+
+      - pwsh: |
+          kubectl apply -f kibana.yaml
+        workingDirectory: resource-sre/elastic
+        displayName: Deploy Kibana
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+          helm repo update
+        displayName: Add ingress-nginx repository
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          helm upgrade --install ailevate ingress-nginx/ingress-nginx `
+            --namespace kube-system `
+            --set controller.config.keep-alive-requests=500 `
+            --set controller.labels.app=ailevate-ingress-nginx-controller `
+            --set controller.labels.platform=$(platform) `
+            --set controller.service.externalTrafficPolicy=Local `
+            --set controller.opentelemetry.enabled=true `
+            --set controller.config.enable-opentelemetry=true `
+            --set controller.extraEnvs[0].name=OTEL_EXPORTER_OTLP_ENDPOINT `
+            --set controller.extraEnvs[0].value="http://otel-collector.monitoring.svc.cluster.local:4317" `
+            --set controller.extraEnvs[1].name=OTEL_SERVICE_NAME `
+            --set controller.extraEnvs[1].value="nginx-ingress" `
+            --set controller.config.server-snippet='add_header X-Trace-Id $opentelemetry_trace_id always;' `
+            --version v4.12.1
+        displayName: Install NginX Controller
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          While (!((kubectl get service -l app.kubernetes.io/name=ingress-nginx --namespace kube-system -o json | ConvertFrom-Json).items[0].status.loadBalancer.ingress.ip)) {
+              Write-Output "Waiting for Azure load balancer to issue IP for Ingress Controller"
+              Start-Sleep -Seconds 30
+          }
+
+          $ingressIp = (kubectl get service -l app.kubernetes.io/name=ingress-nginx --namespace kube-system -o json | ConvertFrom-Json).items[0].status.loadBalancer.ingress.ip
+          Write-Output "Given address is: "$ingressIp
+          Write-Host "##vso[task.setvariable variable=controllerIp]$ingressIp"
+        displayName: Stalk Ingress IP
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          switch ('${{ parameters.customer }}') {
+              'nightly' { $kibanaHost = 'kibana-nightly' }
+              'nightlyop' { $kibanaHost = 'kibana-nightlyop' }
+              'ailevate' { $kibanaHost = 'kibana' }
+              default {
+                  Write-Error "Customer ${{ parameters.customer }} not supported"
+                  exit 1
+              }
+          }
+          Write-Host "##vso[task.setvariable variable=kibana-host]$kibanaHost"
+        displayName: Set kibana host
+
+      - task: AzurePowerShell@5
+        displayName: Create Kibana DNS Record
+        inputs:
+          azureSubscription: global_azdo_sre
+          ScriptPath: resource-sre/pipeline-scripts/Set-DnsRecord.ps1
+          ScriptArguments: -platformUrl "$(kibana-host).${{ parameters.environment }}-env.eng.ailevate.com" -ip $(controllerIp) -platform "$(platform)" -zoneName "ailevate.com"
+          azurePowerShellVersion: LatestVersion
+          pwsh: true
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          Write-Host "##vso[task.setvariable variable=base64-wildcard-app-cert]$(base64-wildcard-app-cert-${{ parameters.environment }})"
+          Write-Host "##vso[task.setvariable variable=base64-wildcard-app-key]$(base64-wildcard-app-key-${{ parameters.environment }})"
+        displayName: Wildcard Cert Transform
+
+      - task: replacetokens@6
+        displayName: Replace wildcard tokens
+        inputs:
+          targetFiles: |
+            resource-sre/elastic/wildcard-app-cert-secret.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f wildcard-app-cert-secret.yaml
+        displayName: Deploy app-cert-secret
+        workingDirectory: resource-sre/elastic
+        retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace DNS name in Kibana ingress
+        inputs:
+          targetFiles: kibana-ingress.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/ingress
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+            kubectl apply -f kibana-ingress.yaml
+            if($?){
+              Write-Output " Ingress Kibana is deployed successfully"
+            }
+            else
+            {
+              Write-Output "Retrying deployment of Kibana ingress"
+              kubectl apply -f kibana-ingress.yaml
+              if (-not $?) {
+                  Write-Output "Failed to deploy Kibana ingress"
+                  Exit 1
+              }
+            }
+        workingDirectory: resource-sre/ingress
+        displayName: Deploy Kibana Ingress
+        retryCountOnTaskFailure: 3

@@ -1,0 +1,254 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "triggers": {
+            "When_a_HTTP_request_is_received": {
+                "type": "Request",
+                "kind": "Http",
+                "inputs": {
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "service": {
+                                "type": "string"
+                            },
+                            "prNumber": {
+                                "type": "string"
+                            },
+                            "who": {
+                                "type": "string"
+                            },
+                            "buildId": {
+                                "type": "string"
+                            },
+                            "commitSha": {
+                                "type": "string"
+                            },
+                            "branchName": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "actions": {
+            "Unknown_user": {
+                "actions": {
+                    "Set_status_unknown": {
+                        "type": "SetVariable",
+                        "inputs": {
+                            "name": "status",
+                            "value": "@int(401)"
+                        }
+                    },
+                    "Response_unknown": {
+                        "runAfter": {
+                            "Set_status_unknown": [
+                                "Succeeded"
+                            ]
+                        },
+                        "type": "Response",
+                        "kind": "Http",
+                        "inputs": {
+                            "statusCode": "@variables('status')",
+                            "body": {
+                                "status": "Unauthorized",
+                                "message": "You are not authorized to deploy"
+                            }
+                        }
+                    }
+                },
+                "runAfter": {
+                    "Init_status": [
+                        "Succeeded"
+                    ]
+                },
+                "else": {
+                    "actions": {
+                        "AzDoPayload": {
+                            "type": "Compose",
+                            "inputs": {
+                                "service_option": "@{triggerBody()?['service']}",
+                                "requester": "@{if(empty(triggerBody()?['who']), 'unknown', triggerBody()?['who'])}",
+                                "arm_connection": "global_azdo_dev",
+                                "customer": "ailevate",
+                                "environment": "dev",
+                                "location": "eastus2",
+                                "platform_url": "app.dev-env.eng.ailevate.com",
+                                "build_id": "@{triggerBody()?['buildId']}",
+                                "commit": "@{triggerBody()?['commitSha']}",
+                                "pull_request": "@{triggerBody()?['prNumber']}"
+                            }
+                        },
+                        "TriggerUpdate": {
+                            "runAfter": {
+                                "AzDoPayload": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "type": "ApiConnection",
+                            "inputs": {
+                                "host": {
+                                    "connection": {
+                                        "name": "@parameters('$connections')['visualstudioteamservices']['connectionId']"
+                                    }
+                                },
+                                "method": "post",
+                                "body": {
+                                    "Method": "POST",
+                                    "Uri": "https://dev.azure.com/ailevate/platform/_apis/pipelines/@{variables('pipelineId')}/runs?api-version=@{variables('apiVersion')}",
+                                    "Body": "{\n    \"stagesToSkip\": [],\n    \"resources\": {\n        \"repositories\": {\n            \"self\": {\n                \"refName\": \"@{triggerBody()?['branchName']}\"\n            }\n        }\n    },\n    \"templateParameters\": @{outputs('AzDoPayload')},\n    \"variables\": {}\n}"
+                                },
+                                "path": "/httprequest",
+                                "queries": {
+                                    "account": "ailevate"
+                                }
+                            }
+                        },
+                        "Condition": {
+                            "actions": {
+                                "Response": {
+                                    "type": "Response",
+                                    "kind": "Http",
+                                    "inputs": {
+                                        "statusCode": 200,
+                                        "body": {
+                                            "status": "Succeeded",
+                                            "message": "Update started."
+                                        }
+                                    }
+                                }
+                            },
+                            "runAfter": {
+                                "TriggerUpdate": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "else": {
+                                "actions": {
+                                    "Response_Failed": {
+                                        "runAfter": {
+                                            "Set_status": [
+                                                "Succeeded"
+                                            ]
+                                        },
+                                        "type": "Response",
+                                        "kind": "Http",
+                                        "inputs": {
+                                            "statusCode": "@variables('status')",
+                                            "body": {
+                                                "status": "Failed",
+                                                "message": "Deployment could not be triggered. Please contact SRE if it continues."
+                                            }
+                                        }
+                                    },
+                                    "Set_status": {
+                                        "type": "SetVariable",
+                                        "inputs": {
+                                            "name": "status",
+                                            "value": "@int(502)"
+                                        }
+                                    }
+                                }
+                            },
+                            "expression": {
+                                "and": [
+                                    {
+                                        "equals": [
+                                            "@actions('TriggerUpdate')?['status']",
+                                            "Succeeded"
+                                        ]
+                                    }
+                                ]
+                            },
+                            "type": "If"
+                        },
+                        "Log_to_Deploy2Dev_CL": {
+                            "runAfter": {
+                                "Condition": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "type": "ApiConnection",
+                            "inputs": {
+                                "host": {
+                                    "connection": {
+                                        "name": "@parameters('$connections')['azureloganalyticsdatacollector']['connectionId']"
+                                    }
+                                },
+                                "method": "post",
+                                "body": "{\n  \"user\": \"@{if(empty(triggerBody()?['who']), 'unknown', triggerBody()?['who'])}\",\n  \"service\": \"@{triggerBody()?['service']}\",\n  \"pr\": \"@{triggerBody()?['prNumber']}\",\n  \"timestamp\": \"@{utcNow()}\",\n  \"status\": \"@{variables('status')}\"\n}",
+                                "headers": {
+                                    "Log-Type": "Deploy2Dev"
+                                },
+                                "path": "/api/logs"
+                            }
+                        }
+                    }
+                },
+                "expression": {
+                    "and": [
+                        {
+                            "equals": [
+                                "@triggerBody()?['who']",
+                                "unknown"
+                            ]
+                        }
+                    ]
+                },
+                "type": "If"
+            },
+            "Init_status": {
+                "runAfter": {},
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "apiVersion",
+                            "type": "string",
+                            "value": "7.1"
+                        },
+                        {
+                            "name": "pipelineId",
+                            "type": "string",
+                            "value": "34"
+                        },
+                        {
+                            "name": "status",
+                            "type": "integer",
+                            "value": "@int(200)"
+                        }
+                    ]
+                }
+            }
+        },
+        "outputs": {},
+        "parameters": {
+            "$connections": {
+                "type": "Object",
+                "defaultValue": {}
+            }
+        }
+    },
+    "parameters": {
+        "$connections": {
+            "type": "Object",
+            "value": {
+                "visualstudioteamservices": {
+                    "id": "/subscriptions/aabf3535-ee68-4e6c-9fca-8d80aa252fbf/providers/Microsoft.Web/locations/eastus2/managedApis/visualstudioteamservices",
+                    "connectionId": "/subscriptions/aabf3535-ee68-4e6c-9fca-8d80aa252fbf/resourceGroups/sre-deploy2dev/providers/Microsoft.Web/connections/visualstudioteamservices",
+                    "connectionName": "visualstudioteamservices",
+                    "connectionProperties": {}
+                },
+                "azureloganalyticsdatacollector": {
+                    "id": "/subscriptions/aabf3535-ee68-4e6c-9fca-8d80aa252fbf/providers/Microsoft.Web/locations/eastus2/managedApis/azureloganalyticsdatacollector",
+                    "connectionId": "/subscriptions/aabf3535-ee68-4e6c-9fca-8d80aa252fbf/resourceGroups/sre-deploy2dev/providers/Microsoft.Web/connections/azureloganalyticsdatacollector",
+                    "connectionName": "azureloganalyticsdatacollector",
+                    "connectionProperties": {}
+                }
+            }
+        }
+    }
+}

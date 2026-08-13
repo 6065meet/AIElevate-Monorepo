@@ -1,0 +1,53 @@
+{
+  "mappings": {
+    "properties": {
+      "document_key": {
+        "type": "keyword"
+      },
+      "document_type": {
+        "type": "keyword"
+      },
+      "document_id": {
+        "type": "keyword"
+      },
+      "document_version": {
+        "type": "keyword"
+      },
+      "document_display_id": {
+        "type": "keyword"
+      },
+      "status": {
+        "type": "keyword"
+      },
+      "effective_start": {
+        "type": "date",
+        "format": "strict_date_optional_time||strict_date||yyyy-MM-dd HH:mm:ss||MM/dd/yyyy||MM/dd/yy"
+      },
+      "effective_end": {
+        "type": "date",
+        "format": "strict_date_optional_time||strict_date||yyyy-MM-dd HH:mm:ss||MM/dd/yyyy||MM/dd/yy"
+      },
+      "title": {
+        "type": "text"
+      },
+      "text": {
+        "type": "text",
+        "index": false
+      },
+      "related_ncd_documents": {
+        "type": "object",
+        "enabled": false
+      },
+      "run_id": {
+        "type": "keyword"
+      },
+      "is_active": {
+        "type": "boolean"
+      }
+    },
+    "_source": {
+      "enabled": true
+    },
+    "dynamic": "strict"
+  }
+}

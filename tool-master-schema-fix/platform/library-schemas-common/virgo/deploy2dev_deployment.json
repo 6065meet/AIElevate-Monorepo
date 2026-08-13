@@ -1,0 +1,181 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/virgo/deploy2dev_deployment.json",
+  "title": "Deploy2DevDeployment",
+  "description": "Per-service deployment action belonging to a Deploy2Dev deployment group. One row per Logic App call (initial or rollback).",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for the per-service deployment row"
+    },
+    "group_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Reference to the parent deployment group",
+      "x-foreign-key": {
+        "table": "deploy2dev_deployment_group",
+        "column": "id",
+        "onDelete": "CASCADE"
+      }
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Reference to the tenant (denormalized from the parent group for query parity with btg_request)",
+      "x-foreign-key": {
+        "table": "tenant",
+        "column": "id",
+        "onDelete": "CASCADE"
+      }
+    },
+    "service": {
+      "type": "string",
+      "description": "Service name being deployed (e.g. service-ai-data)",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "pr_number": {
+      "type": "string",
+      "description": "GitHub PR number or 'main' actually sent to the Logic App for this row",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "branch_name": {
+      "type": "string",
+      "description": "Branch name actually sent to the Logic App for this row",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "build_id": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Azure DevOps build id sent to the Logic App, or '1' default when build info was unavailable",
+      "maxLength": 64
+    },
+    "commit_sha": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Git commit SHA sent to the Logic App",
+      "maxLength": 64
+    },
+    "pipeline_run_url": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Best-effort URL to the Azure DevOps pipeline run, when known",
+      "maxLength": 1000
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "IN_PROGRESS",
+        "TRIGGERED",
+        "FAILED",
+        "ROLLED_BACK",
+        "EXPIRED"
+      ],
+      "description": "Per-service status. PENDING: queued in the sequence. IN_PROGRESS: Logic App call in flight. TRIGGERED: Logic App accepted (2xx). FAILED: Logic App rejected or exception. ROLLED_BACK: was TRIGGERED then rolled back by a sibling rollback row. EXPIRED: never reached terminal state within the timeout window.",
+      "x-postgresql-enum-type": "deploy2dev_status"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["INITIAL", "ROLLBACK"],
+      "description": "Whether this row is an initial deployment or a rollback action triggered by a failure later in the same group",
+      "x-postgresql-enum-type": "deploy2dev_kind"
+    },
+    "rollback_to_build_id": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "When kind=ROLLBACK, the build_id of the prior-good deployment we are restoring (snapshot at rollback time)",
+      "maxLength": 64
+    },
+    "rollback_to_commit_sha": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "When kind=ROLLBACK, the commit SHA of the prior-good deployment we are restoring",
+      "maxLength": 64
+    },
+    "rollback_to_branch_name": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "When kind=ROLLBACK, the branch of the prior-good deployment we are restoring",
+      "maxLength": 255
+    },
+    "rollback_to_pr_number": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "When kind=ROLLBACK, the PR number (or 'main') of the prior-good deployment we are restoring",
+      "maxLength": 32
+    },
+    "logic_app_status_code": {
+      "type": ["integer", "null"],
+      "default": null,
+      "description": "HTTP status code returned by the Logic App"
+    },
+    "logic_app_response": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Raw response body returned by the Logic App (truncated to a reasonable size)"
+    },
+    "error_message": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Human-readable error message set when status=FAILED"
+    },
+    "used_build_fallback": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when build info for the requested PR/branch was not found and the orchestrator fell back to the latest main-branch build"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this row was created"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this row was last updated"
+    }
+  },
+  "required": [
+    "id",
+    "group_id",
+    "tenant_id",
+    "service",
+    "pr_number",
+    "branch_name",
+    "status",
+    "kind",
+    "created_at",
+    "updated_at"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "id": "d80e8400-e29b-41d4-a716-446655440001",
+      "group_id": "c70e8400-e29b-41d4-a716-446655440001",
+      "tenant_id": "850e8400-e29b-41d4-a716-446655440000",
+      "service": "service-ai-data",
+      "pr_number": "1234",
+      "branch_name": "feature/AI-123-claims-status",
+      "build_id": "20260504.3",
+      "commit_sha": "abc123def456789",
+      "pipeline_run_url": "https://dev.azure.com/ailevate/platform/_build/results?buildId=20260504",
+      "status": "TRIGGERED",
+      "kind": "INITIAL",
+      "rollback_to_build_id": null,
+      "rollback_to_commit_sha": null,
+      "rollback_to_branch_name": null,
+      "rollback_to_pr_number": null,
+      "logic_app_status_code": 200,
+      "logic_app_response": "{\"status\":\"Succeeded\",\"message\":\"Update started.\"}",
+      "error_message": null,
+      "used_build_fallback": false,
+      "created_at": "2026-05-04T12:00:01Z",
+      "updated_at": "2026-05-04T12:00:08Z"
+    }
+  ]
+}

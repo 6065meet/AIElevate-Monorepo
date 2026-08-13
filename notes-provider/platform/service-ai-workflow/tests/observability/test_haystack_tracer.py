@@ -1,0 +1,379 @@
+"""Tests for HaystackExecutionTracer global tracer pattern."""
+
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+from haystack import tracing
+from haystack.tracing import Tracer
+from library_ai_executions import ExecutionContext, ExecutionRecorder
+
+from app.observability import ExecutionSpan, HaystackExecutionTracer
+
+
+@pytest.fixture
+def mock_recorder():
+    """Create a mock ExecutionRecorder."""
+    recorder = AsyncMock(spec=ExecutionRecorder)
+    recorder.initialize = AsyncMock()
+    recorder.update_status = AsyncMock()
+    recorder.add_step = AsyncMock()
+    return recorder
+
+
+@pytest.fixture
+def execution_context_obj():
+    """Create a test ExecutionContext."""
+    return ExecutionContext(
+        execution_id="test-exec-123",
+        organization_id="test-org",
+        pipeline_name="test-pipeline",
+    )
+
+
+@pytest.fixture
+def setup_global_tracer():
+    """Set up the global Haystack tracer for tests."""
+    tracer = HaystackExecutionTracer()
+    tracing.enable_tracing(tracer)
+    yield tracer
+    tracing.disable_tracing()
+
+
+def test_global_tracer_is_instance_of_tracer():
+    """Test that HaystackExecutionTracer can be instantiated and is a Tracer."""
+    tracer = HaystackExecutionTracer()
+    assert isinstance(tracer, Tracer)
+
+
+def test_tracer_implements_haystack_tracer_interface():
+    """Test that HaystackExecutionTracer implements Tracer interface."""
+    tracer = HaystackExecutionTracer()
+    assert isinstance(tracer, Tracer)
+    assert hasattr(tracer, "trace")
+    assert hasattr(tracer, "current_span")
+
+
+def test_context_variables_initialized():
+    """Test that context variable storage is initialized."""
+    # Clear context
+    HaystackExecutionTracer.reset_context(
+        HaystackExecutionTracer.set_context(None) or None
+    )
+    assert HaystackExecutionTracer.get_context() is None
+
+
+def test_set_and_get_context():
+    """Test setting and getting execution context."""
+    ctx = ExecutionContext(
+        execution_id="exec-1",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+    token = HaystackExecutionTracer.set_context(ctx)
+    assert HaystackExecutionTracer.get_context() == ctx
+    HaystackExecutionTracer.reset_context(token)
+
+
+def test_reset_context_clears_value():
+    """Test that reset_context clears the context."""
+    ctx = ExecutionContext(
+        execution_id="exec-1",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+    token = HaystackExecutionTracer.set_context(ctx)
+    HaystackExecutionTracer.reset_context(token)
+    assert HaystackExecutionTracer.get_context() is None
+
+
+def test_context_variable_isolation():
+    """Test that context variables are properly isolated."""
+    ctx1 = ExecutionContext(
+        execution_id="exec-1",
+        organization_id="org-1",
+        pipeline_name="pipeline-1",
+    )
+    ctx2 = ExecutionContext(
+        execution_id="exec-2",
+        organization_id="org-2",
+        pipeline_name="pipeline-2",
+    )
+
+    token1 = HaystackExecutionTracer.set_context(ctx1)
+    token2 = HaystackExecutionTracer.set_context(ctx2)
+
+    # ctx2 should be current
+    assert HaystackExecutionTracer.get_context() == ctx2
+
+    # Reset ctx2, ctx1 should be current
+    HaystackExecutionTracer.reset_context(token2)
+    assert HaystackExecutionTracer.get_context() == ctx1
+
+    # Reset ctx1
+    HaystackExecutionTracer.reset_context(token1)
+    assert HaystackExecutionTracer.get_context() is None
+
+
+def test_trace_context_manager():
+    """Test that trace() works as a context manager."""
+    tracer = HaystackExecutionTracer()
+
+    # trace() should be a context manager (not async)
+    with tracer.trace(operation_name="test_op") as span:
+        assert span is not None
+
+
+def test_current_span_returns_none():
+    """Test that current_span() returns None (per Haystack 2.22 behavior)."""
+    tracer = HaystackExecutionTracer()
+    assert tracer.current_span() is None
+
+
+def test_trace_without_context():
+    """Test trace() yields no-op span when no context is set."""
+    tracer = HaystackExecutionTracer()
+    # Ensure no context is set
+    HaystackExecutionTracer.reset_context(
+        HaystackExecutionTracer.set_context(None) or None
+    )
+
+    with tracer.trace(operation_name="test_op") as span:
+        assert isinstance(span, ExecutionSpan)
+        assert span.step_name == "test_op"
+
+
+def test_trace_without_execution_id():
+    """Test trace() yields no-op span when execution_id not initialized."""
+    tracer = HaystackExecutionTracer()
+    ctx = ExecutionContext(
+        execution_id=None,
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+    token = HaystackExecutionTracer.set_context(ctx)
+
+    try:
+        with tracer.trace(operation_name="test_op") as span:
+            assert isinstance(span, ExecutionSpan)
+            assert span.step_name == "test_op"
+    finally:
+        HaystackExecutionTracer.reset_context(token)
+
+
+def test_trace_with_tags(setup_global_tracer):
+    """Test trace() with tags set."""
+    tracer = setup_global_tracer
+    ctx = ExecutionContext(
+        execution_id="exec-1",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+    token = HaystackExecutionTracer.set_context(ctx)
+
+    try:
+        with patch(
+            "app.observability.haystack_tracer.ExecutionRecorder"
+        ) as mock_recorder_class:
+            mock_recorder = AsyncMock()
+            mock_recorder_class.return_value = mock_recorder
+
+            tags = {"key1": "value1", "key2": "value2"}
+            with tracer.trace(operation_name="test_op", tags=tags) as span:
+                assert span.tags == tags
+    finally:
+        HaystackExecutionTracer.reset_context(token)
+
+
+def test_trace_exception_handling(setup_global_tracer):
+    """Test trace() handles exceptions during span recording."""
+    tracer = setup_global_tracer
+    ctx = ExecutionContext(
+        execution_id="exec-1",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+    token = HaystackExecutionTracer.set_context(ctx)
+
+    try:
+        with patch(
+            "app.observability.haystack_tracer.ExecutionRecorder"
+        ) as mock_recorder_class:
+            mock_recorder = AsyncMock()
+            mock_recorder.record_step_started.side_effect = RuntimeError(
+                "Recording failed"
+            )
+            mock_recorder_class.return_value = mock_recorder
+
+            # Should not raise, should yield span anyway
+            with tracer.trace(operation_name="test_op") as span:
+                assert isinstance(span, ExecutionSpan)
+    finally:
+        HaystackExecutionTracer.reset_context(token)
+
+
+def test_trace_increments_step_counter(setup_global_tracer):
+    """Test trace() increments step counter on completion."""
+    tracer = setup_global_tracer
+    ctx = ExecutionContext(
+        execution_id="exec-1",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+    token = HaystackExecutionTracer.set_context(ctx)
+
+    try:
+        with patch(
+            "app.observability.haystack_tracer.ExecutionRecorder"
+        ) as mock_recorder_class:
+            mock_recorder = AsyncMock()
+            mock_recorder_class.return_value = mock_recorder
+
+            initial_counter = tracer._step_counter
+            with tracer.trace(operation_name="test_op"):
+                pass
+            assert tracer._step_counter == initial_counter + 1
+    finally:
+        HaystackExecutionTracer.reset_context(token)
+
+
+def test_trace_with_exception_in_create_task(setup_global_tracer):
+    """Test trace() handles exception when creating tasks fails."""
+    tracer = setup_global_tracer
+    ctx = ExecutionContext(
+        execution_id="exec-1",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+    token = HaystackExecutionTracer.set_context(ctx)
+
+    try:
+        with patch(
+            "app.observability.haystack_tracer.ExecutionRecorder"
+        ) as mock_recorder_class:
+            mock_recorder = AsyncMock()
+            # Make create_task fail to trigger exception handler
+            mock_recorder_class.return_value = mock_recorder
+
+            with patch("asyncio.get_running_loop") as mock_get_loop:
+                mock_loop = MagicMock()
+                mock_loop.create_task.side_effect = RuntimeError("Create task failed")
+                mock_get_loop.return_value = mock_loop
+
+                # Should not raise, should yield span anyway
+                with tracer.trace(operation_name="test_op") as span:
+                    assert isinstance(span, ExecutionSpan)
+    finally:
+        HaystackExecutionTracer.reset_context(token)
+
+
+@pytest.mark.asyncio
+async def test_initialize_execution_with_existing_id(execution_context_obj):
+    """Test initialize_execution returns existing execution_id."""
+    tracer = HaystackExecutionTracer()
+    execution_context_obj.execution_id = "existing-exec-123"
+
+    result = await tracer.initialize_execution(execution_context_obj)
+
+    assert result == "existing-exec-123"
+
+
+@pytest.mark.asyncio
+async def test_initialize_execution_creates_new_id(execution_context_obj):
+    """Test initialize_execution creates new execution_id when None."""
+    tracer = HaystackExecutionTracer()
+    execution_context_obj.execution_id = None
+
+    with patch(
+        "app.observability.haystack_tracer.ExecutionRecorder"
+    ) as mock_recorder_class:
+        mock_recorder = AsyncMock()
+        mock_recorder.start_execution.return_value = "new-exec-123"
+        mock_recorder_class.return_value = mock_recorder
+
+        result = await tracer.initialize_execution(execution_context_obj)
+
+        assert result == "new-exec-123"
+        assert execution_context_obj.execution_id == "new-exec-123"
+        mock_recorder.start_execution.assert_called_once()
+
+
+def test_trace_extracts_component_name_from_tags(setup_global_tracer):
+    """Test trace() extracts component_name from tags and passes it to recorder."""
+    tracer = setup_global_tracer
+    ctx = ExecutionContext(
+        execution_id="exec-1",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+    token = HaystackExecutionTracer.set_context(ctx)
+
+    try:
+        with patch(
+            "app.observability.haystack_tracer.ExecutionRecorder"
+        ) as mock_recorder_class:
+            mock_recorder = AsyncMock()
+            mock_recorder_class.return_value = mock_recorder
+
+            # Tags with component_name as Haystack provides it
+            # See: haystack/core/pipeline/base.py _create_component_span()
+            tags = {
+                "haystack.component.name": "ClaimFormatterNode",
+                "haystack.component.type": "custom",
+                "other": "metadata",
+            }
+
+            with tracer.trace(
+                operation_name="haystack.component.run", tags=tags
+            ) as span:
+                # Verify the span uses component_name (step_name should be operation_name) # noqa E501
+                assert span.tags == tags
+
+            # Verify record_step_started was called with component_name
+            mock_recorder.record_step_started.assert_called_once()
+            call_args = mock_recorder.record_step_started.call_args
+            assert call_args.kwargs["component_name"] == "ClaimFormatterNode"
+            assert call_args.kwargs["step_name"] == "haystack.component.run"
+
+            # Verify record_step_completed was called with component_name
+            mock_recorder.record_step_completed.assert_called_once()
+            call_args = mock_recorder.record_step_completed.call_args
+            assert call_args.kwargs["component_name"] == "ClaimFormatterNode"
+            assert call_args.kwargs["step_name"] == "haystack.component.run"
+
+    finally:
+        HaystackExecutionTracer.reset_context(token)
+
+
+def test_trace_handles_missing_component_name(setup_global_tracer):
+    """Test trace() handles tags without component_name gracefully."""
+    tracer = setup_global_tracer
+    ctx = ExecutionContext(
+        execution_id="exec-1",
+        organization_id="org-1",
+        pipeline_name="test-pipeline",
+    )
+    token = HaystackExecutionTracer.set_context(ctx)
+
+    try:
+        with patch(
+            "app.observability.haystack_tracer.ExecutionRecorder"
+        ) as mock_recorder_class:
+            mock_recorder = AsyncMock()
+            mock_recorder_class.return_value = mock_recorder
+
+            # Tags without component_name
+            tags = {"component_type": "retriever", "other": "metadata"}
+
+            with tracer.trace(
+                operation_name="haystack.async_pipeline.run", tags=tags
+            ) as span:
+                assert span.tags == tags
+
+            # Verify record_step_started was called with component_name=None
+            mock_recorder.record_step_started.assert_called_once()
+            call_args = mock_recorder.record_step_started.call_args
+            assert call_args.kwargs["component_name"] is None
+            assert call_args.kwargs["step_name"] == "haystack.async_pipeline.run"
+
+    finally:
+        HaystackExecutionTracer.reset_context(token)

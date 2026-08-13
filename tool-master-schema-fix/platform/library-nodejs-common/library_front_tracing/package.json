@@ -1,0 +1,58 @@
+{
+  "name": "@ailevate/library-front-tracing",
+  "version": "0.1.0",
+  "description": "OpenTelemetry tracing library for Node.js frontend services",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "check:code": "tsc --noEmit",
+    "format:code": "biome format --write ./src",
+    "format:code:ci": "biome format ./src",
+    "lint:code": "biome check --fix ./src",
+    "lint:code:ci": "biome check ./src",
+    "precommit": "npm run check:code && npm run format:code && npm run lint:code && npm run test",
+    "precommit:ci": "npm run check:code && npm run format:code:ci && npm run lint:code:ci && npm run test",
+    "lint": "biome check --fix",
+    "format": "biome format --write",
+    "clean": "rimraf dist"
+  },
+  "keywords": [
+    "opentelemetry",
+    "tracing",
+    "nodejs",
+    "instrumentation",
+    "observability"
+  ],
+  "author": "Ailevate LLC",
+  "files": [
+    "dist/**/*",
+    "README.md"
+  ],
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/auto-instrumentations-node": "^0.79.0",
+    "@opentelemetry/exporter-trace-otlp-grpc": "^0.221.0",
+    "@opentelemetry/resources": "^2.10.0",
+    "@opentelemetry/sdk-node": "^0.221.0",
+    "@opentelemetry/semantic-conventions": "^1.40.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.7",
+    "@types/node": "^24.10.1",
+    "@vitest/coverage-v8": "^4.1.8",
+    "rimraf": "^6.1.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.8"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "overrides": {
+    "minimatch@9": "^10.2.5"
+  }
+}

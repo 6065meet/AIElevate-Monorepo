@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/connections/entities/config.json",
+  "title": "Connection Config",
+  "description": "Strict connection-specific configuration union. The config type discriminator must match the top-level connection type.",
+  "anyOf": [
+    { "$ref": "./sql_config.json" },
+    { "$ref": "./smb_config.json" },
+    { "$ref": "./api_config.json" },
+    { "$ref": "./elasticsearch_config.json" },
+    { "$ref": "./mongodb_config.json" }
+  ]
+}

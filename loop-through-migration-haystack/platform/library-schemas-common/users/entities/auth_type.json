@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file:///schemas/users/auth_type.json",
+  "title": "Authentication Type",
+  "type": "string",
+  "description": "Authentication type enum.",
+  "enum": ["MICROSOFT", "GOOGLE", "MAGICLINK", "SAML"],
+  "additionalProperties": false
+}

@@ -1,0 +1,460 @@
+app:
+  description: ''
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: Write Off Ratio
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.2.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1744908812623-source-1744908915976-target
+      selected: false
+      source: '1744908812623'
+      sourceHandle: source
+      target: '1744908915976'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1744908915976-source-1744909948212-target
+      selected: false
+      source: '1744908915976'
+      sourceHandle: source
+      target: '1744909948212'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1744909948212-source-1745867276895-target
+      source: '1744909948212'
+      sourceHandle: source
+      target: '1745867276895'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1745867276895'
+        sourceType: iteration-start
+        targetType: code
+      id: 1745867276895start-source-1745868055666-target
+      source: 1745867276895start
+      sourceHandle: source
+      target: '1745868055666'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1745867276895'
+        sourceType: iteration-start
+        targetType: code
+      id: 1745867276895start-source-1745867819670-target
+      source: 1745867276895start
+      sourceHandle: source
+      target: '1745867819670'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1745867276895'
+        sourceType: code
+        targetType: http-request
+      id: 1745867819670-source-1745868192906-target
+      source: '1745867819670'
+      sourceHandle: source
+      target: '1745868192906'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1745867276895'
+        sourceType: code
+        targetType: http-request
+      id: 1745868055666-source-1745868192906-target
+      source: '1745868055666'
+      sourceHandle: source
+      target: '1745868192906'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInLoop: false
+        sourceType: iteration
+        targetType: end
+      id: 1745867276895-source-1744909049832-target
+      source: '1745867276895'
+      sourceHandle: source
+      target: '1744909049832'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables: []
+      height: 54
+      id: '1744908812623'
+      position:
+        x: 78.18901564041732
+        y: 282
+      positionAbsolute:
+        x: 78.18901564041732
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-51
+            key: ''
+            type: text
+            value: "{\n  \"size\": 15,\n  \"query\": {\n    \"bool\": {\n      \"\
+              must\": [\n        {\n          \"exists\": {\n            \"field\"\
+              : \"claim_adjustment_amount\"\n          }\n        },\n        {\n\
+              \          \"exists\": {\n            \"field\": \"claim_payment_amount\"\
+              \n          }\n        },\n        {\n          \"range\": {\n     \
+              \       \"claim_payment_amount\": {\n              \"gt\": 0\n     \
+              \       }\n          }\n        }\n      ],\n      \"must_not\": [\n\
+              \        {\n          \"exists\": {\n            \"field\": \"write_off_ratio\"\
+              \n          }\n        }\n      ]\n    }\n  }\n}"
+          type: json
+        desc: Fetch cost_to_collection and revenue_collected from Elasticsearch.
+        headers: Content-Type:application/json
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Elastic-connector
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claim_results/search
+        variables: []
+      height: 186
+      id: '1744908915976'
+      position:
+        x: 464
+        y: 282
+      positionAbsolute:
+        x: 464
+        y: 282
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        outputs: []
+        selected: false
+        title: End
+        type: end
+      height: 54
+      id: '1744909049832'
+      position:
+        x: 2118.6269550521683
+        y: 267.52995406545836
+      positionAbsolute:
+        x: 2118.6269550521683
+        y: 267.52995406545836
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "import json\n\ndef main(inputs):\n    # Step 1: Load the JSON string\
+          \ from inputs\n    response_data = json.loads(inputs)\n\n    results = {}\n\
+          \    final_result = []\n\n    for hit in response_data[\"hits\"][\"hits\"\
+          ]:\n        doc_id = hit[\"_id\"]\n        source = hit[\"_source\"]\n\n\
+          \        adjustment = source[\"claim_adjustment_amount\"]\n        payment\
+          \ = source[\"claim_payment_amount\"]\n\n        cost_to_collect = round(adjustment\
+          \ / payment, 4)\n        results[doc_id] = cost_to_collect\n    \n    result_list\
+          \ = [json.dumps({k: v}) for k, v in results.items()]\n    return {\"results\"\
+          : result_list}\n    "
+        code_language: python3
+        desc: Python Script to calculate the cost-to-collect
+        outputs:
+          results:
+            children: null
+            type: array[string]
+        selected: false
+        title: Metrics Calculations
+        type: code
+        variables:
+        - value_selector:
+          - '1744908915976'
+          - body
+          variable: inputs
+      height: 98
+      id: '1744909948212'
+      position:
+        x: 861.2988592362439
+        y: 267.52995406545836
+      positionAbsolute:
+        x: 861.2988592362439
+        y: 267.52995406545836
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        error_handle_mode: terminated
+        height: 437
+        is_parallel: false
+        iterator_selector:
+        - '1744909948212'
+        - results
+        output_selector:
+        - '1745867819670'
+        - results
+        output_type: array[string]
+        parallel_nums: 10
+        selected: false
+        start_node_id: 1745867276895start
+        title: Iteration
+        type: iteration
+        width: 765.4638670343254
+      height: 437
+      id: '1745867276895'
+      position:
+        x: 1216.7233276534794
+        y: 353.59092475362536
+      positionAbsolute:
+        x: 1216.7233276534794
+        y: 353.59092475362536
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 765
+      zIndex: 1
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: 1745867276895start
+      parentId: '1745867276895'
+      position:
+        x: 24
+        y: 68
+      positionAbsolute:
+        x: 1240.7233276534794
+        y: 421.59092475362536
+      selectable: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1002
+    - data:
+        code: "import json\ndef main(inputs) -> dict:\n    parse_response =  json.loads(inputs)\n\
+          \    parsed_string = str(next(iter(parse_response)))\n    space_removed_string\
+          \ = parsed_string.rstrip()\n    return {\"results\": space_removed_string}\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1745867276895'
+        outputs:
+          results:
+            children: null
+            type: string
+        selected: false
+        title: Metrics Keys
+        type: code
+        variables:
+        - value_selector:
+          - '1745867276895'
+          - item
+          variable: inputs
+      height: 54
+      id: '1745867819670'
+      parentId: '1745867276895'
+      position:
+        x: 201.4638670343254
+        y: 109.1805385445021
+      positionAbsolute:
+        x: 1418.1871946878048
+        y: 462.77146329812746
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        code: "import json\ndef main(inputs) -> dict:\n    parse_response =  json.loads(inputs)\n\
+          \    return {\"results\": next(iter(parse_response.values()))}\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1745867276895'
+        outputs:
+          results:
+            children: null
+            type: number
+        selected: false
+        title: Metrics Values
+        type: code
+        variables:
+        - value_selector:
+          - '1745867276895'
+          - item
+          variable: inputs
+      height: 54
+      id: '1745868055666'
+      parentId: '1745867276895'
+      position:
+        x: 211.95162574610276
+        y: 275.21738869304045
+      positionAbsolute:
+        x: 1428.6749533995821
+        y: 628.8083134466658
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-432
+            key: ''
+            type: text
+            value: "{\n    \"write_off_ratio\": {{#1745868055666.results#}}\n}"
+          type: raw-text
+        desc: ''
+        headers: Content-Type:application/json
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1745867276895'
+        method: put
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Update Elastic Documents
+        type: http-request
+        url: http://service-ai-gateway.ai.svc.cluster.local:8000/data/api/v1/data/indices/claim_results/{{#1745867819670.results#}}
+        variables: []
+      height: 174
+      id: '1745868192906'
+      parentId: '1745867276895'
+      position:
+        x: 505.4638670343254
+        y: 108.97466110510163
+      positionAbsolute:
+        x: 1722.1871946878048
+        y: 462.565585858727
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 1002
+    viewport:
+      x: -594.4251394035011
+      y: 203.5532138935174
+      zoom: 0.6500078632543234

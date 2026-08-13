@@ -1,0 +1,14 @@
+{
+  "codeConnect": {
+    "include": ["**/*.figma.tsx", "**/*.figma.jsx"],
+    "label": "React",
+    "interactiveSetupFigmaFileUrl": "https://www.figma.com/design/E2TL5j1lq6zNiNTPJzkPyH/%5Bai%5Dlevate-%7C-Design-System?node-id=212-2791&t=4HGik4IDNZglzzgQ-0",
+    "parser": "react",
+    "importPaths": {
+      "src/*": "@ailevate/design-system"
+    },
+    "paths": {
+      "@/": "src/*"
+    }
+  }
+}

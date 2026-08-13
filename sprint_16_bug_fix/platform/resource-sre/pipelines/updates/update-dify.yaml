@@ -1,0 +1,433 @@
+trigger: none
+pr: none
+
+name: update-dify-${{ parameters.customer }}-${{ parameters.environment }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_dev
+    - global_azdo_sre
+    - global_azdo_internal
+    - global_azdo_production
+  default: global_azdo_dev
+
+- name: location
+  values:
+    - eastus2
+    - francecentral
+  displayName: Azure Region
+
+- name: environment
+  displayName: Environment
+  values:
+    - dev
+    - test
+    - staging
+    - prod
+  default: prod
+
+- name: customer
+  displayName: Customer
+  default: ailevate
+
+variables:
+- group: dify-secrets
+- group: app-cert-wildcard-${{ parameters.environment }}
+- name: namespace
+  value: dify
+- name: customer
+  value: ${{ parameters.customer }}
+- name: environment
+  value: ${{ parameters.environment }}
+- name: platform
+  value: ${{ parameters.customer }}-${{ parameters.environment }}
+- name: location
+  value: ${{ parameters.location }}
+
+stages:       
+  - stage: UpdateDify
+    jobs:
+    - job: UpdateDify
+      workspace:
+        clean: all
+      pool:
+        name: platform-aks
+        demands:
+          - AI_PLATFORM -equals ${{ variables.platform }}
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - pwsh: |
+          $namespace = "dify"
+          if (kubectl get namespace $namespace -o name 2>$null) {
+              Write-Host "Namespace '$namespace' exists. Deleting..."
+              kubectl delete namespace $namespace --wait=true
+          } else {
+              Write-Host "Namespace '$namespace' does not exist. Skipping delete."
+          }
+          exit 0
+        displayName: Nuke Dify namespace
+
+      - pwsh: |
+          kubectl apply -f dify-namespace.yaml
+        workingDirectory: resource-sre/dify/infrastructure
+        displayName: Deploy Dify Namespace
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Fetch KeyVault
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            $kv = Get-AzKeyVault -ResourceGroupName "${{ parameters.customer }}-${{ parameters.environment }}" | Select-Object -ExpandProperty "VaultName" | Select-Object -First 1
+            Write-Host "##vso[task.setvariable variable=platform_kv;]$kv"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3
+
+      - task: AzureKeyVault@2
+        displayName: Fetch Dify user and pass
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          KeyVaultName: '$(platform_kv)'
+          SecretsFilter: dify-username,dify-password
+        retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace tokens in Dify infra
+        inputs:
+          targetFiles: |
+            dify-secret.yaml
+            dify-configmap.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/dify/infrastructure
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f infrastructure/
+        workingDirectory: resource-sre/dify
+        displayName: Deploy Dify Infrastructure
+        retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace tokens in Dify services
+        inputs:
+          targetFiles: |
+            api.pem.yaml
+            api.yaml
+            nginx.yaml
+            plugin-daemon.yaml
+            postgres.yaml
+            redis.yaml
+            sandbox.yaml
+            ssrf-proxy.yaml
+            weaviate.yaml
+            web.yaml
+            worker.yaml
+            log-cleanup-job.yaml
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/dify/services
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f postgres.yaml
+          kubectl apply -f redis.yaml
+        workingDirectory: resource-sre/dify/services
+        displayName: Deploy Postgres and Redis
+        retryCountOnTaskFailure: 3
+
+      - script: |
+          echo "Waiting for pod to leave ContainerCreating..."
+          for i in {1..30}; do
+            STATUS=$(kubectl get pod -l app=dify-postgres -n dify -o jsonpath='{.items[0].status.phase}')
+            echo "Current pod phase: $STATUS"
+            if [ "$STATUS" == "Running" ]; then
+              break
+            fi
+            sleep 5
+          done
+        displayName: Wait for PostgreSQL pod to be Running
+
+      - script: |
+          echo "Waiting for PostgreSQL pod to become Ready..."
+          kubectl wait --for=condition=ready pod -l app=dify-postgres -n dify --timeout=90s
+        displayName: Wait for PostgreSQL readiness
+
+      - task: Bash@3
+        displayName: Wait for PostgreSQL readiness log-based
+        inputs:
+          targetType: inline
+          script: |
+            POD=$(kubectl get pod -n dify -l app=dify-postgres -o jsonpath="{.items[0].metadata.name}")
+            TIMEOUT=120
+            INTERVAL=5
+            end=$((SECONDS + TIMEOUT))
+            while [ $SECONDS -lt $end ]; do
+              if kubectl logs $POD -n dify | grep -q "database system is ready to accept connections"; then
+                echo "✅ PostgreSQL is ready (log confirmed)"
+                exit 0
+              fi
+              echo "⏳ Still waiting for PostgreSQL to be fully ready..."
+              sleep $INTERVAL
+            done
+
+            echo "❌ PostgreSQL not ready in time"
+            exit 1
+
+      - script: |
+          echo "PostgreSQL looks ready"
+          kubectl get pod -n dify -l app=dify-postgres
+        displayName: Get PostgreSQL
+
+      - pwsh: |
+          kubectl apply -f web.yaml
+        workingDirectory: resource-sre/dify/services
+        displayName: Deploy Web
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f api.yaml
+        workingDirectory: resource-sre/dify/services
+        displayName: Deploy API
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f plugin-daemon.yaml
+        workingDirectory: resource-sre/dify/services
+        displayName: Deploy plugin-daemon
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f sandbox.yaml
+        workingDirectory: resource-sre/dify/services
+        displayName: Deploy Sandbox
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f nginx.yaml
+        workingDirectory: resource-sre/dify/services
+        displayName: Deploy NginX
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f weaviate.yaml
+        workingDirectory: resource-sre/dify/services
+        displayName: Deploy Weaviate
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f worker.yaml
+        workingDirectory: resource-sre/dify/services
+        displayName: Deploy Worker
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f ssrf-proxy.yaml
+        workingDirectory: resource-sre/dify/services
+        displayName: Deploy ssrf-proxy
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          kubectl apply -f log-cleanup-job.yaml
+        workingDirectory: resource-sre/dify/services
+        displayName: Deploy log-cleanup-job
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          $startTime = Get-Date
+          $endTime = $startTime.AddMinutes(3)
+
+          do {
+              $currentTime = Get-Date
+              $podStatus = (kubectl get po -n dify dify-api-0 -o json | ConvertFrom-Json).status.containerStatuses.ready
+              Write-Host "Waiting for dify-api readiness probe, current state is $podStatus"
+              Start-Sleep -Seconds 3
+          } until (($podStatus -eq "True") -or ($currentTime -ge $endTime))
+
+          if ($podStatus -eq "True") {
+              Write-Output "dify-api is ready."
+              Start-Sleep -Seconds 60
+          } else {
+              throw "There is something wrong with dify-api, please investigate."
+          }
+        displayName: Dify-api readiness
+
+      - ${{ if in(parameters.environment, 'dev', 'test', 'staging') }}:
+        - pwsh: |
+            Write-Host "##vso[task.setvariable variable=base64-wildcard-app-cert]$(base64-wildcard-app-cert-${{ parameters.environment }})"
+            Write-Host "##vso[task.setvariable variable=base64-wildcard-app-key]$(base64-wildcard-app-key-${{ parameters.environment }})"
+          displayName: Wildcard Cert Transform
+
+        - task: replacetokens@6
+          displayName: Replace wildcard tokens
+          inputs:
+            targetFiles: |
+              resource-sre/dify/wildcard-app-cert-secret.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+            kubectl apply -f wildcard-app-cert-secret.yaml
+          displayName: Deploy app-cert-secret
+          workingDirectory: resource-sre/dify
+          retryCountOnTaskFailure: 3
+
+        - task: replacetokens@6
+          displayName: Replace DNS name in Dify ingress
+          inputs:
+            targetFiles: dify-web-ingress.yaml
+            tokenPattern: custom
+            tokenPrefix: '<-'
+            tokenSuffix: '->'
+            rootDirectory: resource-sre/ingress
+          retryCountOnTaskFailure: 3
+
+        - pwsh: |
+              kubectl apply -f dify-web-ingress.yaml
+              if($?){
+                Write-Output " Ingress Dify is deployed successfully"
+              }
+              else
+              {
+                Write-Output "Retrying deployment of Dify ingress"
+                kubectl apply -f dify-web-ingress.yaml
+                if (-not $?) {
+                    Write-Output "Failed to deploy Dify ingress"
+                    Exit 1
+                }
+              }
+          workingDirectory: resource-sre/ingress
+          displayName: Deploy Dify Ingress
+          retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          $namespace = "dify"
+
+          # Get all pods and their statuses
+          $poddump = kubectl get pods -n $namespace --no-headers | ForEach-Object { ($_ -split '\s+')[2] }
+          
+          # Count non-running/completed pods
+          $notReady = $poddump | Where-Object { $_ -ne "Running" -and $_ -ne "Completed" }
+
+          if ($notReady.Count -eq 0) {
+              Write-Host "✅ All pods are Running or Completed in namespace '$namespace'."
+              exit 0
+          } else {
+              Write-Host "❌ Some pods are not in Running or Completed state:"
+              kubectl get pods -n $namespace
+              exit 1
+          }
+        displayName: Checks pod are running
+
+      - pwsh: |
+          $DIFY_SERVICE_URL = "http://dify-nginx.dify.svc.cluster.local:80"
+          $initPassword = "password"
+          $email = "$(dify-username)"
+          $password = "$(dify-password)"
+          $name = "Admin"
+
+          # Create a web session to maintain cookies between requests
+          $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+
+          # Initialize Dify
+          Write-Host "Initializing Dify with password..."
+          $initBody = @{
+              password = $initPassword
+          } | ConvertTo-Json
+
+          try {
+              $initResponse = Invoke-RestMethod -Uri "$DIFY_SERVICE_URL/console/api/init" -Method POST -Body $initBody -ContentType "application/json" -WebSession $session
+              Write-Host "Dify initialization successful"
+          } catch {
+              throw "Dify initialization failed or already initialized: $($_.Exception.Message)"
+          }
+
+          # Setup Dify user (using the same session to pass cookies)
+          Write-Host "Setting up Dify user..."
+          $setupBody = @{
+              email = $email
+              password = $password
+              name = $name
+          } | ConvertTo-Json
+
+          try {
+              $setupResponse = Invoke-RestMethod -Uri "$DIFY_SERVICE_URL/console/api/setup" -Method POST -Body $setupBody -ContentType "application/json" -WebSession $session
+              Write-Host "Dify user setup successful"
+          } catch {
+              throw "Dify user setup failed or already exists: $($_.Exception.Message)"
+          }
+        displayName: Initialize and Setup Dify
+        retryCountOnTaskFailure: 3
+
+      - pwsh: |
+          $startTime = Get-Date
+          $endTime = $startTime.AddMinutes(3)
+          $allChecksPass = $false
+
+          do {
+              $currentTime = Get-Date
+              $checksPassedThisRound = $true
+
+              # Check 1: Verify INIT_PASSWORD env variable in dify-api
+              Write-Host "Checking for INIT_PASSWORD environment variable in dify-api..."
+              try {
+                  $envVars = kubectl exec dify-api-0 -n dify -- env | Select-String "INIT_PASSWORD"
+                  if ($envVars) {
+                      Write-Host "✓ INIT_PASSWORD environment variable found"
+                  } else {
+                      Write-Host "✗ INIT_PASSWORD environment variable not found"
+                      $checksPassedThisRound = $false
+                  }
+              } catch {
+                  Write-Host "✗ Failed to check INIT_PASSWORD environment variable: $($_.Exception.Message)"
+                  $checksPassedThisRound = $false
+              }
+
+              # Check 2: Verify database setup by querying dify_setups table
+              Write-Host "Checking dify_setups table in PostgreSQL..."
+              try {
+                  $query = "SELECT dify_setups.version, dify_setups.setup_at FROM dify_setups LIMIT 1;"
+                  $result = kubectl exec dify-postgres-0 -n dify -- psql -U postgres -d dify -t -c "$query" 2>$null
+                  if ($result -and $result.Trim() -ne "") {
+                      Write-Host "✓ Database setup verified - found setup record: $($result.Trim())"
+                  } else {
+                      Write-Host "✗ Database setup not complete - no setup record found"
+                      $checksPassedThisRound = $false
+                  }
+              } catch {
+                  Write-Host "✗ Failed to query dify_setups table: $($_.Exception.Message)"
+                  $checksPassedThisRound = $false
+              }
+
+              if ($checksPassedThisRound) {
+                  Write-Host "✓ All Dify verification checks passed"
+                  $allChecksPass = $true
+              } else {
+                  Write-Host "⏳ Some checks failed, retrying in 60 seconds..."
+                  Start-Sleep -Seconds 60
+              }
+
+          } until (($allChecksPass) -or ($currentTime -ge $endTime))
+
+          if ($allChecksPass) {
+              Write-Output "Dify verification completed successfully."
+          } else {
+              throw "Dify verification failed after 3 minutes. Please investigate."
+          }
+        displayName: Verify Dify initialization
+
+      - pwsh: |
+          kubectl rollout restart deployment service-ai-workflow -n ai
+        displayName: Restart ai-workflow
+        workingDirectory: service-ai-workflow
+        retryCountOnTaskFailure: 3

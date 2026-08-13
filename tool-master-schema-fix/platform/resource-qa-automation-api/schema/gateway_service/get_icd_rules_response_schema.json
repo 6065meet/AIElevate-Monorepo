@@ -1,0 +1,145 @@
+{
+  "type": "object",
+  "properties": {
+    "docs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule_id": {
+            "type": "string"
+          },
+          "rule_type": {
+            "type": "string"
+          },
+          "fiscal_year": {
+            "type": "string"
+          },
+          "category3": {
+            "type": "string"
+          },
+          "anchor_code": {
+            "type": "string"
+          },
+          "anchor_code_normalized": {
+            "type": "string"
+          },
+          "target_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_code_normalized": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_range_start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_range_start_normalized": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_range_end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_range_end_normalized": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note_id": {
+            "type": "string"
+          },
+          "note_type": {
+            "type": "string"
+          },
+          "requires_7th_character": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "requires_placeholder_x": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "min_base_characters_before_7th": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "severity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allowed_7th_characters": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "seven_character_mode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "placeholder_strategy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "base_length_before_7th": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "anchor_depth": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rule_scope": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "extension_definitions": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+import { Meta, Canvas, ArgTypes, Description } from '@storybook/addon-docs/blocks'
+import * as Stories from './Grid.stories'
+
+<Meta of={Stories} />
+
+# Grid
+
+Grid is a generic, MUI-style layout primitive for responsive page composition.
+
+## Key behaviors
+
+- Grid is an item by default.
+- Add container to create a layout container.
+- Use item-mode Grid instances (without the container prop) as child items.
+- Default layout uses a 12-column model through CSS fallback.
+- Supports responsive columns up to 24 for fine-grained layouts.
+- Spacing uses numeric values (for example 1, 2, 4), with default spacing set to 2.
+- Supports item size values of numeric span, auto, and grow.
+- Nested containers inherit columns and spacing unless explicitly overridden.
+
+## Spacing scale
+
+Grid spacing follows a MUI-style numeric API. Value `1` equals one design-system spacing step (`var(--spacing-standard-8, 0.5rem)`), and `2` is the default.
+
+For consistency across custom styles, use the shared helper from the library:
+
+```ts
+import { spacing } from '@/service-design-system/lib'
+
+spacing(2) // => calc(2*var(--spacing-standard-8,0.5rem))
+```
+
+## Story helper note
+
+Some stories render a small `DemoItem` helper component only to visualize item boundaries. It is not part of the Grid API.
+The child content of an item-mode Grid can be any React content.
+
+## Not in scope
+
+- Grid is not a data grid.
+- Grid intentionally does not support direction column or column-reverse.
+- For vertical stacking, compose with the Stack component inside a grid item.
+
+## Auto-fit note
+
+Auto-fit mode is intentionally not included in v1 to keep the core API aligned with strict column math.
+A focused follow-up can add an explicit autoFitMin prop if product teams need card-style auto-placement behavior.
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Stories
+
+### Fluid grids
+
+#### Basic grid
+<Description of={Stories.BasicGrid} />
+<Canvas of={Stories.BasicGrid} />
+
+#### Multiple breakpoints
+<Description of={Stories.MultipleBreakpoints} />
+<Canvas of={Stories.MultipleBreakpoints} />
+
+### Spacing
+
+Use the spacing prop to control the space between children. Values can be numeric (including decimals) and are converted through the shared spacing helper.
+
+#### Row and column spacing
+<Description of={Stories.RowAndColumnSpacing} />
+<Canvas of={Stories.RowAndColumnSpacing} />
+
+### Responsive values
+<Description of={Stories.ResponsiveValues} />
+<Canvas of={Stories.ResponsiveValues} />
+
+### Interactive
+<Description of={Stories.Interactive} />
+<Canvas of={Stories.Interactive} />
+
+### Auto-layout
+<Description of={Stories.AutoLayout} />
+<Canvas of={Stories.AutoLayout} />
+
+#### Variable width content
+<Description of={Stories.VariableWidthContent} />
+<Canvas of={Stories.VariableWidthContent} />
+
+### Nested grid
+
+The grid container that renders as a direct child inside another grid container is a nested grid that inherits columns and spacing from the top level. It can also inherit top-level layout props.
+
+Note that a nested grid container should be a direct child of another grid container. If non-grid elements are placed in between, the nested container starts as a new root container.
+
+#### Inheriting spacing
+<Description of={Stories.InheritingSpacing} />
+<Canvas of={Stories.InheritingSpacing} />
+
+#### Inheriting columns
+<Description of={Stories.InheritingColumns} />
+<Canvas of={Stories.InheritingColumns} />
+
+### Columns
+<Description of={Stories.Columns} />
+<Canvas of={Stories.Columns} />
+
+### Offset
+<Description of={Stories.Offset} />
+<Canvas of={Stories.Offset} />
+
+### Custom breakpoints
+<Description of={Stories.CustomBreakpoints} />
+<Canvas of={Stories.CustomBreakpoints} />
+
+### Column direction
+<Description of={Stories.ColumnDirection} />
+<Canvas of={Stories.ColumnDirection} />

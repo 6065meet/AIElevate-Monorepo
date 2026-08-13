@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "dom"],
+    "types": ["cypress", "node", "@badeball/cypress-cucumber-preprocessor"],
+    "moduleResolution": "node",
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@/library-common-resources/*": ["../library-nodejs-common/library-common-resources/src/*"],
+      "@badeball/cypress-cucumber-preprocessor/*": ["./node_modules/@badeball/cypress-cucumber-preprocessor/dist/subpath-entrypoints/*"]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "../library-nodejs-common/library-common-resources/src"
+  ],
+  "exclude": [
+    "../library-nodejs-common/library-common-resources/src/**/*.test.ts"
+  ]
+}

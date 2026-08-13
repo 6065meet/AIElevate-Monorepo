@@ -1,0 +1,534 @@
+{
+    "id": "2413263",
+    "encounter": {
+      "id": "4619065"
+    },
+    "organization_id": "ZkRjzpgBH08jQQ4I4Jz3",
+    "service_dates": {
+      "start": "2025-02-18T00:00:00Z",
+      "end": "2025-02-18T00:00:00Z"
+    },
+    "summary": "The claim was denied due to insufficient documentation of medical necessity for the telehealth visit and other services. The telehealth visit and risk assessment require additional documentation to justify their medical necessity under the patient's chronic conditions. The SBIRT and depression screening services were not medically necessary with the current diagnoses and should be resubmitted with appropriate diagnoses or not resubmitted. The comprehensive care plan was denied due to an invalid CPT code and missing documentation, which can be resolved by resubmitting with the correct code and supporting documentation.",
+    "patient": {
+      "id": "273ffaad-08c5-4730-9fb3-8fe96df99082",
+      "firstname": "Jo",
+      "middlename": "A                        ",
+      "lastname": "Waldrop",
+      "birthdate": "1942-10-14",
+      "address": "1107 N 61st Street",
+      "city": "Waco",
+      "country": "USA",
+      "sex": "F"
+    },
+    "provider": {
+      "firstname": "William",
+      "middlename": "R",
+      "lastname": "Pitts",
+      "npi": "1891799300"
+    },
+    "payer": {
+      "id": "ba077662-14fb-4fb7-84a0-85ccc30cb684",
+      "name": "AARP Mcr Adv Giveback UHC TX-32 (PPO)"
+    },
+    "status": "complete",
+    "services": [
+      {
+        "id": "a7fa68a0-5c10-4c53-b65f-fced191e1275",
+        "dates": {
+          "start": "2025-02-18T00:00:00Z",
+          "end": "2025-02-18T00:00:00Z"
+        },
+        "payment": {
+          "billed_amount": 40,
+          "allowed_amount": 0,
+          "paid_amount": 40,
+          "denied_amount": 0,
+          "potential_amount": 40
+        },
+        "diagnosis": [
+          {
+            "value": "I10",
+            "type": "ICD-10",
+            "description": "Essential (primary) hypertension",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          },
+          {
+            "value": "E78.49",
+            "type": "ICD-10",
+            "description": "Other hyperlipidemia",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          }
+        ],
+        "procedure": {
+          "value": "99211mds",
+          "type": "CPT-4",
+          "description": "Telehealth Visit"
+        },
+        "adjustments": [
+          {
+            "nature": "denial",
+            "type": "coding-error",
+            "created_at": "2025-08-22T15:57:42Z",
+            "amount": 40,
+            "carc_code": "",
+            "rarc_code": "",
+            "description": ""
+          }
+        ],
+        "recommendation": {
+          "created_at": "2025-08-22T15:55:51Z",
+          "confidence_score": 0.85,
+          "payment": {
+            "billed_amount": 40,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 40,
+            "potential_amount": 40
+          },
+          "diagnosis": [
+            {
+              "value": "I10",
+              "type": "ICD-10",
+              "description": "Essential (primary) hypertension"
+            },
+            {
+              "value": "E78.49",
+              "type": "ICD-10",
+              "description": "Other hyperlipidemia"
+            }
+          ],
+          "procedure": {
+            "value": "99211mds",
+            "type": "CPT",
+            "description": "Telehealth Visit"
+          },
+          "summary": "The denial of the telehealth visit (CPT 99211mds) is likely due to insufficient documentation of medical necessity under the patient\u2019s Medicare Advantage plan. The strongest path forward is to submit an appeal with enhanced documentation to justify the medical necessity of the telehealth visit."
+        }
+      },
+      {
+        "id": "8ebd33c2-b7af-4b2e-b05d-bf4520078d26",
+        "dates": {
+          "start": "2025-02-18T00:00:00Z",
+          "end": "2025-02-18T00:00:00Z"
+        },
+        "payment": {
+          "billed_amount": 9,
+          "allowed_amount": 8,
+          "paid_amount": 0,
+          "denied_amount": 0,
+          "potential_amount": 0
+        },
+        "diagnosis": [
+          {
+            "value": "I10",
+            "type": "ICD-10",
+            "description": "Essential (primary) hypertension",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          },
+          {
+            "value": "E78.49",
+            "type": "ICD-10",
+            "description": "Other hyperlipidemia",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          }
+        ],
+        "procedure": {
+          "value": "96160mds",
+          "type": "CPT-4",
+          "description": "Risk Assess Score And Doc, Per Stdz Inst"
+        },
+        "adjustments": [
+          {
+            "nature": "denial",
+            "type": "coding-error",
+            "created_at": "2025-08-22T15:57:42Z",
+            "amount": 9,
+            "carc_code": "",
+            "rarc_code": "",
+            "description": ""
+          }
+        ],
+        "recommendation": {
+          "created_at": "2025-08-22T15:55:24Z",
+          "confidence_score": 0.9,
+          "payment": {
+            "billed_amount": 9,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 9,
+            "potential_amount": 9
+          },
+          "diagnosis": [
+            {
+              "value": "I10",
+              "type": "ICD-10",
+              "description": "Essential (primary) hypertension"
+            },
+            {
+              "value": "E78.49",
+              "type": "ICD-10",
+              "description": "Other hyperlipidemia"
+            }
+          ],
+          "procedure": {
+            "value": "96160mds",
+            "type": "CPT",
+            "description": "Risk Assess Score And Doc, Per Stdz Inst"
+          },
+          "summary": "Resubmit the claim with enhanced documentation that explicitly states the risk assessment was performed and the the clinical rationale, such as 'Cardiovascular risk assessment was performed using standardized tools to guide ongoing management of CAD, HTN, and hyperlipidemia.' This directly addresses the lack of documentation and aligns the service with the patient's chronic conditions."
+        }
+      },
+      {
+        "id": "4faf9735-1a96-4929-a793-5d8633e13f2b",
+        "dates": {
+          "start": "2025-02-18T00:00:00Z",
+          "end": "2025-02-18T00:00:00Z"
+        },
+        "payment": {
+          "billed_amount": 75,
+          "allowed_amount": 0,
+          "paid_amount": 0,
+          "denied_amount": 75,
+          "potential_amount": 75
+        },
+        "diagnosis": [
+          {
+            "value": "I10",
+            "type": "ICD-10",
+            "description": "Essential (primary) hypertension",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          },
+          {
+            "value": "E78.49",
+            "type": "ICD-10",
+            "description": "Other hyperlipidemia",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          }
+        ],
+        "procedure": {
+          "value": "G0396mds",
+          "type": "CPT-4",
+          "description": "SBIRT Screen/interv, 15-30min"
+        },
+        "adjustments": [
+          {
+            "nature": "denial",
+            "type": "coding-error",
+            "created_at": "2025-08-22T15:57:42Z",
+            "amount": 75,
+            "carc_code": "CO234",
+            "rarc_code": "M15",
+            "description": "Adjustment code for mandated federal, st; Services Bundled"
+          }
+        ],
+        "recommendation": {
+          "created_at": "2025-08-22T15:55:28Z",
+          "confidence_score": 0.85,
+          "payment": {
+            "billed_amount": 75,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 75,
+            "potential_amount": 75
+          },
+          "diagnosis": [
+            {
+              "value": "I10",
+              "type": "ICD-10",
+              "description": "Hypertension"
+            },
+            {
+              "value": "E78.5",
+              "type": "ICD-10",
+              "description": "Hyperlipidemia"
+            }
+          ],
+          "procedure": {
+            "value": "G0396mds",
+            "type": "CPT",
+            "description": "SBIRT Screen/Interv, 15-30min"
+          },
+          "summary": "Resubmit the claim with appropriate diagnoses that support the medical necessity of the SBIRT screen (e.g., behavioral health or substance use risk). If the the SBIRT screen was not performed, dispute the denial and do not resubmit the the service line."
+        }
+      },
+      {
+        "id": "506fe1f6-a174-433a-ab0e-7c2899043b85",
+        "dates": {
+          "start": "2025-02-18T00:00:00Z",
+          "end": "2025-02-18T00:00:00Z"
+        },
+        "payment": {
+          "billed_amount": 47,
+          "allowed_amount": 0,
+          "paid_amount": 0,
+          "denied_amount": 47,
+          "potential_amount": 47
+        },
+        "diagnosis": [
+          {
+            "value": "I10",
+            "type": "ICD-10",
+            "description": "Essential (primary) hypertension",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          },
+          {
+            "value": "E78.49",
+            "type": "ICD-10",
+            "description": "Other hyperlipidemia",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          }
+        ],
+        "procedure": {
+          "value": "G0444mds",
+          "type": "CPT-4",
+          "description": "Annual Depression Screening, 5-15 Min"
+        },
+        "adjustments": [
+          {
+            "nature": "denial",
+            "type": "coding-error",
+            "created_at": "2025-08-22T15:57:42Z",
+            "amount": 47,
+            "carc_code": "CO234",
+            "rarc_code": "M15",
+            "description": "Adjustment code for mandated federal, st; Services Bundled"
+          }
+        ],
+        "recommendation": {
+          "created_at": "2025-08-22T15:55:40Z",
+          "confidence_score": 90,
+          "payment": {
+            "billed_amount": 47,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 47,
+            "potential_amount": 47
+          },
+          "diagnosis": [
+            {
+              "value": "I10",
+              "type": "ICD-10",
+              "description": "Essential hypertension"
+            },
+            {
+              "value": "E78.49",
+              "type": "ICD-10",
+              "description": "Other hyperlipidemia"
+            },
+            {
+              "value": "I25.1",
+              "type": "ICD-10",
+              "description": "Coronary artery disease"
+            }
+          ],
+          "procedure": {
+            "value": "G0444mds",
+            "type": "CPT",
+            "description": "Annual Depression Screening, 5-15 Min"
+          },
+          "summary": "The service line for 'Annual Depression Screening, 5-15 Min' (CPT Code: G0444mds) was denied due to lack of medical necessity and bundling issues. The clinical documentation does not support the medical necessity of the depression screening. The best course of action is to write off the denied service line and focus on resolving the remaining denied lines with appropriate documentation."
+        }
+      },
+      {
+        "id": "7a86423d-baff-4384-b258-b348f13b47bf",
+        "dates": {
+          "start": "2025-02-18T00:00:00Z",
+          "end": "2025-02-18T00:00:00Z"
+        },
+        "payment": {
+          "billed_amount": 40,
+          "allowed_amount": 0,
+          "paid_amount": 0,
+          "denied_amount": 40,
+          "potential_amount": 40
+        },
+        "diagnosis": [
+          {
+            "value": "I10",
+            "type": "ICD-10",
+            "description": "Essential (primary) hypertension",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          },
+          {
+            "value": "E78.49",
+            "type": "ICD-10",
+            "description": "Other hyperlipidemia",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          }
+        ],
+        "procedure": {
+          "value": "G0136mds",
+          "type": "CPT-4",
+          "description": "SDoH Risk Assess Tool"
+        },
+        "adjustments": [
+          {
+            "nature": "denial",
+            "type": "coding-error",
+            "created_at": "2025-08-22T15:57:42Z",
+            "amount": 40,
+            "carc_code": "",
+            "rarc_code": "",
+            "description": ""
+          }
+        ],
+        "recommendation": {
+          "created_at": "2025-08-22T15:55:07Z",
+          "confidence_score": 0.9,
+          "payment": {
+            "billed_amount": 40,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 40,
+            "potential_amount": 40
+          },
+          "diagnosis": [
+            {
+              "value": "I10",
+              "type": "ICD-10",
+              "description": "Essential (primary) hypertension"
+            },
+            {
+              "value": "E78.49",
+              "type": "ICD-10",
+              "description": "Other hyperlipidemia"
+            }
+          ],
+          "procedure": {
+            "value": "G0136mds",
+            "type": "CPT",
+            "description": "SDoH Risk Assess Tool"
+          },
+          "summary": "Resubmit the claim with enhanced clinical documentation that explicitly links the SDoH Risk Assess Tool (G0136mds) to the patient\u2019s chronic conditions (I10, E78.49, CAD) to justify medical necessity. This will increase the likelihood of payment."
+        }
+      },
+      {
+        "id": "09f2ab6b-8d78-4fa7-971d-fa79a9ed630f",
+        "dates": {
+          "start": "2025-02-18T00:00:00Z",
+          "end": "2025-02-18T00:00:00Z"
+        },
+        "payment": {
+          "billed_amount": 120,
+          "allowed_amount": 0,
+          "paid_amount": 0,
+          "denied_amount": 120,
+          "potential_amount": 120
+        },
+        "diagnosis": [
+          {
+            "value": "I10",
+            "type": "ICD-10",
+            "description": "Essential (primary) hypertension",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          },
+          {
+            "value": "E78.49",
+            "type": "ICD-10",
+            "description": "Other hyperlipidemia",
+            "citation": {
+              "id": "https://www.cdc.gov/nchs/icd/icd-10-cm/index.html"
+            }
+          }
+        ],
+        "procedure": {
+          "value": "G0506mds",
+          "type": "CPT-4",
+          "description": "Comprehensive Care Plan"
+        },
+        "adjustments": [
+          {
+            "nature": "denial",
+            "type": "coding-error",
+            "created_at": "2025-08-22T15:57:42Z",
+            "amount": 120,
+            "carc_code": "CO16",
+            "rarc_code": "M51",
+            "description": "Claim/Service Pending Addtl Info; Missing/Invalid Procedure Code(s"
+          }
+        ],
+        "recommendation": {
+          "created_at": "2025-08-22T15:55:13Z",
+          "confidence_score": 0.9,
+          "payment": {
+            "billed_amount": 120,
+            "allowed_amount": 0,
+            "paid_amount": 0,
+            "denied_amount": 120,
+            "potential_amount": 120
+          },
+          "diagnosis": [
+            {
+              "value": "I10",
+              "type": "ICD-10",
+              "description": "Essential (primary) hypertension"
+            },
+            {
+              "value": "E78.49",
+              "type": "ICD-10",
+              "description": "Hyperlipidemia, unspecified"
+            }
+          ],
+          "procedure": {
+            "value": "G0506",
+            "type": "CPT",
+            "description": "Comprehensive care plan management for multiple chronic conditions"
+          },
+          "summary": "Resubmit the claim with the correct CPT code (G0506) and include supporting documentation that clearly links the care plan to the patient's chronic conditions (CAD, HTN, HLD)."
+        }
+      }
+    ],
+    "recommendation": {
+      "created_at": "2025-08-22T15:57:41Z",
+      "confidence_score": 0.85,
+      "payment": {
+        "billed_amount": 331,
+        "allowed_amount": 0,
+        "paid_amount": 0,
+        "denied_amount": 331,
+        "potential_amount": 331
+      },
+      "summary": "The claim was denied due to insufficient documentation of medical necessity for the telehealth visit and other services. The telehealth visit and risk assessment require additional documentation to justify their medical necessity under the patient's chronic conditions. The SBIRT and depression screening services were not medically necessary with the current diagnoses and should be resubmitted with appropriate diagnoses or not resubmitted. The comprehensive care plan was denied due to an invalid CPT code and missing documentation, which can be resolved by resubmitting with the correct code and supporting documentation.",
+      "analysis": {
+        "instructions": "The claim was denied due to insufficient documentation of medical necessity for the telehealth visit and other services. To resolve the denial, the provider should resubmit the enhanced documentation that clearly links the the services to the patient's chronic conditions and justifies the medical necessity. For the SBIRT and depression screening services, the should be resubmitted with appropriate diagnoses or not resubmitted if not medically necessary. The comprehensive care plan should be resubmitted with the correct CPT code and supporting documentation.",
+        "rationale": "The denial is primarily due to a lack of sufficient documentation to support the medical necessity of the services billed. The telehealth visit, risk assessment, and care plan require additional documentation to justify their medical necessity under the patient's chronic conditions. The SBIRT and depression screening services were not medically necessary with the current diagnoses and should be resubmitted with appropriate diagnoses or not resubmitted. The comprehensive care plan was denied due to an invalid CPT code and missing documentation, which can be resolved by resubmitting with the correct code and supporting documentation."
+      }
+    },
+    "created_at": "2025-08-22T15:57:41Z",
+    "write_off_ratio": 100,
+    "accounts_receivable": 331,
+    "revenue_recollection_rate": 0,
+    "claimId": "2413263",
+    "patientName": "Jo Waldrop",
+    "dateOfService": "2025-08-22T15:57:41Z",
+    "patientId": "273ffaad-08c5-4730-9fb3-8fe96df99082",
+    "billedAmount": 331,
+    "allowedAmount": 0,
+    "paidAmount": 0,
+    "deniedAmount": 331,
+    "potentialAmount": 331,
+    "updated_at": "2025-08-22T15:57:42Z",
+    "has837": true
+  }

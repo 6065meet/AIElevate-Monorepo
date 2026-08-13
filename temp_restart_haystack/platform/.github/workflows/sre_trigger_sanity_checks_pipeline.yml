@@ -1,0 +1,453 @@
+name: Sanity Checks Gate
+
+on:
+  push:                   # No filters — required for GitHub required status check
+    branches: ["**"]      # registration so the check name is known on the main ruleset
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - "service-*/**"
+      - "library-*/**"
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "PR number — use after triggering the AZDO pipeline to refresh the gate"
+        required: true
+        type: string
+
+# Cancel any earlier gate run for the same PR when a new commit is pushed.
+# Push events embed the commit SHA in the group so their runs never collide.
+concurrency:
+  group: sanity-check-gate-${{ github.event.pull_request.number || inputs.pr_number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  # ============================================================================
+  # Sanity Check Gate
+  #
+  # Behaviour summary:
+  #   push event        → pass-through exit 0 (keeps check name registered on main)
+  #   PR opened         → post instructions comment; immediately evaluate any AZDO run
+  #   PR synchronize    → only accept AZDO runs queued AFTER the push; update comment
+  #   workflow_dispatch → no timestamp filter; developer provides PR number manually
+  #
+  # The single PR comment (marker: <!-- sanity-check-gate -->) is created on first
+  # run and updated in-place on every subsequent execution.
+  # ============================================================================
+  sanity_check_gate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check AZDO Pipeline #93 Status & Update PR Comment
+        env:
+          AZDO_PAT:            ${{ secrets.AZDO_RAW_PAT_READ_BUILD_PIPELINE_STATUS }}
+          GITHUB_TOKEN:        ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_NAME:   ${{ github.event_name }}
+          GITHUB_EVENT_ACTION: ${{ github.event.action }}
+          PR_NUMBER:           ${{ github.event.pull_request.number || inputs.pr_number }}
+          # Only populated on synchronize — filters out AZDO runs from before the push
+          AFTER_TIMESTAMP:     ${{ github.event.action == 'synchronize' && github.event.pull_request.updated_at || '' }}
+          REPO:                ${{ github.repository }}
+        run: |
+          python <<'EOF'
+          import os
+          import sys
+          import base64
+          import json
+          import time
+          from urllib.request import Request, urlopen
+          from urllib.error import URLError, HTTPError
+          from urllib.parse import quote
+
+          # ============================================================================
+          # Constants
+          # ============================================================================
+          AZDO_ORG              = "ailevate"
+          AZDO_PROJECT          = "Platform"
+          AZDO_PIPELINE_DEF_ID  = "93"
+          AZDO_API_VERSION      = "7.1"
+          AZDO_PIPELINE_URL     = (
+              f"https://dev.azure.com/{AZDO_ORG}/{AZDO_PROJECT}"
+              f"/_build?definitionId={AZDO_PIPELINE_DEF_ID}"
+          )
+
+          COMMENT_MARKER        = "<!-- sanity-check-gate -->"
+          POLL_INTERVAL_SECONDS = 30
+
+          # ============================================================================
+          # Environment
+          # ============================================================================
+          EVENT_NAME       = os.environ.get("GITHUB_EVENT_NAME", "").strip()
+          EVENT_ACTION     = os.environ.get("GITHUB_EVENT_ACTION", "").strip()
+          PR_NUMBER        = os.environ.get("PR_NUMBER", "").strip()
+          AFTER_TIMESTAMP  = os.environ.get("AFTER_TIMESTAMP", "").strip()
+          AZDO_PAT         = os.environ.get("AZDO_PAT", "").strip()
+          GITHUB_TOKEN     = os.environ.get("GITHUB_TOKEN", "").strip()
+          REPO             = os.environ.get("REPO", "").strip()
+
+          # ============================================================================
+          # Pass-through for direct push events
+          # No PR context exists on a push to a branch; we exit 0 immediately so the
+          # required-status-check engine on the main ruleset sees the job as passed.
+          # ============================================================================
+          if EVENT_NAME == "push":
+              print("ℹ️  Direct push event — no PR context. Gate does not apply.")
+              print("✅ Passing check.")
+              sys.exit(0)
+
+          if not PR_NUMBER:
+              print("⚠️  No PR number available.")
+              print("   When triggering via workflow_dispatch, supply the pr_number input.")
+              sys.exit(1)
+
+          # ============================================================================
+          # AZDO Helpers
+          # ============================================================================
+
+          def azdo_auth_header() -> str:
+              """Basic auth header for Azure DevOps REST API."""
+              return "Basic " + base64.b64encode(f":{AZDO_PAT}".encode()).decode()
+
+
+          def parse_iso(ts: str):
+              """
+              Parse an ISO 8601 timestamp to an aware datetime (UTC).
+              Handles trailing Z, missing timezone, and >6-digit fractional seconds
+              which Python's fromisoformat cannot handle before 3.11.
+              """
+              from datetime import datetime
+              ts = ts.strip()
+              if ts.endswith("Z"):
+                  ts = ts[:-1] + "+00:00"
+              if "." in ts:
+                  dot = ts.index(".")
+                  tz_idx = -1
+                  for i in range(dot + 1, len(ts)):
+                      if ts[i] in ("+", "-"):
+                          tz_idx = i
+                          break
+                  if tz_idx == -1:
+                      frac = ts[dot + 1:][:6]
+                      ts = ts[:dot] + "." + frac + "+00:00"
+                  else:
+                      frac = ts[dot + 1:tz_idx][:6]
+                      ts = ts[:dot] + "." + frac + ts[tz_idx:]
+              elif "+" not in ts[10:] and ts[10:].count("-") == 0:
+                  ts += "+00:00"
+              try:
+                  return datetime.fromisoformat(ts)
+              except ValueError:
+                  return datetime.fromisoformat(ts.split(".")[0] + "+00:00")
+
+
+          def fetch_azdo_builds() -> list:
+              """
+              Fetch the 10 most recent AZDO builds for pipeline #93 targeting
+              refs/pull/{PR_NUMBER}/merge, sorted newest-first.
+              """
+              branch_encoded = quote(f"refs/pull/{PR_NUMBER}/merge", safe="")
+              url = (
+                  f"https://dev.azure.com/{AZDO_ORG}/{AZDO_PROJECT}"
+                  f"/_apis/build/builds"
+                  f"?definitions={AZDO_PIPELINE_DEF_ID}"
+                  f"&branchName={branch_encoded}"
+                  f"&$top=10"
+                  f"&queryOrder=queueTimeDescending"
+                  f"&api-version={AZDO_API_VERSION}"
+              )
+              req = Request(url)
+              req.add_header("Authorization", azdo_auth_header())
+              req.add_header("Content-Type", "application/json")
+              with urlopen(req, timeout=30) as resp:
+                  return json.loads(resp.read().decode()).get("value", [])
+
+
+          def build_web_url(build_id) -> str:
+              return (
+                  f"https://dev.azure.com/{AZDO_ORG}/{AZDO_PROJECT}"
+                  f"/_build/results?buildId={build_id}"
+              )
+
+          # ============================================================================
+          # GitHub Comment Helpers
+          # ============================================================================
+
+          def gh_headers() -> dict:
+              return {
+                  "Authorization":        f"Bearer {GITHUB_TOKEN}",
+                  "Accept":               "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "Content-Type":         "application/json",
+              }
+
+
+          def find_gate_comment():
+              """Return the existing gate comment dict, or None."""
+              page = 1
+              while True:
+                  url = (
+                      f"https://api.github.com/repos/{REPO}/issues/{PR_NUMBER}/comments"
+                      f"?per_page=100&page={page}"
+                  )
+                  req = Request(url)
+                  for k, v in gh_headers().items():
+                      req.add_header(k, v)
+                  try:
+                      with urlopen(req, timeout=30) as resp:
+                          comments = json.loads(resp.read().decode())
+                          if not comments:
+                              return None
+                          for c in comments:
+                              if COMMENT_MARKER in c.get("body", ""):
+                                  return c
+                          if len(comments) < 100:
+                              return None
+                          page += 1
+                  except Exception as e:
+                      print(f"   ⚠️  Could not fetch PR comments: {e}")
+                      return None
+
+
+          def upsert_comment(body: str) -> None:
+              """
+              Create the gate comment if it does not exist, or PATCH it in-place.
+              Comment failures are non-fatal — they never block the gate result.
+              """
+              if not GITHUB_TOKEN or not REPO:
+                  return
+              try:
+                  existing = find_gate_comment()
+                  if existing:
+                      url = (
+                          f"https://api.github.com/repos/{REPO}"
+                          f"/issues/comments/{existing['id']}"
+                      )
+                      req = Request(url, data=json.dumps({"body": body}).encode(), method="PATCH")
+                  else:
+                      url = f"https://api.github.com/repos/{REPO}/issues/{PR_NUMBER}/comments"
+                      req = Request(url, data=json.dumps({"body": body}).encode(), method="POST")
+                  for k, v in gh_headers().items():
+                      req.add_header(k, v)
+                  with urlopen(req, timeout=30) as resp:
+                      verb = "updated" if existing else "created"
+                      print(f"   💬 PR comment {verb} (HTTP {resp.status}).")
+              except Exception as e:
+                  print(f"   ⚠️  Could not upsert PR comment: {e}")
+
+          # ============================================================================
+          # Comment Templates
+          # ============================================================================
+
+          WORKFLOW_URL = (
+              f"https://github.com/{REPO}/actions/workflows"
+              "/sre_trigger_sanity_checks_pipeline.yml"
+          )
+
+          HOW_TO_RERUN = (
+              f"Once done, re-run this gate to update its result:\n"
+              f"> - Go to the **Checks** tab on this PR → **Sanity Checks Gate** → **Re-run all jobs**\n"
+              f"> - _Or_ use [**Actions → Sanity Checks Gate → Run workflow**]({WORKFLOW_URL})"
+              f" and enter PR number `{PR_NUMBER}`"
+          )
+
+          HOW_TO_RUN = (
+              f"> **How to run the pipeline:**\n"
+              f"> 1. Open **[Pipeline #93 — Sanity Checks]({AZDO_PIPELINE_URL})**\n"
+              f"> 2. Click **\"Run pipeline\"** (top-right corner)\n"
+              f"> 3. In the **\"Branch / tag\"** field, enter exactly:\n"
+              f">    ```\n"
+              f">    refs/pull/{PR_NUMBER}/merge\n"
+              f">    ```\n"
+              f"> 4. Click **\"Run\"** and wait for the pipeline to complete\n"
+              f">\n"
+              f"> {HOW_TO_RERUN}"
+          )
+
+          def comment_action_required() -> str:
+              return (
+                  f"{COMMENT_MARKER}\n"
+                  f"## 🔍 Sanity Checks — Action Required\n\n"
+                  f"This PR modifies **service or library code** and must pass the "
+                  f"[Sanity Checks pipeline]({AZDO_PIPELINE_URL}) before it can be merged.\n\n"
+                  f"{HOW_TO_RUN}"
+              )
+
+          def comment_no_run() -> str:
+              return (
+                  f"{COMMENT_MARKER}\n"
+                  f"## 🔍 Sanity Checks — No Pipeline Run Found\n\n"
+                  f"> ⚠️ No AZDO pipeline run was found for this PR. "
+                  f"Please trigger the pipeline as described below, then re-run this gate.\n\n"
+                  f"{HOW_TO_RUN}"
+              )
+
+          def comment_green(build_id, build_url: str) -> str:
+              return (
+                  f"{COMMENT_MARKER}\n"
+                  f"## ✅ Sanity Checks — Passed\n\n"
+                  f"[Pipeline run **#{build_id}**]({build_url}) completed successfully. "
+                  f"You may now request a review and merge this PR."
+              )
+
+          def comment_red(build_id, build_url: str) -> str:
+              return (
+                  f"{COMMENT_MARKER}\n"
+                  f"## ❌ Sanity Checks — Failed\n\n"
+                  f"[Pipeline run **#{build_id}**]({build_url}) failed.\n\n"
+                  f"Please review the [pipeline results]({build_url}), fix the failures, "
+                  f"re-run the pipeline, and then re-run this gate.\n\n"
+                  f"{HOW_TO_RUN}"
+              )
+
+          def comment_cancelled(build_id, build_url: str) -> str:
+              return (
+                  f"{COMMENT_MARKER}\n"
+                  f"## ⚠️ Sanity Checks — Pipeline Cancelled\n\n"
+                  f"[Pipeline run **#{build_id}**]({build_url}) was cancelled.\n\n"
+                  f"Please re-run the pipeline and then re-run this gate.\n\n"
+                  f"{HOW_TO_RUN}"
+              )
+
+          # ============================================================================
+          # Gate Logic
+          # ============================================================================
+
+          def run_gate() -> None:
+              if not AZDO_PAT:
+                  print("⚠️  AZDO_PAT is not set — cannot query pipeline status.")
+                  print("✅ Passing check to avoid blocking on a configuration issue.")
+                  sys.exit(0)
+
+              # On PR open: post the instructions comment immediately before polling,
+              # so the developer sees guidance while the gate is still evaluating.
+              if EVENT_NAME == "pull_request" and EVENT_ACTION == "opened":
+                  upsert_comment(comment_action_required())
+
+              # Determine cutoff timestamp.
+              # On synchronize: reject any AZDO run queued before or at the PR's
+              # updated_at so a stale green result cannot satisfy the new gate run.
+              after_dt = None
+              if AFTER_TIMESTAMP:
+                  try:
+                      after_dt = parse_iso(AFTER_TIMESTAMP)
+                      print(f"⏱️  Timestamp filter: only accepting runs queued after {after_dt.isoformat()}")
+                  except Exception as e:
+                      print(f"⚠️  Could not parse AFTER_TIMESTAMP '{AFTER_TIMESTAMP}': {e}. Proceeding without filter.")
+
+              print(f"🔍 Checking AZDO pipeline #93 for PR #{PR_NUMBER}...")
+              print(f"   Pipeline : {AZDO_PIPELINE_URL}")
+              print(f"   Branch   : refs/pull/{PR_NUMBER}/merge")
+              print()
+
+              while True:
+                  # ----------------------------------------------------------------
+                  # Fetch builds from Azure DevOps
+                  # ----------------------------------------------------------------
+                  try:
+                      builds = fetch_azdo_builds()
+                  except HTTPError as e:
+                      print(f"❌ HTTP {e.code} fetching AZDO builds: {e.reason}")
+                      print(f'::error::Failed to query AZDO pipeline: HTTP {e.code} {e.reason}')
+                      sys.exit(1)
+                  except URLError as e:
+                      print(f"❌ Network error fetching AZDO builds: {e.reason}")
+                      print(f'::error::Failed to query AZDO pipeline: Network error — {e.reason}')
+                      sys.exit(1)
+                  except Exception as e:
+                      print(f"❌ Unexpected error fetching AZDO builds: {e}")
+                      print(f'::error::Failed to query AZDO pipeline: {e}')
+                      sys.exit(1)
+
+                  # ----------------------------------------------------------------
+                  # Apply timestamp filter (synchronize only)
+                  # ----------------------------------------------------------------
+                  if after_dt:
+                      accepted = []
+                      for b in builds:
+                          raw_ts = b.get("queueTime") or b.get("startTime", "")
+                          if not raw_ts:
+                              accepted.append(b)
+                              continue
+                          try:
+                              if parse_iso(raw_ts) > after_dt:
+                                  accepted.append(b)
+                              else:
+                                  print(f"   ⏭️  Skipping run #{b.get('id')} queued at {raw_ts} (before cutoff)")
+                          except Exception:
+                              accepted.append(b)  # Cannot parse timestamp — include to be safe
+                      builds = accepted
+
+                  # ----------------------------------------------------------------
+                  # No qualifying run found
+                  # ----------------------------------------------------------------
+                  if not builds:
+                      print("⚠️  No AZDO pipeline run found for this PR.")
+                      upsert_comment(comment_no_run())
+                      print()
+                      print('::error::No Sanity Check pipeline run found for this PR.')
+                      print('         Please run pipeline #93 and then re-run this gate.')
+                      sys.exit(1)
+
+                  # Sort newest-first (API already does this, re-sort for safety)
+                  builds.sort(
+                      key=lambda b: b.get("queueTime") or b.get("startTime") or "",
+                      reverse=True,
+                  )
+                  latest     = builds[0]
+                  build_id   = latest.get("id", 0)
+                  status     = latest.get("status", "unknown")   # inProgress | notStarted | completed | cancelling
+                  result     = latest.get("result", "")           # succeeded | partiallySucceeded | failed | canceled
+                  build_url  = build_web_url(build_id)
+                  queue_time = latest.get("queueTime", "—")
+
+                  print(f"📊 Latest AZDO run: #{build_id}")
+                  print(f"   Queued  : {queue_time}")
+                  print(f"   Status  : {status}")
+                  print(f"   Result  : {result or '(not yet completed)'}")
+                  print(f"   URL     : {build_url}")
+                  print()
+
+                  # ----------------------------------------------------------------
+                  # Pipeline still running — poll every 30 seconds
+                  # ----------------------------------------------------------------
+                  if status in ("inProgress", "notStarted", "cancelling"):
+                      print(f"⏳ Pipeline is '{status}' — polling again in {POLL_INTERVAL_SECONDS}s...")
+                      time.sleep(POLL_INTERVAL_SECONDS)
+                      continue
+
+                  # ----------------------------------------------------------------
+                  # Pipeline completed — evaluate and update comment
+                  # ----------------------------------------------------------------
+                  if result in ("succeeded", "partiallySucceeded"):
+                      label = "succeeded" if result == "succeeded" else "partially succeeded (treated as passed)"
+                      print(f"✅ Pipeline run #{build_id} {label}.")
+                      upsert_comment(comment_green(build_id, build_url))
+                      sys.exit(0)
+
+                  elif result == "failed":
+                      print(f"❌ Pipeline run #{build_id} failed.")
+                      upsert_comment(comment_red(build_id, build_url))
+                      print(f'::error::Sanity Check pipeline #{build_id} failed. See: {build_url}')
+                      sys.exit(1)
+
+                  elif result == "canceled":
+                      print(f"⚠️  Pipeline run #{build_id} was cancelled.")
+                      upsert_comment(comment_cancelled(build_id, build_url))
+                      print(f'::error::Sanity Check pipeline #{build_id} was cancelled. Please re-run.')
+                      sys.exit(1)
+
+                  else:
+                      print(f"⚠️  Unknown result '{result}' for run #{build_id} — treating as passed.")
+                      sys.exit(0)
+
+
+          # ============================================================================
+          # Entry point
+          # ============================================================================
+          run_gate()
+          EOF

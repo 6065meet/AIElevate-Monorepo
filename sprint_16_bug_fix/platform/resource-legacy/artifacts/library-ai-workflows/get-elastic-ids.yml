@@ -1,0 +1,245 @@
+app:
+  description: Published workflow to get elastic ID's for the full workflow
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: Get Elastic IDs
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.1.5
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: ''
+    id: 1bf67dfc-3474-44b2-b09e-734f98989217
+    name: tavily_key
+    selector:
+    - env
+    - tavily_key
+    value_type: string
+  - description: ''
+    id: c183f5c2-f18e-464d-a251-428935e81c2f
+    name: elastic_key
+    selector:
+    - env
+    - elastic_key
+    value_type: string
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1740509895123-source-1741789596042-target
+      selected: false
+      source: '1740509895123'
+      sourceHandle: source
+      target: '1741789596042'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1741789596042-source-1741790664395-target
+      selected: false
+      source: '1741789596042'
+      sourceHandle: source
+      target: '1741790664395'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: 1741790664395-source-1741810466317-target
+      source: '1741790664395'
+      sourceHandle: source
+      target: '1741810466317'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables: []
+      height: 54
+      id: '1740509895123'
+      position:
+        x: -201.23839931671108
+        y: -503.59630566428405
+      positionAbsolute:
+        x: -201.23839931671108
+        y: -503.59630566428405
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config:
+            api_key: '{{#env.elastic_key#}}'
+            type: basic
+          type: api-key
+        body:
+          data:
+          - id: key-value-11
+            key: ''
+            type: text
+            value: "{\n  \"_source\": false, \n  \"query\": {\n    \"match_all\":\
+              \ {}\n  },\n  \"size\": 10000\n}"
+          type: json
+        desc: ''
+        headers: ''
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: Get Denial IDs
+        type: http-request
+        url: https://es-platform-dev-es-http.elastic.svc.cluster.local:9200/test_health_data/_search
+        variables: []
+      height: 152
+      id: '1741789596042'
+      position:
+        x: 113.45153161521432
+        y: -503.59630566428405
+      positionAbsolute:
+        x: 113.45153161521432
+        y: -503.59630566428405
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "import json\n\ndef extract_document_ids(es_response_str):\n    \"\"\
+          \"\n    Extract document IDs from an Elasticsearch response string\n   \
+          \ \n    Args:\n        es_response_str (str): The Elasticsearch response\
+          \ as a string\n        \n    Returns:\n        list: List of document IDs\n\
+          \    \"\"\"\n    try:\n        # Parse the JSON string\n        response\
+          \ = json.loads(es_response_str)\n        \n        # Extract the hits array\n\
+          \        hits = response.get(\"hits\", {}).get(\"hits\", [])\n        \n\
+          \        # Extract just the _id field from each hit\n        doc_ids = [hit.get(\"\
+          _id\") for hit in hits]\n        \n        return doc_ids\n    except Exception\
+          \ as e:\n        # Handle any potential errors\n        return f\"Error\
+          \ parsing Elasticsearch response: {str(e)}\"\n\ndef main(es_response_str):\n\
+          \    \"\"\"\n    Main function to extract document IDs from Elasticsearch\
+          \ response\n    \n    Args:\n        es_response_str (str): The Elasticsearch\
+          \ response as a string\n        \n    Returns:\n        dict: Dictionary\
+          \ with the result key containing the list of document IDs\n    \"\"\"\n\
+          \    doc_ids = extract_document_ids(es_response_str)\n    \n    return {\"\
+          result\": doc_ids}"
+        code_language: python3
+        desc: Right now only returns first element
+        outputs:
+          result:
+            children: null
+            type: array[string]
+        selected: false
+        title: Return List of IDs
+        type: code
+        variables:
+        - value_selector:
+          - '1741789596042'
+          - body
+          variable: es_response_str
+      height: 82
+      id: '1741790664395'
+      position:
+        x: 433.1649220765062
+        y: -503.59630566428405
+      positionAbsolute:
+        x: 433.1649220765062
+        y: -503.59630566428405
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - '1741790664395'
+          - result
+          variable: text
+        selected: false
+        title: End
+        type: end
+      height: 90
+      id: '1741810466317'
+      position:
+        x: 791.8806970547475
+        y: -503.59630566428405
+      positionAbsolute:
+        x: 791.8806970547475
+        y: -503.59630566428405
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: -382.3475081075884
+      y: 812.4880879560878
+      zoom: 0.7937004364412517

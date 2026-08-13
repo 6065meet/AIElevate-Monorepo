@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",
+    "lib": ["ES2020"],
+    "declaration": true,
+    "outDir": "./dist",
+    "paths": {
+      "@/src/*": ["./src/*"],
+      "@/library-common-resources/*": ["../library-common-resources/src/*"]
+    },
+    "rootDirs": [
+      "./src",
+      "../library-common-resources/src"
+    ],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmitOnError": true
+  },
+  "include": [
+    "src/**/*",
+    "../library-common-resources/src"
+  ],
+  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+}

@@ -1,0 +1,6643 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "Gateway Service API",
+    "version": "1.0.0",
+    "description": "Combined API for all services"
+  },
+  "paths": {
+    "/claims-analytics/api/v1/notifications/daily-digest": {
+      "get": {
+        "tags": [
+          "Claims Analytics API"
+        ],
+        "summary": "[Claims Analytics] Get Digest",
+        "description": "Get digest of revenue KPIs, claim statistics, and platform performance.",
+        "operationId": "claims-analytics_get_digest_api_v1_notifications_daily_digest_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/claims-analytics_DailyDigestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/claims-analytics/api/v1/common-mistakes": {
+      "get": {
+        "tags": [
+          "Claims Analytics API"
+        ],
+        "summary": "[Claims Analytics] Get Common Mistakes",
+        "description": "Retrieve common mistakes based on provided filters.",
+        "operationId": "claims-analytics_get_common_mistakes_api_v1_common_mistakes_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Number of results to return (1-100)",
+              "title": "Limit"
+            },
+            "description": "Number of results to return (1-100)"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Number of results to skip",
+              "title": "Offset"
+            },
+            "description": "Number of results to skip"
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Field to sort by",
+              "title": "Order By"
+            },
+            "description": "Field to sort by"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sort order (asc or desc)",
+              "title": "Order"
+            },
+            "description": "Sort order (asc or desc)"
+          },
+          {
+            "name": "mistake_category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by mistake category",
+              "title": "Mistake Category"
+            },
+            "description": "Filter by mistake category"
+          },
+          {
+            "name": "mistake_description",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by mistake description",
+              "title": "Mistake Description"
+            },
+            "description": "Filter by mistake description"
+          },
+          {
+            "name": "occurrence_count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by exact occurrence count",
+              "title": "Occurrence Count"
+            },
+            "description": "Filter by exact occurrence count"
+          },
+          {
+            "name": "example_claim_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by example claim ID",
+              "title": "Example Claim Id"
+            },
+            "description": "Filter by example claim ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/claims-analytics_CommonMistakesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/claims-analytics_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/claims-analytics/api/v1/statistics": {
+      "get": {
+        "tags": [
+          "Claims Analytics API"
+        ],
+        "summary": "[Claims Analytics] Get Statistics",
+        "description": "Get report of claims processing statistics for the last 24 hours.",
+        "operationId": "claims-analytics_get_statistics_api_v1_statistics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/claims-analytics_StatisticsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/claims-analytics/api/v1/denied-claims": {
+      "get": {
+        "tags": [
+          "Claims Analytics API"
+        ],
+        "summary": "[Claims Analytics] Get Denied Claims",
+        "description": "Get report of denied claims statsistics for the last 24 hours.",
+        "operationId": "claims-analytics_get_denied_claims_api_v1_denied_claims_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/claims-analytics_DeniedClaimsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/claims-analytics/api/v1/metrics/": {
+      "get": {
+        "tags": [
+          "Claims Analytics API"
+        ],
+        "summary": "[Claims Analytics] Metrics",
+        "description": "Endpoint for Prometheus metrics.",
+        "operationId": "claims-analytics_metrics_api_v1_metrics__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/claims-analytics/health": {
+      "get": {
+        "summary": "[Claims Analytics] Health Check",
+        "description": "Health check endpoint to verify the API is running.",
+        "operationId": "claims-analytics_health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Claims Analytics API"
+        ]
+      }
+    },
+    "/data/api/v1/data/indices/{index}/search": {
+      "post": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Search Raw Query",
+        "description": "Submit a raw Elasticsearch query against the specified index.",
+        "operationId": "data_search_raw_query_api_v1_data_indices__index__search_post",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/data_ElasticsearchQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_ElasticsearchSearchResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/data/indices/{index}/search/field": {
+      "post": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Search Field",
+        "description": "Search a single field with 'term' | 'terms' | 'match'.",
+        "operationId": "data_search_field_api_v1_data_indices__index__search_field_post",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/data_FieldSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_ElasticsearchSearchResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/data/indices/{index}/mapping": {
+      "get": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Get Index Mapping",
+        "description": "Get the mapping for a specific index.",
+        "operationId": "data_get_index_mapping_api_v1_data_indices__index__mapping_get",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_MappingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/data/indices": {
+      "get": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Get All Indices",
+        "description": "Get all indices from Elasticsearch.",
+        "operationId": "data_get_all_indices_api_v1_data_indices_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_IndexResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/data/indices/{index}/docs": {
+      "get": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Get All Docs",
+        "description": "Get all documents for a given index.",
+        "operationId": "data_get_all_docs_api_v1_data_indices__index__docs_get",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "exclusiveMinimum": 0,
+              "default": 10,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_DocListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/data/indices/{index}/docs/{doc_id}": {
+      "get": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Get Doc Properties",
+        "description": "Get properties for a specific document.",
+        "operationId": "data_get_doc_properties_api_v1_data_indices__index__docs__doc_id__get",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_DocPropertiesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/data/indices/{index}": {
+      "post": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Create Document",
+        "description": "Create a new document in the specified index.",
+        "operationId": "data_create_document_api_v1_data_indices__index__post",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Refresh the index after creation",
+              "default": true,
+              "title": "Refresh"
+            },
+            "description": "Refresh the index after creation"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/data_CreateDocumentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_DocumentCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/data/indices/{index}/{doc_id}": {
+      "put": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Update Document",
+        "description": "Update an existing document.",
+        "operationId": "data_update_document_api_v1_data_indices__index___doc_id__put",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Refresh the index after update",
+              "default": true,
+              "title": "Refresh"
+            },
+            "description": "Refresh the index after update"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "Update Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_DocumentUpdateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Delete Document",
+        "description": "Remove a document.",
+        "operationId": "data_delete_document_api_v1_data_indices__index___doc_id__delete",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Refresh the index after deletion",
+              "default": true,
+              "title": "Refresh"
+            },
+            "description": "Refresh the index after deletion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_DocumentDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/data/indices/{index}/docs/bulk": {
+      "put": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Bulk Update Documents",
+        "description": "Bulk update or upsert documents using Elasticsearch's bulk API.",
+        "operationId": "data_bulk_update_documents_api_v1_data_indices__index__docs_bulk_put",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/data_BulkDocumentUpdateItem"
+                },
+                "description": "List of documents with '_id'",
+                "title": "Documents"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_BulkDocumentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Bulk Create Documents",
+        "description": "Bulk create documents using Elasticsearch's bulk API.",
+        "operationId": "data_bulk_create_documents_api_v1_data_indices__index__docs_bulk_post",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/data_BulkDocumentCreateItem"
+                },
+                "description": "List of documents with '_id'",
+                "title": "Documents"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_BulkDocumentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Bulk Delete Documents",
+        "description": "Bulk delete documents using Elasticsearch's bulk API.",
+        "operationId": "data_bulk_delete_documents_api_v1_data_indices__index__docs_bulk_delete",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/data_BulkDeleteRequest",
+                "description": "List of document IDs to delete"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_BulkDocumentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/data/indices/{index}/docs/delete-by-query": {
+      "post": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Delete Documents by Query",
+        "description": "Delete documents that match a provided Elasticsearch query.",
+        "operationId": "data_delete_by_query_endpoint_api_v1_data_indices__index__docs_delete_by_query_post",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Refresh the index after deletion",
+              "default": true,
+              "title": "Refresh"
+            },
+            "description": "Refresh the index after deletion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/data_ElasticsearchQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_ByQueryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/data/indices/{index}/docs/update-by-query": {
+      "post": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Update Documents by Query",
+        "description": "Update documents that match a provided Elasticsearch query.",
+        "operationId": "data_update_by_query_endpoint_api_v1_data_indices__index__docs_update_by_query_post",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Refresh the index after deletion",
+              "default": true,
+              "title": "Refresh"
+            },
+            "description": "Refresh the index after deletion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/data_ElasticsearchQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_ByQueryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/product-setup/status": {
+      "get": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Product Setup Status",
+        "description": "Return current product-setup status.",
+        "operationId": "data_product_setup_status_api_v1_product_setup_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Product Setup Status Api V1 Product Setup Status Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/product-setup/config": {
+      "get": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Product Setup Config Get",
+        "description": "Return the current configuration.\n\nPreference order:\n1) Local hardcoded values (when USE_LOCAL_CONFIG=true)\n2) The persisted AKV record (includes admin_email + secret_version), sanitized.\n3) The currently applied runtime config from ECM (no admin_email), sanitized.\n\nIf none exists, return 404.",
+        "operationId": "data_product_setup_config_get_api_v1_product_setup_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Product Setup Config Get Api V1 Product Setup Config Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/product-setup/config/test": {
+      "post": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Product Setup Config Test",
+        "description": "Test the provided connection details with no side effects.",
+        "operationId": "data_product_setup_config_test_api_v1_product_setup_config_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/data_ElasticConfigRecord"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "type": "object",
+                  "title": "Response Product Setup Config Test Api V1 Product Setup Config Test Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/product-setup/config/apply": {
+      "post": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Product Setup Config Apply",
+        "description": "Apply and persist the provided connection details, then run bootstrap.",
+        "operationId": "data_product_setup_config_apply_api_v1_product_setup_config_apply_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/data_ElasticConfigRecord"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "type": "object",
+                  "title": "Response Product Setup Config Apply Api V1 Product Setup Config Apply Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/akv/{key}": {
+      "get": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Get Key Value",
+        "description": "Get a value by key from Azure Key Vault.",
+        "operationId": "data_get_key_value_api_v1_akv__key__get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "use_cache",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Whether to use cached value",
+              "default": true,
+              "title": "Use Cache"
+            },
+            "description": "Whether to use cached value"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_KeyValue"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Delete Key Value",
+        "description": "Delete a key-value pair from Azure Key Vault.",
+        "operationId": "data_delete_key_value_api_v1_akv__key__delete",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/api/v1/akv": {
+      "post": {
+        "tags": [
+          "Data Service API"
+        ],
+        "summary": "[Data Service] Set Key Value",
+        "description": "Create or update a key-value pair in Azure Key Vault.",
+        "operationId": "data_set_key_value_api_v1_akv_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/data_KeyValue"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/health": {
+      "get": {
+        "summary": "[Data Service] Health Check",
+        "description": "Health check endpoint.",
+        "operationId": "data_health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Data Service API"
+        ]
+      }
+    },
+    "/llm/api/v1/gpt/prompt": {
+      "post": {
+        "tags": [
+          "LLM Service API"
+        ],
+        "summary": "[LLM Service] Get Gpt Response",
+        "description": "Return a full GPT response for a given message.\n\nArgs:\n    request (GPTRequest): The request payload.\n    mcp (bool): Whether to enable Model Context Protocol (MCP) tools.\n    think (bool): Whether to enable thinking mode for the response.\n\nReturns:\n    GPTResponse: The GPT-generated response.",
+        "operationId": "llm_get_gpt_response_api_v1_gpt_prompt_post",
+        "parameters": [
+          {
+            "name": "mcp",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Enable Model Context Protocol (MCP) tools",
+              "default": false,
+              "title": "Mcp"
+            },
+            "description": "Enable Model Context Protocol (MCP) tools"
+          },
+          {
+            "name": "think",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Enable thinking mode for the response",
+              "default": false,
+              "title": "Think"
+            },
+            "description": "Enable thinking mode for the response"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/llm_GPTRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/llm_GPTResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/llm_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/llm/api/v1/gpt/prompt-stream": {
+      "post": {
+        "tags": [
+          "LLM Service API"
+        ],
+        "summary": "[LLM Service] Get Gpt Stream Response",
+        "description": "Return a full GPT response using streaming.\n\nArgs:\n    request (GPTRequest): The request payload.\n\nReturns:\n    GPTResponse: The GPT-generated response.",
+        "operationId": "llm_get_gpt_stream_response_api_v1_gpt_prompt_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/llm_GPTRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/llm_GPTResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/llm_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/llm/api/v1/tools/active-tools": {
+      "get": {
+        "tags": [
+          "LLM Service API"
+        ],
+        "summary": "[LLM Service] Get Active Tools",
+        "description": "Get currently active tools directly from MCP server.\n\nReturns:\n    JSONResponse: List of tools with metadata.",
+        "operationId": "llm_get_active_tools_api_v1_tools_active_tools_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/llm/api/v1/chat/completions": {
+      "post": {
+        "tags": [
+          "LLM Service API"
+        ],
+        "summary": "[LLM Service] Chat Completions",
+        "description": "POST /api/v1/completions (non-streaming endpoint).",
+        "operationId": "llm_chat_completions_api_v1_chat_completions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/llm_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/llm/api/v1/chat/completions/stream": {
+      "post": {
+        "tags": [
+          "LLM Service API"
+        ],
+        "summary": "[LLM Service] Chat Completions Stream",
+        "description": "POST /api/v1/completions/stream (streaming endpoint).",
+        "operationId": "llm_chat_completions_stream_api_v1_chat_completions_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/llm_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/llm/health": {
+      "get": {
+        "summary": "[LLM Service] Health Check",
+        "description": "Health check endpoint to verify service availability.",
+        "operationId": "llm_health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "LLM Service API"
+        ]
+      }
+    },
+    "/llm/metrics": {
+      "get": {
+        "tags": [
+          "LLM Service API"
+        ],
+        "summary": "[LLM Service] Metrics",
+        "description": "Endpoint for Prometheus metrics.",
+        "operationId": "llm_metrics_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connection-manager/api/v1/connections": {
+      "post": {
+        "tags": [
+          "Connection Manager API"
+        ],
+        "summary": "[Connection Manager] Create Connection",
+        "description": "Create a new connection.",
+        "operationId": "connection-manager_create_connection_api_v1_connections_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/connection-manager_ConnectionCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_Connection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Connection Manager API"
+        ],
+        "summary": "[Connection Manager] Get Connections",
+        "description": "Get all connections.",
+        "operationId": "connection-manager_get_connections_api_v1_connections_get",
+        "parameters": [
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "exclusiveMinimum": 0,
+              "default": 20,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_ConnectionListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connection-manager/api/v1/connections/{id}": {
+      "get": {
+        "tags": [
+          "Connection Manager API"
+        ],
+        "summary": "[Connection Manager] Get Connection",
+        "description": "Get a connection by ID.",
+        "operationId": "connection-manager_get_connection_api_v1_connections__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "ID of the connection",
+              "title": "Id"
+            },
+            "description": "ID of the connection"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_Connection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Connection Manager API"
+        ],
+        "summary": "[Connection Manager] Update Connection",
+        "description": "Update a connection by ID.",
+        "operationId": "connection-manager_update_connection_api_v1_connections__id__put",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "ID of the connection to update",
+              "title": "Id"
+            },
+            "description": "ID of the connection to update"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/connection-manager_ConnectionCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_Connection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Connection Manager API"
+        ],
+        "summary": "[Connection Manager] Delete Connection",
+        "description": "Delete a connection by ID.",
+        "operationId": "connection-manager_delete_connection_api_v1_connections__id__delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "ID of the connection to delete",
+              "title": "Id"
+            },
+            "description": "ID of the connection to delete"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connection-manager/api/v1/test-connection": {
+      "post": {
+        "tags": [
+          "Connection Manager API"
+        ],
+        "summary": "[Connection Manager] Test Connection",
+        "description": "Test a connection configuration.",
+        "operationId": "connection-manager_test_connection_api_v1_test_connection_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/connection-manager_ConnectionCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_TestConnectionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connection-manager/api/v1/test-connection/{org_id}/{connection_id}": {
+      "get": {
+        "tags": [
+          "Connection Manager API"
+        ],
+        "summary": "[Connection Manager] Test connection by ID and update organization health",
+        "description": "Test a connection configuration by ID and update statuses.",
+        "operationId": "connection-manager_test_connection_by_id_with_org",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Organization ID in Elasticsearch",
+              "title": "Org Id"
+            },
+            "description": "Organization ID in Elasticsearch"
+          },
+          {
+            "name": "connection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Connection ID in Elasticsearch",
+              "title": "Connection Id"
+            },
+            "description": "Connection ID in Elasticsearch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_TestConnectionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connection-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connection-manager/api/v1/connection-settings": {
+      "get": {
+        "tags": [
+          "Connection Manager API"
+        ],
+        "summary": "[Connection Manager] Get Connection Settings",
+        "description": "Get Connection Configuration Settings.",
+        "operationId": "connection-manager_get_connection_settings_api_v1_connection_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connection-manager/health": {
+      "get": {
+        "summary": "[Connection Manager] Health Check",
+        "description": "Health check endpoint to verify the API is running.",
+        "operationId": "connection-manager_health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Connection Manager API"
+        ]
+      }
+    },
+    "/claim/api/v1/claims": {
+      "put": {
+        "tags": [
+          "Claim Service API"
+        ],
+        "summary": "[Claim Service] Upsert Claim",
+        "description": "Upsert a healthcare claim.",
+        "operationId": "claim_upsert_claim_api_v1_claims_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/claim_Claim"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Upsert Claim Api V1 Claims Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/claim_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/claim/api/v1/claims/{claim_id}/notes": {
+      "post": {
+        "tags": [
+          "Claim Service API"
+        ],
+        "summary": "[Claim Service] Create Claim Note",
+        "description": "Create a note associated with a claim for AI-generated recommendations.\n\nArgs:\n    claim_id: The identifier of the claim.\n    note_request: The request body containing note details.\n\nReturns:\n    CreateNoteResponse: The response indicating success or failure.",
+        "operationId": "claim_create_claim_note_api_v1_claims__claim_id__notes_post",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The identifier of the claim",
+              "title": "Claim Id"
+            },
+            "description": "The identifier of the claim"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/claim_CreateNoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/claim_CreateNoteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/claim_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/claim/health": {
+      "get": {
+        "summary": "[Claim Service] Health Check",
+        "description": "Health check endpoint to verify the API is running.",
+        "operationId": "claim_health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Claim Service API"
+        ]
+      }
+    },
+    "/dify-manager/api/v1/workflow-config": {
+      "post": {
+        "tags": [
+          "Dify Manager API"
+        ],
+        "summary": "[Dify Manager] Import Workflow",
+        "description": "Create a new workflow.",
+        "operationId": "dify-manager_import_workflow_api_v1_workflow_config_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dify-manager_WorkflowCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Dify Manager API"
+        ],
+        "summary": "[Dify Manager] Get All Workflows",
+        "description": "Get all workflows.",
+        "operationId": "dify-manager_get_all_workflows_api_v1_workflow_config_get",
+        "parameters": [
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "exclusiveMinimum": 0,
+              "default": 10,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_WorkflowListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dify-manager/api/v1/workflow-config/{document_id}/status/{is_active}": {
+      "put": {
+        "tags": [
+          "Dify Manager API"
+        ],
+        "summary": "[Dify Manager] Toggle Workflow Status",
+        "description": "Toggle the active status of a workflow.",
+        "operationId": "dify-manager_toggle_workflow_status_api_v1_workflow_config__document_id__status__is_active__put",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "boolean",
+              "description": "Set to true to activate, false to deactivate",
+              "title": "Is Active"
+            },
+            "description": "Set to true to activate, false to deactivate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dify-manager/api/v1/workflow-config/{doc_id}": {
+      "get": {
+        "tags": [
+          "Dify Manager API"
+        ],
+        "summary": "[Dify Manager] Get Workflow",
+        "description": "Get a workflow by ID.",
+        "operationId": "dify-manager_get_workflow_api_v1_workflow_config__doc_id__get",
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dify-manager/api/v1/workflow-config/{doc_id}/run/{workflow_run_id}": {
+      "get": {
+        "tags": [
+          "Dify Manager API"
+        ],
+        "summary": "[Dify Manager] Is Workflow Running",
+        "description": "Check if a workflow is currently running.",
+        "operationId": "dify-manager_is_workflow_running_api_v1_workflow_config__doc_id__run__workflow_run_id__get",
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          },
+          {
+            "name": "workflow_run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workflow Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_WorkflowRunningResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dify-manager/api/v1/activities/claims/{claim_id}": {
+      "get": {
+        "tags": [
+          "Dify Manager API"
+        ],
+        "summary": "[Dify Manager] Get Activity Details By Claim Id",
+        "description": "Return all trace details for a specific claim ID.",
+        "operationId": "dify-manager_get_activity_details_by_claim_id_api_v1_activities_claims__claim_id__get",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/dify-manager_ClaimLogEvent"
+                  },
+                  "title": "Response Get Activity Details By Claim Id Api V1 Activities Claims  Claim Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dify-manager/api/v1/activities/claims": {
+      "post": {
+        "tags": [
+          "Dify Manager API"
+        ],
+        "summary": "[Dify Manager] Create Activity By Claim Id",
+        "description": "Insert an activity claim log for a specific claim ID.",
+        "operationId": "dify-manager_create_activity_by_claim_id_api_v1_activities_claims_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dify-manager_CreateActivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Create Activity By Claim Id Api V1 Activities Claims Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dify-manager_HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dify-manager/health": {
+      "get": {
+        "summary": "[Dify Manager] Health Check",
+        "description": "Health check endpoint to verify the API is running.",
+        "operationId": "dify-manager_health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dify Manager API"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "claims-analytics_ClaimStatistics": {
+        "properties": {
+          "denied_claims": {
+            "type": "integer",
+            "title": "Denied Claims",
+            "description": "Total number of denied claims."
+          },
+          "denied_claims_fixed": {
+            "type": "integer",
+            "title": "Denied Claims Fixed",
+            "description": "Total number of denied claims that were fixed."
+          },
+          "denied_claims_resubmitted": {
+            "type": "integer",
+            "title": "Denied Claims Resubmitted",
+            "description": "Total number of denied claims that were resubmitted."
+          }
+        },
+        "type": "object",
+        "required": [
+          "denied_claims",
+          "denied_claims_fixed",
+          "denied_claims_resubmitted"
+        ],
+        "title": "ClaimStatistics",
+        "description": "Represents claim statistics including denied, fixed, and resubmitted claims."
+      },
+      "claims-analytics_CommonMistakesResponse": {
+        "properties": {
+          "common_mistakes": {
+            "items": {
+              "$ref": "#/components/schemas/claims-analytics_Mistake"
+            },
+            "type": "array",
+            "title": "Common Mistakes",
+            "description": "List of common mistakes."
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Updated",
+            "description": "Timestamp indicating the last update of the digest."
+          }
+        },
+        "type": "object",
+        "required": [
+          "common_mistakes",
+          "last_updated"
+        ],
+        "title": "CommonMistakesResponse",
+        "description": "Schema for the response of the common mistakes notifications."
+      },
+      "claims-analytics_DailyDigestResponse": {
+        "properties": {
+          "revenue_kpis": {
+            "$ref": "#/components/schemas/claims-analytics_RevenueKPIs",
+            "description": "Key performance indicators related to revenue."
+          },
+          "claim_statistics": {
+            "$ref": "#/components/schemas/claims-analytics_ClaimStatistics",
+            "description": "Statistics on claim processing and denials."
+          },
+          "platform_performance": {
+            "$ref": "#/components/schemas/claims-analytics_PlatformPerformance",
+            "description": "Performance metrics for AI-powered platform features."
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Updated",
+            "description": "Timestamp indicating the last update of the digest."
+          }
+        },
+        "type": "object",
+        "required": [
+          "revenue_kpis",
+          "claim_statistics",
+          "platform_performance",
+          "last_updated"
+        ],
+        "title": "DailyDigestResponse",
+        "description": "Schema for the response of the daily digest notifications."
+      },
+      "claims-analytics_DeniedClaimsResponse": {
+        "properties": {
+          "total_revenue_recovered": {
+            "type": "number",
+            "minimum": 0,
+            "title": "Total Revenue Recovered",
+            "description": "Total revenue recovered from resolved denied claims"
+          },
+          "denied_claims": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Denied Claims",
+            "description": "Total number of denied claims"
+          },
+          "denied_claims_fixed": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Denied Claims Fixed",
+            "description": "Claims that were successfully corrected"
+          },
+          "denied_claims_resubmitted": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Denied Claims Resubmitted",
+            "description": "Claims that were denied but successfully resubmitted"
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Updated",
+            "description": "Timestamp of last data refresh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_revenue_recovered",
+          "denied_claims",
+          "denied_claims_fixed",
+          "denied_claims_resubmitted",
+          "last_updated"
+        ],
+        "title": "DeniedClaimsResponse",
+        "description": "Schema for the denied claims analytics response ."
+      },
+      "claims-analytics_HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/claims-analytics_ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "claims-analytics_Mistake": {
+        "properties": {
+          "mistake_category": {
+            "type": "string",
+            "title": "Mistake Category",
+            "description": "Category of the mistake."
+          },
+          "mistake_description": {
+            "type": "string",
+            "title": "Mistake Description",
+            "description": "Description of the mistake."
+          },
+          "occurrence_count": {
+            "type": "integer",
+            "title": "Occurrence Count",
+            "description": "Number of occurrences."
+          },
+          "example_claim_id": {
+            "type": "string",
+            "title": "Example Claim Id",
+            "description": "ID of an example claim."
+          }
+        },
+        "type": "object",
+        "required": [
+          "mistake_category",
+          "mistake_description",
+          "occurrence_count",
+          "example_claim_id"
+        ],
+        "title": "Mistake",
+        "description": "Represents information given a single common mistake type."
+      },
+      "claims-analytics_PlatformPerformance": {
+        "properties": {
+          "ai_predictions": {
+            "type": "integer",
+            "title": "Ai Predictions",
+            "description": "Number of AI-driven predictions made."
+          },
+          "common_mistakes_detected": {
+            "type": "integer",
+            "title": "Common Mistakes Detected",
+            "description": "Number of common mistakes detected by AI."
+          }
+        },
+        "type": "object",
+        "required": [
+          "ai_predictions",
+          "common_mistakes_detected"
+        ],
+        "title": "PlatformPerformance",
+        "description": "Represents platform performance metrics related to AI-driven analysis."
+      },
+      "claims-analytics_RevenueKPIs": {
+        "properties": {
+          "cost_to_collection": {
+            "type": "number",
+            "title": "Cost To Collection",
+            "description": "The cost associated with revenue collection."
+          },
+          "revenue_collection_rate": {
+            "type": "number",
+            "title": "Revenue Collection Rate",
+            "description": "The percentage of revenue successfully collected."
+          },
+          "accounts_receivable": {
+            "type": "integer",
+            "title": "Accounts Receivable",
+            "description": "Total outstanding accounts receivable."
+          }
+        },
+        "type": "object",
+        "required": [
+          "cost_to_collection",
+          "revenue_collection_rate",
+          "accounts_receivable"
+        ],
+        "title": "RevenueKPIs",
+        "description": "Represents key performance indicators (KPIs) related to revenue collection."
+      },
+      "claims-analytics_StatisticsResponse": {
+        "properties": {
+          "denied_claims": {
+            "type": "integer",
+            "title": "Denied Claims",
+            "description": "Total number of denied claims."
+          },
+          "coding_denied_claims": {
+            "type": "integer",
+            "title": "Coding Denied Claims",
+            "description": "Total number of denied claims that were from coding errors."
+          },
+          "denied_claims_fixed": {
+            "type": "integer",
+            "title": "Denied Claims Fixed",
+            "description": "Total number of denied claims that were fixed."
+          },
+          "denied_claims_resubmitted": {
+            "type": "integer",
+            "title": "Denied Claims Resubmitted",
+            "description": "Total number of denied claims that were resubmitted."
+          },
+          "ai_predictions": {
+            "type": "integer",
+            "title": "Ai Predictions",
+            "description": "Number of AI-driven predictions made."
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Updated",
+            "description": "Timestamp indicating the last update of the digest."
+          }
+        },
+        "type": "object",
+        "required": [
+          "denied_claims",
+          "coding_denied_claims",
+          "denied_claims_fixed",
+          "denied_claims_resubmitted",
+          "ai_predictions",
+          "last_updated"
+        ],
+        "title": "StatisticsResponse",
+        "description": "Schema for the response of the statistics."
+      },
+      "claims-analytics_ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "data_BulkDeleteRequest": {
+        "properties": {
+          "doc_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Doc Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_ids"
+        ],
+        "title": "BulkDeleteRequest",
+        "description": "Schema for a bulk delete request."
+      },
+      "data_BulkDocumentCreateItem": {
+        "properties": {
+          "body": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Body",
+            "description": "Document properties to be created in Elasticsearch."
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "BulkDocumentCreateItem",
+        "description": "Schema for an individual item in a bulk document create request.",
+        "example": {
+          "body": {
+            "content": "Initial content",
+            "status": "draft",
+            "title": "New Title"
+          }
+        }
+      },
+      "data_BulkDocumentError": {
+        "properties": {
+          "_id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_id"
+        ],
+        "title": "BulkDocumentError",
+        "description": "Schema for errors in bulk document operations.",
+        "example": {
+          "doc_id": "doc_123",
+          "error": "version_conflict",
+          "message": "Document version conflict"
+        }
+      },
+      "data_BulkDocumentResponse": {
+        "properties": {
+          "success": {
+            "type": "integer",
+            "title": "Success"
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "updated": {
+            "type": "integer",
+            "title": "Updated"
+          },
+          "deleted": {
+            "type": "integer",
+            "title": "Deleted"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/data_BulkDocumentError"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "created",
+          "updated",
+          "deleted",
+          "failed",
+          "errors"
+        ],
+        "title": "BulkDocumentResponse",
+        "description": "Schema for the response of bulk document update operations.",
+        "example": {
+          "created": 1,
+          "errors": [
+            {
+              "doc_id": "doc_123",
+              "error": "version_conflict",
+              "message": "Document version conflict"
+            }
+          ],
+          "failed": 1,
+          "success": 2,
+          "updated": 1
+        }
+      },
+      "data_BulkDocumentUpdateItem": {
+        "properties": {
+          "_id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "body": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_id",
+          "body"
+        ],
+        "title": "BulkDocumentUpdateItem",
+        "description": "Schema for an individual item in a bulk document update request.",
+        "example": {
+          "_id": "doc_123",
+          "body": {
+            "content": "Updated text",
+            "status": "active",
+            "title": "New Title"
+          }
+        }
+      },
+      "data_ByQueryFailure": {
+        "properties": {
+          "index": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index"
+          },
+          "shard": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shard"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "title": "ByQueryFailure",
+        "description": "Schema for a single failure in a by-query operation."
+      },
+      "data_ByQueryResponse": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          },
+          "deleted": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deleted"
+          },
+          "updated": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "batches": {
+            "type": "integer",
+            "title": "Batches"
+          },
+          "noops": {
+            "type": "integer",
+            "title": "Noops"
+          },
+          "version_conflicts": {
+            "type": "integer",
+            "title": "Version Conflicts"
+          },
+          "timed_out": {
+            "type": "boolean",
+            "title": "Timed Out"
+          },
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/data_ByQueryFailure"
+            },
+            "type": "array",
+            "title": "Failures",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "total",
+          "batches",
+          "noops",
+          "version_conflicts",
+          "timed_out"
+        ],
+        "title": "ByQueryResponse",
+        "description": "Schema for the response of a by-query operation."
+      },
+      "data_CreateDocumentRequest": {
+        "properties": {
+          "document_body": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Document Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_body"
+        ],
+        "title": "CreateDocumentRequest",
+        "description": "Schema for creating a new document in an index."
+      },
+      "data_DocListResponse": {
+        "properties": {
+          "docs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Docs",
+            "description": "List of documents in the index."
+          }
+        },
+        "type": "object",
+        "required": [
+          "docs"
+        ],
+        "title": "DocListResponse",
+        "description": "Schema for the response of getting all documents in an index."
+      },
+      "data_DocPropertiesResponse": {
+        "properties": {
+          "properties": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Properties",
+            "description": "Key-value pairs of document properties."
+          }
+        },
+        "type": "object",
+        "required": [
+          "properties"
+        ],
+        "title": "DocPropertiesResponse",
+        "description": "Schema for the response of getting properties of a specific document."
+      },
+      "data_DocumentCreateResponse": {
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id"
+          },
+          "index": {
+            "type": "string",
+            "title": "Index"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_id",
+          "index",
+          "version",
+          "result"
+        ],
+        "title": "DocumentCreateResponse",
+        "description": "Schema for the response after creating a document."
+      },
+      "data_DocumentDeleteResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Document deleted successfully"
+          }
+        },
+        "type": "object",
+        "title": "DocumentDeleteResponse",
+        "description": "Schema for the response after deleting a document."
+      },
+      "data_DocumentUpdateResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Document updated successfully"
+          }
+        },
+        "type": "object",
+        "title": "DocumentUpdateResponse",
+        "description": "Schema for the response after updating a document."
+      },
+      "data_ElasticConfig": {
+        "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "hosts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hosts"
+          },
+          "basic_user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basic User"
+          },
+          "basic_pass": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basic Pass"
+          },
+          "ca_certs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ca Certs"
+          },
+          "verify_certs": {
+            "type": "boolean",
+            "title": "Verify Certs",
+            "default": true
+          },
+          "request_timeout": {
+            "type": "number",
+            "title": "Request Timeout",
+            "default": 20
+          }
+        },
+        "type": "object",
+        "title": "ElasticConfig",
+        "description": "Public API prefers a single 'host', but we normalize to 'hosts' internally."
+      },
+      "data_ElasticConfigRecord": {
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/data_ElasticConfig"
+          },
+          "admin_email": {
+            "type": "string",
+            "format": "email",
+            "title": "Admin Email",
+            "description": "Admin contact for outages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "config",
+          "admin_email"
+        ],
+        "title": "ElasticConfigRecord",
+        "description": "What we store in AKV (NOT in Elasticsearch)."
+      },
+      "data_ElasticsearchQuery": {
+        "additionalProperties": true,
+        "type": "object",
+        "title": "ElasticsearchQuery",
+        "description": "Generic wrapper for raw Elasticsearch query.",
+        "example": {
+          "query": {
+            "match": {
+              "title": "example"
+            }
+          },
+          "size": 10
+        }
+      },
+      "data_ElasticsearchSearchResponse": {
+        "properties": {
+          "hits": {
+            "$ref": "#/components/schemas/data_HitsMetadata"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "hits"
+        ],
+        "title": "ElasticsearchSearchResponse",
+        "description": "Schema for the response of an Elasticsearch search operation.",
+        "example": {
+          "hits": {
+            "hits": [
+              {
+                "_id": "abc123",
+                "_index": "my-index",
+                "_score": 1,
+                "_source": {
+                  "content": "Some content",
+                  "title": "Example doc"
+                }
+              }
+            ],
+            "max_score": 1,
+            "total": {
+              "relation": "eq",
+              "value": 100
+            }
+          }
+        }
+      },
+      "data_FieldSearchRequest": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "Exact field path, e.g., 'encounters.codes.type.keyword'"
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "term",
+              "terms",
+              "match"
+            ],
+            "title": "Operator",
+            "description": "Search operator to apply to the field",
+            "default": "term"
+          },
+          "value": {
+            "title": "Value",
+            "description": "Value to match (list for 'terms')"
+          },
+          "fuzziness": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "AUTO"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuzziness",
+            "description": "Fuzziness for match operator; ignored for term/terms"
+          },
+          "case_insensitive": {
+            "type": "boolean",
+            "title": "Case Insensitive",
+            "description": "Case-insensitive for 'term' queries",
+            "default": true
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Size",
+            "description": "Number of results to return",
+            "default": 20
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "From",
+            "description": "Pagination offset",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "value"
+        ],
+        "title": "FieldSearchRequest",
+        "description": "Schema for searching a single field in Elasticsearch."
+      },
+      "data_HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/data_ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "data_Hit": {
+        "properties": {
+          "_index": {
+            "type": "string",
+            "title": "Index"
+          },
+          "_id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "_source": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Source"
+          },
+          "_inner_hits": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inner Hits"
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "items": {
+
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_index",
+          "_id",
+          "_source"
+        ],
+        "title": "Hit",
+        "description": "Schema for an individual search hit in Elasticsearch."
+      },
+      "data_HitsMetadata": {
+        "properties": {
+          "total": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Total"
+          },
+          "max_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Score"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/data_Hit"
+            },
+            "type": "array",
+            "title": "Hits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "max_score",
+          "hits"
+        ],
+        "title": "HitsMetadata",
+        "description": "Metadata for search hits in Elasticsearch."
+      },
+      "data_IndexResponse": {
+        "properties": {
+          "indices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Indices",
+            "description": "List of Elasticsearch indices."
+          }
+        },
+        "type": "object",
+        "required": [
+          "indices"
+        ],
+        "title": "IndexResponse",
+        "description": "Schema for the response of getting all indices."
+      },
+      "data_KeyValue": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "value"
+        ],
+        "title": "KeyValue",
+        "description": "Model for key-value pairs (used for both requests and responses)."
+      },
+      "data_MappingResponse": {
+        "properties": {
+          "mapping": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Mapping",
+            "description": "Mapping of the specified index."
+          }
+        },
+        "type": "object",
+        "required": [
+          "mapping"
+        ],
+        "title": "MappingResponse",
+        "description": "Schema for the response of getting index mapping."
+      },
+      "data_MessageResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "MessageResponse",
+        "description": "Simple message response for operations."
+      },
+      "data_ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "llm_GPTRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "json_response": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Json Response",
+            "default": false
+          },
+          "system_prompt": {
+            "type": "string",
+            "title": "System Prompt",
+            "default": "You are a helpful AI assistant."
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "GPTRequest",
+        "description": "Model representing a request to the GPT service."
+      },
+      "llm_GPTResponse": {
+        "properties": {
+          "response": {
+            "type": "string",
+            "title": "Response"
+          }
+        },
+        "type": "object",
+        "required": [
+          "response"
+        ],
+        "title": "GPTResponse",
+        "description": "Model representing a response from the GPT service."
+      },
+      "llm_HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/llm_ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "llm_ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "connection-manager_APIConfig-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "api",
+            "title": "Type",
+            "default": "api",
+            "include_in_schema": false,
+            "literal": true
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url",
+            "description": "Base URL of the API."
+          },
+          "auth_type": {
+            "type": "string",
+            "enum": [
+              "bearer",
+              "basic"
+            ],
+            "title": "Auth Type",
+            "description": "Authentication type (e.g., bearer, basic)."
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headers",
+            "description": "Optional HTTP headers to include in requests."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "url",
+          "auth_type"
+        ],
+        "title": "APIConfig",
+        "description": "Configuration parameters for an API connection."
+      },
+      "connection-manager_APIConfig-Output": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url",
+            "description": "Base URL of the API."
+          },
+          "auth_type": {
+            "type": "string",
+            "enum": [
+              "bearer",
+              "basic"
+            ],
+            "title": "Auth Type",
+            "description": "Authentication type (e.g., bearer, basic)."
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headers",
+            "description": "Optional HTTP headers to include in requests."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "url",
+          "auth_type"
+        ],
+        "title": "APIConfig",
+        "description": "Configuration parameters for an API connection."
+      },
+      "connection-manager_Connection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Unique identifier for the connection."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name of the connection."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "sql",
+              "api"
+            ],
+            "title": "Type",
+            "description": "Type of the connection."
+          },
+          "frequency": {
+            "type": "string",
+            "title": "Frequency",
+            "description": "Frequency at which the connection runs."
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+            "title": "Time",
+            "description": "Time of day when the connection runs."
+          },
+          "config": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/connection-manager_SQLConfig-Output"
+              },
+              {
+                "$ref": "#/components/schemas/connection-manager_APIConfig-Output"
+              },
+              {
+                "$ref": "#/components/schemas/connection-manager_ElasticsearchConfig-Output"
+              },
+              {
+                "$ref": "#/components/schemas/connection-manager_MongoDBConfig-Output"
+              }
+            ],
+            "title": "Config",
+            "description": "Connection-specific configuration.",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "api": "#/components/schemas/APIConfig-Output",
+                "elasticsearch": "#/components/schemas/ElasticsearchConfig-Output",
+                "mongodb": "#/components/schemas/MongoDBConfig-Output",
+                "sql": "#/components/schemas/SQLConfig-Output"
+              }
+            }
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Timestamp when the connection was created."
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Timestamp when the connection was last updated."
+          },
+          "last_processed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Processed At",
+            "description": "Timestamp when the connection's claims were last processed."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Error message if test connection failed, null otherwise"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "frequency",
+          "time",
+          "config"
+        ],
+        "title": "Connection",
+        "description": "Full connection model with audit timestamps."
+      },
+      "connection-manager_ConnectionCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name",
+            "description": "Name of the connection."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "sql",
+              "api",
+              "elasticsearch",
+              "mongodb",
+              "es",
+              "mongo"
+            ],
+            "title": "Type",
+            "description": "Type of connection."
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "hourly",
+              "every 12 hours"
+            ],
+            "title": "Frequency",
+            "description": "Execution frequency."
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}:\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time",
+            "description": "Scheduled time in HH:MM:SS format."
+          },
+          "config": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/connection-manager_SQLConfig-Input"
+              },
+              {
+                "$ref": "#/components/schemas/connection-manager_APIConfig-Input"
+              },
+              {
+                "$ref": "#/components/schemas/connection-manager_ElasticsearchConfig-Input"
+              },
+              {
+                "$ref": "#/components/schemas/connection-manager_MongoDBConfig-Input"
+              }
+            ],
+            "title": "Config",
+            "description": "Connection-specific configuration.",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "api": "#/components/schemas/APIConfig-Input",
+                "elasticsearch": "#/components/schemas/ElasticsearchConfig-Input",
+                "mongodb": "#/components/schemas/MongoDBConfig-Input",
+                "sql": "#/components/schemas/SQLConfig-Input"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "frequency",
+          "config"
+        ],
+        "title": "ConnectionCreateRequest",
+        "description": "Request model for creating a new connection."
+      },
+      "connection-manager_ConnectionListResponse": {
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/connection-manager_Connection"
+            },
+            "type": "array",
+            "title": "Connections",
+            "description": "List of full connection objects."
+          }
+        },
+        "type": "object",
+        "title": "ConnectionListResponse",
+        "description": "Response model for listing multiple connections."
+      },
+      "connection-manager_ElasticsearchApiKey": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "API key id (if using id/key pair)"
+          },
+          "api_key": {
+            "type": "string",
+            "title": "Api Key",
+            "description": "API key or key portion if using id/key pair"
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_key"
+        ],
+        "title": "ElasticsearchApiKey",
+        "description": "Elasticsearch API key as id/key pair."
+      },
+      "connection-manager_ElasticsearchConfig-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "elasticsearch",
+            "title": "Type",
+            "default": "elasticsearch",
+            "include_in_schema": false,
+            "literal": true
+          },
+          "hosts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosts",
+            "description": "List of HTTPS/HTTP endpoints; omit if using cloud_id."
+          },
+          "cloud_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloud Id",
+            "description": "Elastic Cloud cloud_id alternative to hosts."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "Basic auth username."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Basic auth password."
+          },
+          "api_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key",
+            "description": "API key as a single token."
+          },
+          "api_key_pair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/connection-manager_ElasticsearchApiKey"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional id+api_key pair."
+          },
+          "verify_certs": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verify Certs",
+            "description": "Verify TLS certs.",
+            "default": true
+          },
+          "ca_certs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ca Certs",
+            "description": "Path to CA bundle."
+          },
+          "request_timeout": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Timeout",
+            "description": "Timeout seconds.",
+            "default": 30
+          },
+          "default_index": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Index",
+            "description": "Optional default index."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ElasticsearchConfig",
+        "description": "Elastic / OpenSearch config supporting: basic, api_key, cloud_id, TLS."
+      },
+      "connection-manager_ElasticsearchConfig-Output": {
+        "properties": {
+          "hosts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosts",
+            "description": "List of HTTPS/HTTP endpoints; omit if using cloud_id."
+          },
+          "cloud_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloud Id",
+            "description": "Elastic Cloud cloud_id alternative to hosts."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "Basic auth username."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Basic auth password."
+          },
+          "api_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key",
+            "description": "API key as a single token."
+          },
+          "api_key_pair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/connection-manager_ElasticsearchApiKey"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional id+api_key pair."
+          },
+          "verify_certs": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verify Certs",
+            "description": "Verify TLS certs.",
+            "default": true
+          },
+          "ca_certs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ca Certs",
+            "description": "Path to CA bundle."
+          },
+          "request_timeout": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Timeout",
+            "description": "Timeout seconds.",
+            "default": 30
+          },
+          "default_index": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Index",
+            "description": "Optional default index."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ElasticsearchConfig",
+        "description": "Elastic / OpenSearch config supporting: basic, api_key, cloud_id, TLS."
+      },
+      "connection-manager_HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/connection-manager_ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "connection-manager_MongoDBConfig-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "mongodb",
+            "title": "Type",
+            "default": "mongodb",
+            "include_in_schema": false,
+            "literal": true
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri",
+            "description": "Full MongoDB URI (preferred)."
+          },
+          "hosts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosts",
+            "description": "Host(s) or SRV endpoint."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "Username."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Password."
+          },
+          "database": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Database",
+            "description": "Default database."
+          },
+          "replica_set": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replica Set",
+            "description": "Replica set name."
+          },
+          "tls": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tls",
+            "description": "Enable TLS."
+          },
+          "auth_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auth Source",
+            "description": "Auth database."
+          },
+          "read_preference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "primaryPreferred",
+                  "secondary",
+                  "secondaryPreferred",
+                  "nearest"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Preference",
+            "description": "Read preference."
+          },
+          "directConnection": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Directconnection",
+            "description": "Direct connect."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MongoDBConfig",
+        "description": "Motor/Mongo config supporting URI or built-from-parts."
+      },
+      "connection-manager_MongoDBConfig-Output": {
+        "properties": {
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri",
+            "description": "Full MongoDB URI (preferred)."
+          },
+          "hosts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosts",
+            "description": "Host(s) or SRV endpoint."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "Username."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Password."
+          },
+          "database": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Database",
+            "description": "Default database."
+          },
+          "replica_set": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replica Set",
+            "description": "Replica set name."
+          },
+          "tls": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tls",
+            "description": "Enable TLS."
+          },
+          "auth_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auth Source",
+            "description": "Auth database."
+          },
+          "read_preference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "primaryPreferred",
+                  "secondary",
+                  "secondaryPreferred",
+                  "nearest"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Preference",
+            "description": "Read preference."
+          },
+          "directConnection": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Directconnection",
+            "description": "Direct connect."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MongoDBConfig",
+        "description": "Motor/Mongo config supporting URI or built-from-parts."
+      },
+      "connection-manager_SQLConfig-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "sql",
+            "title": "Type",
+            "description": "Type discriminator for SQL config.",
+            "default": "sql",
+            "include_in_schema": false,
+            "literal": true
+          },
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "description": "Hostname or IP address of the SQL server."
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port",
+            "description": "Port number to connect to the SQL server."
+          },
+          "user": {
+            "type": "string",
+            "title": "User",
+            "description": "Username for SQL authentication."
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "Password for SQL authentication."
+          },
+          "database": {
+            "type": "string",
+            "title": "Database",
+            "description": "Name of the SQL database to connect to."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "database"
+        ],
+        "title": "SQLConfig",
+        "description": "Configuration parameters for a SQL connection."
+      },
+      "connection-manager_SQLConfig-Output": {
+        "properties": {
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "description": "Hostname or IP address of the SQL server."
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port",
+            "description": "Port number to connect to the SQL server."
+          },
+          "user": {
+            "type": "string",
+            "title": "User",
+            "description": "Username for SQL authentication."
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "Password for SQL authentication."
+          },
+          "database": {
+            "type": "string",
+            "title": "Database",
+            "description": "Name of the SQL database to connect to."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "database"
+        ],
+        "title": "SQLConfig",
+        "description": "Configuration parameters for a SQL connection."
+      },
+      "connection-manager_TestConnectionResult": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Whether the connection test was successful."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message providing details about the test result."
+          },
+          "latency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency",
+            "description": "Connection latency in seconds"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Service version information"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "message"
+        ],
+        "title": "TestConnectionResult",
+        "description": "Result of testing a connection."
+      },
+      "connection-manager_ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "claim_Adjustment": {
+        "properties": {
+          "nature": {
+            "type": "string",
+            "title": "Nature"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "carc_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carc Code"
+          },
+          "rarc_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rarc Code"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "carcs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/claim_ClaimAdjustmentReasonCodeCARC"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carcs"
+          },
+          "rarcs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/claim_RemittanceAdviceRemarkCodeRARC"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rarcs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nature",
+          "type",
+          "created_at",
+          "amount"
+        ],
+        "title": "Adjustment",
+        "description": "Adjudication adjustment entry (e.g., CARC/RARC) applied to claim/service."
+      },
+      "claim_Analysis": {
+        "properties": {
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Analysis",
+        "description": "Narrative analysis containing instructions and rationale for recommendations."
+      },
+      "claim_Citation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Citation",
+        "description": "Reference to supporting guidance or source material."
+      },
+      "claim_CitationModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "CitationModel",
+        "description": "Reference metadata for guidelines, policies, or source documents."
+      },
+      "claim_Claim": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "encounter": {
+            "$ref": "#/components/schemas/claim_Encounter"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/claim_Patient"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/claim_Provider"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/claim_Payer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/claim_Status"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/claim_ClaimRecommendation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "services": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/claim_Service"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Services"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "source_created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Created At"
+          },
+          "source_modified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Modified At"
+          },
+          "created_at_dt": {
+            "anyOf": [
+              {
+
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At Dt"
+          },
+          "updated_at_dt": {
+            "anyOf": [
+              {
+
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At Dt"
+          },
+          "write_off_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Write Off Ratio"
+          },
+          "accounts_receivable": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accounts Receivable"
+          },
+          "revenue_recollection_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Recollection Rate"
+          },
+          "potential_revenue_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potential Revenue Rate"
+          },
+          "service_totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/claim_PaymentBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "encounter",
+          "organization_id",
+          "summary",
+          "patient",
+          "provider",
+          "payer",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Claim",
+        "description": "Normalized claim payload with patient, provider, services, payment, and recommendations."
+      },
+      "claim_ClaimAdjustmentReasonCodeCARC": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "ClaimAdjustmentReasonCodeCARC",
+        "description": "Individual CARC entry applied as part of an adjudication adjustment."
+      },
+      "claim_ClaimAnalysis": {
+        "properties": {
+          "instructions": {
+            "type": "string",
+            "title": "Instructions"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "instructions",
+          "rationale"
+        ],
+        "title": "ClaimAnalysis",
+        "description": "Claim-level analysis providing instructions and rationale to resolve reimbursement issues."
+      },
+      "claim_ClaimRecommendation": {
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "confidence_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence Score"
+          },
+          "x12_837": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X12 837"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/claim_ClaimAnalysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "created_at"
+        ],
+        "title": "ClaimRecommendation",
+        "description": "Claim-level recommendation summarizing proposed fixes and expected outcomes."
+      },
+      "claim_CreateNoteRequest": {
+        "properties": {
+          "noteContent": {
+            "$ref": "#/components/schemas/claim_NoteContent",
+            "description": "Content of the note with all SQL fields"
+          },
+          "createdBy": {
+            "type": "string",
+            "title": "Createdby",
+            "description": "User ID or system that created the note"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp",
+            "description": "When the note was created"
+          },
+          "connectionId": {
+            "type": "string",
+            "title": "Connectionid",
+            "description": "ID of the database connection configuration"
+          }
+        },
+        "type": "object",
+        "required": [
+          "noteContent",
+          "createdBy",
+          "timestamp",
+          "connectionId"
+        ],
+        "title": "CreateNoteRequest",
+        "description": "Request model for creating a claim note.",
+        "example": {
+          "connectionId": "conn-12345",
+          "createdBy": "ai-system-001",
+          "noteContent": {
+            "createTimestamp": "2025-08-11T16:08:40.333",
+            "createTimestampTz": 0,
+            "createdBy": "540",
+            "deleteInd": "N",
+            "description": "This is a note provided by Ailevate's AI",
+            "lockoutInd": "N",
+            "modifiedBy": "540",
+            "modifyTimestamp": "2025-08-11T16:08:40.333",
+            "modifyTimestampTz": 0,
+            "personId": "7986F921-2A26-42BA-A381-C8701930EC18",
+            "practiceId": "0001",
+            "subject": "AI Recommendation",
+            "text": "AI recommends approving this claim based on analysis"
+          },
+          "timestamp": "2023-10-15T14:30:00Z"
+        }
+      },
+      "claim_CreateNoteResponse": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Whether the note was created successfully"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Status message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "message"
+        ],
+        "title": "CreateNoteResponse",
+        "description": "Response model for creating a claim note.",
+        "example": {
+          "message": "Note created successfully",
+          "success": true
+        }
+      },
+      "claim_Diagnosis": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/claim_Citation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "Diagnosis",
+        "description": "Diagnosis coding details (e.g., ICD-10-CM) associated with a claim or service."
+      },
+      "claim_Encounter": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "checkin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkin"
+          },
+          "checkout": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkout"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Encounter",
+        "description": "Encounter or visit details linked to a claim or service line."
+      },
+      "claim_HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/claim_ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "claim_NoteContent": {
+        "properties": {
+          "practiceId": {
+            "type": "string",
+            "title": "Practiceid",
+            "description": "Practice/organization ID (4 characters)"
+          },
+          "createTimestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createtimestamp",
+            "description": "Creation timestamp"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject",
+            "description": "Subject of the note (max 40 characters)"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Content of the note"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description of the note (max 2000 characters)"
+          },
+          "personId": {
+            "type": "string",
+            "title": "Personid",
+            "description": "Person ID associated with the note"
+          },
+          "deleteInd": {
+            "type": "string",
+            "title": "Deleteind",
+            "description": "Delete indicator (1 character)"
+          },
+          "createdBy": {
+            "type": "string",
+            "title": "Createdby",
+            "description": "User who created the note (will be converted to int)"
+          },
+          "modifiedBy": {
+            "type": "string",
+            "title": "Modifiedby",
+            "description": "User who last modified the note (will be converted to int)"
+          },
+          "modifyTimestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Modifytimestamp",
+            "description": "Modification timestamp"
+          },
+          "lockoutUserId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lockoutuserid",
+            "description": "Lockout user ID (will be converted to int)"
+          },
+          "lockoutInd": {
+            "type": "string",
+            "title": "Lockoutind",
+            "description": "Lockout indicator (1 character)"
+          },
+          "createTimestampTz": {
+            "type": "integer",
+            "title": "Createtimestamptz",
+            "description": "Creation timestamp with timezone offset"
+          },
+          "modifyTimestampTz": {
+            "type": "integer",
+            "title": "Modifytimestamptz",
+            "description": "Modification timestamp with timezone offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "practiceId",
+          "createTimestamp",
+          "subject",
+          "text",
+          "description",
+          "personId",
+          "deleteInd",
+          "createdBy",
+          "modifiedBy",
+          "modifyTimestamp",
+          "lockoutInd",
+          "createTimestampTz",
+          "modifyTimestampTz"
+        ],
+        "title": "NoteContent",
+        "description": "Content model for the note containing all SQL insert fields.",
+        "example": {
+          "createTimestamp": "2025-08-11T16:08:40.333",
+          "createTimestampTz": 0,
+          "createdBy": "540",
+          "deleteInd": "N",
+          "description": "This is a note provided by Ailevate's AI",
+          "lockoutInd": "N",
+          "modifiedBy": "540",
+          "modifyTimestamp": "2025-08-11T16:08:40.333",
+          "modifyTimestampTz": 0,
+          "personId": "7986F921-2A26-42BA-A381-C8701930EC18",
+          "practiceId": "0001",
+          "subject": "AI Recommendation",
+          "text": "AI recommends approving this claim based on pattern analysis"
+        }
+      },
+      "claim_Patient": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "firstname": {
+            "type": "string",
+            "title": "Firstname"
+          },
+          "middlename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Middlename"
+          },
+          "lastname": {
+            "type": "string",
+            "title": "Lastname"
+          },
+          "birthdate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birthdate"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/claim_Sex"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "firstname",
+          "lastname"
+        ],
+        "title": "Patient",
+        "description": "Patient demographic information used on claims and service lines."
+      },
+      "claim_Payer": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Payer",
+        "description": "Health plan or payer entity responsible for adjudication and payment of claims."
+      },
+      "claim_PaymentBreakdown": {
+        "properties": {
+          "billed_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billed Amount"
+          },
+          "allowed_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Amount"
+          },
+          "paid_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Amount"
+          },
+          "denied_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denied Amount"
+          },
+          "potential_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potential Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PaymentBreakdown",
+        "description": "Breakdown of billed, allowed, paid, denied, and potential amounts for claim/service."
+      },
+      "claim_Procedure": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "Procedure",
+        "description": "Procedure coding details (e.g., CPT/HCPCS) for a service line."
+      },
+      "claim_Provider": {
+        "properties": {
+          "firstname": {
+            "type": "string",
+            "title": "Firstname"
+          },
+          "middlename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Middlename"
+          },
+          "lastname": {
+            "type": "string",
+            "title": "Lastname"
+          },
+          "npi": {
+            "type": "string",
+            "title": "Npi"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "firstname",
+          "lastname",
+          "npi"
+        ],
+        "title": "Provider",
+        "description": "Rendering/billing provider information associated with a claim or service."
+      },
+      "claim_RemittanceAdviceRemarkCodeRARC": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "RemittanceAdviceRemarkCodeRARC",
+        "description": "Individual RARC entry applied as part of an adjudication adjustment."
+      },
+      "claim_Service": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "dates": {
+            "$ref": "#/components/schemas/claim_ServiceDates"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/claim_PaymentBreakdown"
+          },
+          "diagnosis": {
+            "items": {
+              "$ref": "#/components/schemas/claim_Diagnosis"
+            },
+            "type": "array",
+            "title": "Diagnosis"
+          },
+          "procedure": {
+            "$ref": "#/components/schemas/claim_Procedure"
+          },
+          "adjustments": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/claim_Adjustment"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjustments"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/claim_ServiceRecommendation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "dates",
+          "payment",
+          "diagnosis",
+          "procedure"
+        ],
+        "title": "Service",
+        "description": "Claim service line details including procedure, diagnosis, and adjudication info."
+      },
+      "claim_ServiceDates": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "ServiceDates",
+        "description": "Service period window including start and end timestamps."
+      },
+      "claim_ServiceRecommendation": {
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "confidence_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence Score"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/claim_PaymentBreakdown"
+          },
+          "diagnosis": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/claim_Diagnosis"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diagnosis"
+          },
+          "procedure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/claim_Procedure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/claim_Analysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "citations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/claim_CitationModel"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "created_at",
+          "payment"
+        ],
+        "title": "ServiceRecommendation",
+        "description": "Recommendation scoped to a service line with suggested changes and rationale."
+      },
+      "claim_Sex": {
+        "type": "string",
+        "enum": [
+          "M",
+          "F",
+          "O"
+        ],
+        "title": "Sex",
+        "description": "Administrative sex: M (male), F (female), O (other/unknown)."
+      },
+      "claim_Status": {
+        "type": "string",
+        "enum": [
+          "not_started",
+          "in_progress",
+          "complete",
+          "unsolvable"
+        ],
+        "title": "Status",
+        "description": "Internal processing status for the claim reconciliation workflow."
+      },
+      "claim_ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "dify-manager_ClaimLogEvent": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "workflow_id": {
+            "type": "string",
+            "title": "Workflow Id"
+          },
+          "claim_id": {
+            "type": "string",
+            "title": "Claim Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/dify-manager_Status"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "input_output": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/dify-manager_InputOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "triggered_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Triggered From"
+          },
+          "index": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index"
+          },
+          "node_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "process_data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/dify-manager_ProcessData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "elapsed_time": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Time"
+          },
+          "execution_metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/dify-manager_ExecutionMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_by_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Role"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "workflow_id",
+          "claim_id",
+          "status",
+          "started_at",
+          "title"
+        ],
+        "title": "ClaimLogEvent"
+      },
+      "dify-manager_CreateActivityRequest": {
+        "properties": {
+          "claimId": {
+            "type": "string",
+            "title": "Claimid",
+            "description": "The claim ID"
+          },
+          "workflowId": {
+            "type": "string",
+            "title": "Workflowid",
+            "description": "The workflow ID"
+          },
+          "runId": {
+            "type": "string",
+            "title": "Runid",
+            "description": "The run ID"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claimId",
+          "workflowId",
+          "runId"
+        ],
+        "title": "CreateActivityRequest",
+        "description": "Request model for creating an activity log entry.",
+        "example": {
+          "claimId": "12345",
+          "runId": "run-001",
+          "workflowId": "wf-001"
+        }
+      },
+      "dify-manager_ExecutionMetadata": {
+        "properties": {
+          "retries": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retries"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "ExecutionMetadata",
+        "description": "Metadata related to the execution of the claim log event"
+      },
+      "dify-manager_HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/dify-manager_ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "dify-manager_InputOutput": {
+        "properties": {
+          "inputs": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inputs"
+          },
+          "outputs": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "InputOutput",
+        "description": "Input and output data for a claim log event step."
+      },
+      "dify-manager_ProcessData": {
+        "properties": {
+          "step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          },
+          "attempt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "ProcessData",
+        "description": "Data related to the process execution step"
+      },
+      "dify-manager_Status": {
+        "type": "string",
+        "enum": [
+          "succeeded",
+          "success",
+          "failed",
+          "running"
+        ],
+        "title": "Status",
+        "description": "Current status of the claim log event"
+      },
+      "dify-manager_ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "dify-manager_WorkflowCreateRequest": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "title": "Mode",
+            "description": "Mode for the workflow (e.g., 'workflow')"
+          },
+          "yaml_content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yaml Content",
+            "description": "YAML content for the workflow definition"
+          },
+          "yaml_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yaml Url",
+            "description": "Optional URL to the workflow YAML"
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval",
+            "description": "ISO-like duration string (e.g., '5m', '1d'). Defaults to '1h'.",
+            "default": "1h"
+          },
+          "terminate_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminate After",
+            "description": "Optional termination ISO-like duration string (e.g., '5m', '1d'). Defaults to null."
+          },
+          "max_retries": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Retries",
+            "description": "Maximum number of retries. Defaults to 3.",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "WorkflowCreateRequest",
+        "description": "Request model for creating/importing a workflow."
+      },
+      "dify-manager_WorkflowListResponse": {
+        "properties": {
+          "workflows": {
+            "items": {
+              "$ref": "#/components/schemas/dify-manager_WorkflowResponse"
+            },
+            "type": "array",
+            "title": "Workflows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workflows"
+        ],
+        "title": "WorkflowListResponse",
+        "description": "Data model for the Workflows API response."
+      },
+      "dify-manager_WorkflowResponse": {
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id",
+            "description": "The Elastic document ID of the workflow."
+          },
+          "app_id": {
+            "type": "string",
+            "title": "App Id",
+            "description": "The unique identifier of the workflow."
+          },
+          "app_name": {
+            "type": "string",
+            "title": "App Name",
+            "description": "The name of the workflow."
+          },
+          "api_key": {
+            "type": "string",
+            "title": "Api Key",
+            "description": "The API key for the workflow."
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Whether the workflow is active or not."
+          },
+          "last_workflow_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Workflow Run Id",
+            "description": "The ID of the last workflow run."
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval",
+            "description": "ISO-like duration string (e.g., '5m', '1d'). Defaults to '1h'.",
+            "default": "1h"
+          },
+          "terminate_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminate After",
+            "description": "Optional termination ISO-like duration string (e.g., '5m', '1d'). Defaults to null.",
+            "default": "1h"
+          },
+          "last_run_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run Time",
+            "description": "ISO 8601 timestamp of the last execution. Defaults to null.",
+            "default": "1h"
+          },
+          "max_retries": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Retries",
+            "description": "Maximum number of retries. Defaults to 3.",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_id",
+          "app_id",
+          "app_name",
+          "api_key",
+          "active",
+          "last_workflow_run_id"
+        ],
+        "title": "WorkflowResponse",
+        "description": "Data model for the Workflows API response."
+      },
+      "dify-manager_WorkflowRunningResponse": {
+        "properties": {
+          "is_running": {
+            "type": "boolean",
+            "title": "Is Running",
+            "description": "Whether the workflow is currently running."
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_running"
+        ],
+        "title": "WorkflowRunningResponse",
+        "description": "Response model for checking if a workflow is running."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Claims Analytics API",
+      "description": "API endpoints for the Claims Analytics service",
+      "x-displayName": "Claims Analytics"
+    },
+    {
+      "name": "Data Service API",
+      "description": "API endpoints for the Data Service service",
+      "x-displayName": "Data Service"
+    },
+    {
+      "name": "LLM Service API",
+      "description": "API endpoints for the LLM Service service",
+      "x-displayName": "LLM Service"
+    },
+    {
+      "name": "Connection Manager API",
+      "description": "API endpoints for the Connection Manager service",
+      "x-displayName": "Connection Manager"
+    },
+    {
+      "name": "Claim Service API",
+      "description": "API endpoints for the Claim Service service",
+      "x-displayName": "Claim Service"
+    },
+    {
+      "name": "Dify Manager API",
+      "description": "API endpoints for the Dify Manager service",
+      "x-displayName": "Dify Manager"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - resource-sre/deploy-2-dev/ms-teams/app
+pr:
+  autoCancel: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - resource-sre/deploy-2-dev/ms-teams/app
+
+name: d2d-app-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: arm_connection
+  displayName: Azure Subscription
+  values:
+    - global_azdo_sre
+  default: global_azdo_sre
+
+variables:
+- name: resource_group_name
+  value: sre-deploy2dev
+- name: storage_account_name
+  value: deploy2dev
+
+stages:       
+  - stage: Deploy2DevApp
+    variables:
+      aks_max_pod_number: 50
+    jobs:
+    - job: Deploy2DevApp
+      workspace:
+        clean: all
+      pool:
+        name: global-aks
+      steps:
+      - checkout: self
+        fetchDepth: 1
+        fetchTags: false
+
+      - task: AzureKeyVault@2
+        displayName: Fetch Logic App Url
+        inputs:
+          azureSubscription: global_azdo_sre
+          KeyVaultName: ailevate-sre-vault
+          SecretsFilter: deploy2dev-logic-app-url,deploy2dev-pr-list-url
+        retryCountOnTaskFailure: 3
+
+      - task: replacetokens@6
+        displayName: Replace tokens in JS
+        inputs:
+          targetFiles: main.js
+          tokenPattern: custom
+          tokenPrefix: '<-'
+          tokenSuffix: '->'
+          rootDirectory: resource-sre/deploy-2-dev/ms-teams/app
+        retryCountOnTaskFailure: 3
+
+      - task: AzurePowerShell@5
+        displayName: Upload App
+        inputs:
+          azureSubscription: ${{ parameters.arm_connection }}
+          ScriptType: InlineScript
+          Inline: |
+            # Helper function to set content type based on file extension
+            function Get-ContentType($fileName) {
+                switch -Wildcard ($fileName) {
+                    "*.html" { return "text/html" }
+                    "*.js" { return "application/javascript" }
+                    "*.json" { return "application/json" }
+                    "*.css" { return "text/css" }
+                    default { return "application/octet-stream" }
+                }
+            }
+
+            # Set your Azure Storage Account details
+            $storageAccountName = "$(storage_account_name)"
+            $resourceGroupName = "$(resource_group_name)"
+            $containerName = "`$web"
+
+            # Files to upload
+            $filePaths = @(
+                "resource-sre/deploy-2-dev/ms-teams/app/index.html",
+                "resource-sre/deploy-2-dev/ms-teams/app/main.js",
+                "resource-sre/deploy-2-dev/ms-teams/app/services.json"
+            )
+
+            # Get the Storage Account context
+            $storageAccount = Get-AzStorageAccount -ResourceGroupName $resourceGroupName -Name $storageAccountName
+            $context = $storageAccount.Context
+
+            # Get the static web endpoint
+            $staticWebEndpoint = $storageAccount.PrimaryEndpoints.Web
+            Write-Host "Static Website Endpoint: $staticWebEndpoint"
+
+            # Loop through the files and upload them
+            foreach ($filePath in $filePaths) {
+                # Extract file name from path
+                $fileName = [System.IO.Path]::GetFileName($filePath)
+                
+                # Determine the content type based on the file extension
+                $contentType = Get-ContentType -fileName $fileName
+
+                # Upload the file with the correct content type
+                Set-AzStorageBlobContent -File $filePath `
+                    -Container $containerName `
+                    -Blob $fileName `
+                    -Context $context `
+                    -Properties @{
+                        "ContentType" = $contentType
+                        "CacheControl" = "no-cache, no-store, must-revalidate"
+                    } -Force
+                Write-Host "Uploaded $fileName to $containerName with content type $contentType"
+            }
+            Write-Host "All files have been uploaded successfully, go check at: $staticWebEndpoint"
+          azurePowerShellVersion: LatestVersion
+        retryCountOnTaskFailure: 3

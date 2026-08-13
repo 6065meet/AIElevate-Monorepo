@@ -1,0 +1,142 @@
+import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useCallback, useEffect, useRef } from 'react'
+import type { ClaimFlowStore } from '@/src/stores/ClaimFlowStore'
+import type { ClaimFlowUrlState } from '../urlStateUtils'
+import {
+  cleanUrlParams,
+  dateRangeToUrlParams,
+  getVisibleFiltersFromUrlState,
+  sortModelToUrlParams,
+  urlParamsToDateRange
+} from '../urlStateUtils'
+
+/**
+ * Hook to manage URL state synchronization for ClaimFlowRoute
+ */
+export function useClaimFlowUrlState({
+  claimFlowStore
+}: {
+  claimFlowStore: ClaimFlowStore
+}) {
+  const navigate = useNavigate()
+  const search = useSearch({ strict: false }) as ClaimFlowUrlState
+  const initialLoadRef = useRef(true)
+  const updatingFromStoreRef = useRef(false)
+
+  // Update URL when store state changes
+  const updateUrl = useCallback(() => {
+    if (updatingFromStoreRef.current) return
+
+    const storeState = claimFlowStore.urlState
+    const dateParams = dateRangeToUrlParams(storeState.lastUpdatedRange || null)
+    const sortParams = sortModelToUrlParams(claimFlowStore.sortModel || null)
+
+    const urlParams: ClaimFlowUrlState = {
+      ...storeState,
+      ...dateParams,
+      ...sortParams,
+      potentialRevenueRange: storeState.potentialRevenueRange || undefined
+    }
+
+    // Clean undefined values for cleaner URLs
+    const cleanedParams = cleanUrlParams(urlParams)
+
+    updatingFromStoreRef.current = true
+    navigate({
+      // biome-ignore lint/suspicious/noExplicitAny: navigate search params type is not inferred, so we cast to any so we can pass our cleaned params
+      search: cleanedParams as any,
+      replace: true // Use replace to avoid adding to browser history for state updates
+    }).finally(() => {
+      updatingFromStoreRef.current = false
+    })
+  }, [claimFlowStore, navigate])
+
+  // Apply URL state to store on initial load
+  useEffect(() => {
+    if (initialLoadRef.current) {
+      initialLoadRef.current = false
+
+      // Check if URL has any meaningful parameters (excluding print which is not part of state)
+      const hasUrlState = !!(
+        search.page ||
+        search.pageSize ||
+        search.search ||
+        search.sort ||
+        search.sortOrder ||
+        (search.patientNames && search.patientNames.length > 0) ||
+        (search.claimIds && search.claimIds.length > 0) ||
+        (search.patientIds && search.patientIds.length > 0) ||
+        (search.payers && search.payers.length > 0) ||
+        (search.claimStatuses && search.claimStatuses.length > 0) ||
+        (search.encounterIds && search.encounterIds.length > 0) ||
+        search.lastUpdatedFrom ||
+        search.lastUpdatedTo ||
+        search.potentialRevenueRange
+      )
+
+      if (hasUrlState) {
+        // URL has state - apply it to store
+        const urlState = {
+          page: search.page,
+          pageSize: search.pageSize,
+          search: search.search,
+          sort: search.sort,
+          sortOrder: search.sortOrder,
+          patientNames: search.patientNames || [],
+          claimIds: search.claimIds || [],
+          patientIds: search.patientIds || [],
+          payers: search.payers || [],
+          claimStatuses: search.claimStatuses || [],
+          encounterIds: search.encounterIds || [],
+          lastUpdatedRange: urlParamsToDateRange(
+            search.lastUpdatedFrom,
+            search.lastUpdatedTo
+          ),
+          potentialRevenueRange: search.potentialRevenueRange || null,
+          // Determine which filters should be visible based on URL values
+          visibleFiltersOverride: getVisibleFiltersFromUrlState(search)
+        }
+
+        // Apply URL state to store
+        claimFlowStore.applyUrlState(urlState)
+      } else {
+        // URL is empty - populate it with current store state
+        // Use a small timeout to ensure store is fully initialized
+        setTimeout(() => {
+          updateUrl()
+        }, 50)
+      }
+    }
+  }, [claimFlowStore, search, updateUrl])
+
+  // Watch for store changes and update URL
+  useEffect(() => {
+    // Skip initial load
+    if (initialLoadRef.current) return
+
+    const timeoutId = setTimeout(() => {
+      updateUrl()
+    }, 100) // Small debounce to avoid rapid URL updates
+
+    return () => clearTimeout(timeoutId)
+  }, [
+    // Dependencies that should trigger URL updates
+    claimFlowStore.currentPage,
+    claimFlowStore.pageSize,
+    claimFlowStore.search,
+    claimFlowStore.sortModel,
+    claimFlowStore.selectedPatientNames,
+    claimFlowStore.selectedClaimIds,
+    claimFlowStore.selectedPatientIds,
+    claimFlowStore.selectedPayers,
+    claimFlowStore.selectedClaimStatuses,
+    claimFlowStore.selectedEncounterIds,
+    claimFlowStore.selectedLastUpdatedRange,
+    claimFlowStore.selectedPotentialRevenueRange,
+    updateUrl
+  ])
+
+  return {
+    updateUrl
+  }
+}

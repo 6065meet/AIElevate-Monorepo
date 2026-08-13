@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "file:///schemas/claims/claim_encounters.json",
+  "title": "ClaimEncounters",
+  "description": "Encounter-level denials view for claim flow, derived from claims and encounter data.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Encounter identifier (derived from encounter.id)."
+    },
+    "claim_id": {
+      "type": "string",
+      "description": "Claim identifier associated with this encounter record."
+    },
+    "stag_plat_test": {
+      "type": "string",
+      "description": "Test field for staging platform."
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "Identifier of the provider organization/practice that owns this encounter claim view."
+    },
+    "checkin": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Encounter check-in timestamp (ISO 8601)."
+    },
+    "checkout": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Encounter check-out/discharge timestamp (ISO 8601)."
+    },
+    "patient": {
+      "$ref": "./entities/patient.json",
+      "description": "Patient demographic information."
+    },
+    "patient_name_full": {
+      "type": "string",
+      "description": "Flattened patient name in the format Last, First Middle"
+    },
+    "payer": {
+      "$ref": "./entities/payer.json",
+      "description": "Payer information."
+    },
+    "provider": {
+      "$ref": "./entities/provider.json",
+      "description": "Rendering/billing provider information."
+    },
+    "claim_status": {
+      "type": "string",
+      "description": "Claim status for the associated encounter."
+    },
+    "denial_code_items": {
+      "type": "array",
+      "description": "Enriched denial-code items with counts and descriptions for encounter reporting views, filtering, distinct queries, and table-style faceting.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Bare denial code value."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many adjustments referenced this denial code."
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable denial code description when available."
+          }
+        },
+        "required": [
+          "code",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "contract_id": {
+      "type": "string",
+      "description": "Reference to the TruePay contract used to adjudicate this claim encounter."
+    },
+    "contract_name": {
+      "type": "string",
+      "description": "Human-readable TruePay contract name for this claim encounter."
+    },
+    "modifiers": {
+      "type": "array",
+      "description": "TruePay contract modifiers associated with this claim encounter. Multiple modifiers may apply to a single claim.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Reference to the TruePay contract modifier record."
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable TruePay modifier name or display label."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "provisions": {
+      "type": "array",
+      "description": "TruePay contract provisions associated with this claim encounter. Multiple provisions may apply to a single claim.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Reference to the TruePay contract provision record."
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable TruePay provision name or display label."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "appeal_deadline": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Appeal deadline date for this claim encounter."
+    },
+    "appeal_status": {
+      "type": "string",
+      "enum": [
+        "created",
+        "submitted",
+        "approved",
+        "denied",
+        "mixed"
+      ],
+      "description": "Payer appeal lifecycle status for this claim encounter. Includes 'mixed' when multiple claims under the same encounter have conflicting statuses."
+    },
+    "denied_services_count": {
+      "type": "integer",
+      "description": "Number of denied service lines for this claim encounter."
+    },
+    "service_count": {
+      "type": "integer",
+      "description": "Number of service lines on the associated claim."
+    },
+    "service_totals": {
+      "$ref": "./entities/payment_breakdown.json",
+      "description": "Aggregated billed/allowed/paid/denied/potential amounts across services."
+    },
+    "source_modified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of when the source claim was last modified."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this claim encounter record was created."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this claim encounter record was last updated."
+    },
+    "claim_ids": {
+      "type": "array",
+      "description": "All claim IDs associated with this encounter record (used for multi-claim encounter tracking).",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "claim_id",
+    "organization_id",
+    "patient",
+    "payer",
+    "provider",
+    "claim_status",
+    "service_count",
+    "service_totals",
+    "created_at",
+    "updated_at"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,206 @@
+{
+  "name": "Empty Tables",
+  "description": "Logged-in state with no organizations, no contracts, no payers, no charges, and no email digest schedulers — for testing all empty-state placeholder messages",
+  "loginMethods": [
+    {
+      "id": "microsoft",
+      "name": "Microsoft EntraID",
+      "description": "Microsoft Entra ID authentication",
+      "active": true,
+      "auto_login": true
+    },
+    {
+      "id": "email",
+      "name": "Email",
+      "description": "Use email for Magic Link",
+      "active": true,
+      "auto_login": false
+    }
+  ],
+  "profile": {
+    "user": {
+      "name": "John Doe",
+      "email": "john.doe@example.com",
+      "active": true,
+      "roles": [
+        "role_admin"
+      ],
+      "groups": [
+        "Engineering Developers"
+      ],
+      "createdAt": "2025-05-17T23:37:05.355Z",
+      "lastSignIn": "2025-07-02T14:16:26.742Z",
+      "authTypes": [
+        "MICROSOFT",
+        "MAGICLINK"
+      ]
+    }
+  },
+  "claim": null,
+  "claims": [],
+  "organizations-ehr-vendors": [
+    {
+      "name": "NextGen",
+      "id": "5UHzZJcBtv3XHPi-O3ag"
+    }
+  ],
+  "organizations-status-check": {
+    "hasErrors": false,
+    "errorCount": 0,
+    "totalOrganizations": 0
+  },
+  "organizations_all": [],
+  "configurationSubMenu": {
+    "configuration": [
+      {
+        "authentication": [
+          {
+            "name": "Status",
+            "id": "status"
+          },
+          {
+            "name": "Microsoft EntraID",
+            "id": "microsoft"
+          },
+          {
+            "name": "Email",
+            "id": "email"
+          }
+        ]
+      },
+      {
+        "userManagement": [
+          {
+            "name": "TEMP",
+            "id": "Temp_UM"
+          }
+        ]
+      },
+      {
+        "technicalIntegration": [
+          {
+            "name": "TEMP",
+            "id": "Temp_TI"
+          }
+        ]
+      }
+    ]
+  },
+  "kpiData": {
+    "welcome": {
+      "messageType": "all_good",
+      "data": {}
+    },
+    "total_revenue": {
+      "currentValue": null
+    },
+    "potential_revenue": {
+      "currentValue": null
+    },
+    "denied_claims": {
+      "currentValue": null
+    },
+    "claim_value": {
+      "currentValue": null
+    },
+    "revenue_recollection_rate": {
+      "currentValue": null
+    },
+    "accounts_receivable": {
+      "currentValue": null
+    },
+    "write_off_ratio": {
+      "currentValue": null
+    }
+  },
+  "onboardingSteps": {
+    "steps": [
+      {
+        "step": "magiclink",
+        "completed": true
+      },
+      {
+        "step": "security_settings",
+        "completed": true
+      },
+      {
+        "step": "create_organization",
+        "completed": true
+      },
+      {
+        "step": "invite_users",
+        "completed": true
+      }
+    ],
+    "completed": true
+  },
+  "microsoft": {
+    "config": {
+      "name": "Microsoft EntraID",
+      "description": "Microsoft Entra ID authentication",
+      "active": true,
+      "type": "login_method",
+      "protocol": "OAUTH",
+      "signup_enabled": false,
+      "auto_login": true,
+      "activate_new_account": false,
+      "profiles": [],
+      "sortId": 2
+    },
+    "savedConfig": {
+      "signup_enabled": false,
+      "auto_login": true,
+      "activate_new_account": false,
+      "profiles": []
+    },
+    "grantAccess": {
+      "url": "https://microsoft.com"
+    }
+  },
+  "magicLink": {
+    "config": {
+      "name": "Test Magic Link",
+      "description": "Some fake setting",
+      "active": true,
+      "type": "magiclink",
+      "protocol": "Ailevate",
+      "signupEnabled": false,
+      "activateNewAccount": false,
+      "linkExpiryTime": 3600,
+      "emailSubject": "",
+      "defaultRoleId": "",
+      "sortId": 2
+    },
+    "savedConfig": {
+      "signup_enabled": false,
+      "activate_new_account": false,
+      "link_expiry_time": 300,
+      "email_subject": "Login to Revenue Recovery",
+      "default_role_id": "role_contributor"
+    },
+    "requestEmail": {
+      "success": true,
+      "message": "Magic link requested for (email)"
+    },
+    "verifyToken": {
+      "success": true
+    }
+  },
+  "securitySettings": {
+    "properties": {
+      "domainSettings": {
+        "active": false,
+        "domains": []
+      },
+      "ipSettings": {
+        "active": false,
+        "ips": []
+      }
+    }
+  },
+  "contracts": [],
+  "payers": [],
+  "email_digest_schedulers": [],
+  "accounts": { "accounts": [] },
+  "roles": { "roles": [] }
+}

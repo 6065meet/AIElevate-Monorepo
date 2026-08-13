@@ -1,0 +1,6 @@
+{
+  "name": "API Automation Connection <unique_string>",
+  "type": "sql",
+  "frequency": "hourly",
+  "time": "02:30:00"
+}

@@ -1,0 +1,176 @@
+# update-prod-execute.yaml
+#
+# Prod update pipeline - phase two.
+# Triggered by cd-dispatcher Logic App after phase one (update-prod-trigger)
+# has completed stable promotion in ACR.
+#
+# Receives a services JSON string from the LA containing per-service
+# name, gitsha and buildid - sourced from staging cluster annotations
+# in phase one. No re-fetching from ACR needed.
+#
+# Services parameter is a JSON string deserialized at runtime into an
+# array - ADO pipeline API does not support object arrays in
+# templateParameters, only strings.
+#
+# Flow:
+#   1. UpdateInfra job - applies any pending ad-hoc infra templates first
+#      if infra job fails, services are not updated
+#   2. UpdateServices job - iterates each service at runtime, replaces
+#      tokens inline, applies manifest and waits for rollout to complete
+#
+# Token replacement is done inline via PowerShell - all values available
+# at runtime from the services parameter.
+#
+# Namespace is derived from service name convention:
+#   service-ux-* → front
+#   everything else → ai
+
+trigger: none
+pr: none
+
+name: update-${{ parameters.platform }}-$(Date:yyMMdd)$(Rev:.r)
+
+parameters:
+- name: services
+  displayName: Services (JSON string)
+
+- name: platform
+  displayName: Platform
+
+- name: platform_url
+  displayName: Platform Hostname
+
+- name: who
+  displayName: Who
+
+stages:
+  - stage: UpdateProd
+    displayName: Update ${{ parameters.platform }}
+    pool:
+      name: platform-aks
+      demands:
+        - AI_PLATFORM -equals ${{ parameters.platform }}
+    jobs:
+      - job: UpdateInfra
+        displayName: Update Infra
+        workspace:
+          clean: all
+        steps:
+        - checkout: none
+
+        - template: ../templates/ad-hoc/update-infra.yaml
+          parameters:
+            platform: ${{ parameters.platform }}
+
+      - job: UpdateServices
+        displayName: Update Services
+        dependsOn:
+          - UpdateInfra
+        workspace:
+          clean: all
+        steps:
+        - checkout: self
+          fetchDepth: 1
+          fetchTags: false
+
+        - pwsh: |
+            $services = '${{ parameters.services }}' | ConvertFrom-Json
+
+            Write-Host "=========================================="
+            Write-Host "  UPDATE PRODUCTION - ${{ parameters.platform }}"
+            Write-Host "  Requested by : ${{ parameters.who }}"
+            Write-Host "  Services     : $($services.Count)"
+            Write-Host "=========================================="
+            foreach ($svc in $services) {
+              Write-Host "  - $($svc.name) (GitSha: $($svc.gitsha.Substring(0,8)), BuildId: $($svc.buildid))"
+            }
+            Write-Host "=========================================="
+          displayName: Display update info
+
+        - pwsh: |
+            $services     = '${{ parameters.services }}' | ConvertFrom-Json
+            $platform     = "${{ parameters.platform }}"
+            $url          = "${{ parameters.platform_url }}"
+            $sourcesDir   = "$(Build.SourcesDirectory)"
+            $successCount = 0
+            $failCount    = 0
+
+            foreach ($svc in $services) {
+              $name      = $svc.name
+              $gitsha    = $svc.gitsha
+              $buildid   = $svc.buildid
+              $namespace = if ($name.StartsWith("service-ux")) { "front" } else { "ai" }
+              $manifest  = "$sourcesDir/$name/$name.yaml"
+
+              Write-Host ""
+              Write-Host "=========================================="
+              Write-Host "  $name"
+              Write-Host "  Namespace : $namespace"
+              Write-Host "  GitSha    : $($gitsha.Substring(0, 8))"
+              Write-Host "  BuildId   : $buildid"
+              Write-Host "  Tag       : stable"
+              Write-Host "  Platform  : $platform"
+              Write-Host "  Url       : $url"
+              Write-Host "=========================================="
+
+              if (-not (Test-Path $manifest)) {
+                Write-Error "❌ Manifest not found: $manifest"
+                $failCount++
+                continue
+              }
+
+              # Inline token replacement
+              $content = Get-Content $manifest -Raw
+              $content = $content.Replace('<-tag->',      'stable')
+              $content = $content.Replace('<-commit->',   $gitsha)
+              $content = $content.Replace('<-build_id->', $buildid)
+              $content = $content.Replace('<-platform->', $platform)
+              $content = $content.Replace('<-platform_url->', $url)
+
+              # Apply manifest
+              Write-Host "Applying manifest..."
+              $content | kubectl apply -f -
+
+              if ($LASTEXITCODE -ne 0) {
+                Write-Error "❌ kubectl apply failed for $name"
+                $failCount++
+                continue
+              }
+
+              # Rollout restart
+              Write-Host "Restarting deployment..."
+              kubectl rollout restart deployment $name -n $namespace
+
+              if ($LASTEXITCODE -ne 0) {
+                Write-Error "❌ kubectl rollout restart failed for $name"
+                $failCount++
+                continue
+              }
+
+              # Wait for rollout
+              Write-Host "Waiting for rollout to complete..."
+              kubectl rollout status deployment $name -n $namespace --timeout=120s
+
+              if ($LASTEXITCODE -ne 0) {
+                Write-Error "❌ Rollout did not complete within timeout for $name"
+                $failCount++
+                continue
+              }
+
+              Write-Host "✅ $name successfully updated"
+              $successCount++
+            }
+
+            Write-Host ""
+            Write-Host "=========================================="
+            Write-Host "  UPDATE SUMMARY"
+            Write-Host "=========================================="
+            Write-Host "  Succeeded : $successCount"
+            Write-Host "  Failed    : $failCount"
+            Write-Host "=========================================="
+
+            if ($failCount -gt 0) {
+              Write-Error "One or more services failed to update. Failing the pipeline."
+              exit 1
+            }
+          displayName: Update services

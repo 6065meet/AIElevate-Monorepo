@@ -1,0 +1,10 @@
+{
+	"name": "API Automation Connection <unique_string>",
+	"type": "api",
+	"frequency": "hourly",
+	"time": "02:30:00",
+	"config": {
+		"url": "",
+		"auth_type": ""
+	}
+}

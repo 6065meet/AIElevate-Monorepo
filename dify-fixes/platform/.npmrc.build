@@ -1,0 +1,5 @@
+//pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/:username=${NPM_USER}
+//pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/:_password=${NPM_TOKEN}
+//pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/:email=${NPM_EMAIL}
+//pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/:always-auth=true
+registry=https://pkgs.dev.azure.com/ailevate/Platform/_packaging/npm-registry/npm/registry/
