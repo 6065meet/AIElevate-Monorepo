@@ -1,0 +1,11 @@
+# Secrets and cached credentials — never commit
+.env
+.token_cache
+.token_cache.*
+
+# Demo outputs (contain synthetic sandbox patient/claim data)
+master_schema/out/
+
+# Personal / machine-specific Claude Code state (contains local absolute paths)
+.claude/settings.local.json
+.claude/scheduled_tasks.lock

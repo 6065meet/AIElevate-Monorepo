@@ -1,0 +1,5 @@
+{
+    "python.analysis.extraPaths": [
+        "./platform/library-python-common/library_ai_api_client"
+    ]
+}
